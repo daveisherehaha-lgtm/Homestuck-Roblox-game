@@ -141,7 +141,7 @@ return function(UI, kit)
 	end
 
 	------------------------------------------------------------------ BOONS (pick one of three, without stopping the fight)
-	local boonF = new("Frame", { Size = UDim2.fromOffset(290, 322), Position = UDim2.new(1, -306, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui })
+	local boonF = new("Frame", { Name = "BoonOffer", Size = UDim2.fromOffset(290, 322), Position = UDim2.new(1, -306, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui })
 	local boonHead = center({ Text = "", Size = UDim2.new(1, 0, 0, 24), FontFace = S.HEAVY, TextSize = SZ.heading, TextColor3 = C.white,
 		BackgroundTransparency = 0, BackgroundColor3 = C.ink, Parent = boonF })
 	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled

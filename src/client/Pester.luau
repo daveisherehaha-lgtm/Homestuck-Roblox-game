@@ -14,7 +14,18 @@ local MAX, HOLD = 4, 7
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 local hs = pg:WaitForChild("HS") -- the HUD; it switches off for the title screen and cinematics, and so does this
 local gui = new("ScreenGui", { Name = "HSPester", ResetOnSpawn = false, DisplayOrder = 2, Enabled = hs.Enabled, Parent = pg })
-hs:GetPropertyChangedSignal("Enabled"):Connect(function() gui.Enabled = hs.Enabled end)
+local boon -- the boon cards share the right edge with this window; it steps aside while they are up
+local function sync() gui.Enabled = hs.Enabled and not (boon and boon.Visible) end
+local function watch(d)
+	if d.Name ~= "BoonOffer" then return end
+	boon = d
+	d:GetPropertyChangedSignal("Visible"):Connect(sync)
+	sync()
+end
+hs:GetPropertyChangedSignal("Enabled"):Connect(sync)
+pg.DescendantAdded:Connect(watch)
+local found = pg:FindFirstChild("BoonOffer", true)
+if found then watch(found) end
 local win = new("CanvasGroup", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	Position = UDim2.new(1, 360, 0.3, 0), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },
 	{ S.border(C.ink, 4), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -53,7 +64,7 @@ local function addLine(l)
 end
 
 function Pester.show(lines)
-	if not hs.Enabled then return end -- nobody chats over a cutscene
+	if not hs.Enabled then return end -- nobody chats over a cutscene (boon cards only delay it: see sync)
 	token += 1
 	local my = token
 	show(true)

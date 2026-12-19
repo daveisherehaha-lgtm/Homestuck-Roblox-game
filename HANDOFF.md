@@ -72,6 +72,6 @@ Pesterchum chatter DONE: server/Pester.luau (lines for all 36 characters in cano
 (calls a teammate within 120 studs by name), 3-kill streaks, boss arrival, and calm lobby moments with the companion answering).
 client/Pester.luau draws it; hidden whenever the HUD is (menus, cinematics). Hooks: Combat.onHurt, Runs kill + boss spawn.
 Seen in Studio: hit line, companion exchange, quirk escaping. 2-player test (Server & Clients, Jade + Sollux): teammate call-out and boss lines both seen on both screens.
-NOT seen: the 3-kill streak line. BUG: the popup covers the Choose-a-Boon cards on the right during a run; move it (e.g. bottom right).
+NOT seen: the 3-kill streak line. Boon-card overlap FIXED: the popup hides while the boon cards (ProgressUI "BoonOffer") are up and returns, lines kept, once one is picked. Seen in Studio.
 The admin panel uses its own purple look, not Style.luau. The Codex victory animation (107379796892986) is not wired in.
 4-fix session stopped before testing: reroll button position and the empty avatar picture after a real loss.
