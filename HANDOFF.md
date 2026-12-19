@@ -64,7 +64,7 @@ Merged into `src/` (backup of src before the merge: `backups\src-2026-12-19-befo
 - Fixed: `UI.showChar` crashed opening a GT outfit from the bag while a no-GT character was selected.
 Checked in Studio: build starts, menu loads, admin panel grants everything, no script errors.
 
-Companion art FIXED (19 Dec, later): all 7 use real Homestuck sprites uploaded privately (IDs in shared/CompanionSprites.luau,
+Companion art FIXED (19 Dec, later): all 7 use real Homestuck sprites, re-uploaded under the Supa Dupa Games group so they load in its game (IDs in shared/CompanionSprites.luau,
 source PNGs in companion_assets/). Lil Cal alternates walk/walk2. Billboards are now sized in studs, no box outline.
 Seen in Studio: lobby (all 7) and the Companions menu cards. ContentProvider:PreloadAsync reports Failure for these
 private images even though they draw fine; check GetAssetFetchStatus while on screen instead.

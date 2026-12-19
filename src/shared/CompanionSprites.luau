@@ -1,15 +1,15 @@
 -- Sprite art for companions: real Homestuck sprites (homestuck.net walkaround/misc sprite archives),
--- uploaded privately to the user's account. Source PNGs are kept in companion_assets/.
+-- uploaded to the Supa Dupa Games group (980596196), which owns the game, so they load in its places. Source PNGs are kept in companion_assets/.
 -- States: idle, walk (walk2 alternates with it when present), sit, attack. Missing states fall back to idle.
 
-local NANNA = "rbxassetid://119511337265997"
-local JASPER = "rbxassetid://78243277788604"
-local DAVE = "rbxassetid://118905203270709"
-local BEC = "rbxassetid://108764745008198"
-local SAL_IDLE, SAL_WALK = "rbxassetid://87288112857490", "rbxassetid://101311484726967"
-local TURTLE = "rbxassetid://125005745441482"
-local CAL_IDLE = "rbxassetid://80801435847149"
-local CAL_WALK_A, CAL_WALK_B = "rbxassetid://111195848777146", "rbxassetid://101697283452437"
+local NANNA = "rbxassetid://140270762950600"
+local JASPER = "rbxassetid://81227355899129"
+local DAVE = "rbxassetid://94001860330466"
+local BEC = "rbxassetid://107101760889778"
+local SAL_IDLE, SAL_WALK = "rbxassetid://135132647833045", "rbxassetid://107293506321069"
+local TURTLE = "rbxassetid://77374610484695"
+local CAL_IDLE = "rbxassetid://121279514035395"
+local CAL_WALK_A, CAL_WALK_B = "rbxassetid://111738561183414", "rbxassetid://120582203206905"
 
 return {
 	nannasprite = { idle = NANNA, walk = NANNA, sit = NANNA, attack = NANNA, width = 150, height = 240, offset = 2.1 },
