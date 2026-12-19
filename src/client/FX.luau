@@ -1,0 +1,848 @@
+--[[ Client-side presentation of server events: effects, damage numbers, telegraphs, grist,
+and short skippable cinematics. Purely visual; the server already decided the outcome. ]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local UserInputService = game:GetService("UserInputService")
+local SoundService = game:GetService("SoundService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local B = require(Shared.Builders)
+local Characters = require(Shared.Characters)
+local Transform = require(script.Parent.Transform)
+local Creatures = require(script.Parent.Creatures)
+local Strife = require(script.Parent.Strife)
+local Audio = require(script.Parent.Audio)
+
+local FX = {}
+FX.ui, FX.comps, FX.poses, FX.impulse = nil, nil, nil, nil -- wired by Main
+local player = Players.LocalPlayer
+local V = Vector3.new
+local folder = Instance.new("Folder")
+folder.Name = "FX"
+folder.Parent = workspace
+
+-- Only Roblox's built-in sounds; replace with your own uploaded audio IDs.
+local SND = {
+	hit = "rbxasset://sounds/action_jump_land.mp3", slam = "rbxasset://sounds/impact_explosion_03.mp3",
+	dodge = "rbxasset://sounds/action_jump.mp3", hurt = "rbxasset://sounds/ouch.ogg",
+	ui = "rbxasset://sounds/volume_slider.ogg", splash = "rbxasset://sounds/impact_water.mp3",
+}
+local sounds = {}
+function FX.sound(name, vol)
+	local s = sounds[name]
+	if not s then
+		s = Instance.new("Sound")
+		s.SoundId, s.SoundGroup = SND[name], Audio.group
+		s.Parent = SoundService
+		sounds[name] = s
+	end
+	s.Volume = vol or 0.5
+	SoundService:PlayLocalSound(s)
+end
+
+local function tween(obj, t, props, style)
+	local tw = TweenService:Create(obj, TweenInfo.new(t, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
+end
+
+local function fxPart(props)
+	props.Anchored, props.CanCollide, props.CanQuery, props.CanTouch, props.CastShadow = true, false, false, false, false
+	props.Parent = props.Parent or folder
+	local p = B.part(props)
+	return p
+end
+
+local function ring(pos, radius, color, dur)
+	local p = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.3, 2, 2), Color = color or "FFFFFF", Material = "Neon",
+		CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2), Transparency = 0.2 })
+	tween(p, dur or 0.35, { Size = V(0.3, radius * 2, radius * 2), Transparency = 1 })
+	Debris:AddItem(p, (dur or 0.35) + 0.05)
+end
+
+local function flash(pos, color, size)
+	local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1), Color = color or "FFFFFF", Material = "Neon", CFrame = CFrame.new(pos) })
+	tween(p, 0.3, { Size = V(size or 6, size or 6, size or 6), Transparency = 1 })
+	Debris:AddItem(p, 0.35)
+end
+
+local function highlight(model, color, dur, fill)
+	if not model or not model.Parent then return end
+	local h = Instance.new("Highlight")
+	h.FillColor, h.OutlineColor = B.hex(color), B.hex(color)
+	h.FillTransparency, h.OutlineTransparency = fill or 1, 0.1
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = model
+	Debris:AddItem(h, dur)
+end
+
+local function shake(mag, dur)
+	if FX.ui and not FX.ui.settings.shake then return end
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local k = 1 - (os.clock() - t0) / dur
+		if k <= 0 or not hum.Parent then
+			hum.CameraOffset = Vector3.zero
+			conn:Disconnect()
+			return
+		end
+		hum.CameraOffset = V(math.random() - 0.5, math.random() - 0.5, 0) * mag * k
+	end)
+end
+
+-- A quick lens kick on big impacts.
+local cine = false
+local function punch(deg)
+	if cine or Transform.active() or (FX.ui and not FX.ui.settings.shake) then return end
+	local cam = workspace.CurrentCamera
+	cam.FieldOfView = 70 - deg
+	tween(cam, 0.28, { FieldOfView = 70 })
+end
+
+local function sparks(pos, color, n, speed)
+	local p = fxPart({ Size = V(0.1, 0.1, 0.1), Transparency = 1, CFrame = CFrame.new(pos) })
+	local e = Instance.new("ParticleEmitter")
+	e.Enabled, e.Color, e.LightEmission = false, ColorSequence.new(Color3.new(1, 1, 1), B.hex(color or "FFFFFF")), 1
+	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.2, 0.45), NumberRange.new((speed or 30) * 0.5, speed or 30), Vector2.new(180, 180)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+	e.Drag, e.Acceleration, e.Orientation = 4, V(0, -40, 0), Enum.ParticleOrientation.VelocityParallel
+	e.Parent = p
+	e:Emit(n or 12)
+	Debris:AddItem(p, 0.6)
+end
+
+local function emitter(color, rate, speed) -- soft lights drifting upward
+	local e = Instance.new("ParticleEmitter")
+	e.Color, e.LightEmission, e.Rate = ColorSequence.new(Color3.new(1, 1, 1), B.hex(color)), 0.9, rate
+	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.5, 1.1), NumberRange.new(speed * 0.4, speed), Vector2.new(14, 14)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+	e.EmissionDirection = Enum.NormalId.Top
+	return e
+end
+local function motes(pos, color, n, size, dur)
+	local p = fxPart({ Size = V(size, 1, size), Transparency = 1, CFrame = CFrame.new(pos - V(0, 2, 0)) })
+	local e = emitter(color, 0, 10)
+	e.Parent = p
+	e:Emit(n)
+	Debris:AddItem(p, dur + 0.8)
+end
+local function debris(pos, color, n, reach) -- chips thrown out of the ground that fall back
+	for _ = 1, n do
+		local a, s = math.random() * math.pi * 2, 0.25 + math.random() * 0.5
+		local out = V(math.cos(a), 0, math.sin(a)) * reach * (0.3 + math.random() * 0.5)
+		local p = fxPart({ Size = V(s, s, s), Color = color, Material = "Neon", CFrame = CFrame.new(pos) })
+		local up = CFrame.new(pos + out * 0.6 + V(0, 2 + math.random() * 4, 0)) * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+		tween(p, 0.22, { CFrame = up })
+		task.delay(0.22, function()
+			TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(pos + out) * CFrame.Angles(math.random() * 6, 0, 0), Transparency = 1, Size = V(0.05, 0.05, 0.05) }):Play()
+		end)
+		Debris:AddItem(p, 0.62)
+	end
+end
+
+local trails = setmetatable({}, { __mode = "k" }) -- weapon folder -> its trail
+local function weaponTrail(char, color, dur)
+	local weapon, hand = char:FindFirstChild("Weapon"), char:FindFirstChild("RightHand")
+	if not weapon or not hand then return false end
+	local tr = trails[weapon]
+	if not tr then
+		local tip, far = nil, 0
+		for _, p in weapon:GetChildren() do
+			local d = p:IsA("BasePart") and (p.Position - hand.Position).Magnitude + p.Size.Z / 2 or 0
+			if d > far then tip, far = p, d end
+		end
+		if not tip then return false end -- bare hands
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Parent, a1.Parent = tip, tip
+		a0.Position, a1.Position = V(0, 0, tip.Size.Z / 2), V(0, 0, -tip.Size.Z / 2 - 0.4)
+		tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1, tr.Lifetime, tr.LightEmission, tr.FaceCamera = a0, a1, 0.18, 0.8, false
+		tr.Transparency, tr.Enabled = NumberSequence.new(0.1, 1), false
+		tr.Parent = tip
+		trails[weapon] = tr
+	end
+	tr.Color, tr.Enabled = ColorSequence.new(Color3.new(1, 1, 1), B.hex(color)), true
+	task.delay(dur, function() tr.Enabled = false end)
+	return true
+end
+
+------------------------------------------------------------------ cinematics
+local lens = Instance.new("DepthOfFieldEffect")
+lens.Enabled, lens.FarIntensity, lens.NearIntensity, lens.InFocusRadius = false, 0.35, 0.1, 30
+lens.Parent = game:GetService("Lighting")
+
+local function smooth(k) k = math.clamp(k, 0, 1) return k * k * (3 - 2 * k) end
+local function spline(pts, k) -- Catmull-Rom through every point
+	local x = math.clamp(k, 0, 1) * (#pts - 1)
+	local i = math.min(math.floor(x), #pts - 2) + 1
+	local t = x - (i - 1)
+	local a, b, c, d = pts[math.max(i - 1, 1)], pts[i], pts[i + 1], pts[math.min(i + 2, #pts)]
+	return 0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ^ 2 + (3 * b - a - 3 * c + d) * t ^ 3)
+end
+assert((spline({ V(0, 0, 0), V(1, 2, 0), V(5, 0, 0) }, 0.5) - V(1, 2, 0)).Magnitude < 1e-4, "spline passes through its points")
+
+-- step(k) returns the camera CFrame and, optionally, a field of view
+local function cinematic(dur, step, onEnd)
+	if cine or Transform.active() then return false end
+	cine = true
+	lens.Enabled = true
+	local cam = workspace.CurrentCamera
+	local prevType = cam.CameraType
+	cam.CameraType = Enum.CameraType.Scriptable
+	FX.ui.letterbox(true)
+	local skip = false
+	local c1 = UserInputService.InputBegan:Connect(function(i, gp)
+		if not gp and (i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Touch
+			or i.UserInputType == Enum.UserInputType.Gamepad1) then skip = true end
+	end)
+	local t0 = os.clock()
+	local c2
+	c2 = RunService.RenderStepped:Connect(function()
+		local k = (os.clock() - t0) / dur
+		if k >= 1 or skip then
+			c2:Disconnect()
+			c1:Disconnect()
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root then -- the default camera keeps whatever angle it is handed, so hand it a playable one
+				local eye = root.Position + V(0, 1.5, 0)
+				cam.CFrame = CFrame.lookAt(eye - root.CFrame.LookVector * 12 + V(0, 3.5, 0), eye)
+			end
+			cam.CameraType = prevType == Enum.CameraType.Scriptable and Enum.CameraType.Custom or prevType
+			tween(cam, 0.35, { FieldOfView = 70 })
+			lens.Enabled = false
+			FX.ui.letterbox(false)
+			cine = false
+			if onEnd then onEnd(skip) end
+			return
+		end
+		local cf, fov, focus = step(k)
+		if cf then
+			-- a breath of handheld sway, so no shot is ever dead still
+			local t = os.clock()
+			cam.CFrame = cf * CFrame.Angles(math.noise(t * 0.6, 1) * 0.012, math.noise(t * 0.6, 7) * 0.012, math.noise(t * 0.4, 13) * 0.008)
+			lens.FocusDistance = focus or 20
+		end
+		if fov then cam.FieldOfView = fov end
+	end)
+	return true
+end
+
+-- Arriving in the lobby: a swoop from high above it down to the player.
+function FX.arrive(onDone)
+	local cam, from = workspace.CurrentCamera, V(48, 70, 92)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local landed = false
+	local ok = root and cinematic(3.2, function(k)
+		local base, e = root.CFrame, smooth(k)
+		if k > 0.3 and not landed then
+			landed = true
+			FX.poses.play(char, "arrive", 1.5)
+			ring(base.Position - V(0, 2.8, 0), 9, player:GetAttribute("TextColor") or "FFFFFF", 0.6)
+			FX.sound("slam", 0.35)
+		end
+		local at = spline({ from, base * V(12, 9, -20), base * V(4, 1, -8), base * V(-7, 2.5, 2), base * V(0, 4.5, 12) }, e)
+		return CFrame.lookAt(at, V(0, 14, 0):Lerp(base.Position + V(0, 1.5, 0), smooth(k * 3))), 62 + 8 * e, (at - base.Position).Magnitude
+	end, onDone)
+	if not ok then
+		cam.CameraType, cam.FieldOfView = Enum.CameraType.Custom, 70
+		onDone()
+	end
+end
+FX.inCinematic = function() return cine or Transform.active() end
+
+------------------------------------------------------------------ handlers
+local projs, orbs, H = {}, {}, {}
+-- Bursts and projectiles only carry a colour, so remember which aspect last cast in that colour.
+local recent = {}
+local function styleFor(color) return recent[color] end
+
+function H.hit(d)
+	local char = d.by and d.by.Character
+	local who = char and Characters.list[char:GetAttribute("CharId") or ""]
+	local aspect, color = Strife.aspect(char), who and who.color or "FFC94D"
+	local anchor = fxPart({ Size = V(0.1, 0.1, 0.1), Transparency = 1, CFrame = CFrame.new(d.pos) })
+	Strife.number(anchor, d.n, d.crit, B.hex(color))
+	Debris:AddItem(anchor, 0.8)
+	Strife.play(aspect, d.pos, B.hex(color), d.crit and 5 or 2.6, d.crit and 0.8 or 0.45, d.crit and 1 or 0.5)
+	if d.by == player then Strife.voice(aspect, "hit", d.crit and 0.4 or 0.2) end
+	highlight(d.model, "FFFFFF", 0.08, 0.3)
+	Creatures.flinch(d.model)
+	sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or 9, d.crit and 45 or 28)
+	if d.crit then punch(3) end
+	if d.by == player then
+		FX.ui.comboHit(d.crit)
+		if d.melee then FX.poses.hitstop(player.Character, d.crit and 0.09 or 0.05) end
+	end
+	FX.sound("hit", d.crit and 0.6 or 0.35)
+end
+
+function H.swing(d)
+	if not d.char then return end
+	local who = Characters.list[d.char:GetAttribute("CharId") or ""]
+	FX.poses.play(d.char, FX.poses.attack(who and who.weapon, d.combo, d.heavy), d.heavy and 0.55 or (d.combo == 3 and 0.5 or 0.36))
+	local trailed = weaponTrail(d.char, d.color, d.heavy and 0.4 or 0.25)
+	if d.char == player.Character then Strife.sound(d.heavy and "lunge" or "swoosh", 0.22, d.heavy and 0.8 or 0.9 + (d.combo or 1) * 0.1) end
+	local root = d.char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local base = root.CFrame * CFrame.new(0, 0.5, -3.5)
+	if not trailed then local arc = fxPart({ Size = V(d.heavy and 9 or 6, 0.15, 1.2), Color = d.color, Material = "Neon", Transparency = 0.25,
+		CFrame = base * CFrame.Angles(0, d.heavy and 0.9 or (d.combo == 2 and 0.6 or -0.6), d.combo == 3 and 1.2 or 0) })
+	tween(arc, 0.18, { CFrame = arc.CFrame * CFrame.Angles(0, d.combo == 2 and -1.2 or 1.2, 0), Transparency = 1 })
+	Debris:AddItem(arc, 0.2) end
+	if d.heavy then
+		task.delay(0.22, function()
+			local at = root.Position - V(0, 2.5, 0) + root.CFrame.LookVector * 5
+			ring(at, 6, d.color)
+			sparks(at + V(0, 0.5, 0), d.color, 18, 40)
+			Strife.play(Strife.aspect(d.char), at + V(0, 1, 0), B.hex(d.color), 6, 0.8, 1)
+			if d.char == player.Character then punch(5) shake(0.25, 0.18) end
+		end)
+	end
+end
+
+function H.cast(d)
+	if not d.char then return end
+	FX.poses.play(d.char, d.ult and "ult" or FX.poses.cast(d.act), d.ult and 1.2 or 0.55)
+	weaponTrail(d.char, d.color, d.ult and 1 or 0.4)
+	local root = d.char:FindFirstChild("HumanoidRootPart")
+	local aspect = Strife.aspect(d.char)
+	if d.color then recent[d.color] = aspect end
+	if not root then return end
+	motes(root.Position, d.color, d.ult and 40 or 14, 3, 0.5)
+	Strife.sigil(aspect, CFrame.new(root.Position - V(0, 2.7, 0)) * CFrame.Angles(math.pi / 2, 0, 0), d.ult and 13 or 5, B.hex(d.color), d.ult and 1.8 or 0.7)
+	if (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 70 then Strife.voice(aspect, "cast", d.ult and 0.6 or 0.35) end
+end
+
+function H.burst(d)
+	ring(d.pos - V(0, 2, 0), d.radius, d.color, 0.4)
+	flash(d.pos, d.color, math.min(d.radius, 10))
+	ring(d.pos - V(0, 2.2, 0), d.radius * 0.7, "FFFFFF", 0.28)
+	debris(d.pos - V(0, 2, 0), d.color, math.clamp(math.floor(d.radius / 2), 5, 14), d.radius)
+	local aspect = styleFor(d.color)
+	Strife.play(aspect, d.pos, B.hex(d.color), d.radius * 0.9, math.clamp(d.radius / 9, 0.8, 2), d.radius > 12 and 2 or 1.2)
+	if d.radius > 9 then Strife.sigil(aspect, CFrame.new(d.pos - V(0, 2.4, 0)) * CFrame.Angles(math.pi / 2, 0, 0), d.radius, B.hex(d.color), 0.8) end
+	if d.radius > 15 then shake(0.4, 0.25) FX.sound("slam", 0.4) end
+end
+
+function H.proj(d)
+	local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1) * math.clamp(d.radius, 0.8, 6), Color = d.color, Material = "Neon",
+		CFrame = CFrame.new(d.from) })
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Position, a1.Position = V(0, p.Size.Y * 0.4, 0), V(0, -p.Size.Y * 0.4, 0)
+	local tr = Instance.new("Trail")
+	tr.Attachment0, tr.Attachment1, tr.Lifetime, tr.LightEmission, tr.FaceCamera = a0, a1, 0.22, 1, true
+	tr.Color, tr.Transparency = ColorSequence.new(Color3.new(1, 1, 1), p.Color), NumberSequence.new(0.15, 1)
+	tr.WidthScale = NumberSequence.new(1, 0)
+	a0.Parent, a1.Parent, tr.Parent = p, p, p
+	local t0 = os.clock()
+	p:SetAttribute("Aspect", not d.enemy and styleFor(d.color) or nil)
+	projs[d.id] = p
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local dist = (os.clock() - t0) * d.speed
+		if dist >= d.range or not projs[d.id] then
+			conn:Disconnect()
+			p:Destroy()
+			projs[d.id] = nil
+			return
+		end
+		p.CFrame = CFrame.new(d.from + d.dir * dist)
+	end)
+end
+function H.projend(d)
+	local p = projs[d.id]
+	if p then
+		flash(p.Position, p.Color, 3)
+		Strife.play(styleFor(d.color) or p:GetAttribute("Aspect"), p.Position, p.Color, 4, 0.6, 0.7)
+		projs[d.id] = nil
+	end
+end
+
+function H.trail(d)
+	local len = (d.to - d.from).Magnitude
+	local p = fxPart({ Size = V(0.6, 0.6, len), Color = d.color, Material = "Neon", Transparency = 0.2,
+		CFrame = CFrame.lookAt((d.from + d.to) / 2, d.to) })
+	tween(p, 0.35, { Size = V(0.05, 0.05, len), Transparency = 1 })
+	Debris:AddItem(p, 0.4)
+end
+
+function H.dash(d)
+	FX.impulse(d.dir, d.dist / 0.22, 0.22)
+end
+
+function H.dodge(d)
+	if d.char then FX.poses.play(d.char, "dodge", 0.3) end
+	if d.char == player.Character then FX.sound("dodge", 0.4) end
+end
+
+function H.blink(d) flash(d.pos, d.color, 7) end
+
+function H.rewind(d)
+	H.trail({ from = d.from, to = d.to, color = d.color })
+	flash(d.to, d.color, 8)
+	if FX.ui then FX.ui.tint(B.hex(d.color), 0.4) end
+end
+
+function H.aura(d)
+	highlight(d.char, d.color, math.min(d.dur, 10), 0.85)
+	local torso = d.char and d.char:FindFirstChild("UpperTorso")
+	if not torso then return end
+	local e = emitter(d.color, 14, 3)
+	e.Parent = torso
+	task.delay(math.min(d.dur, 10), function() e.Enabled = false end)
+	Debris:AddItem(e, math.min(d.dur, 10) + 1)
+end
+
+-- Lightning between two points: a jagged line that flickers once and fades.
+function H.bolt(d)
+	for pass = 0, 1 do
+		task.delay(pass * 0.07, function()
+			local n, last = math.clamp(math.floor((d.to - d.from).Magnitude / 3), 3, 9), d.from
+			for i = 1, n do
+				local at = d.from:Lerp(d.to, i / n)
+				if i < n then at += V(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 3.4 end
+				local len = (at - last).Magnitude
+				local p = fxPart({ Size = V(0.28, 0.28, len + 0.15), Color = i % 3 == 0 and "FFFFFF" or d.color, Material = "Neon", CFrame = CFrame.lookAt((last + at) / 2, at) })
+				tween(p, 0.2, { Size = V(0.02, 0.02, len), Transparency = 1 })
+				Debris:AddItem(p, 0.22)
+				last = at
+			end
+		end)
+	end
+	flash(d.to, d.color, 4)
+	FX.sound("hit", 0.3)
+end
+
+-- A patch of ground doing something for a while.
+function H.zone(d)
+	local at = CFrame.new(d.pos - V(0, 2.8, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	local disc = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.12, 1, 1), Color = d.color, Material = "Neon", Transparency = 0.55, CFrame = at })
+	tween(disc, 0.35, { Size = V(0.12, d.radius * 2, d.radius * 2) }, Enum.EasingStyle.Back)
+	local box = fxPart({ Size = V(d.radius * 1.4, 0.2, d.radius * 1.4), Transparency = 1, CFrame = CFrame.new(d.pos - V(0, 2.6, 0)) })
+	local e = emitter(d.color, math.clamp(d.radius * 4, 30, 110), 9)
+	e.Parent = box
+	local edge = 0
+	task.spawn(function()
+		while edge < d.dur - 0.4 do
+			ring(d.pos - V(0, 2.5, 0), d.radius, d.color, 0.7)
+			edge += task.wait(0.8)
+		end
+		e.Enabled = false
+		tween(disc, 0.5, { Transparency = 1 })
+	end)
+	Debris:AddItem(disc, d.dur + 0.6)
+	Debris:AddItem(box, d.dur + 1)
+end
+
+-- One strike of a barrage: a shadow on the ground, then a column of light.
+function H.skyfall(d)
+	local ground = d.pos - V(0, 2.6, 0)
+	local mark = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, 1, 1), Color = d.color, Material = "Neon", Transparency = 0.78, CFrame = CFrame.new(ground) * CFrame.Angles(0, 0, math.pi / 2) })
+	tween(mark, d.delay, { Size = V(0.1, d.radius * 2, d.radius * 2) })
+	Debris:AddItem(mark, d.delay)
+	task.delay(d.delay, function()
+		local beam = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(70, 4.5, 4.5), Color = d.color, Material = "Neon", Transparency = 0.1, CFrame = CFrame.new(ground + V(0, 35, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+		local core = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(70, 1.8, 1.8), Color = "FFFFFF", Material = "Neon", CFrame = beam.CFrame })
+		tween(beam, 0.35, { Size = V(70, 0.1, 0.1), Transparency = 1 })
+		tween(core, 0.22, { Size = V(70, 0.05, 0.05), Transparency = 1 })
+		Debris:AddItem(beam, 0.4)
+		Debris:AddItem(core, 0.25)
+		ring(ground, d.radius, d.color, 0.35)
+		debris(ground, d.color, 6, d.radius)
+		local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if r and (r.Position - d.pos).Magnitude < 45 then shake(0.25, 0.15) end
+		FX.sound("slam", 0.2)
+	end)
+end
+
+function H.boon(d)
+	local root = d.char and d.char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	highlight(d.char, d.color, 0.7, 0.3)
+	ring(root.Position - V(0, 2.6, 0), 9, d.color, 0.5)
+	motes(root.Position, d.color, 30, 4, 0.8)
+	FX.poses.play(d.char, "cast_raise", 0.7)
+	if d.char == player.Character then punch(4) FX.sound("splash", 0.4) end
+end
+
+function H.levelup(d)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	FX.ui.title("RUNG " .. d.rung, "You climbed the Echeladder", "F2A400", 1.8)
+	if not root then return end
+	local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(60, 7, 7), Color = "F2A400", Material = "Neon", Transparency = 0.4, CFrame = CFrame.new(root.Position + V(0, 27, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	tween(pillar, 0.9, { Size = V(60, 0.1, 0.1), Transparency = 1 })
+	Debris:AddItem(pillar, 1)
+	for i = 0, 2 do task.delay(i * 0.14, function() ring(root.Position + V(0, i * 1.6 - 2.5, 0), 8 - i * 1.5, "F2A400", 0.6) end) end
+	sparks(root.Position, "F2A400", 50, 50)
+	FX.sound("slam", 0.35)
+end
+function H.mark(d) highlight(d.model, d.color, d.dur, d.ally and 0.5 or 0.8) end
+function H.heal(d)
+	local root = d.char and d.char:FindFirstChild("HumanoidRootPart")
+	if root then ring(root.Position - V(0, 2.5, 0), 5, "6BDB52", 0.6) end
+end
+
+function H.clones(d)
+	local char = d.char
+	if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+	char.Archivable = true
+	local ghosts = {}
+	for i = 1, d.count do
+		local g = char:Clone()
+		for _, x in g:GetDescendants() do
+			if x:IsA("BasePart") then
+				x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch = true, false, false, false
+				x.Transparency = math.max(x.Transparency, 0.55)
+				x.Color = x.Color:Lerp(B.hex(d.color), 0.5)
+			elseif x:IsA("Script") or x:IsA("LocalScript") or x:IsA("Humanoid") or x:IsA("BillboardGui") then
+				x:Destroy()
+			end
+		end
+		g.Parent = folder
+		ghosts[i] = g
+	end
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local t = os.clock() - t0
+		if t > d.dur or not root then
+			conn:Disconnect()
+			for _, g in ghosts do g:Destroy() end
+			return
+		end
+		for i, g in ghosts do
+			local ang = i / d.count * math.pi * 2
+			local pos = root.Position + V(math.cos(ang) * 5, 0, math.sin(ang) * 5)
+			g:PivotTo(CFrame.lookAt(pos, pos + root.CFrame.LookVector) * CFrame.Angles(0, math.sin(t * 9 + i) * 0.6, 0))
+		end
+	end)
+end
+
+function H.vortex(d)
+	for k = 0, 2 do
+		task.delay(k * 0.25, function() ring(d.pos, d.radius * (1 - k * 0.25), d.color, 0.5) end)
+	end
+	local p = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(18, 3, 3), Color = d.color, Material = "Neon", Transparency = 0.4,
+		CFrame = CFrame.new(d.pos + V(0, 6, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	tween(p, d.dur, { Size = V(24, 12, 12), Transparency = 1, CFrame = p.CFrame * CFrame.Angles(math.pi * 4, 0, 0) })
+	Debris:AddItem(p, d.dur + 0.1)
+	shake(0.5, 0.6)
+end
+
+function H.telegraph(d)
+	if d.model then -- the attacker winds up in time with its warning
+		if d.model:FindFirstChild("UpperTorso") then
+			FX.poses.track(d.model)
+			FX.poses.play(d.model, "foe_strike", d.dur / 0.7)
+		else
+			Creatures.windup(d.model, d.dur)
+		end
+	end
+	if d.kind == "line" then
+		local len = (d.to - d.from).Magnitude
+		local p = fxPart({ Size = V(0.4, 0.1, len), Color = "FF3030", Material = "Neon", Transparency = 0.5,
+			CFrame = CFrame.lookAt((d.from + d.to) / 2, d.to) })
+		Debris:AddItem(p, d.dur)
+	else
+		local base = CFrame.new(d.pos * V(1, 0, 1) + V(0, d.pos.Y - 2.4, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		local outer = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, d.radius * 2, d.radius * 2), Color = "FF3030",
+			Material = "Neon", Transparency = 0.75, CFrame = base })
+		local inner = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.12, 0.5, 0.5), Color = "FF3030", Material = "Neon",
+			Transparency = 0.45, CFrame = base })
+		tween(inner, d.dur, { Size = V(0.12, d.radius * 2, d.radius * 2) }, Enum.EasingStyle.Linear)
+		Debris:AddItem(outer, d.dur)
+		Debris:AddItem(inner, d.dur)
+	end
+end
+
+function H.meteor(d)
+	H.telegraph({ kind = "circle", pos = d.pos + V(0, 2.4, 0), radius = 9, dur = d.delay })
+	local rock = fxPart({ Shape = Enum.PartType.Ball, Size = V(4, 4, 4), Color = "FF7A1F", Material = "Neon",
+		CFrame = CFrame.new(d.pos + V(25, 90, 0)) })
+	tween(rock, d.delay, { CFrame = CFrame.new(d.pos) }, Enum.EasingStyle.Linear)
+	task.delay(d.delay, function()
+		rock:Destroy()
+		ring(d.pos, 10, "FF7A1F", 0.4)
+		flash(d.pos, "FFC94D", 10)
+		local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if r and (r.Position - d.pos).Magnitude < 40 then
+			shake(0.6, 0.3)
+			FX.sound("slam", 0.5)
+		end
+	end)
+end
+
+function H.death(d)
+	if d.model then Creatures.die(d.model) end
+	sparks(d.pos, d.color, d.boss and 70 or 20, d.boss and 80 or 40)
+	Strife.checks(d.pos, d.boss and 26 or 8, d.boss and 22 or 7)
+	Strife.sound(d.boss and "thunder" or "snap", d.boss and 0.8 or 0.25, d.boss and 0.7 or 1)
+	for _ = 1, d.boss and 14 or 6 do
+		local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1.2, 1.2, 1.2), Color = d.color, Material = "Neon",
+			CFrame = CFrame.new(d.pos) })
+		tween(p, 0.5, { CFrame = CFrame.new(d.pos + V(math.random() - 0.5, math.random(), math.random() - 0.5) * 8), Transparency = 1,
+			Size = V(0.2, 0.2, 0.2) })
+		Debris:AddItem(p, 0.55)
+	end
+	if d.boss then
+		shake(1, 0.8)
+		FX.sound("slam", 0.8)
+	end
+end
+
+function H.grist(d)
+	local p = fxPart({ Size = V(1, 1, 1), Color = d.color, Material = "Neon", CFrame = CFrame.new(d.pos) })
+	orbs[d.id] = p
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		if not orbs[d.id] then conn:Disconnect() return end
+		local t = os.clock() - t0
+		p.CFrame = CFrame.new(d.pos + V(0, -1.5 + math.sin(t * 3) * 0.3, 0)) * CFrame.Angles(t * 2, t * 3, 0)
+	end)
+end
+function H.gristpick(d)
+	local p = orbs[d.id]
+	orbs[d.id] = nil
+	if not p then return end
+	local target = d.player and d.player.Character and d.player.Character:FindFirstChild("HumanoidRootPart")
+	if target then
+		tween(p, 0.2, { CFrame = target.CFrame, Size = V(0.2, 0.2, 0.2) })
+		Debris:AddItem(p, 0.22)
+	else
+		p:Destroy()
+	end
+	if d.player == player then FX.sound("splash", 0.25) end
+end
+
+function H.gust(d)
+	FX.impulse(d.dir, 45, 0.6)
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not r then return end
+	for _ = 1, 12 do
+		local start = r.Position + V(math.random(-30, 30), math.random(-2, 10), math.random(-30, 30)) - d.dir * 20
+		local p = fxPart({ Size = V(0.15, 0.15, 6), Color = "BFDFFF", Material = "Neon", Transparency = 0.4,
+			CFrame = CFrame.lookAt(start, start + d.dir) })
+		tween(p, 0.7, { CFrame = p.CFrame + d.dir * 40, Transparency = 1 }, Enum.EasingStyle.Linear)
+		Debris:AddItem(p, 0.75)
+	end
+end
+
+function H.phit(d)
+	shake(d.blocked and 0.15 or 0.35, 0.2)
+	if not d.blocked then FX.poses.play(player.Character, "hurt", 0.3) end
+	FX.ui.damageFlash(d.blocked)
+	FX.sound("hurt", d.blocked and 0.15 or 0.4)
+end
+
+function H.compact(d) FX.comps.react(d) end
+function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
+function H.lore(d) FX.ui.lore(d.title, d.text) end
+function H.openmenu(d) FX.ui.open(d.menu, d.tab) end
+function H.cd(d) FX.ui.cooldown(d.slot, d.cd) end
+
+-- The first landing of a session introduces the player: their name across the page, their pose, their aspect.
+local met = {} -- characters already introduced since joining; they keep it short after that
+local function entrance()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local id = char and char:GetAttribute("CharId")
+	local who = Characters.list[id or ""]
+	if not root or not who or FX.ui.settings.cinematics == "Short" then return end
+	local key = id .. (char:GetAttribute("Form") or "O")
+	local hold = met[key] and 1 or 1.7
+	met[key] = true
+	local color, aspect = B.hex(who.color), Strife.aspect(char)
+	local base, pose = root.CFrame, "show_" .. who.idle
+	local clear
+	if cinematic(hold, function(k)
+		local e = 1 - (1 - k) ^ 3
+		local eye = base.Position + V(0, 1, 0)
+		return CFrame.lookAt(base * V(4 - e * 2.6, -1.4 + e * 1.2, -11 + e * 3.6), eye) * CFrame.Angles(0, 0, (1 - e) * 0.14), 74 - 26 * e, 8
+	end, function() if clear then clear() end end) then
+		clear = Strife.page({ big = who.name, small = (char:GetAttribute("Form") == "GT" and "God Tier  //  " or "") .. who.classpect .. "  //  " .. who.specibus, color = color, hold = hold })
+		if FX.poses.has(pose) then FX.poses.play(char, pose, hold + 0.3) end
+		Strife.sigil(aspect, CFrame.new(base.Position - V(0, 2.7, 0)) * CFrame.Angles(math.pi / 2, 0, 0), 11, color, hold + 0.4)
+		Strife.play(aspect, base.Position, color, 9, 1, 1.4)
+		Strife.voice(aspect, "cast", 0.5)
+	end
+end
+
+-- Arrival: pulled through the gate, sweep past the landmark, and settle behind the player as they land.
+function H.floorcard(d)
+	local o, spawn, landed = d.origin, d.spawn.Position, false
+	local first, short = d.idx == 1, FX.ui.settings.cinematics == "Short"
+	if not cine and not Transform.active() then
+		TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.55, Enum.EasingStyle.Quart, Enum.EasingDirection.In), { FieldOfView = 112 }):Play()
+	end
+	Audio.play("portal", 0.8)
+	FX.ui.wipe(function()
+		task.delay(0.35, FX.ui.floorCard, d)
+		local ok = cinematic(short and 1.8 or first and 3.4 or 2.6, function(k)
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			local here = root and (root.Position - spawn).Magnitude < 30 -- the server drops us in a moment after the floor
+			local feet = here and root.Position or spawn
+			if here and k > 0.62 and not landed then
+				landed = true
+				FX.poses.play(char, "arrive", 1.3)
+				ring(feet - V(0, 2.8, 0), 8, player:GetAttribute("TextColor") or "FFFFFF", 0.6)
+			end
+			local e = smooth(k)
+			local at = spline({ o + V(80, 62, -35), o + V(62, 34, 25), feet + V(16, 9, 10), feet + V(0, 4.5, 12) }, e)
+			local look = spline({ o + V(0, 40, -95), o + V(0, 16, -30), feet + V(0, 1.5, 0), feet + V(0, 1.5, 0) }, e)
+			return CFrame.lookAt(at, look), 78 - 8 * e, (at - look).Magnitude
+		end, function(skipped) if first and not skipped then task.defer(entrance) end end)
+		if not ok then workspace.CurrentCamera.FieldOfView = 70 end
+	end)
+end
+
+function H.results(d)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local function show() FX.ui.results(d) end
+	if not d.win then
+		Strife.page({ big = "Session lost", small = "Floor " .. d.floors + 1 .. " of " .. d.total, color = B.hex("BD2438"), hold = 1.7 })
+		Strife.sound("bass", 0.7, 0.6)
+		task.delay(1.6, show)
+		return
+	end
+	local cheered, clear = false, nil
+	local function finish() if clear then clear() end show() end
+	local ok = root and cinematic(d.at and 5 or 3, function(k)
+		local split = d.at and 0.4 or 0
+		if k < split then -- the fallen boss, slowly circled
+			local a = k / split
+			return CFrame.lookAt(d.at + V(math.sin(a + 0.5) * 24, 5 + a * 7, math.cos(a + 0.5) * 24), d.at + V(0, 2, 0)), 60 - 14 * a, 24
+		end
+		if not cheered then
+			cheered = true
+			clear = Strife.page({ big = "Session complete", small = (d.boss or "") .. " defeated", color = B.hex("E7C94B"), hold = 2.6 })
+			Strife.sound("thunder", 0.5, 1.3)
+			FX.poses.play(char, "win", 2.6)
+			sparks(root.Position + V(0, 5, 0), "FFC94D", 60, 50)
+		end
+		local a = smooth((k - split) / (1 - split))
+		local eye = root.Position + V(0, 1.4, 0)
+		return CFrame.lookAt(root.CFrame * V(-5 + a * 9, -1.2 + a * 1.6, -11 + a * 3), eye), 58 - 10 * a, 10
+	end, finish)
+	if not ok then show() end
+end
+
+function H.ultimate(d)
+	local root = d.char and d.char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local mine = d.char == player.Character
+	local aspect = Strife.aspect(d.char)
+	recent[d.color] = aspect
+	Strife.panel(d, mine, Characters.list[d.char:GetAttribute("CharId") or ""])
+	task.delay(mine and 0.95 or 0.4, function() -- the page tears open on the blow itself
+		if not root.Parent then return end
+		local feet, color = root.Position - V(0, 2.7, 0), B.hex(d.color)
+		Strife.sigil(aspect, CFrame.new(feet) * CFrame.Angles(math.pi / 2, 0, 0), 18, color, 1.6)
+		Strife.sigil(aspect, CFrame.new(feet + V(0, 16, 0)) * CFrame.Angles(math.pi / 2, 0, 0), 9, Color3.new(1, 1, 1), 1.2)
+		for i = 0, 2 do task.delay(i * 0.13, Strife.play, aspect, root.Position + V(0, i * 2.5, 0), color, 8 + i * 3, 1, 1.6) end
+		local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(90, 9, 9), Color = d.color, Material = "Neon", Transparency = 0.45, CFrame = CFrame.new(feet + V(0, 45, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+		tween(pillar, 0.7, { Size = V(90, 0.1, 0.1), Transparency = 1 }, Enum.EasingStyle.Quart)
+		Debris:AddItem(pillar, 0.75)
+		Strife.sound("thunder", mine and 0.6 or 0.25, 1.1)
+	end)
+	if mine then
+		local look = root.CFrame.LookVector
+		for _, e in workspace.Enemies:GetDescendants() do -- nobody walks in front of the close-up
+			if e:IsA("BasePart") and (e.Position - root.Position).Magnitude < 18 then
+				e.LocalTransparencyModifier = 1
+				task.delay(0.95, function() e.LocalTransparencyModifier = 0 end)
+			end
+		end
+		cinematic(1.15, function(k)
+			local e = 1 - (1 - k) ^ 3
+			local eye = root.Position + V(0, 1.5, 0)
+			local from = eye + look * (9 - e * 4) + root.CFrame.RightVector * (3 - e * 2) + V(0, 1 - e, 0)
+			return CFrame.lookAt(from, eye) * CFrame.Angles(0, 0, (1 - e) * 0.18), 80 - 34 * e, (from - eye).Magnitude
+		end, function() shake(0.5, 0.35) end)
+	end
+end
+
+function H.bossintro(d)
+	if player:GetAttribute("Run") ~= d.run or not d.model then return end
+	local clear
+	local function measured() if clear then clear() end FX.ui.boss(d.model, d.title) end -- its health bar arrives when the HUD does
+	FX.sound("slam", 0.6)
+	local h = d.model:GetExtentsSize().Y
+	local face = CFrame.lookAlong(d.at, V(0, 0, 1)) -- bosses spawn facing the party
+	FX.poses.track(d.model)
+	FX.poses.play(d.model, "foe_reveal", 3.8)
+	highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
+	local slammed = false
+	local ground = d.at.Y - 6 -- Runs spawns bosses 6 studs up
+	local function shot(from, look) return CFrame.lookAt(V(from.X, math.max(from.Y, ground + 1.5), from.Z), look) end
+	-- three shots: along the ground, up to the face as it rises, then wide to show the size of it
+	local ok = cinematic(3.7, function(k)
+		local head = d.model:FindFirstChild("Head")
+		local top = head and head.Position or d.at + V(0, h * 0.4, 0)
+		if k < 0.3 then
+			local a = k / 0.3
+			return shot(face * V(-h * (1.0 - a * 0.4), -h, -h * 1.3), d.at), 50, h * 1.5
+		elseif k < 0.62 then
+			local a = smooth((k - 0.3) / 0.32)
+			return shot(top + face:VectorToWorldSpace(V(-h * (0.55 - a * 0.35), -h * 0.1, -h * (0.95 - a * 0.2))), top), 42, h * 0.9
+		end
+		if not slammed then
+			slammed = true
+			clear = Strife.page({ big = d.title, small = d.sub or "", color = B.hex("BD2438"), hold = 1.4 })
+			Strife.sound("thunder", 0.5, 0.7)
+			FX.sound("slam", 0.8)
+			ring(d.at - V(0, h * 0.4, 0), h * 2.5, "E00707", 0.8)
+		end
+		local a = 1 - (1 - (k - 0.62) / 0.38) ^ 3
+		return shot(face * V(-h * 0.5, -h * 0.1, -h * (1.2 + a)), d.at + V(0, h * 0.1, 0)), 62 + 10 * a, h * 2
+	end, measured)
+	if not ok then measured() end
+end
+
+function H.showcase()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local pose = "show_" .. (char:GetAttribute("Idle") or "")
+	if FX.poses.has(pose) then FX.poses.play(char, pose, 2.2) end
+	local base = root.CFrame
+	cinematic(1.8, function(k)
+		local a = math.pi + (k - 0.5) * 1.2
+		local eye = base.Position + V(0, 1.2, 0)
+		return CFrame.lookAt(eye + (base * CFrame.Angles(0, a, 0)).LookVector * (7 - k * 1.5) + V(0, 0.5, 0), eye)
+	end)
+end
+
+function H.transform(d)
+	Transform.settings = FX.ui.settings
+	Transform.play(d, FX.ui)
+end
+
+function FX.handle(kind, d)
+	local f = H[kind]
+	if f then
+		local ok, err = pcall(f, d)
+		if not ok then warn("[FX]", kind, err) end
+	end
+end
+
+-- Leaving a session skips the server's pickup messages, so drop any orbs still drawn.
+player:GetAttributeChangedSignal("Run"):Connect(function()
+	if player:GetAttribute("Run") then return end
+	for id, p in orbs do
+		p:Destroy()
+		orbs[id] = nil
+	end
+end)
+
+return FX

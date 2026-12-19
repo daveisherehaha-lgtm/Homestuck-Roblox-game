@@ -1,0 +1,194 @@
+-- Server entry point: builds the world and wires players, remotes and lobby interactions.
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Net = require(Shared.Net)
+local Characters = require(Shared.Characters)
+local Content = require(Shared.Content)
+
+local Data = require(script.Parent.Data)
+local World = require(script.Parent.World)
+local Avatar = require(script.Parent.Avatar)
+local Combat = require(script.Parent.Combat)
+local Enemies = require(script.Parent.Enemies)
+local CS = require(script.Parent.CompanionsServer)
+local Runs = require(script.Parent.Runs)
+
+World.setupLighting()
+local lobby = World.buildLobby()
+
+for i = -1, 1 do
+	Enemies.spawn("imp", CFrame.new(lobby.strife + Vector3.new(i * 7, 0, 0)), "lobby",
+		{ dummy = true, hpScale = 8, grist = Content.grist[2] })
+end
+
+-- Studio-only testing shortcuts (] grant, [ skip to boss); live servers refuse them.
+local devCommands = game:GetService("RunService"):IsStudio() and {
+	grant = function(pl)
+		Data.addGrist(pl, 20000)
+		Data.addXP(pl, Content.rungXP(12))
+	end,
+	prime = Runs.devPrime,
+	boss = Runs.devSkip,
+}
+
+------------------------------------------------------------------ lobby interactions
+local function openMenu(menu, tab)
+	return function(pl) Net.FX:FireClient(pl, "openmenu", { menu = menu, tab = tab }) end
+end
+lobby.prompts.characters.Triggered:Connect(openMenu("characters", "O"))
+lobby.prompts.godtier.Triggered:Connect(openMenu("characters", "GT"))
+lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
+lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
+lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
+
+lobby.prompts.secret.Triggered:Connect(function(pl)
+	local p = Data.get(pl)
+	if not p then return end
+	if not p.Secrets.lilcal then
+		p.Secrets.lilcal = true
+		Data.checkUnlocks(pl)
+		Data.push(pl)
+	end
+	Data.toast(pl, "...", "E00707")
+end)
+
+for _, entry in Content.lore do
+	lobby.lore[entry.id].Triggered:Connect(function(pl)
+		local p = Data.get(pl)
+		if not p then return end
+		Net.FX:FireClient(pl, "lore", entry)
+		if not p.Lore[entry.id] then
+			p.Lore[entry.id] = true
+			Data.addGrist(pl, 50)
+		end
+	end)
+end
+
+local padDebounce = {}
+lobby.returnPad.Touched:Connect(function(hit)
+	local pl = Players:GetPlayerFromCharacter(hit.Parent)
+	if pl and not padDebounce[pl] then
+		padDebounce[pl] = true
+		pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN))
+		task.delay(1, function() padDebounce[pl] = nil end)
+	end
+end)
+
+local function updatePester()
+	local lines = { "<b>pesterchum</b>", "", "CHUMROLL:" }
+	for _, pl in Players:GetPlayers() do
+		local h, c = pl:GetAttribute("Handle"), pl:GetAttribute("TextColor")
+		if h and c then table.insert(lines, string.format('<font color="#%s">● %s</font>', c, h)) end
+	end
+	lobby.pester.Text = table.concat(lines, "\n")
+end
+
+------------------------------------------------------------------ players
+local function onCharacter(pl, char)
+	local hum = char:WaitForChild("Humanoid")
+	char:WaitForChild("HumanoidRootPart")
+	if not char.Parent then char.AncestryChanged:Wait() end
+	while pl.Parent and not Data.get(pl) do task.wait(0.1) end
+	if not pl.Parent or pl.Character ~= char then return end
+	Combat.state(pl).blocking = false
+	Avatar.apply(pl)
+	-- wait, as loadFloor does: the client owns its new character and would report the lobby spawn over our move
+	task.delay(0.6, function()
+		local run = Runs.get(pl)
+		if run and pl.Character == char then Runs.placeAtSpawn(run, pl) end
+	end)
+	hum.Died:Connect(function() Runs.onDeath(pl) end)
+	updatePester()
+end
+
+local function onPlayer(pl)
+	pl.DevEnableMouseLock = false -- Shift is dodge
+	pl.CharacterAdded:Connect(function(char) onCharacter(pl, char) end)
+	if pl.Character then task.spawn(onCharacter, pl, pl.Character) end
+	Data.load(pl)
+	Data.push(pl)
+end
+Players.PlayerAdded:Connect(onPlayer)
+for _, pl in Players:GetPlayers() do task.spawn(onPlayer, pl) end
+Players.PlayerRemoving:Connect(function(pl)
+	Data.release(pl)
+	task.defer(updatePester)
+end)
+
+------------------------------------------------------------------ remotes
+Net.Action.OnServerEvent:Connect(Combat.handleAction)
+
+local lastReq = {}
+Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
+	local t = os.clock()
+	if (lastReq[pl] or 0) > t - 0.15 then return false, "Slow down." end
+	lastReq[pl] = t
+	local p = Data.get(pl)
+	if not p then return false, "Still loading your profile." end
+	if cmd == "profile" then
+		Data.push(pl)
+		return true
+	elseif cmd == "dev" then
+		local fn = devCommands and devCommands[a]
+		if fn then fn(pl) end
+		return fn ~= nil
+	elseif cmd == "buy" then
+		return Data.buy(pl, a, b)
+	elseif cmd == "preview" then
+		return Avatar.preview(pl, a, b)
+	elseif cmd == "select" then
+		if type(a) ~= "string" or not Characters.list[a] then return false, "Unknown character." end
+		local form = b == "GT" and "GT" or "O"
+		if not p.Owned[a .. "_" .. form] then return false, "Not owned yet." end
+		if Runs.get(pl) then return false, "Leave your session first." end
+		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
+		p.Selected, p.Form = a, form
+		Combat.reset(pl)
+		task.spawn(Avatar.transform, pl, c == true) -- c: the player's "short cinematics" setting
+		Data.push(pl)
+		updatePester()
+		return true, Characters.list[a].name .. (form == "GT" and " · God Tier" or "") .. " selected."
+	elseif cmd == "prefs" then
+		Data.setPrefs(pl, a)
+		return true
+	elseif cmd == "upgrade" then
+		if Runs.get(pl) then return false, "Leave your session first." end
+		return Data.upgrade(pl, a)
+	elseif cmd == "claim" then
+		return Data.claim(pl, a, b)
+	elseif cmd == "boon" then
+		return Runs.takeBoon(pl, a)
+	elseif cmd == "reroll" then
+		return Runs.reroll(pl)
+	elseif cmd == "depth" then
+		if Runs.get(pl) then return false, "Leave your session first." end
+		p.PickDepth = p.PickDepth % p.Depth + 1
+		Data.push(pl)
+		return true
+	elseif cmd == "equip" then
+		return CS.equip(pl, a)
+	elseif cmd == "unequip" then
+		return CS.unequip(pl, a)
+	elseif cmd == "follow" then
+		if a ~= "Close" and a ~= "Loose" then return false, "Unknown mode." end
+		p.Follow = a
+		pl:SetAttribute("Follow", a)
+		Data.push(pl)
+		return true
+	elseif cmd == "enter" then
+		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
+		Runs.enterGate(pl)
+		return true
+	elseif cmd == "ready" then
+		Runs.ready(pl)
+		return true
+	elseif cmd == "leavegate" then
+		Runs.leaveGate(pl)
+		return true
+	elseif cmd == "leave" then
+		Runs.leave(pl)
+		return true
+	end
+	return false, "Unknown request."
+end
+Players.PlayerRemoving:Connect(function(pl) lastReq[pl] = nil end)

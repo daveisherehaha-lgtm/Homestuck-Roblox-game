@@ -1,0 +1,1037 @@
+--[[ All 2D interface: combat HUD, session objective, notifications, cinematic overlays and the menus
+(character showcase, companions, emotes, captchalogue lore cards, settings). Built on the SKAIANET design system
+in Style.luau; read that header before changing anything here. ]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local B = require(Shared.Builders)
+local Net = require(Shared.Net)
+local Characters = require(Shared.Characters)
+local Companions = require(Shared.Companions)
+local CompanionSprites = require(Shared.CompanionSprites)
+local Content = require(Shared.Content)
+local S = require(script.Parent.Style)
+local Poses = require(script.Parent.Poses)
+local Settings = require(script.Parent.Settings)
+
+local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
+local UI = { menuOpen = false, profile = nil, showcase = function() end,
+	settings = Settings.values, mainMenu = function() end } -- mainMenu is wired by Main
+local player = Players.LocalPlayer
+
+local function request(...)
+	local ok, a, b = pcall(Net.Request.InvokeServer, Net.Request, ...)
+	if not ok then return false, "Couldn't reach the server." end
+	return a, b
+end
+local function keyLabel(i) -- what the player actually presses on this device
+	return Settings.label("ability" .. i)
+end
+local function tint(c, k) return hex(c):Lerp(C.white, k) end
+local function ink(c) c = hex(c) return S.onColor(c) == C.ink and c:Lerp(C.ink, 0.45) or c end -- a light colour darkened until it reads on paper
+
+UI.request = request
+
+local pg = player:WaitForChild("PlayerGui")
+local gui = new("ScreenGui", { Name = "HS", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, Parent = pg })
+-- full-screen layers live in their own unscaled gui so letterboxes and flashes always cover the whole screen
+local overlay = new("ScreenGui", { Name = "HSOverlay", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 5, Parent = pg })
+local scale = new("UIScale", { Parent = gui })
+local function rescale()
+	local vp = workspace.CurrentCamera.ViewportSize
+	scale.Scale = math.clamp(math.min(vp.Y / 760, vp.X / 1240), 0.5, 1.15) * UI.settings.size
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+rescale()
+
+UI.gui = gui
+local hiddenBy = {} -- the HUD shows only when nothing (cinematic, title screen) is hiding it
+local mutedLabels = {} -- world name tags and signs, off while the camera is telling a story
+local function hideHud(why, on)
+	hiddenBy[why] = on or nil
+	gui.Enabled = next(hiddenBy) == nil
+	if not gui.Enabled then
+		for _, b in workspace:GetDescendants() do
+			if b:IsA("BillboardGui") and b.Enabled and not b:GetAttribute("Scenery") then
+				b.Enabled = false
+				table.insert(mutedLabels, b)
+			end
+		end
+	else
+		for _, b in mutedLabels do b.Enabled = true end
+		table.clear(mutedLabels)
+	end
+end
+
+local function card(props) -- the base surface: paper, 2px ink border
+	props.BackgroundColor3 = props.BackgroundColor3 or C.paper
+	props.BorderSizePixel = 0
+	return new("Frame", props, { S.border() })
+end
+
+------------------------------------------------------------------ combat HUD
+local Hud = require(script.Parent.Hud)(UI, gui, overlay)
+UI.refreshAbilities, UI.cooldown, UI.setAspect, UI.boss = Hud.refresh, Hud.cooldown, Hud.aspect, Hud.boss
+Settings.onChange(function() rescale() Hud.refresh() end)
+------------------------------------------------------------------ session objective
+local obj = new("Frame", { Size = UDim2.fromOffset(540, 74), Position = UDim2.new(0.5, -270, 0, 14), BackgroundColor3 = S.P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = gui }, { S.border(S.P.paper, 2) })
+new("Frame", { Size = UDim2.new(0, 8, 1, 0), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = obj })
+local objFloor = text({ Text = "", Size = UDim2.new(1, -28, 0, 26), Position = UDim2.fromOffset(20, 4), FontFace = S.COMIC, TextSize = 24, TextColor3 = S.P.green, Parent = obj })
+local objText = text({ Text = "", Size = UDim2.new(1, -28, 0, 18), Position = UDim2.fromOffset(20, 31), FontFace = S.BOLD, TextSize = 14, TextColor3 = S.P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = obj })
+local objMeta = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = UDim2.fromOffset(20, 53), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = S.P.dream, Parent = obj })
+
+------------------------------------------------------------------ notifications (Pesterchum log lines)
+local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim2.new(0.5, -260, 0, 164), BackgroundTransparency = 1, Parent = gui },
+	{ new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
+
+function UI.toast(msg, color, small)
+	local g = new("CanvasGroup", { Size = UDim2.fromOffset(small and 200 or 500, small and 28 or 36), BackgroundColor3 = S.P.void,
+		BorderSizePixel = 0, GroupTransparency = 1, Parent = toasts }, { S.border(S.P.paper, 2) })
+	new("Frame", { Size = UDim2.new(0, 6, 1, 0), BackgroundColor3 = color and hex(color) or S.P.green, BorderSizePixel = 0, Parent = g })
+	text({ Text = small and msg or ("-- " .. msg .. " --"), Size = UDim2.new(1, -24, 1, 0), Position = UDim2.fromOffset(16, 0), FontFace = S.BOLD, TextColor3 = S.P.paper,
+		TextSize = small and SZ.caption or SZ.body, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, Parent = g })
+	tween(g, 0.18, { GroupTransparency = 0 })
+	task.delay(small and 1.1 or 3.4, function()
+		tween(g, 0.35, { GroupTransparency = 1 })
+		task.wait(0.4)
+		g:Destroy()
+	end)
+end
+
+UI.hideHud = hideHud
+------------------------------------------------------------------ cinematic overlays (unscaled)
+local barTop = new("Frame", { Size = UDim2.fromScale(1, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 20, Parent = overlay })
+local barBot = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0),
+	BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 20, Parent = overlay })
+local skipL = text({ Text = "", Size = UDim2.new(1, -32, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, TextSize = SZ.caption, FontFace = S.BOLD,
+	TextColor3 = C.page, ZIndex = 21, TextTransparency = 1, Parent = barBot })
+function UI.letterbox(on)
+	skipL.Text = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and "TAP TO SKIP" or "PRESS ANY KEY TO SKIP"
+	tween(barTop, 0.3, { Size = UDim2.fromScale(1, on and 0.1 or 0) })
+	tween(barBot, 0.3, { Size = UDim2.fromScale(1, on and 0.1 or 0) })
+	tween(skipL, 0.3, { TextTransparency = on and 0 or 1 })
+	hideHud("cine", on) -- the HUD steps aside during cinematics
+end
+
+-- Title card: a "==> BE DAVE." command line on paper, slid in from the left with a bar in the character's colour
+local titleG = new("CanvasGroup", { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 104), Position = UDim2.new(0.06, 0, 0.62, 0), Rotation = -2,
+	BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Visible = false, ZIndex = 22, Parent = overlay },
+	{ S.border(C.ink, 6), new("UIPadding", { PaddingRight = UDim.new(0, 30) }) })
+local titleBar = new("Frame", { Size = UDim2.new(0, 18, 1, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 22, Parent = titleG })
+local titleL = text({ Text = "", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 60), Position = UDim2.fromOffset(38, 8),
+	FontFace = S.COMIC, TextSize = 60, ZIndex = 22, Parent = titleG })
+local subL = text({ Text = "", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), Position = UDim2.fromOffset(40, 74),
+	FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = C.dim, ZIndex = 22, Parent = titleG })
+local titleToken = 0
+function UI.title(main, sub, color, dur)
+	titleToken += 1
+	local my = titleToken
+	titleL.Text, subL.Text = main or "", (sub or ""):upper()
+	titleBar.BackgroundColor3 = hex(color or "000000")
+	titleG.Visible = true
+	titleG.Position = UDim2.new(0.06, -40, 0.62, 0)
+	tween(titleG, 0.45, { Position = UDim2.new(0.06, 0, 0.62, 0), GroupTransparency = 0 })
+	task.delay(dur or 2, function()
+		if my ~= titleToken then return end
+		tween(titleG, 0.4, { GroupTransparency = 1 })
+		task.wait(0.4)
+		if my == titleToken then titleG.Visible = false end -- the group fade does not hide its own border
+	end)
+end
+local vignette = new("Frame", { Size = UDim2.new(1, -52, 1, -52), Position = UDim2.fromOffset(26, 26), BackgroundTransparency = 1, ZIndex = 15, Parent = overlay },
+	{ new("UIStroke", { Color = C.danger, Thickness = 26, Transparency = 1 }) })
+function UI.damageFlash(blocked)
+	vignette.UIStroke.Color = blocked and C.sburb or C.danger
+	vignette.UIStroke.Transparency = 0.4
+	tween(vignette.UIStroke, 0.45, { Transparency = 1 })
+end
+local tintF = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 14, Parent = overlay })
+function UI.tint(color, dur)
+	tintF.BackgroundColor3, tintF.BackgroundTransparency = color, 0.7
+	tween(tintF, dur, { BackgroundTransparency = 1 })
+end
+
+function UI.floorCard(d)
+	UI.title("==> " .. d.name:upper(), string.format("FLOOR %d/%d · %s", d.idx, d.total, d.objective or ""), "A6FF45", 2.5)
+	if d.event then task.delay(1.2, function() UI.toast(d.event.name .. " · " .. d.event.text, "F2A400") end) end
+end
+
+------------------------------------------------------------------ objective markers (Nannasprite)
+local markerFolder = Instance.new("Folder")
+markerFolder.Name = "Markers"
+markerFolder.Parent = workspace
+local function setMarkers(list)
+	markerFolder:ClearAllChildren()
+	local comps = player:GetAttribute("Companions") or ""
+	if not string.find(comps, "nannasprite", 1, true) then return end
+	for _, pos in list or {} do
+		local p = B.part({ Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CanCollide = false, CanQuery = false, CFrame = CFrame.new(pos + Vector3.new(0, 6, 0)), Parent = markerFolder })
+		local bb = new("BillboardGui", { Size = UDim2.fromOffset(96, 26), AlwaysOnTop = true, Parent = p })
+		local l = text({ Text = "HOO HOO!", Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.BOLD, TextSize = SZ.caption,
+			BackgroundTransparency = 0, BackgroundColor3 = C.paper, Parent = bb })
+		S.border().Parent = l
+	end
+end
+
+local showLobby, lobbyVisible -- the session lobby screen, below
+function UI.setHud(d)
+	if d.clear then
+		lobbyVisible(false)
+		obj.Visible = false
+		setMarkers(nil)
+		return
+	end
+	if d.lobby then
+		obj.Visible = false
+		showLobby(d)
+		return
+	end
+	lobbyVisible(false)
+	obj.Visible = true
+	objFloor.Text = "==> " .. d.floor:upper()
+	objText.Text = d.objective
+	objMeta.Text = string.format("FLOOR %d/%d · DEPTH %d · DREAM SELVES %d%s", d.idx, d.total, d.depth, d.lives, d.event and (" · " .. d.event:upper()) or "")
+	setMarkers(d.markers)
+end
+
+------------------------------------------------------------------ menus
+local menus = {}
+local function window(w, h, title, color)
+	local m, body = S.window({ Size = UDim2.fromOffset(w, h), Position = UDim2.new(0.5, -w / 2, 0.5, -h / 2), Visible = false, ZIndex = 5, Parent = gui },
+		title, color, function() UI.close() end)
+	return m, body
+end
+
+function UI.close()
+	if menus.results.Visible and player:GetAttribute("Run") then task.spawn(request, "leave") end -- closing the results ends the session
+	for _, m in menus do m.Visible = false end
+	UI.menuOpen = false
+end
+
+local function owned(id, form) return UI.profile and UI.profile.Owned[id .. "_" .. form] end
+
+------------------------------------------------------------------ CHARACTER SHOWCASE (Pesterchum chumroll)
+local charMenu, cBody = window(1040, 600, "PESTERCHUM // CHUMROLL · ALCHEMITER", C.pester)
+menus.characters = charMenu
+local selId, selForm = "john", "O"
+local showChar
+
+-- roster: one tile per character in their canon text colour, initials as the portrait
+local roster = new("ScrollingFrame", { Size = UDim2.new(0, 312, 1, -44), Position = UDim2.fromOffset(8, 8), CanvasSize = UDim2.fromOffset(0, 752), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6,
+	ScrollBarImageColor3 = C.ink, Parent = cBody }, { new("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4), PaddingRight = UDim.new(0, 8) }) }) -- padding keeps tile borders from being clipped
+local tiles = {}
+local function section(label, y)
+	text({ Text = label, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, y), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = roster })
+	S.rule({ Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, y + 15), BackgroundColor3 = C.dim, Parent = roster })
+end
+section("KIDS · BETA SESSION", 0)
+section("KIDS · ALPHA SESSION", 94)
+section("TROLLS · ALTERNIA", 188)
+section("TROLLS · BEFORUS", 422)
+section("GUARDIANS", 656)
+local TOP = { alpha = 114, beforus = 442, guardian = 676 } -- top edge of each group's tiles
+local seen = { [20] = 0, [114] = 0, [208] = 0, [442] = 0, [676] = 0 } -- tiles placed so far in each group
+for _, id in Characters.order do
+	local c = Characters.list[id]
+	local y0 = TOP[c.group] or (c.troll and 208 or 20)
+	local col, row = seen[y0] % 4, seen[y0] // 4
+	seen[y0] += 1
+	local t = button({ Text = "", Size = UDim2.fromOffset(68, 64), Position = UDim2.fromOffset(col * 76, y0 + row * 70) }, function() showChar(id, "O") end)
+	local ini = text({ Text = c.initials, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.HEAVY, TextSize = 26, Parent = t })
+	local nm = text({ Text = c.name:match("^(%S+)"):upper(), Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 36), TextXAlignment = Enum.TextXAlignment.Center,
+		FontFace = S.BOLD, TextSize = 10, Parent = t })
+	local tag = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -15), TextXAlignment = Enum.TextXAlignment.Center,
+		FontFace = S.BOLD, TextSize = 9, Parent = t })
+	t.Parent = roster
+	tiles[id] = { b = t, ini = ini, nm = nm, tag = tag, y = y0 + row * 70 }
+end
+local legend = text({ Text = "COLOUR = OWNED · GT = GOD TIER · ● = IN USE", Size = UDim2.fromOffset(296, 14), Position = UDim2.new(0, 12, 1, -26),
+	FontFace = S.BOLD, TextSize = 9, TextColor3 = C.dim, Parent = cBody })
+
+local function refreshTiles()
+	local p = UI.profile
+	for id, t in tiles do
+		local c = Characters.list[id]
+		local have, gt = owned(id, "O"), owned(id, "GT")
+		local col = hex(c.color)
+		t.b:SetAttribute("Base", have and c.color or "EDEBF0")
+		t.b:SetAttribute("Hover", have and tint(c.color, 0.25):ToHex() or "A6FF45")
+		t.b.BackgroundColor3 = have and col or C.paper
+		local fg = have and S.onColor(col) or ink(col)
+		t.ini.TextColor3, t.nm.TextColor3, t.tag.TextColor3 = fg, have and fg or C.ink, have and fg or C.dim
+		local inUse = p and p.Selected == id
+		t.tag.Text = (inUse and "● " or "") .. (gt and "GT" or (have and "" or (c.price .. " G")))
+		t.b.UIStroke.Thickness = id == selId and 4 or 2
+		t.b.Position = UDim2.fromOffset(t.b.Position.X.Offset, t.y - (id == selId and 3 or 0))
+	end
+end
+
+-- stage: the player's own avatar, dressed, posed and armed, on a backdrop in the character's palette
+local stage = new("Frame", { Size = UDim2.new(0, 384, 1, -24), Position = UDim2.fromOffset(324, 12), BackgroundColor3 = C.ink, BorderSizePixel = 0,
+	ClipsDescendants = true, Parent = cBody }, { S.border() })
+local stageWord = text({ Text = "", Size = UDim2.fromOffset(560, 150), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.82, 0.5),
+	Rotation = 90, TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.HEAVY, TextSize = 132, TextTransparency = 0.7, Parent = stage })
+local stageFloor = new("Frame", { Size = UDim2.new(1, 0, 0, 96), Position = UDim2.new(0, 0, 1, -96), BackgroundColor3 = C.ink, BackgroundTransparency = 0.55,
+	BorderSizePixel = 0, Parent = stage })
+local view = new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 160),
+	LightColor = C.white, LightDirection = Vector3.new(-0.5, -1, -0.7), ZIndex = 2, Parent = stage })
+local world = new("WorldModel", { Parent = view })
+local vcam = new("Camera", { FieldOfView = 34, Parent = view })
+view.CurrentCamera = vcam
+local stageNote = text({ Text = "", Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 1, -22), FontFace = S.BOLD, TextSize = SZ.caption,
+	TextColor3 = C.white, ZIndex = 3, Parent = stage })
+local stageClass = text({ Text = "", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 8), FontFace = S.BOLD, TextSize = SZ.caption,
+	ZIndex = 3, Parent = stage })
+
+local model, motors, poseName, idleName, tryToken = nil, {}, nil, nil, 0
+local yaw, dragging, camT0 = 0.4, nil, 0
+view.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = i.Position.X end
+end)
+UserInputService.InputChanged:Connect(function(i)
+	if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+		yaw += (i.Position.X - dragging) * 0.012
+		dragging = i.Position.X
+	end
+end)
+UserInputService.InputEnded:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = nil end
+end)
+
+local function stageModel(id, form)
+	tryToken += 1
+	local token = tryToken
+	stageNote.Text = "CAPTCHALOGUING YOUR LOOK..."
+	task.spawn(function()
+		local ok, m = request("preview", id, form)
+		if not ok and token == tryToken then -- quick clicks can hit the server's request limit: retry once
+			task.wait(0.25)
+			ok, m = request("preview", id, form)
+		end
+		if token ~= tryToken then return end
+		if model then model:Destroy() end
+		model = ok and m and m:Clone()
+		table.clear(motors)
+		if not model then stageNote.Text = "PREVIEW UNAVAILABLE" return end
+		local c = Characters.list[id]
+		model:PivotTo(CFrame.new())
+		model.Parent = world
+		local hand = model:FindFirstChild("RightHand")
+		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand) end
+		for jn, partName in Poses.JOINTS do
+			local part = model:FindFirstChild(partName)
+			motors[jn] = part and part:FindFirstChild(jn)
+		end
+		stageNote.Text = UserInputService.TouchEnabled and "DRAG TO TURN" or "DRAG TO TURN · CLICK A TILE TO SWITCH"
+		camT0 = os.clock()
+	end)
+end
+
+RunService.RenderStepped:Connect(function()
+	if not charMenu.Visible or not model or not model.Parent then return end
+	local t = os.clock()
+	local k = math.min(1, (t - camT0) / 0.6)
+	local e = 1 - (1 - k) ^ 4 -- dolly in on every new character
+	local gt = selForm == "GT"
+	model:PivotTo(CFrame.new(0, gt and math.sin(t * 1.6) * 0.18 + 0.35 or 0, 0) * CFrame.Angles(0, yaw + (1 - e) * 0.9, 0))
+	vcam.CFrame = CFrame.lookAt(Vector3.new(0, 1.0 - e * 0.3, -16 + e * 2.6), Vector3.new(0, 0.1, 0))
+	local pose = poseName and Poses.get(poseName) or {}
+	local idle = idleName and Poses.idle(idleName, t) or {}
+	for jn, motor in motors do
+		if motor.Parent then motor.Transform = (idle[jn] or CFrame.identity) * (pose[jn] or CFrame.identity) end
+	end
+end)
+
+-- info column
+local info = new("CanvasGroup", { Size = UDim2.new(0, 308, 1, -24), Position = UDim2.fromOffset(720, 12), BackgroundTransparency = 1, Parent = cBody })
+local iName = text({ Text = "", Size = UDim2.new(1, 0, 0, 34), FontFace = S.HEAVY, TextSize = 28, TextScaled = false, Parent = info })
+local iHandle = text({ Text = "", Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 36), FontFace = S.BOLD, TextSize = SZ.heading, Parent = info })
+local iClass = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 58), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = info })
+local iBio = text({ Text = "", Size = UDim2.new(1, 0, 0, 62), Position = UDim2.fromOffset(0, 80), TextSize = SZ.body, TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top, Parent = info })
+S.rule({ Position = UDim2.fromOffset(0, 148), Parent = info })
+local tabO, tabGT
+local abil = new("Frame", { Size = UDim2.new(1, 0, 1, -308), Position = UDim2.fromOffset(0, 196), BackgroundTransparency = 1, Parent = info },
+	{ new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local gtReq = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -96), FontFace = S.BOLD, TextSize = SZ.caption, Parent = info })
+local gtBack = new("Frame", { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 1, -78), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = info })
+local gtFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.gold, BorderSizePixel = 0, Parent = gtBack })
+local cMsg = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -64), FontFace = S.BOLD, TextSize = SZ.caption, Parent = info })
+local cAction
+
+local function abilityRow(i, a, c)
+	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = i, Parent = abil })
+	local kb = new("Frame", { Size = UDim2.fromOffset(22, 20), BackgroundColor3 = a.ult and C.gold or C.ink, BorderSizePixel = 0, Parent = row })
+	text({ Text = keyLabel(i), Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.BOLD, TextSize = SZ.caption,
+		TextColor3 = a.ult and C.ink or C.white, Parent = kb })
+	text({ Text = a.name:upper(), Size = UDim2.new(1, -110, 0, 20), Position = UDim2.fromOffset(30, 0), FontFace = S.BOLD, TextSize = SZ.body,
+		TextColor3 = ink(a.color or c.color), TextTruncate = Enum.TextTruncate.AtEnd, Parent = row })
+	text({ Text = a.ult and "ASPECT VIAL" or (a.cd .. "s"), Size = UDim2.fromOffset(80, 20), Position = UDim2.new(1, -80, 0, 0),
+		TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = row })
+	text({ Text = a.desc, Size = UDim2.new(1, -30, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(30, 21),
+		TextSize = 12, TextWrapped = true, TextColor3 = C.frame, Parent = row })
+end
+
+local POSE = { bouncy = "show_bouncy", cool = "show_cool", prim = "show_prim", slouch = "show_slouch", smug = "show_smug", sway = "show_sway",
+	crouch = "show_crouch", rigid = "show_rigid", gentle = "show_gentle", sniff = "show_sniff" }
+
+showChar = function(id, form)
+	if not Characters.list[id].forms[form] then form = "O" end -- e.g. a GT tab asked for a character with no God Tier
+	local changed = id ~= selId or form ~= selForm or not model
+	selId, selForm = id, form
+	local c = Characters.list[id]
+	local f = c.forms[form]
+	local col = hex(c.color)
+	if changed then
+		stageModel(id, form)
+		info.GroupTransparency, info.Position = 1, UDim2.fromOffset(736, 12)
+		tween(info, 0.3, { GroupTransparency = 0, Position = UDim2.fromOffset(720, 12) })
+	end
+	poseName, idleName = form == "GT" and "fly" or POSE[c.idle], c.idle
+	-- stage palette: canon colour, darkened for the backdrop, aspect word set huge behind the figure
+	local aspectWord = c.classpect:match(" of (%a+)$") or ""
+	stage.BackgroundColor3 = col:Lerp(C.ink, form == "GT" and 0.35 or 0.55)
+	stageWord.Text, stageWord.TextColor3 = aspectWord:upper(), tint(col, 0.35)
+	stageFloor.BackgroundColor3 = col:Lerp(C.ink, 0.85)
+	view.Ambient = col:Lerp(Color3.fromRGB(215, 215, 222), 0.85)
+	view.LightColor = C.white:Lerp(col, 0.1)
+	stageClass.Text = (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
+	stageClass.TextColor3 = S.onColor(stage.BackgroundColor3)
+	iName.Text = c.name:upper()
+	iHandle.Text, iHandle.TextColor3 = string.format("%s [%s]", c.handle, c.initials), ink(col)
+	iClass.Text = c.classpect:upper() .. " · " .. c.specibus:upper()
+	iBio.Text = c.bio or ""
+	tabGT.Visible = c.forms.GT ~= nil
+	for _, tb in { { tabO, "O" }, { tabGT, "GT" } } do
+		local on = form == tb[2]
+		tb[1].BackgroundColor3, tb[1].TextColor3 = on and C.ink or C.paper, on and C.white or C.ink
+		tb[1]:SetAttribute("Base", on and "090910" or "EDEBF0")
+	end
+	for _, ch in abil:GetChildren() do
+		if ch:IsA("GuiObject") then ch:Destroy() end
+	end
+	if form == "GT" then
+		text({ Text = "GOD TIER: FLIGHT (" .. Settings.label("fly") .. ") AND AN ASPECT ULTIMATE.", Size = UDim2.new(1, 0, 0, 16), FontFace = S.BOLD, TextSize = SZ.caption,
+			TextColor3 = C.frame, LayoutOrder = 0, Parent = abil })
+	end
+	for i, a in f.abilities do abilityRow(i, a, c) end
+	cMsg.Text = ""
+	local p = UI.profile
+	gtReq.Visible, gtBack.Visible = false, false
+	if p and form == "GT" and not owned(id, "GT") then
+		gtReq.Visible, gtBack.Visible = true, true
+		gtReq.Text = string.format("ASCENSION: ECHELADDER RUNG %d/%d", math.min(p.Rung, c.gtRung), c.gtRung)
+		gtReq.TextColor3 = p.Rung >= c.gtRung and C.health or C.ink
+		gtFill.Size = UDim2.fromScale(math.clamp(p.Rung / c.gtRung, 0, 1), 1)
+	end
+	if not p then return end
+	cAction.Active = true
+	if p.Selected == id and p.Form == form then
+		S.setCommand(cAction, "IN USE")
+		cAction.Active = false
+	elseif owned(id, form) then
+		S.setCommand(cAction, "BE " .. c.name:match("^(%S+)"):upper())
+	elseif form == "O" and c.need and require(Shared.Progress).stat(p, c.need.stat) < c.need.n then
+		S.setCommand(cAction, string.format("%s (%d/%d)", c.need.text:upper(), require(Shared.Progress).stat(p, c.need.stat), c.need.n))
+	elseif form == "O" then
+		S.setCommand(cAction, "ALCHEMIZE · " .. c.price .. " GRIST")
+	else
+		S.setCommand(cAction, string.format("ASCEND · %d GRIST", c.gtPrice))
+	end
+	cAction.BackgroundColor3 = cAction.Active and S.P.green or C.page
+	cAction:SetAttribute("Base", (cAction.Active and S.P.green or C.page):ToHex())
+	refreshTiles()
+end
+
+tabO = button({ Text = "NORMAL", Size = UDim2.fromOffset(124, 28), Position = UDim2.fromOffset(0, 160) }, function() showChar(selId, "O") end)
+tabO.Parent = info
+tabGT = button({ Text = "GOD TIER", Size = UDim2.fromOffset(124, 28), Position = UDim2.fromOffset(132, 160) }, function() showChar(selId, "GT") end)
+tabGT.Parent = info
+cAction = button({ Text = "", Size = UDim2.new(1, 0, 0, 46), Position = UDim2.new(0, 0, 1, -46), TextSize = SZ.heading }, function()
+	local p = UI.profile
+	if not p or (p.Selected == selId and p.Form == selForm) then return end
+	local ok, msg
+	if owned(selId, selForm) then
+		ok, msg = request("select", selId, selForm, UI.settings.cinematics == "Short")
+		if ok then UI.close() end
+	else
+		local id, form = selId, selForm
+		ok, msg = request("buy", id, form)
+		if ok then
+			require(script.Parent.Unlock)(request, id, form, function()
+				if request("select", id, form, UI.settings.cinematics == "Short") then UI.close() end
+			end)
+		end
+	end
+	cMsg.Text = msg and msg:upper() or ""
+	cMsg.TextColor3 = ok and C.health or C.danger
+end, "command")
+cAction.Parent = info
+
+------------------------------------------------------------------ COMPANIONS (Sylladex captchalogue cards)
+local compMenu, pBody = window(820, 520, "SYLLADEX // COMPANIONS · CRUXTRUDER", C.sylladex)
+menus.companions = compMenu
+local grid = new("ScrollingFrame", { Size = UDim2.new(0, 372, 1, -24), Position = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, BorderSizePixel = 0,
+	ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = pBody },
+	{ new("UIGridLayout", { CellSize = UDim2.fromOffset(112, 140), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3) }) })
+local cpd = new("Frame", { Size = UDim2.new(1, -412, 1, -24), Position = UDim2.fromOffset(400, 12), BackgroundTransparency = 1, Parent = pBody })
+local spinning = {}
+local function viewport(id, size, parent, locked)
+	-- BillboardGui sprites do not render inside a ViewportFrame, so menu cards use
+	-- the same uploaded PNGs directly while the world companion keeps its glow.
+	local def = Companions.list[id]
+	local s = CompanionSprites[id] or {}
+	local vf = new("Frame", { Size = size, BackgroundColor3 = C.page, BorderSizePixel = 0, ClipsDescendants = true, Parent = parent })
+	local glow = new("ImageLabel", { Name = "SpriteGlow", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1.12, 1.12), Position = UDim2.fromScale(-0.06, -0.06),
+		BackgroundTransparency = 1, Image = s.idle or "", ImageColor3 = hex(def.glow or def.color or "FFFFFF"),
+		ImageTransparency = locked and 0.82 or 0.58, ZIndex = 1, Parent = vf })
+	local main = new("ImageLabel", { Name = "SpriteMain", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+		Image = s.idle or "", ImageColor3 = locked and C.ink or C.white, ImageTransparency = locked and 0.2 or 0, ZIndex = 2, Parent = vf })
+	return vf
+end
+local bigView
+local pName = text({ Text = "", Size = UDim2.new(1, -200, 0, 28), Position = UDim2.fromOffset(200, 0), FontFace = S.HEAVY, TextSize = SZ.title, TextWrapped = true, Parent = cpd })
+local pRarity = text({ Text = "", Size = UDim2.new(1, -200, 0, 16), Position = UDim2.fromOffset(200, 32), FontFace = S.BOLD, TextSize = SZ.caption, Parent = cpd })
+local pSlots = text({ Text = "", Size = UDim2.new(1, -200, 0, 16), Position = UDim2.fromOffset(200, 52), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = cpd })
+local pDesc = text({ Text = "", Size = UDim2.new(1, 0, 0, 180), Position = UDim2.fromOffset(0, 184), TextSize = SZ.body, TextWrapped = true, RichText = true,
+	TextYAlignment = Enum.TextYAlignment.Top, Parent = cpd })
+local pMsg = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -64), FontFace = S.BOLD, TextSize = SZ.caption, Parent = cpd })
+local pEquip, pFollow
+local selComp = "nannasprite"
+
+local showComp
+local function refreshGrid()
+	for _, ch in grid:GetChildren() do
+		if ch:IsA("GuiObject") then ch:Destroy() end
+	end
+	table.clear(spinning)
+	for i, id in Companions.order do
+		local def = Companions.list[id]
+		local have = UI.profile and UI.profile.Comps[id]
+		local b = button({ Text = "", LayoutOrder = i }, function() showComp(id) end)
+		b.UIStroke.Thickness = id == selComp and 4 or 2
+		new("Frame", { Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = hex(Companions.rarityColor[def.rarity]), BorderSizePixel = 0, Parent = b })
+		viewport(id, UDim2.new(1, -12, 0, 86), b, not have).Position = UDim2.fromOffset(6, 14)
+		text({ Text = ((have or def.rarity ~= "Secret") and def.name or "???"):upper(), Size = UDim2.new(1, -8, 0, 32), Position = UDim2.fromOffset(4, 104),
+			TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.BOLD, TextSize = 10, TextWrapped = true, TextColor3 = have and C.ink or C.dim, Parent = b })
+		b.Parent = grid
+	end
+end
+
+showComp = function(id)
+	selComp = id
+	local def = Companions.list[id]
+	local p = UI.profile
+	local have = p and p.Comps[id]
+	local secret = not have and def.rarity == "Secret"
+	refreshGrid() -- first: it resets the spin list, which must still include the big preview
+	if bigView then bigView:Destroy() end
+	bigView = viewport(id, UDim2.fromOffset(186, 170), cpd, not have)
+	S.border().Parent = bigView
+	pName.Text = secret and "???" or def.name:upper()
+	pRarity.Text = def.rarity:upper() .. " · " .. def.role:upper()
+	pRarity.TextColor3 = hex(Companions.rarityColor[def.rarity])
+	local eq = p and #p.Equipped or 0
+	pSlots.Text = string.format("EQUIPPED %d/%d", eq, Companions.MAX)
+	pDesc.Text = string.format("%s\n\n<b>ABILITY</b>\n%s\n\n<b>UNLOCK</b>\n%s",
+		secret and "Something is down there." or def.desc, secret and "???" or def.ability, have and "Unlocked." or def.unlock.text)
+	local isEq = p and table.find(p.Equipped, id)
+	S.setCommand(pEquip, not have and "LOCKED" or (isEq and "UNEQUIP" or "EQUIP"))
+	S.enable(pEquip, have and true or false)
+	pFollow.Text = "FOLLOW: " .. ((p and p.Follow) or "Close"):upper()
+	pMsg.Text = ""
+end
+
+pEquip = button({ Text = "EQUIP", Size = UDim2.new(0.6, -4, 0, 44), Position = UDim2.new(0, 0, 1, -44), TextSize = SZ.heading }, function()
+	local p = UI.profile
+	if not p or not p.Comps[selComp] then return end
+	local ok, msg = request(table.find(p.Equipped, selComp) and "unequip" or "equip", selComp)
+	pMsg.Text, pMsg.TextColor3 = msg and msg:upper() or "", ok and C.health or C.danger
+end, "command")
+pEquip.Parent = cpd
+pFollow = button({ Text = "FOLLOW: CLOSE", Size = UDim2.new(0.4, -4, 0, 44), Position = UDim2.new(0.6, 4, 1, -44) }, function()
+	local p = UI.profile
+	if p then request("follow", p.Follow == "Close" and "Loose" or "Close") end
+end)
+pFollow.Parent = cpd
+
+RunService.RenderStepped:Connect(function()
+	if not compMenu.Visible then return end
+	-- Sprite cards are intentionally flat and crisp; the equipped companion still
+	-- animates in the 3D world through CompanionsClient.
+end)
+
+------------------------------------------------------------------ EMOTES
+local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 236), Position = UDim2.new(0, 236, 0.5, -118), Visible = false, ZIndex = 5, Parent = gui },
+	"EMOTES", C.pester, function() UI.close() end)
+menus.emotes = emoteMenu
+for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { "LAUGH", "laugh" }, { "DANCE", "dance" },
+	{ "DANCE 2", "dance2" }, { "DANCE 3", "dance3" }, { "POSE", "showcase" } } do
+	button({ Text = e[1], Size = UDim2.new(0.5, -14, 0, 36), Position = UDim2.new(((i - 1) % 2) * 0.5, ((i - 1) % 2) == 0 and 10 or 4, 0, 10 + math.floor((i - 1) / 2) * 44) }, function()
+		UI.close()
+		if e[2] == "showcase" then UI.showcase() return end
+		local animate = player.Character and player.Character:FindFirstChild("Animate")
+		local pe = animate and animate:FindFirstChild("PlayEmote")
+		if pe then pcall(pe.Invoke, pe, e[2]) end
+	end).Parent = eBody
+end
+
+------------------------------------------------------------------ LORE (captchalogue card)
+local lorePanel, lBody = window(460, 210, "CAPTCHALOGUE CARD", C.sylladex)
+menus.lore = lorePanel
+local loreT = text({ Text = "", Size = UDim2.new(1, -28, 0, 24), Position = UDim2.fromOffset(14, 10), FontFace = S.HEAVY, TextSize = SZ.title, Parent = lBody })
+local loreB = text({ Text = "", Size = UDim2.new(1, -28, 0, 90), Position = UDim2.fromOffset(14, 40), TextSize = SZ.body, TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top, Parent = lBody })
+button({ Text = "CLOSE", Size = UDim2.fromOffset(110, 32), Position = UDim2.new(1, -124, 1, -44) }, function() UI.close() end).Parent = lBody
+function UI.lore(title, body)
+	UI.close()
+	loreT.Text, loreB.Text = title:upper(), body
+	lorePanel.Visible, UI.menuOpen = true, true
+end
+
+------------------------------------------------------------------ shared pieces for the screens below
+local function center(props) props.TextXAlignment = Enum.TextXAlignment.Center return text(props) end
+
+local function countUp(label, target, fmt, delayBy) -- numbers roll up to their value
+	label.Text = string.format(fmt or "%d", 0)
+	task.delay(delayBy or 0, function()
+		local t0, k = os.clock(), 0
+		while k < 1 and label.Parent do
+			k = math.min(1, (os.clock() - t0) / 0.7)
+			label.Text = string.format(fmt or "%d", math.floor(target * (1 - (1 - k) ^ 3) + 0.5))
+			RunService.RenderStepped:Wait()
+		end
+	end)
+end
+
+-- A player's live avatar (outfit, weapon and all) standing in a menu, animated by Poses.
+local avatarViews = {}
+local function avatarView(props, win)
+	props.BackgroundColor3 = props.BackgroundColor3 or C.frame
+	props.BorderSizePixel, props.Ambient, props.LightColor = 0, Color3.fromRGB(165, 165, 175), C.white
+	props.LightDirection = Vector3.new(-0.5, -1, 0.8)
+	local f = new("ViewportFrame", props, { S.border() })
+	local v = { frame = f, win = win, world = new("WorldModel", { Parent = f }), joints = {}, seed = math.random() * 5 }
+	f.CurrentCamera = new("Camera", { FieldOfView = 34, CFrame = CFrame.lookAt(Vector3.new(0, 0.6, -12.5), Vector3.new(0, 0.1, 0)), Parent = f })
+	function v.set(char, stance, color)
+		v.stance = stance
+		if color then f.BackgroundColor3 = hex(color):Lerp(C.ink, 0.5) end
+		local look = char and (char:GetAttribute("CharId") or "") .. (char:GetAttribute("Form") or "") -- a new outfit needs a new copy
+		if char == v.char and look == v.look and v.model then return end
+		if v.model then v.model:Destroy() end
+		v.char, v.look, v.model = char, look, nil
+		table.clear(v.joints)
+		if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+		char.Archivable = true
+		local m = char:Clone()
+		for _, x in m:GetDescendants() do
+			if x:IsA("LuaSourceContainer") or x:IsA("LayerCollector") or x:IsA("ForceField") or x:IsA("Highlight") or x:IsA("Trail") then x:Destroy() end
+		end
+		for joint, partName in Poses.JOINTS do
+			local part = m:FindFirstChild(partName)
+			v.joints[joint] = part and part:FindFirstChild(joint)
+		end
+		m:PivotTo(CFrame.new())
+		m.Parent = v.world
+		v.model = m
+	end
+	table.insert(avatarViews, v)
+	return v
+end
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	for _, v in avatarViews do
+		if not v.model or not v.win.Visible then continue end
+		v.model:PivotTo(CFrame.Angles(0, math.sin(t * 0.5 + v.seed) * 0.35, 0))
+		local pose = Poses.idle(v.stance, t + v.seed)
+		for joint, motor in v.joints do motor.Transform = pose[joint] or CFrame.identity end
+	end
+end)
+
+------------------------------------------------------------------ PROFILE AND INVENTORY
+local proMenu, rBody = window(900, 540, "PROFILE // INVENTORY", C.sburb)
+menus.profile = proMenu
+local proView = avatarView({ Size = UDim2.new(0, 270, 1, -24), Position = UDim2.fromOffset(12, 12), Parent = rBody }, proMenu)
+local proName = text({ Text = "", Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(10, 8), FontFace = S.HEAVY, TextSize = SZ.title,
+	TextColor3 = C.white, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 2, Parent = proView.frame })
+local proTitle = text({ Text = "", Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 34), FontFace = S.BOLD, TextSize = SZ.caption,
+	TextColor3 = C.page, ZIndex = 2, Parent = proView.frame })
+local pages = {}
+for _, n in { "stats", "items" } do
+	pages[n] = new("Frame", { Size = UDim2.new(1, -306, 1, -64), Position = UDim2.fromOffset(294, 52), BackgroundTransparency = 1, Visible = false, Parent = rBody })
+end
+
+-- stats page: the ladder, then eight numbers
+local st = pages.stats
+local rungBig = text({ Text = "", Size = UDim2.new(1, 0, 0, 40), FontFace = S.HEAVY, TextSize = 34, Parent = st })
+local rungNext = text({ Text = "", Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 40), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = st })
+local ladder = new("Frame", { Size = UDim2.new(1, -4, 0, 22), Position = UDim2.fromOffset(2, 64), BackgroundTransparency = 1, Parent = st },
+	{ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4) }) })
+local steps = {}
+for i = 1, 20 do
+	steps[i] = new("Frame", { Size = UDim2.new(1 / 20, -4, 1, 0), BackgroundColor3 = C.page, BorderSizePixel = 0, LayoutOrder = i, Parent = ladder })
+end
+local STATS = { "BUILD GRIST", "UNDERLINGS BEATEN", "FLOORS CLEARED", "SESSIONS WON", "CHARACTERS", "GOD TIERS", "COMPANIONS", "CARDS FOUND" }
+local statL = {}
+for i, label in STATS do
+	local c, r = (i - 1) % 2, math.floor((i - 1) / 2)
+	local tile = card({ Size = UDim2.new(0.5, -8, 0, 74), Position = UDim2.new(c * 0.5, c == 0 and 2 or 6, 0, 108 + r * 84), BackgroundColor3 = (c + r) % 2 == 0 and C.paper or C.white, Parent = st })
+	text({ Text = label, Size = UDim2.new(1, -20, 0, 14), Position = UDim2.fromOffset(12, 10), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = tile })
+	statL[i] = text({ Text = "0", Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(12, 28), FontFace = S.HEAVY, TextSize = 28, Parent = tile })
+end
+
+-- inventory page: everything owned, as cards
+local it = pages.items
+local filter, filterBtns = "ALL", {}
+local bag = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -92), Position = UDim2.fromOffset(0, 38), BackgroundTransparency = 1, BorderSizePixel = 0,
+	ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = it },
+	{ new("UIGridLayout", { CellSize = UDim2.fromOffset(106, 122), CellPadding = UDim2.fromOffset(9, 9), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3) }) })
+local bagNote = text({ Text = "", Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 1, -42), TextSize = SZ.body, TextWrapped = true, Parent = it })
+
+local function count(t) local n = 0 for _ in t do n += 1 end return n end
+local function bagItems(p)
+	local out = {}
+	for _, id in Characters.order do
+		local c = Characters.list[id]
+		for _, form in { "O", "GT" } do
+			if p.Owned[id .. "_" .. form] then
+				table.insert(out, { kind = "OUTFITS", name = c.name, big = c.initials, color = c.color, note = (form == "GT" and "God Tier · " or "") .. c.classpect .. ". Click to view.",
+					tag = form == "GT" and "GOD TIER" or "OUTFIT", open = function() UI.open("characters", form) showChar(id, form) end })
+			end
+		end
+	end
+	for _, id in Companions.order do
+		local d = Companions.list[id]
+		if p.Comps[id] then
+			table.insert(out, { kind = "COMPANIONS", name = d.name, comp = id, color = Companions.rarityColor[d.rarity], note = d.ability,
+				tag = table.find(p.Equipped, id) and "EQUIPPED" or d.rarity:upper(), open = function() UI.open("companions") showComp(id) end })
+		end
+	end
+	for _, e in Content.lore do
+		if p.Lore[e.id] then
+			table.insert(out, { kind = "CARDS", name = e.title, big = "?", color = "4AC925", note = "Found in the lobby. Click to read it again.", tag = "CARD",
+				open = function() UI.lore(e.title, e.text) end })
+		end
+	end
+	return out
+end
+
+local function showBag()
+	local p = UI.profile
+	for _, ch in bag:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end
+	for name, b in filterBtns do
+		local on = name == filter
+		b.BackgroundColor3, b.TextColor3 = on and C.ink or C.paper, on and C.white or C.ink
+		b:SetAttribute("Base", on and "090910" or "EDEBF0")
+	end
+	if not p then return end
+	local n = 0
+	for _, item in bagItems(p) do
+		if filter ~= "ALL" and item.kind ~= filter then continue end
+		n += 1
+		local b = button({ Text = "", LayoutOrder = n }, item.open)
+		local pop = new("UIScale", { Scale = 0, Parent = b })
+		local art = new("Frame", { Size = UDim2.new(1, 0, 0, 78), BackgroundColor3 = hex(item.color), BorderSizePixel = 0, Parent = b })
+		if item.comp then
+			local vf = viewport(item.comp, UDim2.fromScale(1, 1), art)
+			vf.BackgroundTransparency = 1
+		else
+			center({ Text = item.big, Size = UDim2.fromScale(1, 1), FontFace = S.HEAVY, TextSize = 34, TextColor3 = S.onColor(item.color), Parent = art })
+		end
+		center({ Text = item.name:upper(), Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 80), FontFace = S.BOLD, TextSize = 10, TextWrapped = true, Parent = b })
+		center({ Text = item.tag, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -15), FontFace = S.BOLD, TextSize = 9, TextColor3 = C.dim, Parent = b })
+		b.MouseEnter:Connect(function() bagNote.Text = item.name:upper() .. ": " .. item.note end)
+		b.Parent = bag
+		task.delay(math.min(n, 20) * 0.025, tween, pop, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	end
+	bagNote.Text = n == 0 and "Nothing here yet. Cards are hidden around the lobby." or (n .. (n == 1 and " item" or " items"))
+end
+for i, name in { "ALL", "OUTFITS", "COMPANIONS", "CARDS" } do
+	local b = button({ Text = name, Size = UDim2.fromOffset(112, 28), Position = UDim2.fromOffset(2 + (i - 1) * 120, 2) }, function() filter = name showBag() end)
+	b.Parent = it
+	filterBtns[name] = b
+end
+
+local function showStats(roll)
+	local p = UI.profile
+	local char = player.Character
+	local c = Characters.list[char and char:GetAttribute("CharId") or ""] 
+	proView.set(char, c and c.idle or "ready", c and c.color)
+	proName.Text = player.DisplayName:upper()
+	proTitle.Text = c and c.classpect:upper() or ""
+	if not p then return end
+	local lo, hi = Content.rungXP(p.Rung), Content.rungXP(p.Rung + 1)
+	local frac = p.Rung >= 50 and 1 or math.clamp((p.XP - lo) / (hi - lo), 0, 1)
+	rungBig.Text = "RUNG " .. p.Rung
+	rungNext.Text = p.Rung >= 50 and "TOP OF THE LADDER" or string.format("%d XP TO RUNG %d", hi - p.XP, p.Rung + 1)
+	for i, s in steps do
+		local on = i <= math.floor(frac * #steps + 0.001)
+		if roll then s.BackgroundColor3 = C.page end
+		task.delay(roll and i * 0.02 or 0, function() s.BackgroundColor3 = on and C.gold or C.page end)
+	end
+	local base, gt = 0, 0
+	for key in p.Owned do if key:sub(-3) == "_GT" then gt += 1 else base += 1 end end
+	for i, v in { { p.Grist }, { p.Kills }, { p.FloorsCleared }, { p.Clears.battlefield or 0 }, { base, #Characters.order }, { gt }, { count(p.Comps), #Companions.order }, { count(p.Lore), #Content.lore } } do
+		local fmt = v[2] and ("%d/" .. v[2]) or "%d"
+		if roll then countUp(statL[i], v[1], fmt, i * 0.04) else statL[i].Text = string.format(fmt, v[1]) end
+	end
+end
+local pageBtns = {}
+local function showPage(name)
+	for n, f in pages do
+		f.Visible = n == name
+		local on = n == name
+		pageBtns[n].BackgroundColor3, pageBtns[n].TextColor3 = on and C.ink or C.paper, on and C.white or C.ink
+		pageBtns[n]:SetAttribute("Base", on and "090910" or "EDEBF0")
+	end
+	showStats(name == "stats")
+	if name == "items" then showBag() end
+end
+for i, t in { { "stats", "PROFILE" }, { "items", "INVENTORY" } } do
+	local b = button({ Text = t[2], Size = UDim2.fromOffset(140, 30), Position = UDim2.fromOffset(296 + (i - 1) * 148, 12), TextSize = SZ.heading }, function() showPage(t[1]) end)
+	b.Parent = rBody
+	pageBtns[t[1]] = b
+end
+
+------------------------------------------------------------------ SESSION LOBBY (shown while standing on the gate)
+local lobbyW, yBody = S.window({ Size = UDim2.fromOffset(760, 318), Position = UDim2.new(0.5, -380, 0, 12), Visible = false, ZIndex = 4, Parent = gui }, "SESSION LOBBY", C.sburb)
+local seats = {}
+for i = 1, 4 do
+	local f = card({ Size = UDim2.fromOffset(134, 222), Position = UDim2.fromOffset(12 + (i - 1) * 144, 12), BackgroundColor3 = C.page, Parent = yBody })
+	local seat = { frame = f, view = avatarView({ Size = UDim2.new(1, 0, 0, 160), BackgroundColor3 = C.page, Parent = f }, lobbyW) }
+	seat.empty = center({ Text = "OPEN SEAT", Size = UDim2.new(1, 0, 0, 160), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, ZIndex = 3, Parent = f })
+	seat.name = center({ Text = "", Size = UDim2.new(1, -8, 0, 18), Position = UDim2.fromOffset(4, 166), FontFace = S.BOLD, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+	seat.tag = center({ Text = "", Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, -26), FontFace = S.BOLD, TextSize = SZ.caption, BackgroundTransparency = 0, Parent = f })
+	seats[i] = seat
+end
+center({ Text = "STARTS IN", Size = UDim2.fromOffset(152, 16), Position = UDim2.fromOffset(594, 16), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = yBody })
+local clockL = center({ Text = "", Size = UDim2.fromOffset(152, 76), Position = UDim2.fromOffset(594, 32), FontFace = S.HEAVY, TextSize = 64, Parent = yBody })
+local clockPop = new("UIScale", { Parent = clockL })
+local readyB = button({ Text = "READY", Size = UDim2.fromOffset(144, 48), Position = UDim2.fromOffset(598, 124), TextSize = SZ.heading }, function() request("ready") end, "command")
+readyB.Parent = yBody
+button({ Text = "STEP OFF", Size = UDim2.fromOffset(144, 34), Position = UDim2.fromOffset(598, 180) }, function() request("leavegate") end).Parent = yBody
+local depthB = button({ Text = "", Size = UDim2.fromOffset(144, 34), Position = UDim2.fromOffset(598, 222), TextSize = SZ.caption }, function() request("depth") end)
+depthB.Parent = yBody
+local function showDepth()
+	local p = UI.profile
+	depthB.Text = p and string.format("DEPTH %d OF %d", p.PickDepth, p.Depth) or ""
+end
+local waitBack = new("Frame", { Size = UDim2.new(1, -24, 0, 8), Position = UDim2.new(0, 12, 1, -20), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = yBody })
+local waitFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = waitBack })
+
+lobbyVisible = function(on)
+	if on and not lobbyW.Visible then
+		UI.close() -- the gate is the news; anything opened after this stays open
+		lobbyW.Position = UDim2.new(0.5, -380, 0, -340)
+		tween(lobbyW, 0.45, { Position = UDim2.new(0.5, -380, 0, 12) })
+	end
+	lobbyW.Visible = on
+	toasts.Position = UDim2.new(0.5, -260, 0, on and 344 or 164)
+end
+showLobby = function(d)
+	if d.left == d.wait - 1 or not lobbyW.Visible then waitFill.Size = UDim2.fromScale(1, 1) end
+	lobbyVisible(true)
+	for i, seat in seats do
+		local e = d.party[i]
+		local pl = e and e.player
+		seat.empty.Visible = not pl
+		if not pl then
+			seat.view.set(nil)
+			seat.view.frame.BackgroundColor3 = C.page
+			seat.name.Text, seat.tag.Text, seat.tag.BackgroundColor3 = "", "", C.page
+			continue
+		end
+		seat.view.set(pl.Character, e.ready and "victory" or "ready", pl:GetAttribute("TextColor") or "29253D")
+		seat.name.Text = pl.DisplayName:upper()
+		seat.tag.Text = (e.ready and "READY" or "NOT READY") .. " · D" .. e.depth
+		seat.tag.BackgroundColor3, seat.tag.TextColor3 = e.ready and C.health or C.paper, e.ready and C.white or C.dim
+		if pl == player then S.setCommand(readyB, e.ready and "WAIT" or "READY") end
+	end
+	showDepth()
+	clockL.Text = tostring(d.left)
+	clockL.TextColor3 = d.left <= 3 and C.danger or C.ink
+	clockPop.Scale = d.left <= 3 and 1.5 or 1.12
+	tween(clockPop, 0.35, { Scale = 1 })
+	tween(waitFill, 1, { Size = UDim2.fromScale(d.left / d.wait, 1) }, Enum.EasingStyle.Linear)
+end
+
+------------------------------------------------------------------ RESULTS
+local resW, vBody = window(920, 540, "SESSION RESULTS", C.gold)
+menus.results = resW
+local resView = avatarView({ Size = UDim2.new(0, 280, 1, -24), Position = UDim2.fromOffset(12, 12), Parent = vBody }, resW)
+local stamp = center({ Text = "", Size = UDim2.fromOffset(96, 96), Position = UDim2.new(1, -108, 0, 12), FontFace = S.HEAVY, TextSize = 72, Rotation = -8,
+	BackgroundTransparency = 0, BackgroundColor3 = C.paper, ZIndex = 4, Parent = resView.frame })
+S.border(C.ink, 4).Parent = stamp
+local stampPop = new("UIScale", { Parent = stamp })
+local resHead = text({ Text = "", Size = UDim2.new(1, -320, 0, 40), Position = UDim2.fromOffset(308, 8), FontFace = S.HEAVY, TextSize = 44, Parent = vBody })
+local resSub = text({ Text = "", Size = UDim2.new(1, -320, 0, 18), Position = UDim2.fromOffset(308, 50), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = C.dim, Parent = vBody })
+S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 76), Parent = vBody })
+local rows = {}
+for i, label in { "TIME", "FLOORS CLEARED", "UNDERLINGS BEATEN", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" } do
+	local c, r = (i - 1) % 2, math.floor((i - 1) / 2)
+	local x, y = 308 + c * 300, 88 + r * 60
+	text({ Text = label, Size = UDim2.fromOffset(280, 14), Position = UDim2.fromOffset(x, y), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = vBody })
+	rows[i] = text({ Text = "", Size = UDim2.fromOffset(280, 34), Position = UDim2.fromOffset(x, y + 14), FontFace = S.HEAVY, TextSize = 28, Parent = vBody })
+end
+S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 272), Parent = vBody })
+local board = new("Frame", { Size = UDim2.new(1, -322, 0, 148), Position = UDim2.fromOffset(308, 284), BackgroundTransparency = 1, Parent = vBody },
+	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+button({ Text = "RETURN TO LOBBY", Size = UDim2.new(1, -322, 0, 46), Position = UDim2.new(0, 308, 1, -58), TextSize = 24 }, function() UI.wipe(UI.close) end, "command").Parent = vBody
+
+local GRADE = { S = "D9A400", A = "2E9E3A", B = "1E6FB0", C = "5E5878", F = "BD2438" }
+function UI.results(d)
+	UI.close()
+	resHead.Text = d.win and "SESSION COMPLETE" or "SESSION LOST"
+	resHead.TextColor3 = d.win and C.ink or C.danger
+	resSub.Text = d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
+	resView.stance = d.win and "victory" or "defeat" -- the copy taken when the session began stands in until the live one is ready
+	task.spawn(function() -- after a loss the player is still respawning; CharId marks a dressed character
+		while resW.Visible or not UI.menuOpen do
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 and char:GetAttribute("CharId") and char:FindFirstChild("HumanoidRootPart") then
+				resView.set(char, d.win and "victory" or "defeat", player:GetAttribute("TextColor"))
+				break
+			end
+			task.wait(0.2)
+		end
+	end)
+	rows[1].Text = string.format("%d:%02d", d.seconds // 60, d.seconds % 60)
+	for i, v in { { d.floors, "%d/" .. d.total }, { d.me.kills, "%d" }, { d.me.dmg, "%d" }, { d.me.grist, "+%d" }, { d.me.xp, "+%d" } } do
+		countUp(rows[i + 1], v[1], v[2], 0.2 + i * 0.15)
+	end
+	for _, ch in board:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end
+	local top = d.party[1] and d.party[1].dmg or 0
+	for i, e in d.party do
+		local r = card({ Size = UDim2.new(1, -4, 0, 30), LayoutOrder = i, Parent = board })
+		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = tint(e.player:GetAttribute("TextColor") or "626262", 0.55), BorderSizePixel = 0, Parent = r })
+		text({ Text = e.player.DisplayName:upper() .. ((i == 1 and #d.party > 1) and "  · MVP" or ""), Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(10, 0), FontFace = S.BOLD, ZIndex = 2, Parent = r })
+		text({ Text = string.format("%d DMG · %d KO", e.dmg, e.kills), Size = UDim2.new(0.5, -20, 1, 0), Position = UDim2.fromScale(0.5, 0), TextXAlignment = Enum.TextXAlignment.Right,
+			FontFace = S.BOLD, ZIndex = 2, Parent = r })
+		task.delay(0.8 + i * 0.12, tween, fill, 0.7, { Size = UDim2.fromScale(top > 0 and e.dmg / top or 0, 1) })
+	end
+	obj.Visible = false
+	resW.Visible, UI.menuOpen = true, true
+	stamp.Text, stamp.TextColor3, stamp.Visible = d.grade, hex(GRADE[d.grade]), false
+	task.delay(1.5, function() -- the grade lands last, like a rubber stamp
+		stamp.Visible, stampPop.Scale = true, 2.6
+		tween(stampPop, 0.22, { Scale = 1 }, Enum.EasingStyle.Quart)
+	end)
+end
+
+------------------------------------------------------------------ SCREEN WIPE (checkerboard)
+function UI.wipe(onCovered)
+	local NX, NY = 14, 8
+	local f = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 30, Parent = overlay })
+	local cells = {}
+	for x = 0, NX - 1 do
+		for y = 0, NY - 1 do
+			local c = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((x + 0.5) / NX, (y + 0.5) / NY), Size = UDim2.new(),
+				BackgroundColor3 = (x + y) % 2 == 0 and C.ink or Color3.fromRGB(28, 28, 34), BorderSizePixel = 0, ZIndex = 30, Parent = f })
+			cells[c] = (x + y) * 0.012
+		end
+	end
+	for c, d in cells do task.delay(d, tween, c, 0.22, { Size = UDim2.new(1 / NX, 2, 1 / NY, 2) }) end
+	task.delay(0.55, function()
+		onCovered()
+		task.wait(0.25) -- the new floor finishes replicating behind the tiles
+		for c, d in cells do task.delay(d, tween, c, 0.3, { Size = UDim2.new() }) end
+		task.wait(0.7)
+		f:Destroy()
+	end)
+end
+
+------------------------------------------------------------------ upgrades, goals, boons and the hit counter
+require(script.Parent.ProgressUI)(UI, { gui = gui, menus = menus, window = window, card = card, center = center, ink = ink, request = request })
+
+------------------------------------------------------------------ open / close
+menus.settings = require(script.Parent.SettingsUI).build(gui, { onClose = function() UI.close() end })
+menus.settings.Visible = false
+function UI.open(name, tab)
+	local m = menus[name]
+	if not m then return end
+	local was = m.Visible
+	UI.close()
+	if was then return end
+	m.Visible, UI.menuOpen = true, true
+	local home = UDim2.new(m.Position.X.Scale, m.Position.X.Offset, 0.5, -m.Size.Y.Offset / 2)
+	m.Position = home + UDim2.fromOffset(0, 26)
+	tween(m, 0.28, { Position = home })
+	if name == "profile" then
+		showPage("stats")
+	elseif name == "characters" then
+		local p = UI.profile
+		showChar(p and p.Selected or "john", tab or (p and p.Form) or "O")
+	elseif name == "companions" then
+		showComp(selComp)
+	elseif name == "goals" then
+		UI.showGoals()
+	elseif name == "upgrades" then
+		UI.showUpgrades()
+	end
+end
+
+-- Main menu: the lobby's command list
+local side = new("Frame", { Size = UDim2.fromOffset(210, 420), Position = UDim2.new(0, 22, 0.5, -262), BackgroundTransparency = 1, Parent = gui },
+	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local function sideBtn(label, order, fn, kind)
+	local b = button({ Text = kind == "command" and label or ("==> " .. label), Size = UDim2.new(1, order % 2 * 14, 0, 40), LayoutOrder = order,
+		TextXAlignment = Enum.TextXAlignment.Left, FontFace = S.COMIC, TextSize = 22, Rotation = order % 2 == 0 and -1 or 0.8 }, fn, kind)
+	b.UIStroke.Thickness = 4
+	new("UIPadding", { PaddingLeft = UDim.new(0, 10) }).Parent = b
+	b.Parent = side
+	return b
+end
+Hud.place(side)
+sideBtn("CHARACTERS", 1, function() UI.open("characters") end)
+sideBtn("COMPANIONS", 2, function() UI.open("companions") end)
+local upBtn = sideBtn("UPGRADES", 3, function() UI.open("upgrades") end)
+local goalBtn = sideBtn("GOALS", 4, function() UI.open("goals") end)
+sideBtn("PROFILE", 5, function() UI.open("profile") end)
+sideBtn("EMOTES", 6, function() UI.open("emotes") end)
+sideBtn("SETTINGS", 7, function() UI.open("settings") end)
+sideBtn("MAIN MENU", 0, function()
+	UI.close()
+	request("leavegate") -- or the countdown would start a session behind the menu
+	UI.mainMenu()
+end)
+local sessionBtn = sideBtn("SBURB GATE", 8, function()
+	if player:GetAttribute("Run") then request("leave") else request("enter") end
+end, "command")
+player:GetAttributeChangedSignal("Run"):Connect(function()
+	S.setCommand(sessionBtn, player:GetAttribute("Run") and "LEAVE SESSION" or "SBURB GATE")
+	for _, b in side:GetChildren() do -- a session only needs the way out and the settings
+		if b:IsA("TextButton") then b.Visible = not player:GetAttribute("Run") or b.LayoutOrder >= 7 end
+	end
+	if player:GetAttribute("Run") then
+		UI.close()
+		resView.set(player.Character, "ready", player:GetAttribute("TextColor"))
+	end
+end)
+
+------------------------------------------------------------------ profile
+function UI.setProfile(p)
+	UI.profile = p
+	Hud.profile(p)
+	if charMenu.Visible then showChar(selId, selForm) end
+	if compMenu.Visible then showComp(selComp) end
+	if proMenu.Visible then showStats(false) end
+	if lobbyW.Visible then showDepth() end
+	UI.refreshProgress(p, goalBtn, upBtn)
+	if UI.onProfile then UI.onProfile() end -- the main menu shows the same numbers
+end
+
+function UI.onCharacter(char)
+	task.spawn(Hud.bindHealth, char)
+	char:GetAttributeChangedSignal("CharId"):Connect(UI.refreshAbilities)
+	char:GetAttributeChangedSignal("Form"):Connect(UI.refreshAbilities)
+	UI.refreshAbilities()
+	UI.setAspect(0)
+end
+
+return UI

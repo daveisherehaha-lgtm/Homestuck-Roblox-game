@@ -1,0 +1,284 @@
+-- Client entry point: input (PC, gamepad and touch via ContextActionService), flight, land ambience, chat colours.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local TextChatService = game:GetService("TextChatService")
+local Debris = game:GetService("Debris")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Net = require(Shared.Net)
+local Characters = require(Shared.Characters)
+local Content = require(Shared.Content)
+local B = require(Shared.Builders)
+
+local UI = require(script.Parent.UI)
+local FX = require(script.Parent.FX)
+local Comps = require(script.Parent.CompanionsClient)
+require(script.Parent.Pester) -- unprompted Pesterchum chatter
+local Poses = require(script.Parent.Poses)
+local Prefs = require(Shared.Prefs)
+local Settings = require(script.Parent.Settings)
+local MenuWorld = require(script.Parent.MenuWorld)
+local Menu = require(script.Parent.Menu)
+local Arena = require(script.Parent.Arena)
+
+local player = Players.LocalPlayer
+local V = Vector3.new
+FX.ui, FX.comps, FX.poses = UI, Comps, Poses
+UI.showcase = function() FX.handle("showcase", {}) end
+
+local function parts()
+	local char = player.Character
+	return char, char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+end
+
+function FX.impulse(dir, speed, dur)
+	local _, root = parts()
+	local att = root and root:FindFirstChild("RootAttachment")
+	if not att then return end
+	local lv = Instance.new("LinearVelocity")
+	lv.Attachment0, lv.RelativeTo = att, Enum.ActuatorRelativeTo.World
+	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	lv.PrimaryTangentAxis, lv.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	lv.PlaneVelocity = Vector2.new(dir.X * speed, dir.Z * speed)
+	lv.MaxForce = 1e6
+	lv.Parent = root
+	Debris:AddItem(lv, dur)
+end
+
+------------------------------------------------------------------ combat input
+local function blocked() return UI.menuOpen or FX.inCinematic() or player:GetAttribute("Transforming") end
+local function act(kind, extra)
+	if blocked() then return end
+	Net.Action:FireServer(kind, workspace.CurrentCamera.CFrame.LookVector, extra)
+end
+
+local holdStart, heavyFired, lastDodge = nil, false, 0
+local S, P = Enum.ContextActionResult.Sink, Enum.ContextActionResult.Pass
+local Begin, End = Enum.UserInputState.Begin, Enum.UserInputState.End
+
+local binds = {}
+local function bind(action, name, title, fn) binds[action] = { name = name, title = title, fn = fn } end -- which key is Settings' business; no title, no touch button
+-- Touch buttons curl round Jump, measured from the bottom right corner. Roblox's own spots put one under Jump and one off a phone's screen.
+local SPOTS = { HS_Light = { -151, -60 }, HS_Heavy = { -143, -116 }, HS_Dodge = { -98, -158 }, HS_Block = { -50, -158 }, HS_Fly = { -204, -60 } }
+local function placeButtons()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local k = math.min(vp.X, vp.Y) <= 500 and 1 or 120 / 70 -- Jump is this much bigger on tablets
+	for name, at in SPOTS do
+		local b = ContextActionService:GetButton(name) -- nil without a touch screen
+		local screen = b and b:FindFirstAncestorWhichIsA("ScreenGui")
+		if screen then
+			local corner, origin = screen.AbsolutePosition + screen.AbsoluteSize, b.Parent.AbsolutePosition
+			ContextActionService:SetPosition(name, UDim2.fromOffset(corner.X + at[1] * k - origin.X, corner.Y + at[2] * k - origin.Y))
+		end
+	end
+end
+local function applyKeys() -- after the binds below, and again whenever the player changes a key
+	for _, a in Prefs.actions do
+		local b, key = binds[a[1]], Settings.keys[a[1]]
+		if b.key ~= key then
+			b.key = key
+			ContextActionService:UnbindAction(b.name)
+			ContextActionService:BindAction(b.name, b.fn, b.title ~= nil, Prefs.key(key), Enum.KeyCode[a[4]])
+			if b.title then ContextActionService:SetTitle(b.name, b.title) end
+		end
+	end
+	task.defer(placeButtons)
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() task.defer(placeButtons) end)
+
+if game:GetService("RunService"):IsStudio() then -- testing shortcuts; the server refuses them outside Studio
+	ContextActionService:BindAction("HS_Dev", function(_, state, input)
+		if state == Begin then task.spawn(Net.Request.InvokeServer, Net.Request, "dev", input.KeyCode == Enum.KeyCode.RightBracket and "grant" or "boss") end
+		return P
+	end, false, Enum.KeyCode.RightBracket, Enum.KeyCode.LeftBracket) -- Studio keeps the F-keys for itself
+end
+
+bind("light", "HS_Light", "Hit", function(_, state)
+	if state == Begin then
+		if blocked() then return P end
+		act("light")
+		holdStart, heavyFired = os.clock(), false
+	elseif state == End then
+		holdStart = nil
+	end
+	return P
+end)
+
+bind("heavy", "HS_Heavy", "Heavy", function(_, state)
+	if state == Begin then act("heavy") end
+	return S
+end)
+
+bind("dodge", "HS_Dodge", "Dodge", function(_, state)
+	if state ~= Begin or blocked() or os.clock() - lastDodge < 1.1 then return S end
+	local _, root, hum = parts()
+	if not root then return S end
+	lastDodge = os.clock()
+	local dir = hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection or -root.CFrame.LookVector
+	FX.impulse(dir, 75, 0.18)
+	act("dodge")
+	return S
+end)
+
+bind("block", "HS_Block", "Block", function(_, state)
+	if state == Begin then act("block", true) elseif state == End then Net.Action:FireServer("block", nil, false) end
+	return S
+end)
+
+function UI.ability(i) act("ability", i) end -- the HUD's ability panels call this on touch
+for i = 1, 3 do
+	bind("ability" .. i, "HS_Ability" .. i, nil, function(_, state)
+		if state == Begin then UI.ability(i) end
+		return S
+	end)
+end
+
+for i, key in { { Enum.KeyCode.One, Enum.KeyCode.DPadLeft }, { Enum.KeyCode.Two, Enum.KeyCode.DPadDown }, { Enum.KeyCode.Three, Enum.KeyCode.DPadRight }, { Enum.KeyCode.Four } } do
+	ContextActionService:BindAction("HS_Boon" .. i, function(_, state) -- touch players tap the cards
+		if state == Begin and not blocked() then UI.pickBoon(i) end
+		return P
+	end, false, table.unpack(key))
+end
+
+------------------------------------------------------------------ God Tier flight
+local flyLV
+local function canFly()
+	local char = player.Character
+	local f = char and Characters.form(char:GetAttribute("CharId"), char:GetAttribute("Form"))
+	return f and f.flight
+end
+local function setFly(on)
+	local char, root = parts()
+	if flyLV then flyLV:Destroy() flyLV = nil end
+	if char then char:SetAttribute("Flying", on or nil) end
+	if not on or not root then return end
+	flyLV = Instance.new("LinearVelocity")
+	flyLV.Attachment0, flyLV.RelativeTo = root:FindFirstChild("RootAttachment"), Enum.ActuatorRelativeTo.World
+	flyLV.MaxForce = 1e6
+	flyLV.Parent = root
+end
+bind("fly", "HS_Fly", "Fly", function(_, state)
+	if state == Begin and canFly() and not blocked() then setFly(flyLV == nil) end
+	return S
+end)
+Settings.onChange(applyKeys)
+
+RunService.RenderStepped:Connect(function()
+	if holdStart and not heavyFired and os.clock() - holdStart > 0.4 then
+		heavyFired = true
+		act("heavy")
+	end
+	local char, root = parts()
+	if root and root.Position.Y < -60 and not player:GetAttribute("Run") then -- the lobby rail is knee-high: a dash can clear it
+		root.AssemblyLinearVelocity = Vector3.zero
+		char:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
+	end
+	if flyLV then
+		local _, root, hum = parts()
+		if not root or not hum or hum.Health <= 0 or not canFly() then setFly(false) return end
+		local up = (UserInputService:IsKeyDown(Enum.KeyCode.Space) or hum.Jump
+			or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)) and 1
+			or (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and -1 or 0)
+		flyLV.VectorVelocity = hum.MoveDirection * 48 + V(0, up * 32, 0)
+	end
+end)
+
+------------------------------------------------------------------ land ambience
+local skyPart, skyFor -- the emitter that follows the camera, and the floor it was made for
+-- What drifts through the air: { rate, lifetime, speed, size, colour, direction, glow, streaks }
+local WEATHER = {
+	lobby = { 22, 9, 2, 0.28, "C9B3FF", "Top", 0.9 },
+	lowas = { 90, 2.2, 34, 0.14, "CFE2FF", "Right", 0.5, true },
+	lohac = { 70, 5, 8, 0.26, "FF8A3C", "Top", 1 },
+	lofaf = { 160, 7, 9, 0.24, "FFFFFF", "Bottom", 0.3 },
+	lolar = { 500, 0.8, 80, 0.12, "BEC8E6", "Bottom", 0.2, true },
+	prospit = { 45, 8, 3, 0.26, "FFE08A", "Top", 0.9 },
+	derse = { 45, 8, 3, 0.26, "B07AFF", "Top", 0.9 },
+	dreambubble = { 50, 8, 3, 0.55, "FFD6F2", "Top", 0.6 },
+	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
+}
+local function lowGravity(on)
+	local _, root = parts()
+	if not root then return end
+	local old = root:FindFirstChild("HS_LowGrav")
+	if old then old:Destroy() end
+	if not on then return end
+	local vf = Instance.new("VectorForce")
+	vf.Name, vf.Attachment0, vf.RelativeTo, vf.ApplyAtCenterOfMass = "HS_LowGrav", root:FindFirstChild("RootAttachment"), Enum.ActuatorRelativeTo.World, true
+	vf.Force = V(0, root.AssemblyMass * workspace.Gravity * 0.55, 0)
+	vf.Parent = root
+end
+
+local function ambience()
+	if MenuWorld.active then return end -- the menu has its own sky; this runs again on the way out
+	local id = player:GetAttribute("Floor")
+	local f = id and Content.floors[id]
+	Arena.show(id)
+	if skyFor ~= (id or "lobby") then
+		skyFor = id or "lobby"
+		if skyPart then skyPart:Destroy() end
+		local w = WEATHER[skyFor]
+		local across = w[6] == "Right"
+		skyPart = B.part({ Size = across and V(1, 50, 120) or V(140, 1, 140), Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false, Parent = workspace })
+		skyPart:SetAttribute("Offset", across and V(-50, 10, 0) or V(0, w[6] == "Top" and -14 or 40, 0))
+		local pe = Instance.new("ParticleEmitter")
+		pe.Rate, pe.Lifetime, pe.Speed = w[1], NumberRange.new(w[2] * 0.7, w[2]), NumberRange.new(w[3] * 0.6, w[3])
+		pe.EmissionDirection = Enum.NormalId[w[6]]
+		pe.Orientation = w[8] and Enum.ParticleOrientation.VelocityParallel or Enum.ParticleOrientation.FacingCamera
+		pe.SpreadAngle = w[8] and Vector2.zero or Vector2.new(25, 25)
+		pe.Size, pe.Color, pe.LightEmission = NumberSequence.new(w[4]), ColorSequence.new(B.hex(w[5])), w[7]
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(0.8, 0.4), NumberSequenceKeypoint.new(1, 1) })
+		pe.Parent = skyPart
+	end
+	lowGravity(f and f.mechanic == "lowgrav")
+end
+player:GetAttributeChangedSignal("Floor"):Connect(ambience)
+RunService.RenderStepped:Connect(function()
+	if skyPart then skyPart.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position + skyPart:GetAttribute("Offset")) end
+end)
+
+------------------------------------------------------------------ chat: chumhandle initials in text colour
+TextChatService.OnIncomingMessage = function(msg)
+	local props = Instance.new("TextChatMessageProperties")
+	local src = msg.TextSource and Players:GetPlayerByUserId(msg.TextSource.UserId)
+	local hexC, init = src and src:GetAttribute("TextColor"), src and src:GetAttribute("Initials")
+	if hexC and init then
+		props.PrefixText = string.format('<font color="#%s">%s %s:</font>', hexC, msg.PrefixText, init)
+		props.Text = string.format('<font color="#%s">%s</font>', hexC, msg.Text)
+	end
+	return props
+end
+
+------------------------------------------------------------------ wiring
+Net.FX.OnClientEvent:Connect(FX.handle)
+Net.State.OnClientEvent:Connect(function(kind, d)
+	if kind == "profile" then
+		Settings.load(d.Prefs)
+		UI.setProfile(d)
+	elseif kind == "aspect" then
+		UI.setAspect(d)
+	elseif kind == "boons" then
+		UI.setBoons(d)
+	elseif kind == "hud" then
+		UI.setHud(d)
+	end
+end)
+
+local function onCharacter(char)
+	flyLV = nil
+	char:WaitForChild("HumanoidRootPart")
+	UI.onCharacter(char)
+	task.wait(0.5)
+	ambience()
+end
+player.CharacterAdded:Connect(onCharacter)
+if player.Character then task.spawn(onCharacter, player.Character) end
+task.spawn(pcall, Net.Request.InvokeServer, Net.Request, "profile")
+
+-- The main menu holds the character still until the player enters the session.
+task.spawn(function()
+	local controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
+	UI.mainMenu = Menu.open
+	Menu.start(controls, FX, ambience)
+end)

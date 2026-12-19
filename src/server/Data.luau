@@ -1,0 +1,315 @@
+--[[ Persistent profiles. All currency changes happen here, server-side only.
+shortcut: no cross-server session lock; fine for one-server testing, add a lock (e.g. ProfileStore) before launch. ]]
+
+local DataStoreService = game:GetService("DataStoreService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Net = require(Shared.Net)
+local Content = require(Shared.Content)
+local Characters = require(Shared.Characters)
+local Companions = require(Shared.Companions)
+local Progress = require(Shared.Progress)
+local Prefs = require(Shared.Prefs)
+
+local Data = {}
+local profiles = {}
+-- what each player did this session, for the results screen. Runs starts a fresh one per session.
+local tallies = setmetatable({}, { __mode = "k" })
+function Data.newTally(player) tallies[player] = { grist = 0, xp = 0, kills = 0, dmg = 0, falls = 0 } end
+function Data.tally(player, key, n)
+	local t = tallies[player]
+	if t and key then t[key] += n end
+	return t
+end
+
+local store
+local okStore = pcall(function()
+	store = DataStoreService:GetDataStore("HS_Profiles_v1")
+end)
+if not okStore then warn("[Data] DataStore unavailable (publish the place and enable API access). Progress won't save.") end
+
+local function default()
+	return {
+		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
+		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
+		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {},
+		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
+	}
+end
+
+local function daily(p) -- today's goals; yesterday's progress is dropped the first time anyone looks
+	if p.Daily.day ~= Progress.today() then p.Daily = { day = Progress.today(), prog = {}, claimed = {} } end
+	return p.Daily
+end
+
+function Data.load(player)
+	local p = default()
+	if store then
+		local loaded = false
+		for _ = 1, 3 do
+			local ok, res = pcall(store.GetAsync, store, "u" .. player.UserId)
+			if ok then
+				if type(res) == "table" then
+					for k, v in res do p[k] = v end
+				end
+				for key in table.clone(p.Owned) do -- characters that have left the roster
+					if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
+				end
+				if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
+				loaded = true
+				break
+			end
+			task.wait(1)
+		end
+		-- Never overwrite a save we failed to read.
+		if not loaded then
+			p._noSave = true
+			warn("[Data] load failed for", player.Name, "- this session will not save")
+		end
+	else
+		p._noSave = true
+	end
+	profiles[player] = p
+	daily(p)
+	Data.checkUnlocks(player, true)
+	return p
+end
+
+-- settings and key bindings: whatever the client sends is cleaned down to known values before it is kept
+function Data.setPrefs(player, prefs) profiles[player].Prefs = Prefs.clean(prefs) end
+
+function Data.get(player)
+	return profiles[player]
+end
+
+function Data.save(player)
+	local p = profiles[player]
+	if not p or p._noSave or not store then return end
+	local copy = table.clone(p)
+	copy._noSave = nil
+	for _ = 1, 3 do
+		local ok, err = pcall(store.SetAsync, store, "u" .. player.UserId, copy)
+		if ok then return end
+		warn("[Data] save retry", player.Name, err)
+		task.wait(1)
+	end
+end
+
+function Data.release(player)
+	Data.save(player)
+	profiles[player] = nil
+end
+
+function Data.rung(player)
+	local p = profiles[player]
+	return p and Content.rung(p.XP) or 1
+end
+
+function Data.push(player)
+	local p = profiles[player]
+	if not p then return end
+	daily(p)
+	local snap = table.clone(p)
+	snap._noSave = nil
+	snap.Rung = Content.rung(p.XP)
+	snap.Saving = not p._noSave
+	Net.State:FireClient(player, "profile", snap)
+end
+
+local function toast(player, text, color)
+	Net.FX:FireClient(player, "toast", { text = text, color = color })
+end
+Data.toast = toast
+
+------------------------------------------------------------------ bonuses: permanent upgrades plus this session's boons
+local boons = setmetatable({}, { __mode = "k" }) -- player -> { [boonId] = count }
+function Data.boons(player)
+	boons[player] = boons[player] or {}
+	return boons[player]
+end
+function Data.clearBoons(player) boons[player] = nil end
+
+function Data.mod(player, key)
+	local p, n = profiles[player], 0
+	for id, level in p and p.Upgrades or {} do
+		local u = Progress.upgrades[id]
+		if u and u.mod == key then n += u.per * level end
+	end
+	for id, c in boons[player] or {} do n += (Progress.boons[id].mods[key] or 0) * c end
+	return n
+end
+
+function Data.speed(player) return 18 * (1 + Data.mod(player, "speed")) end
+function Data.maxHealth(player) return 100 + (Data.rung(player) - 1) * 6 + Data.mod(player, "hp") end
+function Data.refreshBody(player, heal) -- after anything that changes health or speed
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then return end
+	local gained = Data.maxHealth(player) - hum.MaxHealth
+	hum.MaxHealth += gained
+	hum.Health = heal and hum.MaxHealth or math.clamp(hum.Health + math.max(gained, 0), 1, hum.MaxHealth)
+	hum.WalkSpeed = Data.speed(player)
+end
+
+-- Count something towards goals. Kills, floors and wins have their own lifetime totals; the rest live in Stats.
+local OWN_TOTAL = { kills = true, floors = true, wins = true }
+function Data.bump(player, stat, n)
+	local p = profiles[player]
+	if not p then return end
+	n = n or 1
+	if not OWN_TOTAL[stat] then p.Stats[stat] = (p.Stats[stat] or 0) + n end
+	local d = daily(p)
+	local was = d.prog[stat] or 0
+	d.prog[stat] = was + n
+	for _, q in Progress.daily(d.day) do
+		if q.stat == stat and was < q.n and was + n >= q.n then toast(player, "GOAL COMPLETE: " .. q.text .. ". Claim it in GOALS.", "3DA53D") end
+	end
+end
+
+function Data.claim(player, kind, id)
+	local p = profiles[player]
+	daily(p)
+	for _, g in Progress.goals(p) do
+		if g.kind == kind and g.id == id then
+			if not g.done then return false, "Not finished yet." end
+			if kind == "daily" then p.Daily.claimed[id] = true else p.Miles[id] = g.step end
+			Data.addGrist(player, g.reward)
+			task.spawn(Data.save, player)
+			return true, "+" .. g.reward .. " grist."
+		end
+	end
+	return false, "Already claimed."
+end
+
+function Data.upgrade(player, id)
+	local p = profiles[player]
+	if type(id) ~= "string" or not Progress.upgrades[id] then return false, "Unknown upgrade." end
+	local level = p.Upgrades[id] or 0
+	local cost = Progress.upgradeCost(id, level)
+	if not cost then return false, "Already at its best." end
+	if p.Grist < cost then return false, "Not enough grist." end
+	p.Grist -= cost
+	p.Upgrades[id] = level + 1
+	Data.refreshBody(player)
+	Data.push(player)
+	task.spawn(Data.save, player)
+	return true, Progress.upgrades[id].name .. " is now level " .. (level + 1) .. "."
+end
+
+function Data.addGrist(player, n)
+	local p = profiles[player]
+	if not p then return end
+	p.Grist = math.max(0, p.Grist + math.floor(n))
+	if n > 0 then Data.tally(player, "grist", math.floor(n)) end
+	Data.push(player)
+end
+function Data.earn(player, n) Data.addGrist(player, n * (1 + Data.mod(player, "grist"))) end -- grist found in a session
+
+function Data.addXP(player, n)
+	local p = profiles[player]
+	if not p then return end
+	local before = Content.rung(p.XP)
+	p.XP += math.floor(n)
+	Data.tally(player, "xp", math.floor(n))
+	local after = Content.rung(p.XP)
+	if after > before then
+		toast(player, "ECHELADDER: climbed to rung " .. after .. "!", "FFC94D")
+		player:SetAttribute("Rung", after)
+		Data.checkUnlocks(player)
+		Data.refreshBody(player, true)
+		Net.FX:FireClient(player, "levelup", { rung = after })
+	end
+	Data.push(player)
+end
+
+
+function Data.checkUnlocks(player, silent)
+	local p = profiles[player]
+	if not p then return end
+	for _, id in Companions.order do
+		local u = Companions.list[id].unlock
+		if not p.Comps[id] then
+			local ok = u.type == "free"
+				or (u.type == "clear" and (p.Clears[u.floor] or 0) > 0)
+				or (u.type == "runs" and p.FloorsCleared >= u.count)
+				or (u.type == "rung" and Content.rung(p.XP) >= u.rung)
+				or (u.type == "king" and p.KingDefeated)
+				or (u.type == "secret" and p.Secrets[u.key])
+			if ok then
+				p.Comps[id] = true
+				if not silent then
+					toast(player, "COMPANION UNLOCKED: " .. Companions.list[id].name, Companions.rarityColor[Companions.list[id].rarity])
+					Net.FX:FireClient(player, "companionUnlock", {
+						id = id,
+						name = Companions.list[id].name,
+						rarity = Companions.list[id].rarity,
+						color = Companions.rarityColor[Companions.list[id].rarity],
+						desc = Companions.list[id].desc,
+						ability = Companions.list[id].ability,
+						line = Companions.list[id].lines[1],
+					})
+				end
+			end
+		end
+	end
+end
+
+-- Purchase rules, kept pure so the self-check below can test them. Returns cost, or nil + reason.
+local function buyCheck(p, id, form)
+	local c = Characters.list[id]
+	if not p or not c or (form ~= "O" and form ~= "GT") or not c.forms[form] then return nil, "Unknown character." end
+	if p.Owned[id .. "_" .. form] then return nil, "Already owned." end
+	if form == "GT" then
+		if not p.Owned[id .. "_O"] then return nil, "Alchemize their normal form first." end
+		if Content.rung(p.XP) < c.gtRung then return nil, "Reach Echeladder rung " .. c.gtRung .. " to ascend." end
+	end
+	if form == "O" and c.need and Progress.stat(p, c.need.stat) < c.need.n then return nil, c.need.text .. " first." end
+	local cost = form == "O" and c.price or c.gtPrice
+	if p.Grist < cost then return nil, "Not enough grist." end
+	return cost
+end
+
+-- Character purchase / ascension. Server validates everything.
+function Data.buy(player, id, form)
+	local p, c = profiles[player], Characters.list[id]
+	local cost, err = buyCheck(p, id, form)
+	if not cost then return false, err end
+	p.Grist -= cost
+	p.Owned[id .. "_" .. form] = true
+	Data.push(player)
+	task.spawn(Data.save, player)
+	return true, form == "GT" and (c.name .. " has ascended to God Tier.") or (c.name .. " alchemized.")
+end
+
+do -- self-check of the purchase rules; errors at server start if a rule breaks
+	local p = default()
+	p.Grist = 5000
+	local K = Characters.list
+	assert(buyCheck(p, "john", "O") == nil, "starter already owned")
+	assert(buyCheck(p, "karkat", "O") == K.karkat.price, "troll purchasable")
+	assert(buyCheck(p, "karkat", "GT") == nil, "no invented God Tier")
+	assert(buyCheck(p, "john", "GT") == nil, "God Tier needs the rung")
+	p.XP = Content.rungXP(K.john.gtRung)
+	assert(buyCheck(p, "john", "GT") == K.john.gtPrice, "God Tier at the rung")
+	assert(buyCheck(p, "aradia", "GT") == nil, "God Tier needs the original form")
+	p.Grist = K.bro.price
+	assert(buyCheck(p, "bro", "O") == nil, "grist alone never buys a guardian")
+	p.Clears.battlefield = K.bro.need.n
+	assert(buyCheck(p, "bro", "O") == K.bro.price, "a guardian once the goal is met")
+	p.Grist = K.karkat.price - 1
+	assert(buyCheck(p, "karkat", "O") == nil, "can't buy one grist short")
+end
+
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for player in profiles do task.spawn(Data.save, player) end
+	end
+end)
+
+game:BindToClose(function()
+	for player in profiles do task.spawn(Data.save, player) end
+	task.wait(3)
+end)
+
+return Data
+

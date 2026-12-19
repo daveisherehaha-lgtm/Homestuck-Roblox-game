@@ -1,0 +1,99 @@
+--[[ Hand-authored content pools that sessions draw from. Randomness only picks among these. ]]
+
+local C = {}
+
+-- Title screen wordmark and tagline.
+C.TITLE, C.TAGLINE = "CHECKERFALL", "A CO-OP SESSION FOR 1 TO 4 PLAYERS"
+
+C.LOBBY_SPAWN = Vector3.new(0, 4, 20)
+C.GATE_PAD = Vector3.new(0, 0, -48)
+
+function C.rung(xp)
+	return math.min(50, math.floor(math.sqrt((xp or 0) / 40)) + 1)
+end
+function C.rungXP(rung) -- xp needed to reach `rung`
+	return (rung - 1) ^ 2 * 40
+end
+for r = 2, 50 do -- self-check: exactly rungXP(r) reaches rung r, one XP less does not
+	assert(C.rung(C.rungXP(r)) == r and C.rung(C.rungXP(r) - 1) == r - 1, "rung maths broken at " .. r)
+end
+
+-- Session grade: a clear starts at 100; slow runs and lost lives cost points.
+function C.grade(win, seconds, falls)
+	if not win then return "F" end
+	local score = 100 - math.max(0, seconds - 480) / 15 - falls * 12
+	return score >= 95 and "S" or score >= 80 and "A" or score >= 60 and "B" or "C"
+end
+assert(C.grade(true, 300, 0) == "S" and C.grade(true, 300, 1) == "A" and C.grade(true, 4000, 5) == "C" and C.grade(false, 1, 0) == "F", "grades")
+
+-- Canon grist types; colours are approximations.
+C.grist = {
+	{ "Build", "3FA9F5" }, { "Shale", "6B5B7B" }, { "Amber", "FFB03A" }, { "Rust", "A0522D" },
+	{ "Chalk", "E8E4D8" }, { "Tar", "2A2A2A" }, { "Garnet", "9B1B30" }, { "Ruby", "E0115F" },
+	{ "Amethyst", "9966CC" }, { "Cobalt", "2050C0" }, { "Marble", "D8D0E0" }, { "Mercury", "B0B8C0" },
+	{ "Quartz", "F0E8F0" }, { "Uranium", "7CFC00" }, { "Diamond", "B9F2FF" }, { "Gold", "FFD700" },
+}
+
+-- Underlings. hp/dmg scale with party size in Runs.
+C.enemies = {
+	imp = { name = "Imp", hp = 45, dmg = 9, speed = 18, range = 5, windup = 0.35, cd = 1.2, grist = 6, hip = 1.6 },
+	ogre = { name = "Ogre", hp = 240, dmg = 26, speed = 11, range = 11, aoe = 12, windup = 1.0, cd = 3, grist = 30, hip = 4.5 },
+	basilisk = { name = "Basilisk", hp = 100, dmg = 14, speed = 13, range = 55, ranged = true, windup = 0.6, cd = 2.5, grist = 15, hip = 1.4 },
+	lich = { name = "Lich", hp = 140, dmg = 18, speed = 12, range = 45, ranged = true, blink = 7, windup = 0.8, cd = 3, grist = 22, hip = 3 },
+	blackking = { name = "The Black King", hp = 3600, dmg = 34, speed = 12, range = 16, aoe = 18, windup = 1.1, cd = 2.6,
+		grist = 600, boss = true, summon = true, meteors = true, title = "THE BLACK KING", sub = "Dersite monarch, sovereign of the Battlefield", hip = 0 },
+	jacknoir = { name = "Jack Noir", hp = 2700, dmg = 22, speed = 26, range = 8, windup = 0.4, cd = 1.4, blink = 4,
+		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
+	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
+		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
+}
+
+--[[ Floors. mechanic: gust (wind pushes everyone), lava (pools burn), slick (low friction ground),
+rain (fog; light pylons buff damage), lowgrav (dream-moon float), none. ]]
+C.floors = {
+	lowas = { name = "Land of Wind and Shade", ground = "2A3D70", accent = "7FB2FF", mat = "Slate", fog = "1B2540", fogEnd = 360,
+		ambient = "5A6A9A", props = "wind", mechanic = "gust", enemies = { imp = 5, basilisk = 2, ogre = 1 },
+		grist = { "Build", "Shale", "Cobalt" } },
+	lohac = { name = "Land of Heat and Clockwork", ground = "54241C", accent = "FF6A1F", mat = "Basalt", fog = "3A1208", fogEnd = 320,
+		ambient = "A0503A", props = "clock", mechanic = "lava", enemies = { imp = 4, ogre = 2, lich = 1 },
+		grist = { "Rust", "Garnet", "Amber" } },
+	lofaf = { name = "Land of Frost and Frogs", ground = "C4D6EA", accent = "6BDB52", mat = "Snow", fog = "C8D8E8", fogEnd = 300,
+		ambient = "A8B8D0", props = "frost", mechanic = "slick", enemies = { imp = 5, basilisk = 1, ogre = 1, lich = 1 },
+		grist = { "Chalk", "Diamond", "Uranium" } },
+	lolar = { name = "Land of Light and Rain", ground = "B8A8C4", accent = "FFC94D", mat = "Sand", fog = "1A1A24", fogEnd = 170,
+		ambient = "4A4A60", props = "light", mechanic = "rain", enemies = { imp = 4, lich = 2, basilisk = 1 },
+		grist = { "Amethyst", "Quartz", "Mercury" } },
+	prospit = { name = "Prospit", ground = "C49430", accent = "FFF2B0", mat = "Marble", fog = "FFE9A8", fogEnd = 500,
+		ambient = "D8B860", props = "prospit", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 2 },
+		grist = { "Gold", "Amber", "Build" } },
+	derse = { name = "Derse", ground = "40266C", accent = "B07AFF", mat = "Slate", fog = "1E0F33", fogEnd = 340,
+		ambient = "6A4A9A", props = "derse", mechanic = "lowgrav", enemies = { imp = 3, ogre = 1, lich = 2 },
+		grist = { "Amethyst", "Tar", "Shale" } },
+	dreambubble = { name = "Dream Bubble", ground = "CDBCE8", accent = "FFFFFF", mat = "Marble", fog = "E8D8FF", fogEnd = 260,
+		ambient = "C8B8E8", props = "bubble", mechanic = "lowgrav", enemies = {}, grist = { "Quartz" } },
+	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
+		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
+}
+C.lands = { "lowas", "lohac", "lofaf", "lolar", "prospit", "derse" }
+
+C.objectives = {
+	slay = "Defeat %d underlings",
+	harvest = "Harvest %d grist",
+	gate = "Activate the %d spirograph pylons",
+	memories = "Find %d memory fragments",
+	boss = "Defeat %s",
+}
+
+C.events = {
+	reckoning = { name = "THE RECKONING", text = "Meteors are falling. Watch the red circles." },
+	torrent = { name = "GRIST TORRENT", text = "Grist drops doubled on this floor." },
+	guardian = { name = "GUARDIAN STRIFE", text = "Someone's guardian wants a word." },
+}
+
+C.lore = {
+	{ id = "sburb", title = "SBURB", text = "A game that doesn't just change the world. It ends it, and asks you to build the next one." },
+	{ id = "grist", title = "GRIST", text = "The stuff underlings are made of. Spend it at the Alchemiter to make anything, including a new you." },
+	{ id = "godtier", title = "GOD TIER", text = "Die on your Quest Bed while dreaming and you wake as what your title always meant." },
+}
+
+return C

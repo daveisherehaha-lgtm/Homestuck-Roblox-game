@@ -1,0 +1,520 @@
+--[[ Everything around the fight: each land's horizon, sky, light and slow machinery, built only on this client.
+The server's floor (World.buildFloor) stays the gameplay space; nothing here collides, blocks shots or reaches into it
+above ankle height, so it can never change a fight. Arena.show(id) is called by Main whenever the player's floor changes.
+Coordinates are studs from the floor's centre: the party lands at +Z 80, the landmark stands at -Z 95, walls at 115. ]]
+
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local Debris = game:GetService("Debris")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local B = require(Shared.Builders)
+local K = require(Shared.Sets)
+local MenuWorld = require(script.Parent.MenuWorld)
+
+local Arena = {}
+local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
+local NEON, GREEN, PAPER, INK, GOLD = K.NEON, K.GREEN, K.PAPER, K.INK, K.GOLD
+local BLACK = Color3.new(0, 0, 0)
+
+------------------------------------------------------------------ light and air, one grade per land
+-- expo, brightness, clock (always night: the sky belongs to the land, not to Roblox's sun), ambient, outdoor, air = { density, haze, glare, colour, decay }, grade = { tint, saturation, contrast }
+local LOOK = {
+	lobby = { 0, 1.9, 0, "68608C", "706A9A", { 0.1, 0.8, 0, "6854A8", "1A1434" }, { "FFFFFF", 0.1, 0.12 } },
+	lowas = { 0.5, 2.1, 23, "50659C", "5D78BE", { 0.2, 1.6, 0, "2F4FA0", "0C1430" }, { "EAF0FF", 0.12, 0.14 } },
+	lohac = { 0.45, 2, 1, "8A4438", "A8523C", { 0.24, 2.4, 0.2, "B03A14", "2A0604" }, { "FFF0E6", 0.14, 0.16 } },
+	lofaf = { 0.05, 1.7, 0.5, "5E78A0", "7090BC", { 0.17, 1.4, 0, "4FA0C8", "0C2440" }, { "F2FAFF", 0.1, 0.14 } },
+	lolar = { 0.15, 1.7, 23.5, "7A6A98", "8C7CB0", { 0.2, 1.8, 0, "B07CC0", "241A40" }, { "FFF4FA", 0.16, 0.1 } },
+	prospit = { 0.05, 1.9, 0.7, "A07C40", "B48C48", { 0.14, 1.6, 0.2, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
+	derse = { 0.6, 2.1, 23, "6A4A9C", "7652B4", { 0.17, 1.6, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
+	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
+	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
+}
+local grade = Instance.new("ColorCorrectionEffect")
+grade.Name, grade.Enabled, grade.Parent = "HS_ArenaGrade", false, Lighting
+local function setLook(id)
+	local l = LOOK[id]
+	local function soft(code, k) -- keep the land in the light without dyeing the people standing in it
+		local c = hex(code)
+		local g = c.R * 0.3 + c.G * 0.5 + c.B * 0.2 + 0.04
+		return c:Lerp(Color3.new(g, g, g), k)
+	end
+	local function go(o, props) TweenService:Create(o, TweenInfo.new(0.8), props):Play() end
+	Lighting.ClockTime = l[3]
+	go(Lighting, { ExposureCompensation = l[1], Brightness = l[2], Ambient = soft(l[4], 0.5), OutdoorAmbient = soft(l[5], 0.5) })
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atm then go(atm, { Density = l[6][1], Haze = l[6][2], Glare = l[6][3], Color = soft(l[6][4], 0.15), Decay = hex(l[6][5]) }) end
+	grade.TintColor, grade.Saturation, grade.Contrast = hex(l[7][1]), l[7][2], l[7][3]
+end
+
+------------------------------------------------------------------ the place being built: C is its centre, F its folder
+local C, F, rng, steps
+local function P(size, cf, color, mat, props) return K.part(size, C * cf, color, mat, F, props) end
+local function CY(h, d, cf, color, mat, props) return K.cyl(h, d, C * cf, color, mat, F, props) end
+local function BA(d, cf, color, mat, props) return K.ball(d, C * cf, color, mat, F, props) end
+local function EL(size, cf, color, mat)
+	local e = B.ellipsoid(size, color, C * cf, F)
+	e.CanQuery, e.CanTouch, e.CastShadow, e.Material = false, false, false, Enum.Material[mat or "SmoothPlastic"]
+	return e
+end
+local function GL(cf, size, color, alpha) return K.glow(C * cf, size, color, alpha, F, 2) end
+local function sky(...) -- the land's own colours banked up behind the horizon
+	local set = { ... }
+	for i = 1, 14 do
+		local a = i / 14 * math.pi * 2
+		K.glow(C * CF(math.cos(a) * 620, 20 + (i * 37 % 60), math.sin(a) * 620), 620, hex(set[i % #set + 1]), 0.1, F, 2.2)
+	end
+end
+local function SP(cf, r, off, n, w, color, alpha, rate) -- a turning spirograph
+	local core = K.spirograph(C * cf, r, off, n, w, color, alpha, F)
+	if rate then
+		local home = core.CFrame
+		table.insert(steps, function(t) core.CFrame = home * A(0, 0, t * rate) end)
+	end
+	return core
+end
+local function polar(i, n, r, y, jitter) -- a spot on a ring around the fight, facing in
+	local a = i / n * math.pi * 2 + (jitter and rng:NextNumber(-jitter, jitter) or 0)
+	local at = V(math.cos(a) * r, y or 0, math.sin(a) * r)
+	return CFrame.lookAt(at, V(0, y or 0, 0))
+end
+local function bob(m, amp, speed, spin) -- something adrift
+	local home, seed = m:GetPivot(), rng:NextNumber(0, 6)
+	table.insert(steps, function(t) m:PivotTo(home * CF(0, math.sin(t * speed + seed) * amp, 0) * A(0, spin and t * spin or math.sin(t * speed * 0.6 + seed) * 0.08, 0)) end)
+end
+local function turn(m, rate) -- a wheel on its axle
+	local home = m:GetPivot()
+	table.insert(steps, function(t) m:PivotTo(home * A(0, 0, t * rate)) end)
+end
+local function fallingChecks(n, spread) -- the board is always coming apart somewhere
+	local list = {}
+	for i = 1, n do
+		local s = rng:NextNumber(2, 7)
+		local at = polar(i, n, rng:NextNumber(140, spread), 0, 0.5)
+		list[i] = { p = P(V(s, s * 0.16, s), at, i % 2 == 0 and PAPER or INK, nil, NEON), at = C * at, y = rng:NextNumber(0, 240), v = rng:NextNumber(5, 12), r = rng:NextNumber(0.3, 1.1) }
+	end
+	table.insert(steps, function(t)
+		for _, q in list do
+			q.p.CFrame = q.at * CF(0, 150 - (q.y + t * q.v) % 240, 0) * A(t * q.r, q.y, t * q.r * 0.7)
+		end
+	end)
+end
+local function skaia(at, d, dim) -- the blue marble everything turns around
+	BA(d, CF(at), Color3.fromRGB(74, 120, 190):Lerp(BLACK, dim or 0), "Neon", NEON)
+	for i = 1, 7 do
+		local c = EL(V(d * 0.4, d * 0.26, d * 0.07), CF(at) * A(math.sin(i * 2.3) * 0.7, math.cos(i * 1.7) * 0.8 + math.pi, 0) * CF(0, 0, -d * 0.505) * A(0, 0, i), "C9D8EA")
+		c.Transparency = 0.2
+	end
+	GL(CF(at), d * 2.3, Color3.fromRGB(110, 180, 255), 0.6)
+end
+local function moonOnChain(at, d, color, skylineColor)
+	BA(d, CF(at), color, "SmoothPlastic", NEON)
+	local moon = at + V(d * 0.75, d * 0.85, -20)
+	BA(d * 0.28, CF(moon), color, "SmoothPlastic", NEON)
+	for i = 1, 9 do
+		P(V(d * 0.05, d * 0.02, d * 0.08), CFrame.lookAt(at:Lerp(moon, 0.42 + i * 0.05), moon) * A(0, 0, i % 2 * math.pi / 2), "96969F", "Metal", NEON)
+	end
+	for i = 1, 8 do P(V(d * 0.06, d * (0.22 + i % 3 * 0.1), d * 0.06), CF(at) * A(0, i * 0.9, 0.6 - i * 0.14) * CF(0, d * 0.54, 0), skylineColor, nil, NEON) end
+	GL(CF(at), d * 2.4, color, 0.65)
+end
+
+-- Every land: a broken edge instead of a ruler-straight one, checks set into the ground, a gate in the sky, and somebody's house.
+local function common(rock, ground, opts)
+	for i = 1, 44 do -- rubble along the edge hides where the floor stops
+		local at = polar(i, 44, 0, 0)
+		local dir = at.LookVector * -1
+		local reach = 121 / math.max(math.abs(dir.X), math.abs(dir.Z)) + rng:NextNumber(-1, 7)
+		local h = rng:NextNumber(3, 13)
+		P(V(rng:NextNumber(14, 26), h + 22, rng:NextNumber(12, 22)), CF(dir * reach + V(0, h / 2 - 12, 0)) * A(rng:NextNumber(-0.16, 0.16), rng:NextNumber(0, 3), rng:NextNumber(-0.16, 0.16)), i % 3 == 0 and ground or rock, "Slate")
+	end
+	for i = 1, 14 do -- the rock it was torn out of
+		local k = 1 - i / 16
+		P(V(236 * k * rng:NextNumber(0.85, 1), 14, 236 * k * rng:NextNumber(0.85, 1)), CF(rng:NextNumber(-6, 6), -8 - i * 10, rng:NextNumber(-6, 6)) * A(0, i * 0.6, 0), rock:Lerp(BLACK, i / 22), "Slate")
+	end
+	if not opts.plain then -- checks from the landing to the middle: the game board shows through everywhere
+		for i = 0, 22 do
+			for s = -1, 1 do
+				if rng:NextNumber() < 0.3 + math.abs(s) * 0.12 then continue end
+				local odd = (i + s) % 2 == 0
+				P(V(5.8, 0.3, 5.8), CF(s * 6, 0.02, 88 - i * 6) * A(rng:NextNumber(-0.012, 0.012), rng:NextNumber(-0.03, 0.03), 0), odd and PAPER or INK, "Marble", NEON)
+			end
+		end
+	end
+	SP(CF(0, 0.5, 0) * A(math.pi / 2, 0, 0), 13, 9, 9, 0.35, GREEN, 0.45, 0.06)
+	SP(CF(0, opts.gate or 118, -150) * A(0.25, 0, 0), 24, 16, 9, 1, GREEN, 0.15, 0.1)
+	SP(CF(0, (opts.gate or 118) + 4, -156) * A(0.25, 0, 0), 14, 10, 7, 0.6, PAPER, 0.4, -0.2)
+	GL(CF(0, opts.gate or 118, -190), 130, GREEN, 0.86)
+	fallingChecks(opts.checks or 18, 260)
+	if not opts.homeless then
+		local at = CF(-196, -26, -96) * A(0, 0.9, 0)
+		K.island(C * at, 46, ground, rock, rng, F)
+		local gate = K.house(C * at, F)
+		local home = gate.CFrame
+		table.insert(steps, function(t) gate.CFrame = home * A(0, 0, t * 0.15) end)
+	end
+end
+
+------------------------------------------------------------------ the lands
+local BUILD = {}
+
+function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
+	local rock, hill, leaf = hex("16203C"), hex("1E2C54"), hex("86B8FF")
+	common(rock, hex("22335E"), { checks = 16 })
+	sky("2E56C0", "3A3AA8", "2C78B8")
+	skaia(V(250, 190, -560), 110, 0.25)
+	for i = 1, 11 do EL(V(rng:NextNumber(110, 170), rng:NextNumber(46, 96), 120), polar(i, 11, rng:NextNumber(220, 285), -26, 0.2), hill:Lerp(rock, i % 3 * 0.3), "Slate") end
+	for i = 1, 6 do -- pipes that go nowhere, still running
+		local at, h = polar(i + 0.4, 6, rng:NextNumber(150, 190), 0, 0.2), rng:NextNumber(40, 74)
+		local c = hex(i % 2 == 0 and "41618F" or "5A7CA8")
+		CY(h + 20, 9, at * CF(0, h / 2 - 10, 0), c, "Metal")
+		BA(10.5, at * CF(0, h, 0), c, "Metal")
+		P(V(26, 9, 9), at * CF(13, h, 0), c, "Metal", { Shape = Enum.PartType.Cylinder })
+		P(V(3, 11.5, 11.5), at * CF(25, h, 0), c:Lerp(PAPER, 0.25), "Metal", { Shape = Enum.PartType.Cylinder })
+		P(V(0.4, 8, 8), at * CF(26.6, h, 0), leaf, "Neon", { Shape = Enum.PartType.Cylinder, CastShadow = false })
+		for r = 1, 2 do CY(2, 11, at * CF(0, h * r / 3, 0), c:Lerp(PAPER, 0.2), "Metal") end
+	end
+	for i = 1, 16 do -- shade trees, lit from inside
+		local at, h = polar(i, 16, rng:NextNumber(134, 190), -3, 0.2), rng:NextNumber(20, 38)
+		CY(h, 2.4, at * CF(0, h / 2, 0) * A(rng:NextNumber(-0.1, 0.1), 0, 0.06), "101830", "Wood")
+		for k = 0, 2 do
+			local b = BA(h * (0.42 - k * 0.07), at * CF((k - 1) * h * 0.2, h * (0.94 + k % 2 * 0.18), (k % 2) * 3), leaf:Lerp(hill, 0.25 + k * 0.2), k == 0 and "Neon" or "SmoothPlastic", NEON)
+			b.Transparency = k == 0 and 0.35 or 0.15
+		end
+	end
+	for i = 1, 3 do -- windmills
+		local at, h = polar(i * 2 + 0.6, 7, 205, -8, 0.1), 70
+		CY(h, 8, at * CF(0, h / 2, 0), "33456E", "Slate")
+		CY(8, 11, at * CF(0, h + 3, 0), "1A2442", "Slate")
+		local m = Instance.new("Model")
+		for b = 0, 3 do
+			K.part(V(1, 34, 1), C * at * CF(0, h, -7) * A(0, 0, b * math.pi / 2) * CF(0, 17, 0), hex("C8D6F0"), "Wood", m)
+			K.part(V(7, 24, 0.4), C * at * CF(0, h, -7) * A(0, 0, b * math.pi / 2) * CF(3.6, 20, 0), hex("8FB2E8"), "Fabric", m)
+		end
+		m.WorldPivot, m.Parent = C * at * CF(0, h, -7), F
+		turn(m, 0.5 + i * 0.12)
+	end
+	for i = 1, 7 do GL(polar(i, 7, 420, rng:NextNumber(60, 190), 0.3), 320, i % 2 == 0 and hex("3C62C8") or hex("5A3CA8"), 0.55) end
+	local flies = P(V(200, 10, 200), CF(0, 8, 0), PAPER, nil, { Transparency = 1 })
+	K.emitter(flies, leaf, 16, 5, 2, 0.34, 180)
+end
+
+function BUILD.lohac() -- heat and clockwork: the whole land is a machine standing in lava
+	local rock, brass, iron = hex("2A1210"), hex("B07A3C"), hex("4A2A22")
+	common(rock, hex("4A1C14"), { checks = 12, gate = 130 })
+	sky("C8340C", "8A1C10", "E06A1A")
+	P(V(1500, 2, 1500), CF(0, -30, 0), "FF5412", "Neon", { CastShadow = false })
+	for i = 1, 26 do -- crust drifting on the lava
+		local s = rng:NextNumber(40, 120)
+		CY(3, s, polar(i, 26, rng:NextNumber(190, 520), -29, 0.4), rock:Lerp(BLACK, rng:NextNumber(0, 0.4)), "Basalt", NEON)
+	end
+	for i, g in { { 0.6, 190, 92, 8, 0.16 }, { 1.7, 205, 64, 20, -0.24 }, { 2.9, 210, 120, -4, 0.11 }, { 4.2, 190, 70, 14, -0.2 }, { 5.3, 215, 100, 2, 0.14 }, { 5.95, 180, 44, 48, -0.36 }, { 3.5, 176, 38, 58, 0.4 }, { 1.15, 174, 34, 62, 0.44 } } do
+		local at = CFrame.lookAt(V(math.cos(g[1]) * g[2], g[4], math.sin(g[1]) * g[2]), V(0, g[4], 0))
+		turn(K.gear(C * at, g[3], i % 2 == 0 and brass or brass:Lerp(iron, 0.5), iron, F, 6 + i % 3 * 2), g[5])
+		if i <= 5 then CY(g[3] * 0.5 + 60, 7, at * CF(0, -g[3] * 0.25 - 30, 6), iron, "Metal") end
+	end
+	for i = 1, 5 do -- foundry stacks with lava pouring out of their sides
+		local at, h = polar(i + 0.15, 5, 255, -30, 0.1), rng:NextNumber(90, 150)
+		CY(h, 26, at * CF(0, h / 2, 0), iron, "Brick")
+		CY(5, 31, at * CF(0, h, 0), brass, "Metal")
+		for r = 1, 3 do CY(3, 28, at * CF(0, h * r / 4, 0), brass:Lerp(iron, 0.4), "Metal") end
+		P(V(9, h * 0.72, 2), at * CF(0, h * 0.36, -13.4), "FF8A2A", "Neon", NEON)
+		P(V(13, 4, 5), at * CF(0, h * 0.73, -14), iron, "Metal")
+		local top = P(V(16, 1, 16), at * CF(0, h + 3, 0), rock, nil, { Transparency = 1 })
+		K.emitter(top, hex("5A3A38"), 7, 9, 14, 16, 12, { LightEmission = 0, LightInfluence = 0.5, EmissionDirection = Enum.NormalId.Top })
+	end
+	for i = 1, 7 do GL(polar(i, 7, 440, rng:NextNumber(10, 90), 0.3), 380, i % 3 == 0 and hex("FFB03A") or hex("E0380C"), 0.5) end
+	local ash = P(V(260, 2, 260), CF(0, -4, 0), PAPER, nil, { Transparency = 1 })
+	K.emitter(ash, hex("FF9A3C"), 40, 6, 12, 0.4, 25, { EmissionDirection = Enum.NormalId.Top })
+	-- a chain of metronomes keeps the time the land is wasting
+	for i = -1, 1, 2 do
+		local pivot = C * CF(i * 60, 74, -150)
+		CY(60, 4, CF(i * 60, 44, -150), iron, "Metal")
+		local m = Instance.new("Model")
+		K.part(V(2, 60, 2), pivot * CF(0, -30, 0), brass, "Metal", m)
+		K.cyl(5, 18, pivot * CF(0, -60, 0) * A(math.pi / 2, 0, 0), brass, "Metal", m)
+		m.WorldPivot, m.Parent = pivot, F
+		table.insert(steps, function(t) m:PivotTo(pivot * A(0, 0, math.sin(t * 1.6) * 0.5 * i)) end)
+	end
+end
+
+function BUILD.lofaf() -- frost and frogs: a frozen forest, a temple, and the sky on fire in green
+	local rock, snow, pine = hex("34506E"), hex("CFE0F2"), hex("1E5A4A")
+	common(rock, snow:Lerp(rock, 0.2), { checks = 14, gate = 124 })
+	for i = 1, 11 do EL(V(rng:NextNumber(120, 180), rng:NextNumber(50, 120), 130), polar(i, 11, rng:NextNumber(230, 300), -30, 0.2), snow:Lerp(rock, 0.2 + i % 3 * 0.22), "Snow") end
+	for i = 1, 24 do K.pine(C * polar(i, 24, rng:NextNumber(132, 200), -3, 0.14), rng:NextNumber(26, 56), pine:Lerp(rock, i % 3 * 0.2), snow, F) end
+	for i = 1, 9 do -- glacier teeth with light in them
+		local at, h = polar(i + 0.5, 9, rng:NextNumber(150, 215), -4, 0.2), rng:NextNumber(34, 78)
+		P(V(h * 0.2, h, h * 0.2), at * CF(0, h * 0.4, 0) * A(rng:NextNumber(-0.25, 0.25), i, rng:NextNumber(-0.25, 0.25)), "9FDCFF", "Glass", { Transparency = 0.25, CastShadow = false })
+		P(V(h * 0.07, h * 0.8, h * 0.07), at * CF(0, h * 0.36, 0) * A(0, i, 0.05), "BFF4FF", "Neon", { Transparency = 0.3, CastShadow = false })
+	end
+	sky("1E7A8C", "28609C", "1E8C6C")
+	local temple = CF(0, -4, -196) -- the frog temple, stepped and lit from its own doorway
+	for i = 0, 5 do P(V(128 - i * 19, 11, 92 - i * 13), temple * CF(0, 5.5 + i * 11, 0), i % 2 == 0 and hex("8FA4B8") or hex("7A90A8"), "Slate") end
+	P(V(20, 66, 12), temple * CF(0, 33, 42), "5C728C", "Slate")
+	P(V(14, 24, 1), temple * CF(0, 16, 48.6), GREEN, "Neon", NEON)
+	for s = -1, 1, 2 do K.column(C * temple * CF(s * 20, 0, 52), 36, 6, hex("A8BCCE"), F) end
+	K.frog(C * temple * CF(0, 66, 0) * A(0, math.pi, 0), 5, hex("3E8E3A"), F)
+	for i = 1, 5 do -- the aurora: wide ribbons that breathe
+		local holder = P(V(1, 1, 1), CF(0, 190 + i * 18, -320 + i * 34), PAPER, nil, { Transparency = 1 })
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position, a.Parent, b.Parent = V(-420, rng:NextNumber(-30, 30), i * 20), V(420, rng:NextNumber(-30, 30), -i * 20), holder, holder
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1, beam.Segments, beam.FaceCamera = a, b, 60, 90, 40, true
+		beam.Color = ColorSequence.new(hex("5CFFB0"), i % 2 == 0 and hex("40DDE2") or hex("8D7CEB"))
+		beam.Transparency, beam.LightEmission, beam.LightInfluence = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.72), NumberSequenceKeypoint.new(0.6, 0.82), NumberSequenceKeypoint.new(1, 1) }), 1, 0
+		beam.Parent = holder
+		table.insert(steps, function(t) beam.CurveSize0, beam.CurveSize1 = math.sin(t * 0.13 + i) * 190, math.cos(t * 0.1 + i * 2) * 190 end)
+	end
+	skaia(V(-320, 220, -620), 120, 0.3)
+	for i = 1, 6 do GL(polar(i, 6, 430, rng:NextNumber(40, 150), 0.3), 330, i % 2 == 0 and hex("2E8FB0") or hex("3C5CB8"), 0.6) end
+end
+
+function BUILD.lolar() -- light and rain: white ruins on a shallow sea, and every colour falling
+	local sand, sea, stone = hex("D8CCD8"), hex("3A4E88"), hex("E6DEEA")
+	common(hex("6C5E86"), sand, { checks = 12 })
+	P(V(1500, 2, 1500), CF(0, -24, 0), sea, "Glass", { Reflectance = 0.25, Transparency = 0.05, CastShadow = false })
+	for i = 1, 10 do -- sandbars and the turtles' broken temples
+		local at = polar(i, 10, rng:NextNumber(185, 270), -23, 0.2)
+		CY(4, rng:NextNumber(50, 90), at, sand:Lerp(hex("B8A0D0"), i % 3 * 0.2), "Sand")
+		for k = -1, 1, 2 do K.column(C * at * CF(k * 11, 2, 0) * A(0, 0, rng:NextNumber(-0.05, 0.05)), rng:NextNumber(24, 58), 6, stone, F) end
+		if i % 2 == 0 then P(V(34, 6, 9), at * CF(0, 34, 0) * A(0, 0, rng:NextNumber(-0.2, 0.2)), stone, "Marble") end
+	end
+	sky("B85AA0", "6A5AC0", "D0886A", "4A78C0")
+	local band = { "FF6A8A", "FFA85A", "FFE36A", "7AF09A", "62C8FF", "A88AFF" }
+	for i, c in band do -- two ends of a rainbow standing in the sea
+		local holder = P(V(1, 1, 1), CF(0, -30, -330), PAPER, nil, { Transparency = 1 })
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		local r = 330 - i * 11
+		a.CFrame, b.CFrame = CF(-r, 0, 0) * A(0, 0, math.pi / 2), CF(r, 0, 0) * A(0, 0, math.pi / 2)
+		a.Parent, b.Parent = holder, holder
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1, beam.CurveSize0, beam.CurveSize1 = a, b, r * 1.3, -r * 1.3
+		beam.Width0, beam.Width1, beam.Segments, beam.FaceCamera, beam.Color = 11, 11, 50, true, ColorSequence.new(hex(c))
+		beam.Transparency, beam.LightEmission, beam.LightInfluence = NumberSequence.new(0.62), 0.8, 0
+		beam.Parent = holder
+	end
+	for i = 1, 6 do -- shafts of light between the clouds
+		local at = polar(i, 6, 190, 170, 0.3)
+		local holder = P(V(1, 1, 1), at, PAPER, nil, { Transparency = 1 })
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		b.Position = V(20, -200, 30)
+		a.Parent, b.Parent = holder, holder
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1, beam.FaceCamera, beam.LightEmission, beam.LightInfluence = a, b, 10, 50, true, 1, 0
+		beam.Color, beam.Transparency = ColorSequence.new(hex("FFE8A8")), NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.82), NumberSequenceKeypoint.new(1, 1) })
+		beam.Parent = holder
+	end
+	local cloud = P(V(220, 1, 220), CF(0, 62, 0), PAPER, nil, { Transparency = 1 }) -- the land's own colours in the rain
+	for i, c in { "FF8FB8", "FFE08A", "8FE8C8", "9FB8FF" } do
+		K.emitter(cloud, hex(c), 34, 1.1, 78, 0.14, 0, { EmissionDirection = Enum.NormalId.Bottom, Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(3) })
+	end
+	skaia(V(330, 210, -520), 130, 0.1)
+	for i = 1, 8 do GL(polar(i, 8, 430, rng:NextNumber(40, 190), 0.3), 350, hex(({ "E88AC8", "8A7CF0", "FFB88A", "62A8F0" })[i % 4 + 1]), 0.58) end
+end
+
+local function city(stone, windowColor, royal, n)
+	for ring = 1, 2 do
+		for i = 1, n do
+			local at = polar(i + ring * 0.5, n, 110 + ring * 66 + rng:NextNumber(-12, 12), -14, 0.08)
+			local d = rng:NextNumber(14, 26)
+			K.tower(C * at, rng:NextNumber(44, 84) + ring * 26, d, stone:Lerp(BLACK, ring * 0.12 + rng:NextNumber(0, 0.12)), windowColor, royal, F)
+			if i % 3 == 0 then P(V(5, 5, 70), polar(i + ring * 0.5 + 0.5, n, 110 + ring * 66, 34 + ring * 14) * A(0, math.pi / 2, 0), stone:Lerp(BLACK, 0.2), royal and "Metal" or "Slate") end -- bridges
+		end
+	end
+end
+function BUILD.prospit() -- the golden moon: domes, bells, and Skaia close enough to see the future in
+	local gold = hex("C89A34")
+	common(hex("7A5A20"), gold, { checks = 14, plain = true, homeless = true, gate = 138 })
+	sky("C07A1C", "A85418", "D8A030")
+	city(gold, hex("FFF6C8"), true, 15)
+	for i = -5, 4 do for j = -5, 4 do -- the floor is a board here too, inlaid gold on gold
+		if (i + j) % 2 == 0 then P(V(22.6, 0.2, 22.6), CF(i * 23 + 11.5, 0.02, j * 23 + 11.5), "E8C868", "Marble", NEON) end
+	end end
+	skaia(V(60, 330, -640), 330)
+	for i = 1, 14 do P(V(7, 3, 13), CFrame.lookAt(V(170 + i * 12, 100 + i * 18, -190 - i * 10), V(400, 400, -400)) * A(0, 0, i % 2 * math.pi / 2), "8A6A28", "Metal", NEON) end
+	for i = 1, 7 do GL(polar(i, 7, 430, rng:NextNumber(20, 120), 0.3), 360, i % 2 == 0 and hex("FFC84A") or hex("E88A2A"), 0.56) end
+end
+function BUILD.derse() -- the purple moon: needles, and the things past the edge that whisper to its dreamers
+	local violet = hex("3C2266")
+	common(hex("1C1034"), violet, { checks = 14, homeless = true, gate = 142 })
+	sky("5A1EA0", "38188C", "7A1E70")
+	city(violet, hex("C08AFF"), false, 15)
+	moonOnChain(V(-330, 220, -520), 110, hex("4A2A80"), hex("6A40A8"))
+	for k = 1, 6 do -- the horrorterrors of the Furthest Ring, reaching
+		local base = polar(k + 0.3, 6, 330, -70, 0.2)
+		local seg = {}
+		for i = 1, 13 do seg[i] = BA(34 - i * 2.2, base, hex("120A20"):Lerp(hex("3A1E5C"), i / 18), "SmoothPlastic", NEON) end
+		local eye = BA(5, base, hex("E8D8FF"), "Neon", NEON)
+		local home, seed = C * base, k * 1.7
+		table.insert(steps, function(t)
+			local cf = home
+			for i, s in seg do
+				cf *= CF(0, 19 - i * 0.5, 0) * A(math.sin(t * 0.35 + seed + i * 0.42) * 0.13 + 0.02, 0, math.cos(t * 0.27 + seed + i * 0.5) * 0.13)
+				s.CFrame = cf
+				if i == 9 then eye.CFrame = cf * CF(0, 0, -9) end
+			end
+		end)
+	end
+	for i = 1, 8 do GL(polar(i, 8, 430, rng:NextNumber(10, 190), 0.3), 370, i % 3 == 0 and hex("BD2438") or hex("6A2CC8"), 0.55) end
+end
+
+function BUILD.dreambubble() -- other people's memories, each in its own bubble
+	common(hex("8A78B0"), hex("E8DCF8"), { checks = 26, homeless = true })
+	sky("B45AA8", "5A78C8", "8458C8", "C08A68")
+	local pastel = { "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0", "E0CCFF" }
+	for i = 1, 12 do
+		local at, d = C * polar(i, 12, rng:NextNumber(150, 215), rng:NextNumber(4, 80), 0.15), rng:NextNumber(40, 66)
+		local m = Instance.new("Model")
+		local shell = K.ball(d, at, hex(pastel[i % 5 + 1]), "SmoothPlastic", m, { Transparency = 0.78, CastShadow = false })
+		m.PrimaryPart = shell
+		K.cyl(2, d * 0.7, at * CF(0, -d * 0.22, 0), hex(pastel[(i + 2) % 5 + 1]), "SmoothPlastic", m)
+		local inside = at * CF(0, -d * 0.2, 0)
+		local what = i % 6
+		if what == 0 then K.piece("queen", d * 0.06, INK, inside, m)
+		elseif what == 1 then K.gear(inside * CF(0, d * 0.22, 0), d * 0.36, hex("B07A3C"), INK, m)
+		elseif what == 2 then K.pine(inside, d * 0.5, hex("3E9A6A"), PAPER, m)
+		elseif what == 3 then K.frog(inside, d * 0.04, hex("5CBF4A"), m)
+		elseif what == 4 then K.tower(inside, d * 0.32, d * 0.1, hex("5A3A94"), hex("D0A8FF"), false, m)
+		else K.piece("knight", d * 0.07, PAPER, inside, m) end
+		m.Parent = F
+		bob(m, 5, 0.3)
+	end
+	for i = 1, 8 do GL(polar(i, 8, 420, rng:NextNumber(0, 190), 0.3), 380, hex(({ "FF9ADC", "8AB8FF", "B08AFF", "FFD09A" })[i % 4 + 1]), 0.5) end
+	skaia(V(0, 260, -640), 190)
+end
+
+function BUILD.battlefield() -- the centre of everything: a war on rolling squares under Skaia's own sky
+	common(hex("4A5A78"), hex("8898B8"), { checks = 20, plain = true, homeless = true, gate = 150 })
+	for i = -6, 6 do
+		for j = -6, 6 do
+			local x, z = i * 48, j * 48
+			local r = math.max(math.abs(x), math.abs(z))
+			if r < 140 then continue end
+			local y = -26 + (r - 140) * 0.1 + math.sin(i * 1.1) * 12 + math.cos(j * 0.9) * 14
+			P(V(48, 60, 48), CF(x, y - 30, z) * A(math.cos(j * 0.9 + 1) * 0.1, 0, math.sin(i * 1.1 + 1) * -0.1), (i + j) % 2 == 0 and hex("D8DCE8") or hex("20202C"), "Marble", NEON)
+		end
+	end
+	sky("2C78C8", "3A54B0", "3CA0D8")
+	local KIND = { "pawn", "rook", "knight", "bishop", "pawn", "queen", "pawn", "king", "knight", "rook" }
+	for i, kind in KIND do -- armies on the hills, facing each other across the fight
+		local white = i % 2 == 0
+		local at = polar(i, #KIND, rng:NextNumber(170, 230), 0, 0.15)
+		K.piece(kind, rng:NextNumber(7, 13), white and PAPER or hex("3A3652"), C * at * CF(0, -8, 0), F)
+	end
+	for s = -1, 1, 2 do -- a castle each
+		local at, stone = CF(s * 190, 6, -190) * A(0, s * -0.7, 0), s == 1 and hex("E0E2EC") or hex("2A2A38")
+		for k = -1, 1 do
+			CY(90 + (k == 0 and 34 or 0), 24, at * CF(k * 36, 40, 0), stone, "Marble")
+			for q = 0, 5 do P(V(5, 7, 5), at * CF(k * 36 + math.cos(q) * 11, 88 + (k == 0 and 17 or 0), math.sin(q) * 11), stone, "Marble") end
+		end
+		P(V(80, 50, 14), at * CF(0, 22, 0), stone, "Marble")
+	end
+	for i = 1, 12 do -- clouds that show you things if you look for too long
+		local m = Instance.new("Model")
+		local at = C * polar(i, 12, rng:NextNumber(260, 420), rng:NextNumber(110, 230), 0.2)
+		for k = -1, 1 do
+			local c = B.ellipsoid(V(90 - math.abs(k) * 24, 34, 40), "E4F0FF", at * CF(k * 34, math.abs(k) * -5, 0), m)
+			c.Transparency, c.CastShadow, c.CanQuery = 0.25, false, false
+			c.Color = hex("4A78B0")
+		end
+		m.WorldPivot, m.Parent = at, F
+		bob(m, 6, 0.12)
+	end
+	for i = 1, 7 do GL(polar(i, 7, 440, rng:NextNumber(60, 220), 0.3), 420, i % 2 == 0 and hex("4AA8FF") or hex("7CD0FF"), 0.5) end
+	local nextRock = 0
+	table.insert(steps, function(t) -- the Reckoning, far off
+		if t < nextRock then return end
+		nextRock = t + 2.5 + math.random() * 3
+		local from = V(math.random(-400, 400), 320, -420)
+		local to = from + V(math.random(-160, 160), -330, math.random(-60, 60))
+		local p = P(V(7, 7, 34), CFrame.lookAt(from, to), "FF9A4A", "Neon", NEON)
+		TweenService:Create(p, TweenInfo.new(1.8, Enum.EasingStyle.Linear), { CFrame = C * CFrame.lookAt(to, to + (to - from)) }):Play()
+		Debris:AddItem(p, 1.8)
+	end)
+end
+
+function BUILD.lobby() -- the board the menu shows, and you standing on it
+	skaia(V(-260, 60, -620), 190)
+	moonOnChain(V(330, 170, -420), 80, hex("E7C94B"), hex("F4E0A0"))
+	moonOnChain(V(-470, -60, -300), 100, hex("603498"), hex("8A5CC8"))
+	SP(CF(0, 34, -112), 30, 20, 10, 1.1, GREEN, 0.12, 0.1)
+	SP(CF(0, 34, -118), 17, 12, 7, 0.7, PAPER, 0.35, -0.2)
+	GL(CF(0, 34, -140), 170, GREEN, 0.8)
+	for i = 1, 34 do K.part(V(150 * (1 - i / 36) ^ 1.2 * rng:NextNumber(0.85, 1.1), 6, 150 * (1 - i / 36) ^ 1.2 * rng:NextNumber(0.85, 1.1)), C * CF(0, -5 - i * 2.4, 0) * A(rng:NextNumber(-0.06, 0.06), i, rng:NextNumber(-0.06, 0.06)), K.DUSK:Lerp(BLACK, i / 44), "Slate", F) end
+	for i = 1, 70 do -- the board goes on, less and less sure of itself
+		local at = polar(i, 70, 0, 0)
+		local dir = at.LookVector * -1
+		local reach = 72 / math.max(math.abs(dir.X), math.abs(dir.Z)) + rng:NextNumber(2, 34)
+		local x, z = math.round(dir.X * reach / 10), math.round(dir.Z * reach / 10)
+		if math.abs(x) < 7 and math.abs(z) < 7 then continue end
+		if x <= -6 and z >= 6 then continue end -- nothing may hint at the missing tile
+		P(V(9.8, 2, 9.8), CF(x * 10, rng:NextNumber(-9, 1), z * 10) * A(rng:NextNumber(-0.14, 0.14), 0, rng:NextNumber(-0.14, 0.14)), (x + z) % 2 == 0 and PAPER or INK, "Marble")
+	end
+	for i, q in { { "king", 5, PAPER, V(-92, -6, -74) }, { "queen", 5, INK, V(94, -8, -78) }, { "knight", 4.6, PAPER, V(104, -4, -22) }, { "rook", 4.4, INK, V(-104, -6, -14) }, { "bishop", 4.4, PAPER, V(98, -10, 56) }, { "pawn", 4, INK, V(-28, -8, 104) }, { "pawn", 4, PAPER, V(44, -6, 102) } } do
+		local at = CFrame.lookAt(q[4], V(0, q[4].Y, 0))
+		K.island(C * at, 20, i % 2 == 0 and INK or PAPER, K.DUSK, rng, F)
+		K.piece(q[1], q[2], q[3], C * at, F)
+	end
+	local at = CF(150, -40, -130) * A(0, -0.7, 0)
+	K.island(C * at, 36, K.DUSK, K.DUSK, rng, F)
+	local gate = K.house(C * at, F)
+	local home = gate.CFrame
+	table.insert(steps, function(t) gate.CFrame = home * A(0, 0, t * 0.15) end)
+	local g = C * CF(-150, 4, -120) * A(0, 0.8, 0)
+	K.island(g * CF(0, -18, 0), 34, hex("46222A"), K.DUSK, rng, F)
+	turn(K.gear(g, 30, GOLD, INK, F, 3), 0.2)
+	turn(K.gear(g * CF(21, 14, 4), 17, hex("96705C"), INK, F, 3), -0.36)
+	fallingChecks(34, 220)
+	for i = 1, 9 do GL(polar(i, 9, 460, rng:NextNumber(-60, 210), 0.3), 400, ({ hex("8D7CEB"), hex("4C3C98"), hex("BD2438"), hex("5A48B8") })[i % 4 + 1], i % 4 == 2 and 0.74 or 0.52) end
+end
+for id in LOOK do assert(BUILD[id], "no scenery for " .. id) end
+
+------------------------------------------------------------------ show / hide
+local current, token, conn = nil, 0, nil
+local function findCentre(id, my) -- the floor can arrive a moment after the attribute that names it
+	if id == "lobby" then return CFrame.identity end
+	local world = workspace:WaitForChild("World")
+	for _ = 1, 100 do
+		if my ~= token then return nil end
+		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local best, bd = nil, math.huge
+		for _, m in world:GetChildren() do
+			local at = m.Name == "Floor_" .. id and m:GetAttribute("Center")
+			local d = at and (root and (root.Position - at).Magnitude or 0) or math.huge
+			if d < bd then best, bd = at, d end
+		end
+		if best and bd < 400 then return CF(best) end
+		task.wait(0.05)
+	end
+	return nil
+end
+
+function Arena.show(id)
+	id = LOOK[id] and id or "lobby"
+	setLook(id)
+	token += 1
+	local my = token
+	task.spawn(function()
+		local at = findCentre(id, my)
+		if my ~= token or not at then return end
+		if current and current.id == id and current.at == at then return end -- respawned on the same floor
+		if F then F:Destroy() end
+		F, C, steps, rng = Instance.new("Folder"), at, {}, Random.new(413)
+		F.Name = "HS_Arena"
+		F.Parent = workspace
+		current = { id = id, at = at }
+		local ok, err = pcall(BUILD[id])
+		if not ok then warn("[Arena]", id, err) end
+		if not conn then
+			conn = RunService.RenderStepped:Connect(function()
+				grade.Enabled = not MenuWorld.active -- the menu has its own
+				if MenuWorld.active then return end
+				local t = os.clock()
+				for _, s in steps do s(t) end
+			end)
+		end
+	end)
+end
+
+return Arena

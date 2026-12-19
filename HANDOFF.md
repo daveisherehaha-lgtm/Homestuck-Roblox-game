@@ -1,0 +1,77 @@
+# CHECKERFALL: where the work stands (2026-12-18)
+
+Goal: bring the whole game up to the standard of the main menu (black/white comic panels, Bangers lettering, lime highlights,
+void/purple worlds, spirographs, checkerboards).
+
+## How to work on it
+- Edit the Luau files in `src/`, then run `.\build.ps1` to make `Homestuck.rbxlx`. Never edit scripts inside Studio: the build overwrites them.
+- Close Studio WITHOUT saving before opening a new build.
+- Canon Homestuck characters only. Players keep their own avatar and wear the character's shirt and pants. Do not change damage,
+  cooldowns or hitboxes casually. Real catalog and audio IDs only. Read the header of `src/client/Style.luau` before touching UI.
+
+## Done
+- Menu, arenas and skies for all lands, aspect effects, damage numbers, ultimate comic panels.
+- Comic HUD (`src/client/Hud.luau`), windows and side menu in the menu style. Checked in the lobby.
+
+## Written but NOT checked on screen
+- `src/client/Unlock.luau`: the page shown when a character is bought.
+- `src/client/FX.luau`: first-landing introduction, pull through the gate, boss page, victory and defeat pages.
+- `src/client/Hud.luau`: cooldowns, low health, boss health bar and party panel during a real fight.
+- Main Menu now steps the player off the gate; results return to the lobby behind a checkerboard wipe.
+
+## Known problem
+- Once, after a session was started behind the open main menu, the camera stayed in the lobby for a while when the next session began.
+  Main Menu now leaves the gate first, which should prevent it. Not retested.
+
+## Left
+- Test all of the above, then phone size, controller and two or more players.
+- Credits page (`src/client/Menu.luau`): add the newer outfit makers listed in `src/shared/Characters.luau`.
+- README still says 22 characters; there are 36.
+
+## Update, 19 December 2026 (newest: this overrides anything older above)
+
+`Homestuck.rbxlx` was rebuilt at 00:29 on 19 December and matches `src/`.
+
+Done and seen working in Studio: unlock page with the player's own avatar (lobby Characters window), landing intro,
+fight HUD, low-health red edge, boss page and boss bar, victory page, results window, return to lobby, defeat page,
+phone fight layout (status card moves to the top left on touch).
+
+Changed but not looked at since: boss outline in the boss intro, shorter land title, boon cards cleared on victory,
+unlock page when buying from the main menu's character database, credits text.
+
+Known problems, in order:
+1. Phones: God Tier characters have no ultimate button. Roblox allows 7 ContextActionService touch buttons and the game
+   binds 8, so HS_Ability3 gets none. Making the HUD ability panels tappable is the right idea, but
+   ContextActionService:CallFunction is not allowed for game scripts. The tap must call the ability handler in
+   Main.client.luau directly, and the stock Q/E touch buttons should then be dropped.
+2. Phones: the boon cards cover some of the right-hand touch buttons (Heavy, Dodge, Block).
+3. Results window after a real loss: the avatar picture on the left is empty (its WorldModel has no children). It
+   was fine after a win. The cause is not confirmed; check the preview request limit and the dead character first.
+4. Lobby: the glowing ball above the Cruxtruder covers the middle of the "CRUXTRUDER - COMPANIONS" sign. Raise the sign.
+
+Never tested: two or more real players, controller, sound by ear, the ultimate slot when fully charged.
+## Update, 19 December 2026 evening (newest: overrides the above)
+
+Codex (ChatGPT) worked on a COPY: `Documents\Codex\2026-12-19\con\work\Homestuck-codex-copy`, published privately as
+"Homestuck Codex Private" (universe 10790701639). It started from the 00:29 build, so it never had the 4 phone/results fixes.
+Its newest cloud state is saved locally as `backups\codex-cloud-latest.rbxlx`.
+
+Merged into `src/` (backup of src before the merge: `backups\src-2026-12-19-before-codex-merge`):
+- `client/CodexAdmin.client.luau` + `server/CodexAdminServer.server.luau`: F4 admin panel (Studio, or owner UserId 266002121). Server validated.
+- `shared/CompanionSprites.luau`, `client/CompanionsClient.luau`, `shared/Builders.luau`: companions as 2D sprite billboards.
+- `shared/Companions.luau` (harder salamander/davesprite unlocks), `server/Data.luau` (fires `companionUnlock` reveal), `server/CompanionsServer.luau`.
+- `client/UI.luau`: 3-way merged (4 fixes + Codex sprite cards in the companion menu).
+- Fixed: `UI.showChar` crashed opening a GT outfit from the bag while a no-GT character was selected.
+Checked in Studio: build starts, menu loads, admin panel grants everything, no script errors.
+
+Companion art FIXED (19 Dec, later): all 7 use real Homestuck sprites uploaded privately (IDs in shared/CompanionSprites.luau,
+source PNGs in companion_assets/). Lil Cal alternates walk/walk2. Billboards are now sized in studs, no box outline.
+Seen in Studio: lobby (all 7) and the Companions menu cards. ContentProvider:PreloadAsync reports Failure for these
+private images even though they draw fine; check GetAssetFetchStatus while on screen instead.
+Pesterchum chatter DONE: server/Pester.luau (lines for all 36 characters in canon quirks; fires on big hits, low health
+(calls a teammate within 120 studs by name), 3-kill streaks, boss arrival, and calm lobby moments with the companion answering).
+client/Pester.luau draws it; hidden whenever the HUD is (menus, cinematics). Hooks: Combat.onHurt, Runs kill + boss spawn.
+Seen in Studio: hit line, companion exchange, quirk escaping. 2-player test (Server & Clients, Jade + Sollux): teammate call-out and boss lines both seen on both screens.
+NOT seen: the 3-kill streak line. BUG: the popup covers the Choose-a-Boon cards on the right during a run; move it (e.g. bottom right).
+The admin panel uses its own purple look, not Style.luau. The Codex victory animation (107379796892986) is not wired in.
+4-fix session stopped before testing: reroll button position and the empty avatar picture after a real loss.

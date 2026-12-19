@@ -1,0 +1,357 @@
+--[[ Underlings (coloured by grist type, as in the comic), guardians and bosses, plus their AI.
+Every attack is telegraphed for a fixed windup before damage lands. ]]
+
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local B = require(Shared.Builders)
+local Net = require(Shared.Net)
+local Content = require(Shared.Content)
+local Combat = require(script.Parent.Combat)
+
+local Enemies = {}
+Enemies.onKilled = function(_e) end -- Runs sets this
+local V = Vector3.new
+local function now() return os.clock() end
+
+-- Roblox's stock R15 walk/idle animations (the ones the default Animate script uses).
+local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
+
+local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2 }
+
+local function newRig(rootSize, hip)
+	local m = Instance.new("Model")
+	local root = B.part({ Name = "HumanoidRootPart", Size = rootSize, Transparency = 1, Anchored = false, CanCollide = false, Parent = m })
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.HipHeight = hip
+	hum.RequiresNeck = false -- part-built underlings have no neck joint
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.Parent = m
+	m.PrimaryPart = root
+	return m, root
+end
+
+-- role names the part for Creatures.luau, which animates these welds on each client
+local function attach(m, root, p, offset, role, side)
+	p.Anchored, p.CanCollide, p.Massless, p.CanQuery = false, false, true, false
+	p.CFrame = root.CFrame * offset
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1, w.C0 = root, p, offset
+	w:SetAttribute("Role", role or "head")
+	w:SetAttribute("Side", side or 0)
+	w.Parent = p
+	p.Parent = m
+	return p
+end
+
+local function grin(m, root, y, z, w)
+	attach(m, root, B.part({ Size = V(w, 0.2, 0.1), Color = "F4F4F4" }), CFrame.new(0, y, z))
+end
+
+local builders = {}
+function builders.imp(c)
+	local m, r = newRig(V(2, 2, 1), 1.6)
+	attach(m, r, B.ellipsoid(V(1.8, 2, 1.6), c), CFrame.new(0, -0.4, 0), "body")
+	attach(m, r, B.ball(1.6, c), CFrame.new(0, 1.1, 0))
+	for s = -1, 1, 2 do
+		attach(m, r, B.part({ Size = V(0.3, 0.9, 0.3), Color = c }), CFrame.new(s * 0.6, 1.9, 0) * CFrame.Angles(0, 0, -s * 0.4))
+		attach(m, r, B.ball(0.32, "111111"), CFrame.new(s * 0.35, 1.3, -0.7))
+		attach(m, r, B.part({ Size = V(0.5, 1.3, 0.5), Color = c }), CFrame.new(s * 0.45, -1.8, 0), "leg", s)
+		attach(m, r, B.part({ Size = V(0.4, 1.2, 0.4), Color = c }), CFrame.new(s * 1.05, -0.3, 0) * CFrame.Angles(0, 0, s * 0.3), "arm", s)
+	end
+	grin(m, r, 0.85, -0.78, 1)
+	return m
+end
+function builders.ogre(c)
+	local m, r = newRig(V(5, 5, 3), 4.5)
+	attach(m, r, B.part({ Size = V(5, 5, 3.5), Color = c }), CFrame.identity, "body")
+	attach(m, r, B.ball(2.6, c), CFrame.new(0, 3.5, -0.4))
+	for s = -1, 1, 2 do
+		attach(m, r, B.part({ Size = V(1.7, 5.2, 1.7), Color = c }), CFrame.new(s * 3.4, -0.8, 0), "arm", s)
+		attach(m, r, B.part({ Size = V(1.8, 4.6, 1.8), Color = c }), CFrame.new(s * 1.3, -4.8, 0), "leg", s)
+		attach(m, r, B.ball(0.45, "111111"), CFrame.new(s * 0.5, 3.8, -1.55))
+	end
+	grin(m, r, 3, -1.6, 1.6)
+	return m
+end
+function builders.basilisk(c)
+	local m, r = newRig(V(2, 2, 2), 1.4)
+	attach(m, r, B.ball(2.3, c), CFrame.new(0, 0.3, -0.6))
+	for s = -1, 1, 2 do
+		attach(m, r, B.ball(0.4, "FFE040"), CFrame.new(s * 0.55, 0.8, -1.5)).Material = Enum.Material.Neon
+		attach(m, r, B.part({ Size = V(0.25, 1, 0.25), Color = c }), CFrame.new(s * 0.5, 1.5, -0.2) * CFrame.Angles(-0.5, 0, 0))
+	end
+	for i = 1, 5 do attach(m, r, B.ball(2.1 - i * 0.25, c), CFrame.new(0, -0.3, i * 1.3), "tail", i) end
+	return m
+end
+function builders.lich(c)
+	local m, r = newRig(V(2, 2, 1), 3)
+	attach(m, r, B.ellipsoid(V(2.8, 4.5, 2.6), c), CFrame.new(0, -1.6, 0), "body")
+	attach(m, r, B.ball(1.6, "E8E0D0"), CFrame.new(0, 1.4, 0))
+	for s = -1, 1, 2 do
+		attach(m, r, B.ball(0.35, c), CFrame.new(s * 0.35, 1.5, -0.7)).Material = Enum.Material.Neon
+		attach(m, r, B.part({ Size = V(0.4, 2.6, 0.4), Color = c }), CFrame.new(s * 1.5, -0.4, -0.3) * CFrame.Angles(0.6, 0, s * 0.3), "arm", s)
+	end
+	attach(m, r, B.part({ Size = V(1.7, 0.5, 1.7), Color = "C9A227", Material = "Metal" }), CFrame.new(0, 2.3, 0))
+	return m
+end
+
+local BOSS = {
+	blackking = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 3 },
+	jacknoir = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.3 },
+	bro = { skin = "F2D6BE", torso = "1C1C1C", legs = "2E2E2E", scale = 1.1 },
+}
+local function buildBoss(id)
+	local b = BOSS[id]
+	local d = Instance.new("HumanoidDescription")
+	d.HeadColor, d.TorsoColor = B.hex(b.skin), B.hex(b.torso)
+	d.LeftArmColor, d.RightArmColor = B.hex(b.skin), B.hex(b.skin)
+	d.LeftLegColor, d.RightLegColor = B.hex(b.legs), B.hex(b.legs)
+	local m = Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+	local head, hand = m:FindFirstChild("Head"), m:FindFirstChild("RightHand")
+	local function weld(to, p, off)
+		p.Anchored, p.CanCollide, p.Massless = false, false, true
+		p.CFrame = to.CFrame * off
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = to, p
+		w.Parent = p
+		p.Parent = m
+	end
+	if id == "blackking" then
+		weld(head, B.part({ Size = V(1.4, 0.5, 1.4), Color = "C9A227", Material = "Metal" }), CFrame.new(0, 0.8, 0))
+		for i = 0, 3 do
+			weld(head, B.part({ Size = V(0.3, 0.6, 0.3), Color = "C9A227", Material = "Metal" }),
+				CFrame.Angles(0, i * math.pi / 2, 0) * CFrame.new(0.55, 1.3, 0))
+		end
+		weld(hand, B.part({ Size = V(0.3, 0.3, 5), Color = "C9A227", Material = "Metal" }), CFrame.new(0, -0.3, -2))
+		weld(hand, B.ball(0.9, "5A2A9A"), CFrame.new(0, -0.3, -4.6))
+	elseif id == "jacknoir" then
+		weld(hand, B.part({ Size = V(0.1, 0.3, 1.6), Color = "D0D0D8", Material = "Metal" }), CFrame.new(0, -0.3, -1))
+	elseif id == "bro" then
+		weld(head, B.part({ Size = V(1.3, 0.4, 1.3), Color = "F4F4F4" }), CFrame.new(0, 0.65, 0))
+		weld(head, B.part({ Size = V(1.3, 0.12, 0.8), Color = "F4F4F4" }), CFrame.new(0, 0.48, -0.8))
+		weld(head, B.part({ Size = V(1.25, 0.25, 0.1), Color = "111111" }), CFrame.new(0, 0.15, -0.62))
+		weld(hand, B.part({ Size = V(0.12, 0.25, 4.5), Color = "D0D0D8", Material = "Metal" }), CFrame.new(0, -0.3, -2.5))
+	end
+	m:ScaleTo(b.scale)
+	return m
+end
+
+local function healthBar(e)
+	local bb = Instance.new("BillboardGui")
+	bb.Size, bb.StudsOffsetWorldSpace = UDim2.fromOffset(e.prime and 150 or 92, e.prime and 34 or 24), V(0, 2.5, 0)
+	bb.MaxDistance, bb.AlwaysOnTop = e.prime and 110 or 48, false
+	bb.Adornee = e.model:FindFirstChild("Head") or e.root
+	local name = Instance.new("TextLabel")
+	name.Size, name.BackgroundTransparency, name.Font, name.TextScaled = UDim2.new(1, 0, 0.55, 0), 1, Enum.Font.Bangers, true
+	name.Text, name.TextColor3, name.TextStrokeTransparency = e.model.Name:upper(), e.prime and B.hex("E7C94B") or B.hex("EDEBF0"), 0
+	name.Parent = bb
+	local back = Instance.new("Frame")
+	back.Size, back.Position, back.BackgroundColor3, back.BorderSizePixel = UDim2.new(1, 0, 0.3, 0), UDim2.fromScale(0, 0.65), B.hex("090910"), 0
+	local line = Instance.new("UIStroke")
+	line.Thickness, line.Color, line.Parent = 2, B.hex("EDEBF0"), back
+	back.Parent = bb
+	local fill = Instance.new("Frame")
+	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel = UDim2.fromScale(1, 1), e.color, 0
+	fill.Parent = back
+	bb.Parent = e.root
+	e.hum.HealthChanged:Connect(function(h)
+		fill.Size = UDim2.fromScale(math.clamp(h / e.hum.MaxHealth, 0, 1), 1)
+	end)
+end
+
+function Enemies.spawn(id, cf, runId, opts)
+	opts = opts or {}
+	local def = Content.enemies[id]
+	local grist = opts.grist or Content.grist[1]
+	local color = B.hex(grist[2])
+	local model = def.boss and buildBoss(id) or builders[id](color)
+	model.Name = def.boss and def.name or ((opts.prime and "Prime " or "") .. grist[1] .. " " .. def.name)
+	if opts.prime then -- bigger, tougher, outlined in gold, and worth hunting
+		model:ScaleTo(def.hip > 2 and 1.12 or 1.4) -- an ogre any bigger hides the whole fight
+		local h = Instance.new("Highlight")
+		h.Name, h.FillTransparency, h.FillColor, h.OutlineColor = "Prime", 0.8, B.hex("F2A400"), B.hex("F2A400")
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Parent = model
+	end
+	model:PivotTo(cf)
+	local hum, root = model:FindFirstChildOfClass("Humanoid"), model:FindFirstChild("HumanoidRootPart")
+	hum.MaxHealth = def.hp * (opts.hpScale or 1) * (opts.prime and 3.5 or 1)
+	hum.Health = hum.MaxHealth
+	hum.WalkSpeed = def.speed
+	hum.BreakJointsOnDeath = false
+	model.Parent = Combat.enemyFolder
+	pcall(root.SetNetworkOwner, root, nil)
+
+	local e = { id = id, def = def, model = model, root = root, hum = hum, runId = runId, alive = true,
+		radius = RADIUS[id] or 2, stunUntil = 0, nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
+		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now() }
+	if not def.boss then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
+	Combat.enemies[e] = true
+
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if def.boss and animator then
+		local function load(idStr)
+			local a = Instance.new("Animation")
+			a.AnimationId = idStr
+			local ok, track = pcall(animator.LoadAnimation, animator, a)
+			return ok and track or nil
+		end
+		e.walk, e.idle = load(WALK), load(IDLE)
+		if e.idle then e.idle.Looped = true e.idle:Play() end
+	end
+
+	hum.Died:Connect(function()
+		e.alive = false
+		Combat.enemies[e] = nil
+		Combat.fx("death", { pos = root.Position, color = e.color, boss = def.boss, model = model })
+		Enemies.onKilled(e)
+		task.delay(def.boss and 1.6 or 0.5, function() model:Destroy() end) -- leaves time for the death animation
+		if e.dummy then
+			task.delay(3, function() Enemies.spawn(id, cf, runId, opts) end)
+		end
+	end)
+	if def.boss and not opts.quiet then
+		Combat.fx("bossintro", { model = model, at = root.Position, title = def.title, sub = def.sub, run = runId })
+		e.stunUntil = now() + 4 -- hold still for the intro
+	end
+	return e
+end
+
+------------------------------------------------------------------ AI
+local function targetPlayer(e)
+	local best, bd = nil, 140
+	for _, pl in Players:GetPlayers() do
+		if pl:GetAttribute("Run") == e.runId then
+			local r = Combat.rootOf(pl)
+			if r then
+				local d = (r.Position - e.root.Position).Magnitude
+				if d < bd then best, bd = r, d end
+			end
+		end
+	end
+	return best, bd
+end
+
+local function targetEnemy(e)
+	local best, bd = nil, 60
+	for o in Combat.enemies do
+		if o ~= e and o.alive and o.runId == e.runId and not Combat.isAlly(o) then
+			local d = (o.root.Position - e.root.Position).Magnitude
+			if d < bd then best, bd = o, d end
+		end
+	end
+	return best, bd
+end
+
+local function attack(e, targetPos, foe)
+	local def = e.def
+	e.attacking = true
+	local from = e.root.Position
+	if def.ranged then
+		Combat.fx("telegraph", { kind = "line", from = from, to = targetPos, dur = def.windup, model = e.model })
+	else
+		local center = def.aoe and from or from + (targetPos - from).Unit * def.range * 0.5
+		Combat.fx("telegraph", { kind = "circle", pos = center, radius = def.aoe or def.range, dur = def.windup, model = e.model })
+	end
+	task.delay(def.windup, function()
+		e.attacking = false
+		e.nextAttack = now() + def.cd
+		if not e.alive or e.stunUntil > now() then return end
+		local mult = e.dmgScale * ((e.shrinkUntil and e.shrinkUntil > now()) and 0.5 or 1)
+		if foe then
+			if foe.alive then Combat.damageEnemy(foe, def.dmg * 1.5, e.allyOf) end
+			return
+		end
+		local origin = e.root.Position
+		if def.ranged then
+			local dir = targetPos - origin
+			if dir.Magnitude < 0.1 then return end
+			Combat.projectile({ from = origin + V(0, 1, 0), dir = dir.Unit, speed = 70, range = def.range + 10, radius = 1.5,
+				color = e.color, enemy = true, dmg = def.dmg * mult })
+		else
+			local center = def.aoe and origin or origin + e.root.CFrame.LookVector * def.range * 0.5
+			for _, pl in Combat.playersNear(center, (def.aoe or def.range) + 1.5) do
+				Combat.damagePlayer(pl, def.dmg * mult)
+			end
+		end
+	end)
+end
+
+local function bossThink(e, target)
+	local def, t = e.def, now()
+	local hpFrac = e.hum.Health / e.hum.MaxHealth
+	if def.summon and t - e.lastSummon > 14 then
+		e.lastSummon = t
+		local count = 0
+		for o in Combat.enemies do if o.runId == e.runId then count += 1 end end
+		if count < 12 then
+			for i = 1, 3 do
+				local a = i * 2.1
+				Enemies.spawn("imp", CFrame.new(e.root.Position + V(math.cos(a) * 12, 2, math.sin(a) * 12)), e.runId,
+					{ grist = Content.grist[16], hpScale = e.dmgScale })
+			end
+		end
+	end
+	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
+		e.lastMeteor = t
+		for _, pl in Players:GetPlayers() do
+			local r = pl:GetAttribute("Run") == e.runId and Combat.rootOf(pl)
+			if r then Combat.meteor(r.Position - V(0, 2.5, 0)) end
+		end
+	end
+	if def.blink and target and t - e.lastBlink > def.blink then
+		e.lastBlink = t
+		local behind = target.Position - target.CFrame.LookVector * 5
+		Combat.fx("blink", { pos = e.root.Position, color = "111111" })
+		e.model:PivotTo(CFrame.lookAt(behind, target.Position))
+		e.nextAttack = math.max(e.nextAttack, now() + 0.3)
+	end
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.15)
+		local t = now()
+		for e in Combat.enemies do
+			if not e.alive or e.dummy or not e.root.Parent then continue end
+			if e.stunUntil > t then
+				e.hum:Move(Vector3.zero)
+				continue
+			end
+			local targetPos, foe, dist
+			if Combat.isAlly(e) then
+				foe, dist = targetEnemy(e)
+				targetPos = foe and foe.root.Position
+			elseif e.tauntUntil and e.tauntUntil > t then
+				targetPos, dist = e.tauntPos, (e.tauntPos - e.root.Position).Magnitude
+				if dist < 6 then e.hum:Move(Vector3.zero) continue end
+			else
+				local r
+				r, dist = targetPlayer(e)
+				targetPos = r and r.Position
+				if e.def.boss then bossThink(e, r) end
+			end
+			if not targetPos then
+				e.hum:Move(Vector3.zero)
+				if e.walk and e.walk.IsPlaying then e.walk:Stop() end
+				continue
+			end
+			local reach = e.def.range + (foe and foe.radius or 0)
+			if dist > reach * 0.9 then
+				if not e.attacking then e.hum:MoveTo(targetPos) end
+				if e.walk and not e.walk.IsPlaying then e.walk:Play() end
+			else
+				e.hum:Move(Vector3.zero)
+				if e.walk and e.walk.IsPlaying then e.walk:Stop() end
+				local flat = V(targetPos.X, e.root.Position.Y, targetPos.Z)
+				if (flat - e.root.Position).Magnitude > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, flat) end
+				if t >= e.nextAttack and not e.attacking and not (e.tauntUntil and e.tauntUntil > t) then
+					attack(e, targetPos, foe)
+				end
+			end
+		end
+	end
+end)
+
+return Enemies

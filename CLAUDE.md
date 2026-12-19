@@ -1,0 +1,78 @@
+# CHECKERFALL: read this first
+
+This is a Roblox fighting and roguelite game built from Homestuck: up to 4 players run Sburb sessions as canon characters.
+Two people (and their Claudes) work on it together.
+
+Read these before you change anything:
+- `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
+- `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
+
+## How the project works
+- **Source of truth:** the Luau files in `src/`.
+  - `src/shared` goes to ReplicatedStorage.Shared.
+  - `src/server` goes to ServerScriptService.Server.
+  - `src/client` goes to StarterPlayerScripts.Client.
+  - File names set the script type: `*.server.luau` is a Script, `*.client.luau` is a LocalScript, and plain `*.luau` is a ModuleScript.
+- **Build:** run `.\build.ps1` to write `Homestuck.rbxlx` (scripts only), or `.\build.ps1 -Out <path>` to build a test copy elsewhere. Rojo also works with `default.project.json`.
+  - From an agent shell: run it with `& ".\build.ps1"` in PowerShell. `powershell -File` is blocked by the execution policy.
+- **Never edit scripts inside Studio.** The next build overwrites them. Close Studio without saving before you open a new build.
+- **Backups:** make one before any big change. Copy `src` into `backups/src-<date>-<reason>`.
+
+## Rules the owners decided
+- **Canon only.**
+  - Only real Homestuck characters, with canon classpects, text colours, specibi and quirks.
+  - God Tier exists only for John, Rose, Dave, Jade, Jane, Roxy, Dirk, Jake, Aradia and Vriska.
+  - Never invent characters.
+- **Avatars:** players keep their own avatar and wear the character's outfit (real catalog IDs in `src/shared/Characters.luau`).
+- **Asset IDs:** use real ones only. Never make one up. When you upload something, list its ID in the code and its source file in the repo (see `companion_assets/`).
+- **Balance:** don't change damage, cooldowns or hitboxes casually.
+- **UI:** read the header of `src/client/Style.luau` first.
+  - Comic panels, heavy ink outlines, square corners.
+  - No gradients, rounded corners or soft shadows.
+  - Use the 4px grid and the type scale.
+  - Use the `S.*` helpers.
+- **Keep what works.** Don't restart, duplicate or replace working systems, and don't reset player progress. Test both multiplayer and co-op.
+- **Honesty:** don't say a feature works until you've seen it work in Studio. Write down in HANDOFF.md what you checked and what you didn't.
+- **Text in chat lines:** keep it clean for Roblox's filters, e.g. Karkat swears in creative insults, not real swears.
+
+## Map of the code
+- **Server:**
+  - `Main.server` handles the `Request` remote, including Studio-only `dev` commands.
+  - `Runs` handles sessions, floors, the gate queue, the boss and kills.
+  - `Combat` handles damage and its `onHurt` hook.
+  - `Enemies`, `World` and `Avatar` are what their names say.
+  - `Data` covers profiles and DataStore saving.
+  - `CompanionsServer` runs the companions.
+  - `Pester` is the Pesterchum chatter: lines for all 36 characters.
+  - `CodexAdminServer` is the F4 admin panel.
+- **Client:**
+  - `Main.client` binds input and abilities.
+  - `UI` is the lobby side menu and its windows.
+  - `Hud` is the in-fight HUD.
+  - `Menu`, `MenuWorld`, `Intro` and `Database` are the main menu.
+  - `FX` covers effects, cinematic pages and combat sounds.
+  - `Audio` and `Settings` are what their names say.
+  - `Pester` draws the Pesterchum popup.
+  - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
+- **Shared:**
+  - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
+
+## Testing in Studio
+- **Keys (Studio only):** `]` grants grist and rung 12. `[` in a session skips to the boss; press it again to drop the boss to 5%. F4 opens the admin panel.
+- **From a script:**
+  - Fire `ReplicatedStorage.CodexAdminRemote:FireServer("grantEverything")` or `("select", {id="jade", form="O"})`.
+  - Call `ReplicatedStorage:FindFirstChild("Request", true):InvokeServer(cmd, ...)`. Commands: `enter`, `ready`, `equip`, `dev`/`boss`, and so on. It's rate-limited, so wait about 1.5s between calls.
+- **Player attributes:**
+  - `Run` holds the current run id.
+  - `CombatT` and `HitT` hold the last combat and last hit times.
+  - `Companions` lists the equipped companions as "a,b".
+  - The character carries `CharId`.
+- **Testing with the Roblox Studio MCP:**
+  - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
+  - For multiplayer, set Studio's Test tab to "Server & Clients" with 2 players.
+- **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
+- **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
+
+## Working together
+- **No version control yet.** This folder is not a git repo, so two people editing the same files will overwrite each other. Set up a shared GitHub repo before you both edit; `src/` is the part that matters. Until then, agree who owns which files, and note what you're editing in HANDOFF.md.
+- **Uploaded assets** belong to whoever uploaded them. Private images only render in places owned by the same account or group, so a Roblox group is the long-term fix.

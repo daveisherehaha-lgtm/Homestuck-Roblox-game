@@ -1,0 +1,182 @@
+--[[ Dresses a player's own avatar as their selected Homestuck character: the player keeps their body,
+face, hair and accessories, and wears the character's catalog shirt and pants (Characters.outfit).
+A character with no catalog clothing falls back to its canon colours on the torso and legs. ]]
+
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Builders = require(Shared.Builders)
+local Net = require(Shared.Net)
+local Data = require(script.Parent.Data)
+
+local Avatar = {}
+
+local function gui(class, props, parent)
+	local g = Instance.new(class)
+	for k, v in props do g[k] = v end
+	g.Parent = parent
+	return g
+end
+
+local hornIds = {} -- so a previous troll's horns never stick to the next character
+for _, c in Characters.list do
+	if c.horns then hornIds[tonumber(c.horns)] = true end
+end
+
+local own = setmetatable({}, { __mode = "k" }) -- player -> their own avatar, fetched once
+local function ownLook(player, hum)
+	if not own[player] and player.UserId > 0 then
+		local ok, d = pcall(Players.GetHumanoidDescriptionFromUserId, Players, player.UserId)
+		if ok then own[player] = d else warn("[Avatar] couldn't load " .. player.Name .. "'s avatar, keeping their current look:", d) end
+	end
+	-- if the lookup failed (it retries next time), start from what they wear now so hair and face survive
+	return own[player] and own[player]:Clone() or hum:GetAppliedDescription()
+end
+
+local function keepAccessory(a) -- hair always stays; layered 3D clothing would hide the costume
+	return (a.AccessoryType == Enum.AccessoryType.Hair or not a.IsLayered) and not hornIds[a.AssetId]
+end
+assert(keepAccessory({ AccessoryType = Enum.AccessoryType.Hair, IsLayered = true, AssetId = 1 }), "layered hair must stay")
+assert(not keepAccessory({ AccessoryType = Enum.AccessoryType.Jacket, IsLayered = true, AssetId = 1 }), "jackets go")
+assert(keepAccessory({ AccessoryType = Enum.AccessoryType.Hat, IsLayered = false, AssetId = 1 }), "hats stay")
+
+local function dress(player, hum, c, form) -- the player's own look wearing character c's outfit
+	local look = form == "GT" and c.gtLook or c.look
+	local desc = ownLook(player, hum)
+	local keep = {}
+	for _, a in desc:GetAccessories(true) do
+		if keepAccessory(a) then table.insert(keep, a) end
+	end
+	if c.horns then -- troll horns join the player's own hats, lifted and enlarged a little so big hair can't bury them
+		table.insert(keep, { AssetId = tonumber(c.horns), AccessoryType = Enum.AccessoryType.Hat, IsLayered = false,
+			Position = Vector3.new(0, 0.3, 0), Scale = Vector3.one * 1.15 })
+	end
+	desc:SetAccessories(keep, true)
+	desc.GraphicTShirt = 0
+	for k, v in c.outfit or {} do desc[k] = v end
+	if form == "GT" then -- God Tier clothes and hood replace the everyday outfit
+		for k, v in c.gtOutfit or {} do desc[k] = v end
+	end
+	if desc.Pants == 0 then
+		local legs = Builders.hex(look.legs)
+		desc.LeftLegColor, desc.RightLegColor = legs, legs
+	end
+	if desc.Shirt == 0 then -- no catalog clothing for this character: canon colours instead
+		local torso, arms = Builders.hex(look.torso), Builders.hex(look.arms)
+		desc.TorsoColor, desc.LeftArmColor, desc.RightArmColor = torso, arms, arms
+	end
+	return desc
+end
+
+-- try-on model for the Characters menu; parented to PlayerGui so only this player receives it
+function Avatar.preview(player, id, form)
+	local c = Characters.list[id]
+	if not c or not (form == "O" or (form == "GT" and c.forms.GT)) then return false end
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not hum or not pg then return false end
+	local ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, dress(player, hum, c, form), hum.RigType)
+	if not ok then warn("[Avatar] preview failed for " .. c.name .. ":", model) return false end
+	local old = pg:FindFirstChild("HSPreview")
+	if old then old:Destroy() end
+	model.Name = "HSPreview"
+	if form == "GT" and c.gtGear then Builders.gear(model, c.gtGear, c.gearColors) end
+	model:FindFirstChildOfClass("Humanoid").DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- no floating name tag
+	model.Parent = pg
+	return true, model
+end
+
+function Avatar.apply(player)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local p = Data.get(player)
+	if not hum or not p then return end
+	local c = Characters.list[p.Selected] or Characters.list.john
+	local form = (p.Form == "GT" and c.forms.GT and p.Owned[p.Selected .. "_GT"]) and "GT" or "O"
+	local desc = dress(player, hum, c, form)
+	local ok, err = pcall(hum.ApplyDescription, hum, desc)
+	if not ok then warn("[Avatar] ApplyDescription failed (check catalog IDs for " .. c.name .. "):", err) end
+	if not char.Parent then return end
+
+	for _, n in { "Weapon", "HSTag", "HSGear" } do
+		local old = char:FindFirstChild(n, true)
+		while old do old:Destroy(); old = char:FindFirstChild(n, true) end
+	end
+
+	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand) end
+	if form == "GT" and c.gtGear then Builders.gear(char, c.gtGear, c.gearColors) end
+
+	local color = Builders.hex(c.color)
+	local torsoPart = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+	if c.sign and torsoPart and desc.Shirt == 0 then -- troll sign in their blood colour, unless a catalog shirt carries it
+		local sg = gui("SurfaceGui", { Name = "HSTag", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+			PixelsPerStud = 50 }, torsoPart)
+		gui("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = c.sign, TextScaled = true,
+			TextColor3 = color, Font = Enum.Font.SourceSansBold }, sg)
+	end
+
+	local head = char:FindFirstChild("Head")
+	if head then
+		local bb = gui("BillboardGui", { Name = "HSTag", Size = UDim2.fromOffset(220, 44), StudsOffset = Vector3.new(0, 2.6, 0),
+			MaxDistance = 80, AlwaysOnTop = false }, head)
+		gui("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), BackgroundTransparency = 1, Font = Enum.Font.Code,
+			Text = c.handle .. " [" .. c.initials .. "]", TextColor3 = color, TextStrokeTransparency = 0.4,
+			TextStrokeColor3 = Color3.new(1, 1, 1), TextScaled = true }, bb)
+		gui("TextLabel", { Size = UDim2.new(1, 0, 0.4, 0), Position = UDim2.fromScale(0, 0.6), BackgroundTransparency = 1,
+			Font = Enum.Font.Code, Text = (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper(),
+			TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextScaled = true }, bb)
+	end
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+	if form == "GT" and torsoPart then -- restrained aspect glow, not particle spam
+		gui("PointLight", { Name = "HSTag", Color = color, Range = 10, Brightness = 0.7 }, torsoPart)
+	end
+
+	local rung = Data.rung(player)
+	Data.refreshBody(player, true)
+
+	char:SetAttribute("CharId", p.Selected)
+	char:SetAttribute("Form", form)
+	char:SetAttribute("Idle", c.idle)
+	player:SetAttribute("Handle", c.handle)
+	player:SetAttribute("Initials", c.initials)
+	player:SetAttribute("TextColor", c.color)
+	player:SetAttribute("Rung", rung)
+	player:SetAttribute("Companions", table.concat(p.Equipped, ","))
+	player:SetAttribute("Follow", p.Follow)
+end
+
+-- Character switch with a cinematic. The player is anchored and can't act (Combat checks Transforming) until it ends;
+-- the outfit swaps at the reveal, when every client's effect is covering the body. Switching only happens in the lobby.
+function Avatar.transform(player, quick)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local p = Data.get(player)
+	if not root or not p then Avatar.apply(player) return end
+	local form = (p.Form == "GT" and p.Owned[p.Selected .. "_GT"]) and "GT" or "O"
+	local tl = quick and Characters.TRANSFORM.quick or Characters.TRANSFORM[form]
+	player:SetAttribute("Transforming", true)
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.Anchored = true
+	local base = root.CFrame
+	Net.FX:FireAllClients("transform", { char = char, id = p.Selected, form = form, quick = quick })
+	if form == "GT" and not quick then -- ascension: rise during the build-up, settle back at the end
+		game:GetService("TweenService"):Create(root, TweenInfo.new(tl.reveal, Enum.EasingStyle.Sine), { CFrame = base + Vector3.new(0, 3.5, 0) }):Play()
+	end
+	task.wait(tl.reveal)
+	if player.Character == char then Avatar.apply(player) end
+	task.wait(tl.total - tl.reveal - 0.5)
+	if form == "GT" and not quick and root.Parent then
+		game:GetService("TweenService"):Create(root, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { CFrame = base }):Play()
+	end
+	task.wait(0.5)
+	if root.Parent then root.Anchored = false end
+	player:SetAttribute("Transforming", nil)
+end
+
+function Avatar.showcase(player)
+	Net.FX:FireClient(player, "showcase", {})
+end
+
+return Avatar

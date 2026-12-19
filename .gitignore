@@ -1,0 +1,8 @@
+# Built from src/ by build.ps1: rebuild instead of committing
+*.rbxlx
+*.rbxlx.lock
+*.rbxl
+# Old manual snapshots; git history replaces them
+backups/
+# Personal launcher, not part of the game
+claude-backup.ps1
