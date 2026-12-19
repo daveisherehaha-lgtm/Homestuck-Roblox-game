@@ -74,6 +74,8 @@ Read these before you change anything:
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 
 ## Working together
+- **Roblox home:** "CHECKERFALL", owned by the group Supa Dupa Games (980596196): universe 10790974756, place 103553484968448, Team Create on, private and unpublished. Roles: Supa (helladave, owner) and Dopa (DOWNRIGHTCH33KY). The older "Homestuck Codex Private" (universe 10790701639, user-owned) is Codex's copy; don't develop there.
+- **Team Create and src/:** `src/` stays the source of truth. After building, copy the changed scripts into the Team Create place (or open the build and use Save to Roblox → Update existing experience). Scripts edited only in Team Create are lost at the next copy from src.
 - **Git:** this folder is a git repo on `main`.
   - Built places (`*.rbxlx`) and `backups/` are not tracked. After you pull, run `build.ps1`.
   - Pull before you start. Make small commits. Say in each commit message what you checked in Studio.
