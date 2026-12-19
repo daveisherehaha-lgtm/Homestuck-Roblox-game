@@ -57,7 +57,7 @@ Codex (ChatGPT) worked on a COPY: `Documents\Codex\2026-12-19\con\work\Homestuck
 Its newest cloud state is saved locally as `backups\codex-cloud-latest.rbxlx`.
 
 Merged into `src/` (backup of src before the merge: `backups\src-2026-12-19-before-codex-merge`):
-- `client/CodexAdmin.client.luau` + `server/CodexAdminServer.server.luau`: F4 admin panel (Studio, or owner UserId 266002121). Server validated.
+- `client/CodexAdmin.client.luau` + `server/CodexAdminServer.server.luau`: F4 admin panel (Studio, or the developers in OWNER_USER_IDS: 266002121 helladave, 3992502386 DOWNRIGHTCH33KY). Server validated.
 - `shared/CompanionSprites.luau`, `client/CompanionsClient.luau`, `shared/Builders.luau`: companions as 2D sprite billboards.
 - `shared/Companions.luau` (harder salamander/davesprite unlocks), `server/Data.luau` (fires `companionUnlock` reveal), `server/CompanionsServer.luau`.
 - `client/UI.luau`: 3-way merged (4 fixes + Codex sprite cards in the companion menu).

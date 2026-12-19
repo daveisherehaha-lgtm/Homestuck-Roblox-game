@@ -26,9 +26,9 @@ if not remote then
 	remote.Parent = RS
 end
 
-local OWNER_USER_ID = 266002121 -- Set this to your Roblox UserId to allow the panel in a published server.
+local OWNER_USER_IDS = { [266002121] = true, [3992502386] = true } -- the developers (helladave, DOWNRIGHTCH33KY): the panel works for them in published servers
 local function isAdmin(player)
-	return RunService:IsStudio() or (OWNER_USER_ID > 0 and player.UserId == OWNER_USER_ID)
+	return RunService:IsStudio() or OWNER_USER_IDS[player.UserId] == true
 end
 
 local function status(player, text, color)
