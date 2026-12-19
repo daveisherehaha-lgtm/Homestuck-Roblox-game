@@ -74,5 +74,8 @@ Read these before you change anything:
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 
 ## Working together
-- **No version control yet.** This folder is not a git repo, so two people editing the same files will overwrite each other. Set up a shared GitHub repo before you both edit; `src/` is the part that matters. Until then, agree who owns which files, and note what you're editing in HANDOFF.md.
+- **Git:** this folder is a git repo on `main`.
+  - Built places (`*.rbxlx`) and `backups/` are not tracked. After you pull, run `build.ps1`.
+  - Pull before you start. Make small commits. Say in each commit message what you checked in Studio.
+  - When you edit the same file at the same time, merge by hand; don't overwrite the other person's work.
 - **Uploaded assets** belong to whoever uploaded them. Private images only render in places owned by the same account or group, so a Roblox group is the long-term fix.
