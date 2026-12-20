@@ -208,3 +208,49 @@ NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E o
 - Two players in the back room or the village.
 
 **Note.** A test copy showed Studio's "Compatibility lighting is sunset, migrated to Voxel" notice, and the lobby looked darker in it. The real place will get the same migration. Check the lobby's look under Voxel or Future lighting.
+
+## Update, 20 December 2026 (early morning): lobby, place music, canon weapons, guns that shoot (newest: overrides the above)
+
+**Lobby (`server/World.luau`, `dressLobby`).** Only parts were added; every prompt and pad stays where it was.
+- The Sburb machines are built out: a cruxite totem on the Totem Lathe, keys and a punch-card screen on the Punch Designix, the Cruxtruder's lid, crank and red 4:13 timer, the Alchemiter's arm and scanner.
+- Also new: a headboard and columns at the Quest Bed, red edges on the strife deck, a rug and lamps in the lounge, 11 pools of light, and a SUPABURB comic panel over the gate (`Content.TITLE`).
+
+**Place music (`client/Audio.luau`).** New moods for the dream bubbles, LOWAS, the Crew's room and the Felt. They are picked from the `Hideout`, `Zone` and `Floor` attributes, and only swap between "game" and the place moods. No new audio IDs.
+
+**Canon weapons (`shared/Builders.luau`, section "canon weapon models").**
+- `Characters.model` names a model; `weapon` still names the kind, so attack style, damage and hitboxes are unchanged.
+- Each model is drawn piece by piece from the MSPA wiki file named in its note: grip frame, -Z toward the tip.
+- Melee models have `scale` and `tilt` (forward from the hanging hand). `dual` builds one in each hand.
+- Built so far:
+  - The benchmark: John's Warhammer of Zillyhoo and Dave's Caledscratch.
+  - Guns: Jade's hunting rifle, Roxy's laser gun, Mom's rifle, Eridan's Ahab's Crosshairs, Grandpa's flintlocks, Jake's Berettas.
+  - Melee: Rose's Needlewands, Vriska's Fluorite Octet, Karkat's Sickle, Kanaya's lipstick chainsaw, Terezi's Dragon Cane (drawn), Feferi's Ψdon's Entente, Meenah's 2x3dent, Nepeta's Claw Gloves, Gamzee's Deuce Clubs, Tavros's Jousting Lance, Jane's Skaia War Fork, Bro's Unbreakable Katana, and a plain katana for Dirk.
+- **Not modelled yet**, so they keep the old stand-in:
+  - Aradia (the wiki has no whip art).
+  - Sollux (2x3dentKind, but no weapon of his own is drawn).
+  - Equius, Horuss and Dad (fists).
+  - The other dancestors: Damara, Rufioh, Kankri, Meulin, Porrim, Latula, Aranea, Kurloz, Mituna, Cronus. Their kinds need their own art first. Don't copy a troll's weapon onto a dancestor.
+
+**Guns shoot (`server/Combat.luau`, `GUN`).**
+- Riflekind and 2xPistolkind light attacks fire a server projectile instead of a swing.
+  - One raycast stops the shot at the first wall; `Combat.projectile` tests the hit.
+- Magazine and reload: rifles 6 shots and 1.4 s, pistols 12 shots and 1.2 s. The pistols alternate hands.
+- The heavy attack is a piercing shot.
+- **Balance:** damage reuses the melee numbers (LIGHT 10/12/18, heavy 28). A shot hits one foe where a swing hits everyone in reach, and the magazine pays for the 50-70 stud range. Tune `GUN` together with the owner.
+- What players see (`client/FX` `H.shot`, `H.reload`, the bullet branch of `H.proj`): a tracer from the gun's own Muzzle part, a flash and light, recoil poses, and the existing library sounds (`shot`, `tick`, `snap`).
+- **Aiming:** each gun hangs off a `Pivot` part jointed to the hand (`Aim` weld). For each shot, the client swings that joint onto the aim, so the barrel points where the bullet goes. Players' own animation packs bend the arm their own way, so the arm pose alone didn't line the barrel up.
+
+**Seen in Studio.** Muted test copies, Play solo, test-only scripts not in src/.
+- Guns: 42 of 42 checks pass for all six gunners: models and muzzles, a hit at 30 studs, the reload, no shot during it, the heavy shot through two foes, and a wall stopping a shot.
+  - Every gun's barrel measured 0.93 to 1.00 forward mid-shot, in both hands.
+  - Eridan's rifle was seen level with its tracer.
+- Melee: all 13 new models build and clear the floor at idle (0.30 to 1.64 studs). Twelve were seen on screen, some mid-swing.
+  - Terezi's dragon head sits behind her fist and barely shows from the front.
+  - A raycast confirmed the corner-wedge orientation the dice use.
+- A first gun-pose clip didn't end at rest. Poses' self-check failed, and that stopped the client scripts from loading. It was fixed and the client was rechecked with no errors.
+
+**NOT seen.**
+- Guns with two players, or in PvP.
+- Gun sounds by ear (tests are muted).
+- The dice's pips (not drawn).
+- Weapons in the character menu previews (Dolls and UI pass `model` through, but the previews weren't looked at for the new models).
