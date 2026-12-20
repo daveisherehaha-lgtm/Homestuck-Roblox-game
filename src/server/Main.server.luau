@@ -22,6 +22,7 @@ local Training = require(script.Parent.Training)
 World.setupLighting()
 local lobby = World.buildLobby()
 Pvp.init(lobby.pvpPads)
+Runs.sign = lobby.gateSign
 Dreams.build()
 Adventure.build()
 Adventure.spawnImps()
@@ -44,14 +45,40 @@ local function openMenu(menu, tab)
 	return function(pl) Net.FX:FireClient(pl, "openmenu", { menu = menu, tab = tab }) end
 end
 lobby.prompts.characters.Triggered:Connect(openMenu("characters", "O"))
-lobby.prompts.godtier.Triggered:Connect(openMenu("characters", "GT"))
 lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
 lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
-lobby.prompts.dreams.Triggered:Connect(Dreams.enter)
-lobby.prompts.adventure.Triggered:Connect(Adventure.enter)
 lobby.prompts.training.Triggered:Connect(Training.enter)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
+
+-- The plaza's two solo pads take you once you have stood on them a moment.
+do
+	local STAND = 1.5
+	local enter = { adventure = Adventure.enter, dreams = Dreams.enter }
+	local since = {} -- [player] = { pad id, when they stepped on }
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			for _, pl in Players:GetPlayers() do
+				local r, on = Combat.rootOf(pl), nil
+				if r and not (pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe")) then
+					for id, pad in lobby.soloPads do
+						local d = r.Position - pad.at
+						if Vector3.new(d.X, 0, d.Z).Magnitude < 5 and math.abs(d.Y) < 8 then on = id end
+					end
+				end
+				local s = since[pl]
+				if not on then since[pl] = nil
+				elseif not s or s[1] ~= on then since[pl] = { on, os.clock() }
+				elseif os.clock() - s[2] >= STAND then
+					since[pl] = nil
+					enter[on](pl)
+				end
+			end
+			for pl in since do if not pl.Parent then since[pl] = nil end end
+		end
+	end)
+end
 
 lobby.prompts.secret.Triggered:Connect(function(pl)
 	local p = Data.get(pl)
@@ -131,6 +158,39 @@ Players.PlayerRemoving:Connect(function(pl)
 	task.defer(updatePester)
 end)
 
+------------------------------------------------------------------ choosing who you play
+local function select(pl, id, form, quick)
+	local p = Data.get(pl)
+	if not p then return false, "Still loading your profile." end
+	if type(id) ~= "string" or not Characters.list[id] then return false, "Unknown character." end
+	form = form == "GT" and "GT" or "O"
+	if not p.Owned[id .. "_" .. form] then return false, "Not owned yet." end
+	if Runs.get(pl) then return false, "Leave your session first." end
+	if Pvp.inMatch(pl) then return false, "Finish your strife first." end
+	if pl:GetAttribute("Transforming") then return false, "Still transforming." end
+	p.Selected, p.Form = id, form
+	Combat.reset(pl)
+	task.spawn(Avatar.transform, pl, quick)
+	Data.push(pl)
+	updatePester()
+	return true, Characters.list[id].name .. (form == "GT" and " · God Tier" or "") .. " selected."
+end
+
+-- The Quest Bed ascends whoever you are playing: it buys their God Tier if it can, then wakes you in it.
+-- The Alchemiter is the one place in the lobby to change character.
+lobby.prompts.godtier.Triggered:Connect(function(pl)
+	local p = Data.get(pl)
+	if not p then return end
+	local c = Characters.list[p.Selected]
+	if not c.gtRung then return Data.toast(pl, string.upper(c.name) .. " NEVER REACHED GOD TIER IN CANON.", "FF5A5A") end
+	if p.Form == "GT" then return Data.toast(pl, "ALREADY GOD TIER.", "FFC94D") end
+	if not p.Owned[p.Selected .. "_GT"] then
+		local ok, msg = Data.buy(pl, p.Selected, "GT")
+		if not ok then return Data.toast(pl, string.upper(msg), "FF5A5A") end
+	end
+	select(pl, p.Selected, "GT", p.Prefs and p.Prefs.cinematics == "Short")
+end)
+
 ------------------------------------------------------------------ remotes
 Net.Action.OnServerEvent:Connect(Combat.handleAction)
 
@@ -153,18 +213,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "preview" then
 		return Avatar.preview(pl, a, b)
 	elseif cmd == "select" then
-		if type(a) ~= "string" or not Characters.list[a] then return false, "Unknown character." end
-		local form = b == "GT" and "GT" or "O"
-		if not p.Owned[a .. "_" .. form] then return false, "Not owned yet." end
-		if Runs.get(pl) then return false, "Leave your session first." end
-		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
-		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
-		p.Selected, p.Form = a, form
-		Combat.reset(pl)
-		task.spawn(Avatar.transform, pl, c == true) -- c: the player's "short cinematics" setting
-		Data.push(pl)
-		updatePester()
-		return true, Characters.list[a].name .. (form == "GT" and " · God Tier" or "") .. " selected."
+		return select(pl, a, b, c == true) -- c: the player's "short cinematics" setting
 	elseif cmd == "prefs" then
 		Data.setPrefs(pl, a)
 		return true

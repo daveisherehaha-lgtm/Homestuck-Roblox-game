@@ -1,5 +1,5 @@
---[[ Strife: player against player. Four pads beside the training deck: the first
-player on a pad hosts it and picks 1 v 1, 2 v 2 or a free-for-all for 3 or 4; whoever joins plays that mode.
+--[[ Strife: player against player. Three pads on the lobby's plaza (1 v 1, 2 v 2, free for all): the first
+player on a pad hosts it and may switch its mode (a free-for-all for 3, say); whoever joins plays that mode.
 A match borrows a land floor (World.buildFloor) far from the sessions, gives everyone the same health, and ends when one
 side is left standing. Each fighter is entered in Combat.enemies as a `pvp` target, so every existing attack can reach
 them; Combat.foe keeps hits inside the match and off teammates. A KO is final: the fallen wake in the lobby, and everyone
@@ -217,7 +217,7 @@ function Pvp.leave(pl) -- quitting the menu or leaving the game counts as a KO
 end
 
 ------------------------------------------------------------------ the pads
--- Every pad is the same. The first player standing on one hosts it and picks the mode in the queue window
+-- Each pad has a home mode. The first player standing on one hosts it and can switch the mode in the queue window
 -- (request "pvpmode"); whoever steps on next joins that mode. Players beyond the mode's size wait for the next match.
 local shown, ready = {}, {}
 local padState = {} -- [i] = { at = Vector3, mode = id, order = { players in arrival order }, timer = seconds or nil }
@@ -251,7 +251,7 @@ local MENU = {}
 for _, id in ORDER do table.insert(MENU, { id = id, name = Pvp.MODES[id].name }) end
 
 function Pvp.init(lobbyPads)
-	for i, at in lobbyPads do padState[i] = { at = at, mode = ORDER[1], order = {} } end
+	for i, pad in lobbyPads do padState[i] = { at = pad.at, mode = pad.mode, home = pad.mode, sign = pad.sign, order = {} } end
 	task.spawn(function()
 		while true do
 			task.wait(1)
@@ -272,11 +272,13 @@ function Pvp.init(lobbyPads)
 					if not table.find(p.order, pl) then table.insert(p.order, pl) end
 				end
 				if #p.order == 0 then
-					p.mode, p.timer = ORDER[1], nil
+					p.mode, p.timer = p.home, nil
+					if p.sign then p.sign.title.Text, p.sign.count.Text = Pvp.MODES[p.home].name, "0 / " .. Pvp.MODES[p.home].size end
 					continue
 				end
 				local def, on = Pvp.MODES[p.mode], p.order
 				local full = #on >= def.size
+				if p.sign then p.sign.title.Text, p.sign.count.Text = def.name, math.min(#on, def.size) .. " / " .. def.size end
 				local all = true
 				local party = {}
 				for k = 1, math.min(#on, def.size) do

@@ -383,3 +383,31 @@ The other phases (God Tier, lobby rework, the rest of the roster) are still wait
   - Drill waves past 2, the 75s timeout, and two players on the roof.
   - The rooftop gate and floodlight after being moved off the spawn's camera line.
   - Whether the ink frame on the hit is visible to the eye. It lasts 0.14s; the recording shows a pale wash.
+
+## Update, 20 December 2026 (late night): God Tier corrections and the lobby's strife plaza (newest: overrides the above)
+- **God Tier (Phase 4)**
+  - The alpha kids' invented coat/cape/boots are gone. They now wear the pieces their class wears in the comic's art of them ascending, built by `Builders.gear` (new pieces: hood, tiara, suit, tee, puff, dress, tails, shortcape, culottes, briefs, gloves, cuffs, shoes):
+    - Jane, Maid of Life: khaki hood and dress, puffed sleeves, dark ragged tails.
+    - Roxy, Rogue of Void: navy hood and suit, light cuffs.
+    - Dirk, Prince of Heart: maroon hood with the pink tiara, culottes, long gloves, the heart on his shirt (`gtSign`).
+    - Jake, Page of Hope: pointed yellow hood, short cape, red belt, shorts, bare legs.
+  - **Trolls: the owner asked that Aradia's and Vriska's God Tier only swap the catalog outfit, like the beta kids. Nothing modelled.** No Vriska / Thief of Light God Tier shirt exists in the catalog (searched), so she keeps her catalog God Tier pants with orange body colour.
+  - The only catalog alpha-kid God Tier item found: "Rogue of Void / Homestuck classpects (+)", shirt 12662178451 (Roxy). Not used yet; Jane, Dirk and Jake have none.
+  - Uncertain: no Life, Hope or Void glyphs on the shirts; the exact shoe colours; whether Roxy wears a scarf.
+- **Lobby (Phase 5)**
+  - **Duplicates removed.** The Quest Bed no longer opens the characters menu (the Alchemiter does that). Lying on it ascends whoever you are playing: it buys their God Tier if the rung and grist allow, then plays the transformation. It says so if they have no canon God Tier or already have it. The select logic is one function in `Main.server` (`select`) shared by the request and the bed.
+  - **Alchemiter remodelled** after the comic: a stepped plinth, a round pad with an etched hexagram, the cruxite totem on a pedestal, a pipe cluster at the back corner with an arm over the pad to a scanner head and a scan beam. Moved to (-46, 0, -6).
+  - **Strife plaza (99 Nights style).** A row of six pads in the middle, each under a sign that faces the spawn and shows a live count: Dream Bubbles, Adventure, Sburb Session, 1 v 1, 2 v 2, free-for-all (4). Positions: `Content.plazaPad(i)`; `Content.GATE_PAD` is pad 3.
+    - Session: `Runs` writes "n / 4 · Ns" on its sign (`Runs.sign`). The pad radius is now 5, like the others.
+    - Strife: each `Pvp` pad has a home mode it resets to when empty; the host can still switch it. Its sign shows the mode and "n / size".
+    - Dream Bubbles and Adventure have no prompt any more: stand on the pad 1.5s and it takes you (`Main.server`).
+    - The spirograph and the spectate post moved behind the row (`Content.PLAZA`). The old pad row, dream portal, adventure gate and gate pad are gone.
+- **Checked in a muted Studio test copy**
+  - Jane, Dirk, Jake, Roxy God Tier, front view; Aradia and Vriska God Tier with no modelled pieces.
+  - The session, 1 v 1 and free-for-all signs count a player on and off; the Adventure pad took me to the Land after standing; the Dream Bubbles pad took me to the dream; the gate button lands on the session pad.
+  - Quest Bed: Karkat gets "never reached God Tier in canon"; John at rung 12 bought God Tier and transformed ("GOD TIER HEIR OF BREATH"); a second use says "already God Tier".
+  - All six signs readable from the spawn; the new Alchemiter from two sides. No script errors.
+- **Not checked**
+  - The Quest Bed's "rung too low" message (the first try had the camera away from the prompt).
+  - Two players on one pad, or a full match / session started from the new pads.
+  - The God Tier backs, and Jake's bare legs after the fix.

@@ -147,13 +147,6 @@ local function dressLobby(m)
 	digits.Size, digits.BackgroundTransparency, digits.Font, digits.TextScaled = UDim2.fromScale(1, 1), 1, Enum.Font.Code, true
 	digits.Text, digits.TextColor3 = "4:13", B.hex("FF3B3B")
 	digits.Parent = tg
-	-- Alchemiter: the arm and scanner head over the card, a green rim on the pad, a cruxite dowel waiting on it
-	local ax = V(-42, 0, -8)
-	block(V(9, 0.9, 1.8), CFrame.new(ax + V(-4.5, 9.3, 0)), "6E8CA8", m, "Metal")
-	block(V(2.4, 1.4, 3.2), CFrame.new(ax + V(0, 8.95, 0)), "5A7590", m, "Metal")
-	neon(block(V(1.8, 0.1, 2.6), CFrame.new(ax + V(0, 8.22, 0)), "6BDB52", m), 10)
-	neon(cyl(0.12, 22.6, CFrame.new(ax + V(0, 0.06, 0)), "6BDB52", m))
-	cyl(2.6, 0.9, CFrame.new(ax + V(3.5, 2.3, 4.5)), CRUXITE, m, "Ice")
 	-- Quest Bed: a headboard with a gold seal, and broken columns around the slab
 	local qb = V(40, 0, 36)
 	block(V(6.6, 3.4, 0.9), CFrame.new(qb + V(0, 2.7, -5.5)), "8A8070", m, "Slate")
@@ -180,9 +173,8 @@ local function dressLobby(m)
 		neon(cyl(1.4, 2.2, CFrame.new(lz + V(sx, 6.6, -6)), "FFE0B0", m), 20)
 	end
 	-- light where people gather (the board's own lights are the neon edges)
-	for _, g in { { V(-42, 11, -8), "6BDB52", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
-		{ V(40, 9, 36), "FFC94D", 24 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "F2A33A", 24 }, { V(-40, 8, 58), "FF5A5A", 22 },
-		{ V(0, 10, -48), "9FD8FF", 30 }, { V(54, 9, 14), "A6FF45", 20 }, { V(-56, 9, 14), "7FB2FF", 20 } } do
+	for _, g in { { V(-46, 12, -6), "D8F2DC", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
+		{ V(40, 9, 36), "FFC94D", 24 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "F2A33A", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
 		glowAt(g[1], g[2], g[3], m)
 	end
 	-- the title, as a comic panel hung over the gate
@@ -231,16 +223,44 @@ function World.buildLobby()
 	spawn.CFrame, spawn.Transparency, spawn.CanCollide = CFrame.new(Content.LOBBY_SPAWN - V(0, 3.5, 0)), 1, false
 	spawn.Parent = m
 
-	-- Alchemiter: character shop
-	local ax = V(-42, 0, -8)
-	cyl(1, 22, CFrame.new(ax + V(0, 0.5, 0)), "6E8CA8", m, "Metal")
-	local pillar = cyl(9, 2.2, CFrame.new(ax + V(-9, 5, 0)), "6E8CA8", m, "Metal")
-	neon(block(V(0.4, 1.6, 2.4), CFrame.new(ax + V(-7.8, 8, 0)), "6BDB52", m), 8)
-	local card = block(V(0.15, 4, 2.8), CFrame.new(ax + V(0, 6, 0)), "F4F4F4", m)
-	card.CanCollide = false
-	neon(block(V(0.1, 4.3, 3.1), CFrame.new(ax + V(0.05, 6, 0)), "6BDB52", m))
-	out.prompts.characters = prompt(pillar, "Alchemize characters", "ALCHEMITER", 14)
-	label(pillar, "ALCHEMITER · CHARACTERS", "6BDB52", V(0, 7, 0))
+	-- Alchemiter: the character shop, built like the comic's: a stepped plinth, a round pad with a hexagram etched in it,
+	-- a cluster of pipes at the back corner whose arm reaches over the pad to a scanner head, and a cruxite totem under it
+	local ax = V(-46, 0, -6) -- clear of the plaza's first pad
+	local STEEL, PALE, INK = "B8BFCC", "DCE0E8", "2A2E38"
+	block(V(23, 1, 23), CFrame.new(ax + V(0, 0.5, 0)), STEEL, m, "Metal")
+	block(V(21, 0.8, 21), CFrame.new(ax + V(0, 1.4, 0)), PALE, m, "Metal")
+	for _, s in { V(1, 0, 0), V(-1, 0, 0), V(0, 0, 1), V(0, 0, -1) } do -- the plinth's panel seams
+		block(V(math.abs(s.Z) * 20 + 0.2, 0.06, math.abs(s.X) * 20 + 0.2), CFrame.new(ax + s * 10.55 + V(0, 1.82, 0)), INK, m)
+	end
+	local pad = cyl(1.4, 17, CFrame.new(ax + V(0, 2.5, 0)), PALE, m, "Metal")
+	neon(cyl(0.16, 17.4, CFrame.new(ax + V(0, 3.1, 0)), "6BDB52", m))
+	for t = 0, 1 do -- the hexagram: two triangles of etched line
+		for k = 0, 2 do
+			local a1, a2 = math.rad(90 + t * 180 + k * 120), math.rad(90 + t * 180 + (k + 1) * 120)
+			local p1, p2 = ax + V(math.cos(a1) * 7.4, 3.24, math.sin(a1) * 7.4), ax + V(math.cos(a2) * 7.4, 3.24, math.sin(a2) * 7.4)
+			block(V(0.22, 0.05, (p2 - p1).Magnitude), CFrame.lookAt((p1 + p2) / 2, p2), INK, m).CanCollide = false
+		end
+	end
+	cyl(0.05, 15.2, CFrame.new(ax + V(0, 3.22, 0)), INK, m).CanCollide = false
+	cyl(0.06, 14.8, CFrame.new(ax + V(0, 3.23, 0)), PALE, m).CanCollide = false
+	cyl(0.6, 3.2, CFrame.new(ax + V(0, 3.5, 0)), STEEL, m, "Metal") -- the totem's pedestal
+	local totem = cyl(2.8, 0.9, CFrame.new(ax + V(0, 5.2, 0)), "63C7E6", m, "Ice")
+	for _, h in { -0.8, -0.2, 0.5, 0.9 } do cyl(0.12, 0.96, totem.CFrame * CFrame.new(0, h, 0), "2F8FB0", m, "Ice") end -- lathe cuts
+	local corner = ax + V(-8.6, 0, -8.6)
+	local pipes = {}
+	for i, o in { V(0, 0, 0), V(1.5, 0, 0.3), V(0.3, 0, 1.5) } do
+		pipes[i] = cyl(16 - i, 1.1, CFrame.new(corner + o + V(0, 1.8 + (16 - i) / 2, 0)), i == 1 and STEEL or PALE, m, "Metal")
+	end
+	block(V(3.4, 1.6, 3.4), CFrame.new(corner + V(0.6, 2.6, 0.6)), STEEL, m, "Metal") -- the housing the pipes rise from
+	local top, head = corner + V(0.4, 17.2, 0.4), ax + V(0, 13.6, 0)
+	block(V(1.3, 1.3, (head - top).Magnitude + 1), CFrame.lookAt((top + head) / 2, head), STEEL, m, "Metal")
+	cyl(1.4, 1.4, CFrame.new(top), PALE, m, "Metal")
+	cyl(2, 2.6, CFrame.new(head + V(0, -0.6, 0)), STEEL, m, "Metal")
+	neon(cyl(0.12, 2.2, CFrame.new(head + V(0, -1.66, 0)), "6BDB52", m), 10)
+	local beam = neon(cyl(6.4, 1.6, CFrame.new(ax + V(0, 9.4, 0)), "6BDB52", m)) -- the scan, head to totem
+	beam.Transparency, beam.CanCollide, beam.CastShadow = 0.82, false, false
+	out.prompts.characters = prompt(pad, "Alchemize characters", "ALCHEMITER", 14)
+	label(pad, "ALCHEMITER · CHARACTERS", "6BDB52", V(0, 15, 0))
 
 	-- Cruxtruder: companions (kernelsprites are born here)
 	local cx = V(42, 0, -8)
@@ -278,38 +298,54 @@ function World.buildLobby()
 	out.prompts.training = prompt(tBase, "Go up", "THE ROOFTOP · TRAINING", 12)
 	label(tBase, "TRAINING · THE ROOFTOP", "FF5A5A", V(0, 14, 0))
 
-	-- Strife pads (server/Pvp): the first player on a pad picks the mode; others join it
-	out.pvpPads = {}
-	for i = 1, 4 do
-		local at = V(-70 + i * 12, 0, 58)
-		local pad = cyl(0.5, 8, CFrame.new(at + V(0, 0.25, 0)), "13121C", m, "Slate")
-		neon(cyl(0.1, 8.6, CFrame.new(at + V(0, 0.2, 0)), "FF5A5A", m))
+	-- The strife plaza (99 Nights style): a row of six pads facing the spawn, each under a sign with its count.
+	-- Stand on a pad to queue: server/Runs runs the session pad, server/Pvp the three strife pads, and Main the two
+	-- you go through alone (Adventure, Dream Bubbles), which take you once you have stood on them a moment.
+	local PADS = {
+		{ id = "dreams", name = "DREAM BUBBLES", sub = "STEP ON · SOCIAL", color = "D9B8FF" },
+		{ id = "adventure", name = "ADVENTURE", sub = "STEP ON · SOLO", color = "7FB2FF" },
+		{ id = "session", name = "SBURB SESSION", sub = "0 / 4", color = "9FD8FF" },
+		{ id = "duel", name = "1 V 1", sub = "0 / 2", color = "A6FF45", pvp = true },
+		{ id = "team", name = "2 V 2", sub = "0 / 4", color = "39E0E0", pvp = true },
+		{ id = "ffa", name = "FREE FOR ALL · 4", sub = "0 / 4", color = "FF5A5A", pvp = true },
+	}
+	out.pvpPads, out.soloPads = {}, {}
+	for i, d in PADS do
+		local at = Content.plazaPad(i)
+		local face = (V(0, 0, 44) - at).Unit -- every sign turns to face the spawn, not just out of the arc
+		cyl(0.5, 8, CFrame.new(at + V(0, 0.25, 0)), "13121C", m, "Slate")
+		neon(cyl(0.1, 8.6, CFrame.new(at + V(0, 0.2, 0)), d.color, m))
 		block(V(5.6, 0.1, 5.6), CFrame.new(at + V(0, 0.55, 0)) * CFrame.Angles(0, math.rad(45), 0), "DAD6E2", m, "Marble").CanCollide = false
-		label(pad, "STRIFE PAD " .. i, "FF5A5A", V(0, 7, 0))
-		out.pvpPads[i] = at
+		glowAt(at + V(0, 7, 0) + face * 2, d.color, 16, m)
+		-- the sign, behind the pad and facing out over it
+		local base = at - face * 5.6 + V(0, 6.9, 0)
+		local cf = CFrame.lookAt(base, base + face)
+		for _, sx in { -4.7, 4.7 } do block(V(0.6, 6.9, 0.6), cf * CFrame.new(sx, -3.45, 0.4), "2A2A2A", m, "Metal") end
+		local board = block(V(10.4, 5.8, 0.4), cf, "090910", m)
+		board.CastShadow = false
+		local panel = Instance.new("Frame")
+		panel.Size, panel.Position, panel.BackgroundColor3, panel.BorderSizePixel = UDim2.new(1, -24, 1, -24), UDim2.fromOffset(12, 12), B.hex("090910"), 0
+		local edge = Instance.new("UIStroke")
+		edge.Thickness, edge.Color, edge.Parent = 6, B.hex("EDEBF0"), panel
+		panel.Parent = surface(board, Enum.NormalId.Front, 40)
+		local title = Instance.new("TextLabel")
+		title.Size, title.Position, title.BackgroundTransparency = UDim2.new(1, -24, 0.5, 0), UDim2.fromOffset(12, 8), 1
+		title.Font, title.TextScaled, title.Text, title.TextColor3 = Enum.Font.Bangers, true, d.name, B.hex(d.color)
+		title.Parent = panel
+		local count = title:Clone()
+		count.Size, count.Position, count.Text, count.TextColor3 = UDim2.new(1, -24, 0.3, 0), UDim2.new(0, 12, 0.58, 0), d.sub, B.hex("EDEBF0")
+		count.Parent = panel
+		local sign = { title = title, count = count }
+		if d.pvp then table.insert(out.pvpPads, { at = at, mode = d.id, sign = sign })
+		elseif d.id == "session" then out.gateSign = count
+		else out.soloPads[d.id] = { at = at, sign = sign } end
 	end
-	local watch = block(V(1.2, 5, 1.2), CFrame.new(-11, 2.5, 58), "2A2A2A", m) -- server/Pvp: watch a strife in progress
-	neon(block(V(2.6, 1.6, 0.3), CFrame.new(-11, 5.6, 58), "FF5A5A", m))
+	-- the Sburb spirograph over the middle of the arc, and the post to watch a strife from (server/Pvp)
+	spirograph(Content.PLAZA + V(0, 9, 0), { 4, 6, 8 }, m)
+	local watch = block(V(1.2, 5, 1.2), CFrame.new(Content.PLAZA + V(0, 2.5, 0)), "2A2A2A", m)
+	neon(block(V(2.6, 1.6, 0.3), CFrame.new(Content.PLAZA + V(0, 5.6, 0.2)), "FF5A5A", m))
 	out.prompts.watch = prompt(watch, "Watch", "A STRIFE IN PROGRESS", 8)
-	label(watch, "SPECTATE", "FF5A5A", V(0, 6, 0))
-
-	-- Dream portal (server/Dreams): a bubble you fall asleep into
-	local dp = V(54, 0, 14)
-	local dBase = cyl(0.6, 9, CFrame.new(dp + V(0, 0.3, 0)), "13121C", m, "Slate")
-	neon(cyl(0.1, 9.6, CFrame.new(dp + V(0, 0.25, 0)), "A6FF45", m), 10)
-	local bubble = B.ball(11, "C8FFE0", CFrame.new(dp + V(0, 6.5, 0)), m)
-	bubble.Transparency, bubble.CastShadow = 0.72, false
-	K.piece("pawn", 0.9, K.INK, CFrame.new(dp + V(0, 4.4, 0)), m)
-	out.prompts.dreams = prompt(dBase, "Fall asleep", "DREAM BUBBLES", 12)
-	label(dBase, "DREAM BUBBLES · SOCIAL", "A6FF45", V(0, 14, 0))
-
-	-- Adventure gate (server/Adventure): the first gate down to a Land, where the consorts live
-	local ap = V(-56, 0, 14)
-	local aBase = cyl(0.6, 9, CFrame.new(ap + V(0, 0.3, 0)), "1A2236", m, "Slate")
-	neon(cyl(0.1, 9.6, CFrame.new(ap + V(0, 0.25, 0)), "7FB2FF", m), 10)
-	spirograph(ap + V(0, 5, 0), { 2.5, 3.5, 4.5 }, m, "7FB2FF")
-	out.prompts.adventure = prompt(aBase, "Go through", "LAND OF WIND AND SHADE", 12)
-	label(aBase, "ADVENTURE · LAND OF WIND AND SHADE", "7FB2FF", V(0, 14, 0))
+	label(watch, "SPECTATE", "FF5A5A", V(0, 4, 0))
 
 	-- Pesterchum lounge: social space
 	local lz = V(0, 0, 50)
@@ -335,12 +371,6 @@ function World.buildLobby()
 	txt.Parent = sg
 	out.pester = txt
 	label(screen, "PESTERCHUM LOUNGE", "F2A33A", V(0, 4, 0))
-
-	-- Sburb gate: session matchmaking
-	local g = Content.GATE_PAD
-	local gatePad = cyl(0.6, 16, CFrame.new(g + V(0, 0.3, 0)), "2A3A6A", m, "Metal")
-	spirograph(g + V(0, 9, 0), { 4, 6, 8 }, m)
-	out.gateLabel = label(gatePad, "SBURB GATE · STAND HERE TO ENTER A SESSION", "9FD8FF", V(0, 15, 0))
 
 	-- Captchalogue lore cards
 	for i, pos in { V(-58, 3, -58), V(58, 3, -58), V(58, 3, 58) } do

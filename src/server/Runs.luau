@@ -481,7 +481,7 @@ task.spawn(function()
 			local r = Combat.rootOf(pl)
 			if r and not pl:GetAttribute("Run") then
 				local d = r.Position - Content.GATE_PAD
-				if V(d.X, 0, d.Z).Magnitude < 9 and math.abs(d.Y) < 8 then table.insert(inPad, pl) end
+				if V(d.X, 0, d.Z).Magnitude < 5 and math.abs(d.Y) < 8 then table.insert(inPad, pl) end
 			end
 		end
 		local now_shown = {}
@@ -495,6 +495,7 @@ task.spawn(function()
 				all = all and ready[pl]
 			end
 			if all then queueT = math.min(queueT, 3) end -- everyone is ready: 3, 2, 1
+			if Runs.sign then Runs.sign.Text = math.min(#inPad, 4) .. " / 4  ·  " .. math.max(queueT, 0) .. "s" end
 			for _, pl in inPad do
 				now_shown[pl] = true
 				Net.State:FireClient(pl, "hud", { lobby = true, left = math.max(queueT, 0), wait = GATE_WAIT, party = party })
@@ -505,6 +506,7 @@ task.spawn(function()
 			end
 		else
 			queueT = nil
+			if Runs.sign then Runs.sign.Text = "0 / 4" end
 		end
 		for pl in shown do
 			if now_shown[pl] then continue end

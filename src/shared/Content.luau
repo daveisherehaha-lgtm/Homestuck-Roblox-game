@@ -6,7 +6,13 @@ local C = {}
 C.TITLE, C.TAGLINE = "SUPABURB", "A CO-OP SESSION FOR 1 TO 4 PLAYERS"
 
 C.LOBBY_SPAWN = Vector3.new(0, 4, 20)
-C.GATE_PAD = Vector3.new(0, 0, -48)
+-- The strife plaza: a row of six pads between the spawn and PLAZA, under signs that face the spawn (99 Nights style).
+-- Stand on one to queue. PLAZA, behind the row, holds the spirograph and the spectate post.
+C.PLAZA = Vector3.new(0, 0, -30)
+function C.plazaPad(i) -- 1..6, left to right as seen from the spawn; 11.5 apart keeps the end pads clear of the Alchemiter
+	return Vector3.new(-28.75 + (i - 1) * 11.5, 0, -10)
+end
+C.GATE_PAD = C.plazaPad(3)
 C.DREAMS = Vector3.new(0, 0, 9000) -- server/Dreams builds the Dream Bubbles around this
 C.ADVENTURE = Vector3.new(9000, 0, 0) -- server/Adventure: the salamander village on LOWAS
 C.CREW = Vector3.new(-9000, 0, 0) -- server/Story: the Midnight Crew's back room
