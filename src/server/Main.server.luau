@@ -37,6 +37,7 @@ local devCommands = game:GetService("RunService"):IsStudio() and {
 	end,
 	prime = Runs.devPrime,
 	boss = Runs.devSkip,
+	ult = Combat.devFill,
 }
 
 ------------------------------------------------------------------ lobby interactions

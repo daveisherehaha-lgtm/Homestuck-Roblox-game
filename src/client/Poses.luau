@@ -474,4 +474,7 @@ RunService.PreSimulation:Connect(function(dt) -- after the Animator has written 
 		if root then animate(model, root, t, dt, 0) else tracked[model] = nil end
 	end
 end)
+-- For the roster's kit files (client/Kits*): their own clips and idles go in the same tables, keyed by name and CharId.
+Poses.P, Poses.IDLE, Poses.clip, Poses.squat, Poses.spinKeys = P, IDLE, clip, squat, spinKeys
+
 return Poses

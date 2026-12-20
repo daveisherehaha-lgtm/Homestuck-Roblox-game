@@ -1079,10 +1079,27 @@ local KIT = {
 	rose = { swing = roseSwing, cast = roseCast, ult = roseUlt },
 	jade = { shot = jadeShot, cast = jadeCast, ult = jadeUlt },
 }
-for id, k in KIT do -- every ability name a kit draws must be a real one, or it would silently fall back to the shared look
+local function check(id, k) -- every ability name a kit draws must be a real one, or it would silently fall back to the shared look
+	assert(Characters.list[id], "a kit for a character who isn't in the roster: " .. id)
 	local names = {}
 	for _, f in Characters.list[id].forms do for _, a in f.abilities do names[a.name] = true end end
 	for name in k.cast do assert(names[name], id .. "'s kit draws an ability it doesn't have: " .. name) end
+end
+for id, k in KIT do check(id, k) end
+
+-- The rest of the roster's kits live in their own files (KitsAlpha, KitsTrolls, ...). Each returns a function that
+-- takes these drawing tools and Kits.add, so they draw with the same pen without anyone requiring this module back.
+Kits.tools = {
+	V = V, CF = CF, A = A, TAU = TAU, OUT = OUT, IN = IN, hex = hex, tw = tw, ease = ease, att = att, beam = beam, stroke = stroke,
+	arc = arc, hoop = hoop, UPRIGHT = UPRIGHT, every = every, bit = bit, fadeOut = fadeOut, ghost = ghost, grade = grade, mine = mine,
+	snd = snd, pose = pose, rootOf = rootOf, flat = flat, FEET = FEET, smoke = smoke, film = film, shot = shot, hand = hand,
+	folder = folder, api = function() return api end,
+}
+function Kits.add(id, k) -- k = { swing = fn(d), shot = fn(d), cast = { [ability name] = fn(char, root) }, ult = fn(d, root), page = { line, hit } }
+	k.cast = k.cast or {}
+	check(id, k)
+	KIT[id] = k
+	if k.page then PAGE[id] = k.page end
 end
 
 local quiet = {} -- colour -> until when: the kit already drew this, so FX skips its shared burst for it
@@ -1124,6 +1141,11 @@ function Kits.ultimate(d)
 	k.ult(d, root)
 	casting = nil
 	return true
+end
+
+for _, name in { "KitsAlpha", "KitsTrolls", "KitsAncestors", "KitsGuardians" } do
+	local m = script.Parent:FindFirstChild(name)
+	if m then require(m)(Kits.tools, Kits.add) end
 end
 
 return Kits

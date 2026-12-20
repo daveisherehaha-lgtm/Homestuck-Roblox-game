@@ -54,6 +54,11 @@ local function pushAspect(player, st)
 		Net.State:FireClient(player, "aspect", a)
 	end
 end
+function Combat.devFill(player) -- Studio only (Main's dev "ult"): a full Aspect vial, to test ultimates
+	local st = Combat.state(player)
+	st.aspect = 100
+	pushAspect(player, st)
+end
 
 local function segDist(a, b, p)
 	local ab = b - a
