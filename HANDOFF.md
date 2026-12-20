@@ -459,3 +459,5 @@ The owner tested the last build and asked for three fixes: no modelled God Tier 
 **Not checked:**
 - Two players on one gate: host hand-off, and a non-host trying to change the mode.
 - A full 2 v 2 or FFA from the new gates.
+- The turntables' lit edge was only checked for errors, not looked at. The saved sunset light was looked at on the final build.
+- Once, an empty outlined box sat at the top of the screen for about 20 s after a gate sent me off. It came from a HUD frame, `HS.Frame`, and it cleared on its own. Not traced.
