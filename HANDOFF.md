@@ -161,3 +161,50 @@ working with `Safe`. Seen on screen: the TALK window, the consort sprites, and t
 before). No script errors in the log.
 NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E on the lobby gate itself (the test entered by script after
 20 s), and two players in the village. Not built yet: more lands, consort shops, encounters/imps, and the quest journal.
+
+## Update, 20 December 2026 (night): Stage 7 story, PvP spectating, Stage 8 shared progression (newest: overrides the above)
+
+**Stage 7, the Midnight Crew and Snowman (`server/Story.luau`).** Nobody tells you about it.
+- Four playing cards are hidden around the game:
+  - the clubs on the lobby floor near the west rail (-58, -30);
+  - a diamond on the bed in the Derse dream bubble;
+  - a heart behind the third hut in the salamander village (the frog-watching salamander hints at it);
+  - the ace of spades on the Felt's pool table in the hidden dream room.
+- With all four, the black door at (-64, 4, -40) opens on the Crew's back room: a card table, a vault, Slick, Droog, Boxcars and Deuce. They are carapacian rigs with suit badges and white ink outlines.
+- Slick offers a deal and Droog gives the job: take the eight ball from the Felt's room.
+- Taking it moves you to Snowman's own table (Content.FELT, one arena per fight). She says "Put it down." You can put it back, or fight her.
+- She can't die. Her life holds the universe up, so `Combat.damageEnemy` stops at `e.minHp`, and at 30% she yields.
+- Slick pays 100 grist if you spared her and 400 if you beat her, once. Progress is saved in `profile.Crew`.
+- Dying in the fight, the "Wake up" pad, or the SBURB GATE all end the fight cleanly.
+
+**Imps.** The Worried One's quest: 5 imps at the old pipe, 120 grist.
+- Imps only chase players in the same `Zone` attribute (new; Enemies.targetPlayer reads Run or Zone) and stay leashed to the pipe.
+- They come back 12 seconds after dying.
+- Kill credit goes through `opts.onDeath` on the enemy. Runs still owns `Enemies.onKilled`; wrapping it broke depending on script load order.
+
+**PvP spectating (`client/Spectate.luau`).**
+- KO'd fighters now keep watching the match (`Watch` attribute, `ReplicationFocus` on a fighter still standing).
+- Anyone can press the SPECTATE post at (-11, 0, 58), beside the strife pads. A strip at the top of the screen says who you're watching, with NEXT and STOP.
+
+**Stage 8, shared progression.**
+- New milestones: strife wins, dream memories, world quests, the Crew's cards. New daily: fight 2 strifes.
+- Quests, memories and the Crew's payment give Echeladder XP. Imp kills count toward kill goals.
+- The Salamander Consort companion now also unlocks by relighting the village lamps (`unlock.alt` secret `village`).
+- Companions say a line when you arrive in the dreams, the village, the back room or Snowman's table (`places` in shared/Companions).
+- Four earned emotes in the EMOTES window: GLUB, LAMPLIGHTER, THE DEAL, SLEEPWALK (`Progress.emotes`). They are procedural poses (client/Poses), checked by the server (`emote` request) and seen by everyone nearby.
+
+**Fixed.** Lit lamps were stored by number, so a profile with only lamp 3 lit had a gap in a numbered list, which a DataStore refuses. Now they use string keys (`lit.l3`).
+
+**Seen in Studio.** Every check ran on a muted test copy, Play solo, with test-only scripts that are not in src/.
+- Stage 7: 39 of 40 pass. The miss is a test artefact: regen heals chip damage at a million HP. In the first run, imps killed the test character.
+- Spectating: 5 of 5, against a stand-in match.
+- Stage 8: 22 of 23 pass. The miss is correct: SLEEPWALK needs all seven memories, and the test remembered six.
+- Seen on screen: the Snowman table with her dialogue and boss bar; the Crew's room after it was relit, with Slick's dialogue; the Felt's room; the card pop-up; the spectate post. No script errors in the log.
+
+**NOT seen.**
+- Spectating with two real players (it needs Studio's two-player test).
+- The earned emotes' poses on screen (a pop-up covered them).
+- The companion arrival lines on screen.
+- Two players in the back room or the village.
+
+**Note.** A test copy showed Studio's "Compatibility lighting is sunset, migrated to Voxel" notice, and the lobby looked darker in it. The real place will get the same migration. Check the lobby's look under Voxel or Future lighting.

@@ -30,6 +30,7 @@ table.insert(ARENAS, "battlefield")
 local V = Vector3.new
 local function now() return os.clock() end
 local matches, slots, nextId = {}, {}, 0
+Pvp.matches = matches -- read-only outside this file (test scripts)
 
 local function inMatch(pl) return pl:GetAttribute("Match") ~= nil end
 Pvp.inMatch = inMatch
@@ -43,6 +44,45 @@ local function teamsLeft(m)
 	for t in left do n, last = n + 1, t end
 	return n, last
 end
+
+------------------------------------------------------------------ spectating: the KO'd keep watching, and anyone in the lobby can join them
+local function fighters(m)
+	local list = {}
+	for pl, e in m.entries do if e.alive and pl.Parent then table.insert(list, pl) end end
+	return list
+end
+local function watch(pl, m)
+	pl:SetAttribute("Watch", m and m.id or nil) -- client/Spectate moves the camera; the player stays where they are
+	if not m then pl.ReplicationFocus = nil return end
+	local f = fighters(m)[1]
+	pl.ReplicationFocus = f and Combat.rootOf(f) or m.floor.model.PrimaryPart -- with streaming on, the arena has to come to them
+end
+function Pvp.unwatch(pl) if pl:GetAttribute("Watch") then watch(pl, nil) end return true end
+function Pvp.watch(pl) -- the lobby's SPECTATE post: the match with the most fighters still standing
+	if inMatch(pl) or pl:GetAttribute("Run") or pl:GetAttribute("Safe") then return end
+	if pl:GetAttribute("Watch") then return watch(pl, nil) end
+	local best, n = nil, 0
+	for _, m in matches do
+		local k = #fighters(m)
+		if not m.over and k > n then best, n = m, k end
+	end
+	if not best then return Data.toast(pl, "NOBODY IS FIGHTING RIGHT NOW.", "FF5A5A") end
+	watch(pl, best)
+	Data.toast(pl, "WATCHING " .. best.def.name .. " · PRESS SPECTATE AGAIN TO STOP", best.def.color)
+end
+task.spawn(function() -- keep each watcher's streaming focus on someone still standing
+	while true do
+		task.wait(1)
+		for _, pl in Players:GetPlayers() do
+			local m = matches[pl:GetAttribute("Watch") or ""]
+			if pl:GetAttribute("Watch") and not m then watch(pl, nil) elseif m then
+				local focus = pl.ReplicationFocus
+				local owner = focus and Players:GetPlayerFromCharacter(focus.Parent)
+				if not (owner and m.entries[owner] and m.entries[owner].alive) then watch(pl, m) end
+			end
+		end
+	end
+end)
 
 local function toLobby(pl)
 	pl:SetAttribute("Match", nil)
@@ -68,6 +108,9 @@ local function finish(m, winner)
 		if t then table.insert(party, { player = pl, kills = t.kills, dmg = t.dmg }) end
 	end
 	table.sort(party, function(a, b) return a.dmg > b.dmg end)
+	for _, pl in Players:GetPlayers() do
+		if pl:GetAttribute("Watch") == m.id then task.delay(4.2, function() if pl:GetAttribute("Watch") == m.id then watch(pl, nil) end end) end
+	end
 	for pl, e in m.entries do
 		if not pl.Parent then continue end
 		local win = e.team == winner
@@ -109,7 +152,7 @@ local function knockOut(m, pl, left)
 		pl:SetAttribute("Floor", nil)
 	end
 	local n, last = teamsLeft(m)
-	if n <= 1 then finish(m, last) end
+	if n <= 1 then finish(m, last) elseif not left and pl.Parent then watch(pl, m) end -- the fallen watch the rest
 end
 
 local function enter(m, pl, team, cf)
@@ -143,6 +186,7 @@ local function start(mode, list)
 	for i, pl in list do
 		local team = def.teams == def.size and i or (i - 1) % 2 + 1
 		m.roster[pl] = true
+		Pvp.unwatch(pl)
 		Data.newTally(pl)
 		Combat.reset(pl)
 		pl:SetAttribute("Match", m.id)

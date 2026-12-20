@@ -16,7 +16,7 @@ local function now() return os.clock() end
 -- Roblox's stock R15 walk/idle animations (the ones the default Animate script uses).
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
-local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2 }
+local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -100,6 +100,7 @@ local BOSS = {
 	blackking = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 3 },
 	jacknoir = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.3 },
 	bro = { skin = "F2D6BE", torso = "1C1C1C", legs = "2E2E2E", scale = 1.1 },
+	snowman = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 }, -- the Felt's eight ball (server/Story)
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -127,6 +128,19 @@ local function buildBoss(id)
 		weld(hand, B.ball(0.9, "5A2A9A"), CFrame.new(0, -0.3, -4.6))
 	elseif id == "jacknoir" then
 		weld(hand, B.part({ Size = V(0.1, 0.3, 1.6), Color = "D0D0D8", Material = "Metal" }), CFrame.new(0, -0.3, -1))
+	elseif id == "snowman" then -- tall, in the Felt's green, with her number where everyone can see it
+		local torso = m:FindFirstChild("UpperTorso")
+		local coat = B.part({ Size = V(4.2, 1.7, 1.7), Color = "1E5A30", Material = "Fabric" }) -- a long coat: a cylinder from chest to shin
+		coat.Shape = Enum.PartType.Cylinder
+		weld(torso, coat, CFrame.new(0, -1.5, 0.05) * CFrame.Angles(0, 0, math.pi / 2))
+		weld(torso, B.part({ Size = V(1.9, 0.25, 1.25), Color = "143C20", Material = "Fabric" }), CFrame.new(0, 0.55, 0)) -- collar
+		local ball = B.ball(1.1, "F4F4F4", nil, nil)
+		weld(torso, ball, CFrame.new(0, 0.2, -0.72))
+		local sg = Instance.new("SurfaceGui")
+		sg.Face, sg.CanvasSize, sg.LightInfluence = Enum.NormalId.Front, Vector2.new(60, 60), 0
+		local t = Instance.new("TextLabel")
+		t.Size, t.BackgroundTransparency, t.Text, t.Font, t.TextScaled, t.TextColor3 = UDim2.fromScale(1, 1), 1, "8", Enum.Font.Bangers, true, B.hex("111111")
+		t.Parent, sg.Parent = sg, ball
 	elseif id == "bro" then
 		weld(head, B.part({ Size = V(1.3, 0.4, 1.3), Color = "F4F4F4" }), CFrame.new(0, 0.65, 0))
 		weld(head, B.part({ Size = V(1.3, 0.12, 0.8), Color = "F4F4F4" }), CFrame.new(0, 0.48, -0.8))
@@ -185,7 +199,9 @@ function Enemies.spawn(id, cf, runId, opts)
 
 	local e = { id = id, def = def, model = model, root = root, hum = hum, runId = runId, alive = true,
 		radius = RADIUS[id] or 2, stunUntil = 0, nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
-		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now() }
+		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now(),
+		leash = opts.leash, leashR = opts.leashR or 40, home = cf.Position, -- leash: only chase players this close to it
+		onDeath = opts.onDeath } -- a kill outside a session (server/Adventure): Runs owns onKilled
 	if not def.boss then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
 	Combat.enemies[e] = true
 
@@ -206,6 +222,7 @@ function Enemies.spawn(id, cf, runId, opts)
 		Combat.enemies[e] = nil
 		Combat.fx("death", { pos = root.Position, color = e.color, boss = def.boss, model = model })
 		Enemies.onKilled(e)
+		if e.onDeath then e.onDeath(e) end
 		task.delay(def.boss and 1.6 or 0.5, function() model:Destroy() end) -- leaves time for the death animation
 		if e.dummy then
 			task.delay(3, function() Enemies.spawn(id, cf, runId, opts) end)
@@ -222,9 +239,9 @@ end
 local function targetPlayer(e)
 	local best, bd = nil, 140
 	for _, pl in Players:GetPlayers() do
-		if pl:GetAttribute("Run") == e.runId then
+		if (pl:GetAttribute("Run") or pl:GetAttribute("Zone")) == e.runId then -- Zone: an adventure place (server/Adventure, server/Story)
 			local r = Combat.rootOf(pl)
-			if r then
+			if r and not (e.leash and (r.Position - e.leash).Magnitude > e.leashR) then
 				local d = (r.Position - e.root.Position).Magnitude
 				if d < bd then best, bd = r, d end
 			end
@@ -293,6 +310,19 @@ local function bossThink(e, target)
 			end
 		end
 	end
+	if def.eightball and t - (e.lastEight or 0) > (hpFrac < 0.6 and 4.5 or 7) then -- eight shots in a ring: the eight ball, broken
+		e.lastEight = t
+		local from = e.root.Position
+		Combat.fx("telegraph", { kind = "circle", pos = from, radius = 6, dur = 0.7, model = e.model })
+		task.delay(0.7, function()
+			if not e.alive then return end
+			for i = 1, 8 do
+				local a = i / 8 * math.pi * 2 + t
+				Combat.projectile({ from = from + V(0, 1, 0), dir = V(math.cos(a), 0, math.sin(a)), speed = 42, range = 70, radius = 1.6,
+					color = B.hex("2E9A4A"), enemy = true, dmg = def.dmg * 0.7 * e.dmgScale })
+			end
+		end)
+	end
 	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
 		e.lastMeteor = t
 		for _, pl in Players:GetPlayers() do
@@ -331,6 +361,10 @@ task.spawn(function()
 				r, dist = targetPlayer(e)
 				targetPos = r and r.Position
 				if e.def.boss then bossThink(e, r) end
+			end
+			if not targetPos and e.leash and (e.root.Position - e.home).Magnitude > 4 then -- nobody close: wander back to the camp
+				e.hum:MoveTo(e.home)
+				continue
 			end
 			if not targetPos then
 				e.hum:Move(Vector3.zero)

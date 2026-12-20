@@ -84,7 +84,13 @@ function P.stat(p, key) -- lifetime value of a goal's stat
 	elseif key == "characters" then return count(p.Owned, "_O")
 	elseif key == "godtiers" then return count(p.Owned, "_GT")
 	elseif key == "companions" then return count(p.Comps)
-	elseif key == "depth" then return p.Depth end
+	elseif key == "depth" then return p.Depth
+	elseif key == "memories" then return count(p.Memories or {}) -- server/Dreams
+	elseif key == "cards" then return count((p.Crew or {}).cards or {}) -- server/Story
+	elseif key == "quests" then -- server/Adventure and server/Story
+		local a, c = p.Adventure or {}, p.Crew or {}
+		return (a.quest == "done" and 1 or 0) + (a.impQuest == "done" and 1 or 0) + (c.paid and 1 or 0)
+	end
 	return p.Stats[key] or 0
 end
 
@@ -97,6 +103,7 @@ P.dailyPool = {
 	{ id = "d_boons", stat = "boons", n = 6, text = "Take 6 boons", reward = 300 },
 	{ id = "d_ults", stat = "ults", n = 4, text = "Use 4 ultimates", reward = 350 },
 	{ id = "d_dmg", stat = "dmg", n = 8000, text = "Deal 8000 damage", reward = 350 },
+	{ id = "d_pvp", stat = "pvp", n = 2, text = "Fight 2 strifes", reward = 350 },
 }
 function P.today() return os.time() // 86400 end
 function P.daily(day) -- the same three for everyone, so friends chase them together
@@ -115,7 +122,24 @@ P.milestones = {
 	{ id = "godtiers", stat = "godtiers", text = "Ascend %d of your characters", steps = { 1, 4, 10 }, rewards = { 800, 2500, 8000 } },
 	{ id = "companions", stat = "companions", text = "Befriend %d companions", steps = { 3, 5, 7 }, rewards = { 300, 800, 2000 } },
 	{ id = "sgrades", stat = "sgrades", text = "Earn %d S grades", steps = { 1, 5, 20 }, rewards = { 500, 1500, 5000 } },
+	{ id = "pvpwins", stat = "pvpwins", text = "Win %d strifes", steps = { 1, 10, 50 }, rewards = { 400, 1500, 5000 } },
+	{ id = "memories", stat = "memories", text = "Remember %d things in the Dream Bubbles", steps = { 3, 7 }, rewards = { 300, 900 } },
+	{ id = "quests", stat = "quests", text = "Finish %d quests out in the world", steps = { 1, 3 }, rewards = { 300, 1200 } },
+	{ id = "cards", stat = "cards", text = "Find %d playing cards that aren't yours", steps = { 4 }, rewards = { 800 } },
 }
+
+-- Emotes earned out in the world, not bought: the server checks has(p) before anyone sees one (client/Poses plays them).
+P.emotes = {
+	{ id = "glub", name = "GLUB", pose = "emote_glub", dur = 1.4, hint = "Speak to the smallest salamander in its own language.",
+		has = function(p) return (p.Adventure or {}).glubbed == true end },
+	{ id = "lamp", name = "LAMPLIGHTER", pose = "emote_lamp", dur = 2.2, hint = "Relight the far lamps of the salamander village.",
+		has = function(p) return (p.Adventure or {}).quest == "done" end },
+	{ id = "deal", name = "THE DEAL", pose = "emote_deal", dur = 1.8, hint = "Get paid by people who don't pay.",
+		has = function(p) return (p.Crew or {}).paid == true end },
+	{ id = "dream", name = "SLEEPWALK", pose = "emote_dream", dur = 3, hint = "Remember everything in the Dream Bubbles.",
+		has = function(p) return (p.Secrets or {}).dreamer == true end },
+}
+function P.emote(id) for _, e in P.emotes do if e.id == id then return e end end end
 
 -- Every unfinished or unclaimed goal: { kind, id, text, have, need, reward, done }, closest to finished first.
 function P.goals(p)
@@ -162,6 +186,9 @@ do -- self-check: prices climb, rolls are distinct and respect one-time boons, g
 	local p = { Kills = 49, FloorsCleared = 0, Clears = {}, Owned = {}, Comps = {}, Depth = 1, Stats = {}, Miles = {}, Daily = { day = -1, prog = {}, claimed = {} } }
 	local function kills() for _, g in P.goals(p) do if g.id == "kills" then return g end end end
 	assert(not kills().done, "49/50 is not done")
+	assert(P.stat(p, "quests") == 0 and P.stat(p, "cards") == 0 and P.stat(p, "memories") == 0, "an old save counts nothing")
+	local q = { Adventure = { quest = "done", impQuest = "started" }, Crew = { paid = true, cards = { clubs = true, hearts = true } }, Memories = { derse = true } }
+	assert(P.stat(q, "quests") == 2 and P.stat(q, "cards") == 2 and P.stat(q, "memories") == 1, "world goals count")
 	p.Kills = 50
 	assert(kills().done, "50/50 is done")
 	p.Miles.kills = 1

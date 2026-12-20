@@ -14,12 +14,16 @@ local Content = require(Shared.Content)
 local Companions = require(Shared.Companions)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
+local Enemies = require(script.Parent.Enemies)
 
 local Adventure = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
 local O = Content.ADVENTURE
 local SPAWN = O + V(0, 4, 84)
 local LAMP_REWARD, TALK_RANGE = 150, 16
+local ZONE = "adv_lowas" -- the Zone attribute: underlings here only chase players who are here (server/Enemies)
+local PIPE = O + V(84, 0, -52)
+local IMPS, IMP_REWARD = 5, 120 -- the Worried One's quest: this many imps at the old pipe
 local SALAMANDER = "4FA3A5"
 local LIT = "4E7FD0" -- a lit lamp head: dark enough that the bloom leaves it blue, not white
 
@@ -81,6 +85,9 @@ local CONSORTS = {
 				choices = { { "Thank you.", to = "thanks", act = function(pl, p)
 					a(p).quest = "done"
 					Data.addGrist(pl, LAMP_REWARD)
+					Data.addXP(pl, 120)
+					p.Secrets.village = true -- the Salamander Consort companion's second unlock (shared/Companions)
+					Data.checkUnlocks(pl)
 					Data.toast(pl, "QUEST DONE · THE FAR LAMPS · +" .. LAMP_REWARD .. " GRIST", "A6FF45")
 				end } } },
 			thanks = { text = "the shade stays where it belongs now. mostly. thank you, wind person.", choices = { BYE } },
@@ -94,18 +101,35 @@ local CONSORTS = {
 			help = { text = "no! if you help, i will have nothing to do, and then who am i? go and help someone with a worse job.", choices = { BYE } },
 		} },
 	{ id = "worried", title = "THE WORRIED ONE", at = V(24, 0, 20),
-		start = function() return "hello" end,
+		start = function(p)
+			local q = a(p).impQuest
+			if q == "done" then return "calm" end
+			if q == "started" then return (a(p).imps or 0) >= IMPS and "reward" or "waiting" end
+			return "hello"
+		end,
 		nodes = {
 			hello = { text = "there are imps by the old pipes. they keep asking us what grist is. we don't know what grist is either. it's making everyone nervous.",
-				choices = { { "I'll deal with them.", to = "careful" }, { "What do imps want?", to = "want" }, BYE } },
-			careful = { text = "please be careful. they're small, but there are a lot of them, and they are so rude.", choices = { BYE } },
+				choices = { { "I'll deal with them.", to = "careful", act = function(_, p) a(p).impQuest, a(p).imps = "started", 0 end }, { "What do imps want?", to = "want" }, BYE } },
+			careful = { text = "please be careful. they're small, but there are a lot of them, and they are so rude. the pipe is out east, past the lamps.", choices = { BYE } },
+			waiting = { text = "i can still hear them. they're singing. it's not a good song.", choices = { { "On it.", to = nil } } },
+			reward = { text = "it's quiet! it's so quiet i can hear the oil. thank you. here, the imps dropped this. it's grist, apparently. now we know what grist is.",
+				choices = { { "You're welcome.", to = "calm", act = function(pl, p)
+					a(p).impQuest = "done"
+					Data.addGrist(pl, IMP_REWARD)
+					Data.addXP(pl, 100)
+					Data.toast(pl, "QUEST DONE · THE OLD PIPE · +" .. IMP_REWARD .. " GRIST", "A6FF45")
+				end } } },
+			calm = { text = "the imps come back sometimes. but now i know someone who isn't scared of them. it helps.", choices = { BYE } },
 			want = { text = "everything that isn't nailed down. then the nails.", choices = { BYE } },
 		} },
 	{ id = "frog", title = "THE ONE WHO SAW A FROG", at = V(-20, 0, -30),
 		start = function() return "hello" end,
 		nodes = {
 			hello = { text = "i saw a frog once. it wasn't from here. it looked at me like it knew exactly where it was going.",
-				choices = { { "Where was it going?", to = "where" }, BYE } },
+				choices = { { "Where was it going?", to = "where" }, { "Seen anything else strange?", to = "strange" }, BYE } },
+			strange = { text = "a man in a hat came through, very late. black all over, like a chess piece. he asked if anyone had found any playing cards. i said no. he said \"good.\" i don't think that was good.",
+				choices = { { "Which way did he go?", to = "went" }, BYE } },
+			went = { text = "he didn't go anywhere. he was just gone. there's a card stuck under the third hut now. i haven't touched it. i'm not stupid. i'm a little stupid.", choices = { BYE } },
 			where = { text = "somewhere cold. it left footprints made of snow. nobody believes me. you believe me, right?",
 				choices = { { "I believe you.", to = "yes" }, { "Not really.", to = "no" } } },
 			yes = { text = "glub!! i'm going to tell everyone you said that.", choices = { BYE } },
@@ -193,10 +217,11 @@ local function show(pl, c, id)
 	talking[pl] = { c = c, node = node }
 	local labels = {}
 	for i, ch in node.choices do labels[i] = ch[1] end
-	Net.FX:FireClient(pl, "talk", { name = c.title, color = SALAMANDER, text = node.text, choices = labels, model = c.model })
+	Net.FX:FireClient(pl, "talk", { name = c.title, color = c.color or SALAMANDER, text = node.text, choices = labels, model = c.model })
 end
 local function near(pl, c)
 	local char = pl.Character
+	if c.anywhere then return char ~= nil end -- server/Story: Snowman moves; her fight's arena is the range
 	return char and (char:GetPivot().Position - c.model:GetPivot().Position).Magnitude <= TALK_RANGE
 end
 
@@ -204,6 +229,7 @@ function Adventure.talk(pl, c)
 	local p = Data.get(pl)
 	if p and near(pl, c) then show(pl, c, c.start(p)) end
 end
+Adventure.show = show -- server/Story starts conversations of its own (the Crew, Snowman) with the same window
 
 function Adventure.choose(pl, i) -- the client's pick; 0 or anything invalid just ends the conversation
 	local t, p = talking[pl], Data.get(pl)
@@ -228,8 +254,8 @@ function Adventure.relight(pl, i)
 		Data.toast(pl, "IT'S COLD AND DARK. SOMEONE IN THE VILLAGE MIGHT KNOW WHY.", "7FB2FF")
 		return
 	end
-	if a(p).lit[i] then return end
-	a(p).lit[i] = true
+	if a(p).lit["l" .. i] then return end -- string keys: a DataStore refuses a numbered list with gaps
+	a(p).lit["l" .. i] = true
 	local n = litCount(p)
 	Data.toast(pl, n < 3 and ("LAMP " .. n .. " OF 3") or "ALL THREE LAMPS ARE BURNING · TELL THE LAMPLIGHTER", "A8CCFF")
 	Data.push(pl)
@@ -240,6 +266,7 @@ function Adventure.enter(pl)
 	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
 	pl:SetAttribute("Floor", "lowas")
 	pl:SetAttribute("Safe", SPAWN) -- where falling off or respawning puts you (Main, client/Main)
+	pl:SetAttribute("Zone", ZONE)
 	pl.Character:PivotTo(CF(SPAWN))
 	Data.toast(pl, "THE LAND OF WIND AND SHADE", "7FB2FF")
 end
@@ -249,8 +276,32 @@ function Adventure.leave(pl, stay) -- stay: something else is about to move them
 	talking[pl] = nil
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
+	pl:SetAttribute("Zone", nil)
 	if not stay and pl.Character then pl.Character:PivotTo(CF(Content.LOBBY_SPAWN)) end
 end
+
+------------------------------------------------------------------ the imps at the old pipe
+local spawnImp
+local function impDied(e)
+	local pl = e.lastAttacker
+	local p = pl and Data.get(pl)
+	if p then
+		Data.addGrist(pl, e.def.grist)
+		p.Kills += 1 -- the same kill goals as a session (server/Runs)
+		Data.bump(pl, "kills")
+		if a(p).impQuest == "started" and (a(p).imps or 0) < IMPS then
+			a(p).imps = (a(p).imps or 0) + 1
+			Data.toast(pl, a(p).imps < IMPS and ("IMPS " .. a(p).imps .. " OF " .. IMPS) or "THE PIPE IS QUIET · TELL THE WORRIED ONE", "A8CCFF")
+		end
+		Data.push(pl)
+	end
+	task.delay(12, spawnImp, math.random(1, 50)) -- they always come back
+end
+function spawnImp(i)
+	local at = PIPE + V(math.cos(i * 1.3) * 9, 3, math.sin(i * 1.3) * 9 + 8)
+	Enemies.spawn("imp", CF(at), ZONE, { grist = Content.grist[1], leash = PIPE, leashR = 38, onDeath = impDied })
+end
+function Adventure.spawnImps() for i = 1, 4 do spawnImp(i) end end
 
 Players.PlayerRemoving:Connect(function(pl) talking[pl] = nil end)
 Adventure.CONSORTS = CONSORTS

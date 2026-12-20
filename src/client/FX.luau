@@ -789,7 +789,7 @@ function H.ultimate(d)
 end
 
 function H.bossintro(d)
-	if player:GetAttribute("Run") ~= d.run or not d.model then return end
+	if (player:GetAttribute("Run") or player:GetAttribute("Zone")) ~= d.run or not d.model then return end
 	local clear
 	local function measured() if clear then clear() end FX.ui.boss(d.model, d.title) end -- its health bar arrives when the HUD does
 	FX.sound("slam", 0.6)
@@ -823,6 +823,10 @@ function H.bossintro(d)
 		return shot(face * V(-h * 0.5, -h * 0.1, -h * (1.2 + a)), d.at + V(0, h * 0.1, 0)), 62 + 10 * a, h * 2
 	end, measured)
 	if not ok then measured() end
+end
+
+function H.emote(d) -- an earned emote (server/Main checks it), seen by everyone nearby
+	if d.char and FX.poses.has(d.pose) then FX.poses.play(d.char, d.pose, d.dur) end
 end
 
 function H.showcase()

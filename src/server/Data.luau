@@ -32,7 +32,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -234,6 +234,7 @@ function Data.checkUnlocks(player, silent)
 				or (u.type == "rung" and Content.rung(p.XP) >= u.rung)
 				or (u.type == "king" and p.KingDefeated)
 				or (u.type == "secret" and p.Secrets[u.key])
+				or (u.alt and p.Secrets[u.alt]) -- a second way in (server/Adventure)
 			if ok then
 				p.Comps[id] = true
 				if not silent then

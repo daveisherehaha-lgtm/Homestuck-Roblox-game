@@ -168,6 +168,10 @@ function World.buildLobby()
 		label(pad, "STRIFE PAD " .. i, "FF5A5A", V(0, 7, 0))
 		out.pvpPads[i] = at
 	end
+	local watch = block(V(1.2, 5, 1.2), CFrame.new(-11, 2.5, 58), "2A2A2A", m) -- server/Pvp: watch a strife in progress
+	neon(block(V(2.6, 1.6, 0.3), CFrame.new(-11, 5.6, 58), "FF5A5A", m))
+	out.prompts.watch = prompt(watch, "Watch", "A STRIFE IN PROGRESS", 8)
+	label(watch, "SPECTATE", "FF5A5A", V(0, 6, 0))
 
 	-- Dream portal (server/Dreams): a bubble you fall asleep into
 	local dp = V(54, 0, 14)

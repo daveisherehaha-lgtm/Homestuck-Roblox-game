@@ -566,7 +566,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ EMOTES
-local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 236), Position = UDim2.new(0, 236, 0.5, -118), Visible = false, ZIndex = 5, Parent = gui },
+local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 364), Position = UDim2.new(0, 236, 0.5, -182), Visible = false, ZIndex = 5, Parent = gui },
 	"EMOTES", C.pester, function() UI.close() end)
 menus.emotes = emoteMenu
 for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { "LAUGH", "laugh" }, { "DANCE", "dance" },
@@ -578,6 +578,28 @@ for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { 
 		local pe = animate and animate:FindFirstChild("PlayEmote")
 		if pe then pcall(pe.Invoke, pe, e[2]) end
 	end).Parent = eBody
+end
+do -- emotes earned out in the world (shared/Progress emotes); locked ones say where to look
+	local Progress = require(Shared.Progress)
+	text({ Text = "EARNED", Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 184), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = eBody })
+	local earned = {}
+	for i, e in Progress.emotes do
+		local b = button({ Text = "???", Size = UDim2.new(0.5, -14, 0, 36), Position = UDim2.new(((i - 1) % 2) * 0.5, ((i - 1) % 2) == 0 and 10 or 4, 0, 204 + math.floor((i - 1) / 2) * 44) }, function()
+			if not (UI.profile and e.has(UI.profile)) then UI.toast(e.hint:upper(), "8D7CEB", true) return end
+			UI.close()
+			local ok, msg = request("emote", e.id)
+			if not ok and msg then UI.toast(msg, "BD2438", true) end
+		end)
+		b.Parent = eBody
+		earned[e] = b
+	end
+	emoteMenu:GetPropertyChangedSignal("Visible"):Connect(function()
+		for e, b in earned do
+			local on = UI.profile ~= nil and e.has(UI.profile)
+			b.Text = on and e.name or "???"
+			b.TextColor3 = on and C.ink or C.dim
+		end
+	end)
 end
 
 ------------------------------------------------------------------ LORE (captchalogue card)

@@ -241,6 +241,7 @@ local function opening(full)
 	World.allowEvents(false)
 	Intro.play(full, function() go("home") end)
 end
+function Menu.play() if page == "home" then go("play") end end -- ENTER SESSION from code (test scripts)
 function Menu.replay() if page == "config" or page == "input" then opening(true) end end
 function Menu.open() -- from the lobby
 	if page ~= "off" or player:GetAttribute("Run") or player:GetAttribute("Transforming") or FX.inCinematic() then return end

@@ -9,6 +9,8 @@ C.LOBBY_SPAWN = Vector3.new(0, 4, 20)
 C.GATE_PAD = Vector3.new(0, 0, -48)
 C.DREAMS = Vector3.new(0, 0, 9000) -- server/Dreams builds the Dream Bubbles around this
 C.ADVENTURE = Vector3.new(9000, 0, 0) -- server/Adventure: the salamander village on LOWAS
+C.CREW = Vector3.new(-9000, 0, 0) -- server/Story: the Midnight Crew's back room
+C.FELT = Vector3.new(-9000, 0, 3000) -- server/Story: Snowman's table (one per fight, side by side along X)
 
 function C.rung(xp)
 	return math.min(50, math.floor(math.sqrt((xp or 0) / 40)) + 1)
@@ -46,6 +48,8 @@ C.enemies = {
 		grist = 600, boss = true, summon = true, meteors = true, title = "THE BLACK KING", sub = "Dersite monarch, sovereign of the Battlefield", hip = 0 },
 	jacknoir = { name = "Jack Noir", hp = 2700, dmg = 22, speed = 26, range = 8, windup = 0.4, cd = 1.4, blink = 4,
 		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
+	snowman = { name = "Snowman", hp = 2200, dmg = 20, speed = 22, range = 9, windup = 0.5, cd = 1.6, blink = 6, eightball = true,
+		grist = 0, boss = true, title = "SNOWMAN", sub = "The Felt's eight ball. Last into the pocket.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }

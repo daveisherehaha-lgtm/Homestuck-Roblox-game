@@ -177,6 +177,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		end
 	end
 	local dmg = math.max(1, math.floor(amount * mult + 0.5))
+	if e.minHp then dmg = math.min(dmg, math.max(0, math.floor(e.hum.Health - e.minHp))) end -- server/Story: Snowman yields, never dies
 	e.lastAttacker = attacker or e.lastAttacker
 	if attacker then
 		local real = math.min(dmg, math.ceil(e.hum.Health)) -- overkill does not count

@@ -137,6 +137,7 @@ function Dreams.build()
 		local a = (i - 0.5) / #MEMORIES * math.pi * 2
 		local pos = O + V(math.cos(a) * 112, mem.rise, math.sin(a) * 112)
 		local c = CFrame.lookAt(pos, V(O.X, pos.Y, O.Z))
+		mem.c = c -- server/Story hides a card in one
 		ground(c, 42, "E4DCF2", "4A3E6A")
 		shell(c, 50, mem.color)
 		mem.build(c)
@@ -158,6 +159,7 @@ function Dreams.build()
 
 	-- the bubble nobody walks to
 	local h = CF(HIDDEN.under + V(0, -34, 0))
+	Dreams.hidden = h -- server/Story: the Felt's room, where the eight ball sits
 	ground(h, 26, "1A1426", "0A0812")
 	K.ball(30, h * CF(0, 5, 0), hex("2A6A3A"), "SmoothPlastic", m, { Transparency = 0.7, CastShadow = false })
 	solid(V(10, 2.6, 5.4), h * CF(0, 1.3, 3), hex("4A2A1A"), "Wood")
@@ -185,10 +187,12 @@ function Dreams.remember(pl, mem)
 	local n = 0
 	for _ in p.Memories do n += 1 end
 	Data.addGrist(pl, FIRST)
+	Data.addXP(pl, 40)
 	Data.toast(pl, "MEMORY " .. n .. " OF " .. total .. " · +" .. FIRST .. " GRIST", mem.color)
 	if n >= total and not p.Secrets.dreamer then
 		p.Secrets.dreamer = true
 		Data.addGrist(pl, ALL)
+		Data.addXP(pl, 250)
 		Data.toast(pl, "EVERY MEMORY FOUND · +" .. ALL .. " GRIST", "A6FF45")
 		Data.checkUnlocks(pl)
 	end

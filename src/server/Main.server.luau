@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
 local Content = require(Shared.Content)
+local Progress = require(Shared.Progress)
 
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
@@ -15,12 +16,15 @@ local Runs = require(script.Parent.Runs)
 local Pvp = require(script.Parent.Pvp)
 local Dreams = require(script.Parent.Dreams)
 local Adventure = require(script.Parent.Adventure)
+local Story = require(script.Parent.Story)
 
 World.setupLighting()
 local lobby = World.buildLobby()
 Pvp.init(lobby.pvpPads)
 Dreams.build()
 Adventure.build()
+Adventure.spawnImps()
+Story.build()
 
 for i = -1, 1 do
 	Enemies.spawn("imp", CFrame.new(lobby.strife + Vector3.new(i * 7, 0, 0)), "lobby",
@@ -48,6 +52,7 @@ lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
 lobby.prompts.dreams.Triggered:Connect(Dreams.enter)
 lobby.prompts.adventure.Triggered:Connect(Adventure.enter)
+lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
 lobby.prompts.secret.Triggered:Connect(function(pl)
 	local p = Data.get(pl)
@@ -191,6 +196,8 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "enter" then
 		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
 		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
+		Pvp.unwatch(pl)
+		Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
 		Dreams.wake(pl, true)
 		Adventure.leave(pl, true)
 		Runs.enterGate(pl)
@@ -199,6 +206,13 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Runs.ready(pl)
 		Pvp.ready(pl)
 		return true
+	elseif cmd == "emote" then
+		local e, p = Progress.emote(a), Data.get(pl)
+		if not (e and p and e.has(p) and pl.Character) then return false, "Locked." end
+		Combat.fx("emote", { char = pl.Character, pose = e.pose, dur = e.dur })
+		return true
+	elseif cmd == "unwatch" then
+		return Pvp.unwatch(pl)
 	elseif cmd == "talk" then
 		return Adventure.choose(pl, a)
 	elseif cmd == "pvpmode" then

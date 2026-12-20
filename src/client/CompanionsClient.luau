@@ -109,6 +109,30 @@ local function entryFor(player, id)
 	return player and entries[player.UserId .. ":" .. id]
 end
 
+do -- arriving somewhere new: the first companion you have out says something about it (shared/Companions places)
+	local me = Players.LocalPlayer
+	local last
+	local function place()
+		local zone = me:GetAttribute("Zone")
+		return me:GetAttribute("Hideout") and "crew" or (zone and zone:sub(1, 5) == "felt_" and "felt")
+			or ((me:GetAttribute("Floor") == "dreams" or me:GetAttribute("Floor") == "lowas") and me:GetAttribute("Floor")) or nil
+	end
+	local function arrive()
+		local now = place()
+		if now == last then return end
+		last = now
+		if not now then return end
+		task.delay(1.6, function()
+			if place() ~= now then return end
+			local first = (me:GetAttribute("Companions") or ""):match("^[^,]+")
+			local e = first and entryFor(me, first)
+			local line = e and e.def.places and e.def.places[now]
+			if line then say(e, line) end
+		end)
+	end
+	for _, a in { "Floor", "Zone", "Hideout" } do me:GetAttributeChangedSignal(a):Connect(arrive) end
+end
+
 function Comps.react(d)
 	local e = entryFor(d.player, d.comp)
 	if not e or not e.pos then return end

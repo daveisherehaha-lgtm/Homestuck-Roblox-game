@@ -10,7 +10,7 @@ local lit = {}
 function Adventure.profile(p)
 	lit = p.Adventure and p.Adventure.lit or {}
 	for _, head in CollectionService:GetTagged("HS_FarLamp") do
-		local on = lit[head:GetAttribute("Lamp")] == true
+		local on = lit["l" .. head:GetAttribute("Lamp")] == true
 		head.Material = on and Enum.Material.Neon or Enum.Material.Glass
 		head.Color = on and Color3.fromHex("4E7FD0") or Color3.fromHex("2A3450")
 		local light = head:FindFirstChildOfClass("PointLight")
