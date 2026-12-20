@@ -125,8 +125,8 @@ shows a card the first time and pays 60 grist. A seventh, hidden room (green fel
 Felt/Snowman story later) sits under the missing step on the Battlefield stair. Finding all 7 pays 500 grist and sets
 `Secrets.dreamer`. They're saved in the new profile field `Memories`. Falling off puts you back at the meeting place, and so does dying
 asleep. The SBURB GATE button wakes you first.
-Seen in Studio (muted test copy, Play solo, a test-only script not in src/): 18/18 checks. They cover the world being built (~1,100
-parts), the portal prompt, pressing E on it for real, standing on all six stairs, all 7 memories paying 920 grist once and no more,
+Seen in Studio (muted test copy, Play solo, a test-only script not in src/): 18/18 checks. They cover the world being built,
+the portal prompt, pressing E on it for real, standing on all six stairs, all 7 memories paying 920 grist once and no more,
 the secret flag, falling off, respawning asleep, and waking. I looked at the meeting place, five of the bubbles and the hidden room on
 screen. The first look found every island floor glowing white (the rim was a full neon disc); that's fixed and was seen fixed.
 No script errors in the Studio log.
