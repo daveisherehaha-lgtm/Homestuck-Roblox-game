@@ -138,7 +138,7 @@ C.list = {
 	},
 	aradia = {
 		name = "Aradia Megido", handle = "apocalypseArisen", initials = "AA", color = "A10000", sign = "♈",
-		classpect = "Maid of Time", specibus = "Whipkind", weapon = "whip", weaponColor = "5A3A1A",
+		classpect = "Maid of Time", specibus = "Whipkind", weapon = "whip", model = "aradia_whip", weaponColor = "5A3A1A",
 		bio = "Archaeologist who hears the voices of the dead, and who came back from death cheerful. The Maid of Time.",
 		price = 900, idle = "gentle", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10, gtPrice = 4000,
@@ -238,7 +238,7 @@ C.list = {
 	},
 	sollux = {
 		name = "Sollux Captor", handle = "twinArmageddons", initials = "TA", color = "A1A100", sign = "♊",
-		classpect = "Mage of Doom", specibus = "2x3dentKind", weapon = "trident", weaponColor = "A1A100",
+		classpect = "Mage of Doom", specibus = "2x3dentKind", weapon = "trident", model = "sollux_2x3dent", weaponColor = "A1A100",
 		bio = "A lisping hacker whose psionics can lift a starship, haunted by the voices of the doomed. The Mage of Doom.",
 		price = 1000, idle = "slouch", troll = true, look = TROLL, outfit = { Shirt = 14686224757, Pants = 14686233987 }, horns = "74969731570315",
 		forms = { O = { abilities = {
@@ -450,7 +450,7 @@ C.list = {
 	},
 	mituna = {
 		name = "Mituna Captor", handle = "Mituna", initials = "MC", color = "A1A100", sign = "♊", group = "beforus",
-		classpect = "Heir of Doom", specibus = "Psionics", weapon = "board", weaponColor = "F2D600",
+		classpect = "Heir of Doom", specibus = "Psionics", weapon = "board", model = "psionics", weaponColor = "F2D600",
 		bio = "Beforus's loudest skater. He burned out his own psionics saving his friends, and nobody can remember from what.",
 		price = 1300, idle = "sway", troll = true, look = TROLL, outfit = { Shirt = 9680564923, Pants = 9680566677 }, horns = "74969731570315",
 		forms = { O = { abilities = {
@@ -465,7 +465,7 @@ C.list = {
 	---------------------------------------------------------------- the rest of the Beforus trolls (the dancestors)
 	damara = {
 		name = "Damara Megido", handle = "Damara", initials = "DM", color = "A10000", sign = "♈", group = "beforus",
-		classpect = "Witch of Time", specibus = "Wands", weapon = "needles", weaponColor = "E0343F",
+		classpect = "Witch of Time", specibus = "Wands", weapon = "needles", model = "damara_wand", weaponColor = "E0343F",
 		bio = "Quiet until she isn't. Speaks in a language the others never bothered to learn, and has been angry about it for a very long time.",
 		price = 1500, idle = "slouch", troll = true, look = TROLL, outfit = { Shirt = 8490027864, Pants = 8489937164 }, horns = "118273734839935",
 		forms = { O = { abilities = {
@@ -478,7 +478,7 @@ C.list = {
 	},
 	rufioh = {
 		name = "Rufioh Nitram", handle = "Rufioh", initials = "RN", color = "A15000", sign = "♉", group = "beforus",
-		classpect = "Rogue of Breath", specibus = "Lancekind", weapon = "lance", weaponColor = "C96A1A",
+		classpect = "Rogue of Breath", specibus = "Lancekind", weapon = "lance", model = "rufioh_lance", weaponColor = "C96A1A",
 		bio = "Red mohawk, big wings and an easy smile. Everybody likes him, and he has no idea how to tell any of them no.",
 		price = 1500, idle = "cool", troll = true, look = TROLL, outfit = { Shirt = 85429842892509, Pants = 11326595766 }, horns = "127364729218060",
 		forms = { O = { abilities = {
@@ -491,7 +491,7 @@ C.list = {
 	},
 	kankri = {
 		name = "Kankri Vantas", handle = "Kankri", initials = "KV", color = "FF0000", sign = "♋", group = "beforus",
-		classpect = "Seer of Blood", specibus = "Sicklekind", weapon = "sickle", weaponColor = "C9C9D2",
+		classpect = "Seer of Blood", specibus = "Sicklekind", weapon = "sickle", model = "kankri_sickle", weaponColor = "C9C9D2",
 		bio = "Has prepared a few remarks. He has always prepared a few remarks. Somewhere inside the lecture there is a very good point.",
 		price = 1500, idle = "prim", troll = true, look = TROLL, outfit = { Shirt = 9572789229, Pants = 17658676348 }, horns = "78561305480115",
 		forms = { O = { abilities = {
@@ -504,7 +504,7 @@ C.list = {
 	},
 	meulin = {
 		name = "Meulin Leijon", handle = "Meulin", initials = "ML", color = "416600", sign = "♌", group = "beforus",
-		classpect = "Mage of Heart", specibus = "Clawkind", weapon = "claws", weaponColor = "D6DCC8",
+		classpect = "Mage of Heart", specibus = "Clawkind", weapon = "claws", model = "meulin_claws", weaponColor = "D6DCC8",
 		bio = "Matchmaker, and loud about it. She lost her hearing and kept every bit of the enthusiasm.",
 		price = 1500, idle = "bouncy", troll = true, look = TROLL, outfit = { Shirt = 8795619197, Pants = 8795620761 }, horns = "116323005211913",
 		forms = { O = { abilities = {
@@ -517,7 +517,7 @@ C.list = {
 	},
 	porrim = {
 		name = "Porrim Maryam", handle = "Porrim", initials = "PM", color = "008141", sign = "♍", group = "beforus",
-		classpect = "Maid of Space", specibus = "Lipstickkind", weapon = "lipstick", weaponColor = "0FA060",
+		classpect = "Maid of Space", specibus = "Lipstickkind", weapon = "lipstick", model = "porrim_lipstick", weaponColor = "0FA060",
 		bio = "Tattoos, piercings and the patience of someone who has heard all of Kankri's speeches. Softly glowing, never softly spoken.",
 		price = 1600, idle = "smug", troll = true, look = TROLL, outfit = { Shirt = 13013687135, Pants = 13013403574 }, horns = "130654921209272",
 		forms = { O = { abilities = {
@@ -529,7 +529,7 @@ C.list = {
 	},
 	latula = {
 		name = "Latula Pyrope", handle = "Latula", initials = "LP", color = "008282", sign = "♎", group = "beforus",
-		classpect = "Knight of Mind", specibus = "Skateboard", weapon = "board", weaponColor = "E0343F",
+		classpect = "Knight of Mind", specibus = "Skateboard", weapon = "board", model = "skateboard", weaponColor = "E0343F",
 		bio = "The raddest gamer on Beforus, and working very hard at it. Cannot smell a thing, will still smell trouble.",
 		price = 1500, idle = "cool", troll = true, look = TROLL, outfit = { Shirt = 12437002892, Pants = 12437000977 }, horns = "105587337235660",
 		forms = { O = { abilities = {
@@ -541,7 +541,7 @@ C.list = {
 	},
 	aranea = {
 		name = "Aranea Serket", handle = "Aranea", initials = "AS", color = "005682", sign = "♏", group = "beforus",
-		classpect = "Sylph of Light", specibus = "Dicekind", weapon = "dice", weaponColor = "2F8FD0",
+		classpect = "Sylph of Light", specibus = "Dicekind", weapon = "dice", model = "aranea_dice", weaponColor = "2F8FD0",
 		bio = "Knows the whole story and would love to tell you all of it, from the beginning. Keep an eye on how she wants it to end.",
 		price = 1800, idle = "prim", troll = true, look = TROLL, outfit = { Shirt = 81129390460783, Pants = 11326595766 }, horns = "82804809704359",
 		forms = { O = { abilities = {
@@ -553,7 +553,7 @@ C.list = {
 	},
 	kurloz = {
 		name = "Kurloz Makara", handle = "Kurloz", initials = "KM", color = "2B0057", sign = "♑", group = "beforus",
-		classpect = "Prince of Rage", specibus = "Clubkind", weapon = "clubs", weaponColor = "D8D8E0",
+		classpect = "Prince of Rage", specibus = "Clubkind", weapon = "clubs", model = "kurloz_clubs", weaponColor = "D8D8E0",
 		bio = "A mime with his mouth sewn shut by his own hand. He smiles, he waits, and he keeps the faith.",
 		price = 1700, idle = "rigid", troll = true, look = TROLL, outfit = { Shirt = 79148275724162, Pants = 81193565617345 }, horns = "123833444966122",
 		forms = { O = { abilities = {
@@ -577,7 +577,7 @@ C.list = {
 	},
 	cronus = {
 		name = "Cronus Ampora", handle = "Cronus", initials = "CA", color = "6A006A", sign = "♒", group = "beforus",
-		classpect = "Bard of Hope", specibus = "Wands", weapon = "needles", weaponColor = "C77BFF",
+		classpect = "Bard of Hope", specibus = "Wands", weapon = "needles", model = "cronus_wand", weaponColor = "C77BFF",
 		bio = "Greased hair, unlit cigarette, a guitar he is always about to play. Once believed he was a wizard with a great destiny, then stopped believing.",
 		price = 1500, idle = "cool", troll = true, look = TROLL, outfit = { Shirt = 8719885992, Pants = 8719828298 }, horns = "75485587231108",
 		forms = { O = { abilities = {

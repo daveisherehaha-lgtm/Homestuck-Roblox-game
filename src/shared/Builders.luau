@@ -76,8 +76,9 @@ local W = {
 -- -Z runs from the hand to the tip or head, Y is a blade's edge line and a hammer's striking line, X a blade's flat.
 -- scale fits the drawing to an avatar. In the hand, the grip's -Z runs down the arm and its +Y faces the palm's front
 -- (the same in both hands: RightGrip/LeftGripAttachment share one CFrame). Melee models tilt (radians, about X) from
--- straight down the arm toward the front, so the idle arm carries them clear of the floor; guns keep hold = identity,
--- the barrel continuing the arm, so a raised arm aims them.
+-- straight down the arm toward the front, so the idle arm carries them clear of the floor; guns hang off a Pivot that
+-- client/FX swings onto the aim for each shot, so `hold` is only how they are carried between shots (rifles tilted up
+-- like the melee weapons, pistols straight).
 local M = {}
 local CF, ANG = CFrame.new, CFrame.Angles
 local function seg(add, d, from, to, color, mat, y) -- a round section of haft, grip or barrel, `from` to `to` studs out from the hand
@@ -99,7 +100,7 @@ local function guard(add, f, y, color) -- trigger and trigger guard below the re
 	add("Block", V(0.03, 0.12, 0.03), CF(0, y - 0.07, -f + 0.02) * ANG(0.3, 0, 0), color, "Metal")
 end
 
--- Guns are held with the barrel continuing the arm: hanging, they point at the floor; raised to fire, ahead.
+-- Guns: between shots a rifle is carried tilted up from the arm, a pistol straight on; each shot swings it onto the aim.
 -- Their +Y is the sights' side. The part named Muzzle (MuzzleL in the left hand) is where shots and flashes start.
 local function rod(add, a, b, w, color, mat) -- a straight piece from point a to point b
 	return add("Block", V(w, w, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), color, mat)
@@ -178,7 +179,7 @@ function M.caledscratch.build(add)
 end
 -- Jade's Hunting Rifle (MSPA wiki Riflekind, Hunting_rifle.png: drawn white): a long barrel with a front sight, a
 -- forestock, the receiver with its bolt, a black scope, a trigger guard, and a stock that drops to a wide butt.
-M.hunting_rifle = { scale = 0.9, hold = CFrame.identity }
+M.hunting_rifle = { scale = 0.9, hold = ANG(1.0, 0, 0) }
 function M.hunting_rifle.build(add)
 	local body, ink = "ECE8DF", "1A1A1A"
 	seg(add, 0.14, 0.9, 4.4, body, "Metal", 0.33).Name = "Barrel"
@@ -198,7 +199,7 @@ end
 
 -- Roxy's Laser Gun (Riflekind, RoxyLaser.png): grey, an arrowhead muzzle on a thin barrel, a striped foregrip, a top
 -- rail with a tall rear post, a dark band, a squared-off stock and a pistol grip with a dark heel.
-M.laser_gun = { scale = 0.85, hold = CFrame.identity }
+M.laser_gun = { scale = 0.85, hold = ANG(1.0, 0, 0) }
 function M.laser_gun.build(add)
 	local grey, dark, band = "9C9CA2", "6E6E76", "4A4A52"
 	seg(add, 0.12, 1.6, 3.6, grey, "Metal", 0.3)
@@ -219,7 +220,7 @@ end
 
 -- Mom's Rifle (Riflekind, Shotgun.png; the wiki likens it to a PSG-1): pale grey, a long plain barrel, a striped
 -- foregrip, a scope, a dark band, a long stock and a pistol grip with a rosy heel.
-M.moms_rifle = { scale = 0.85, hold = CFrame.identity }
+M.moms_rifle = { scale = 0.85, hold = ANG(1.0, 0, 0) }
 function M.moms_rifle.build(add)
 	local grey, dark, band = "BABABF", "8E8E95", "5A5A62"
 	seg(add, 0.16, 1.6, 4.5, grey, "Metal", 0.28)
@@ -238,7 +239,7 @@ end
 
 -- Ahab's Crosshairs (Riflekind, Ahab.png): a blue harpoon gun whose stock and trigger make a seahorse, a dark-blue
 -- scope, a thin barrel, and the crackling light at the tip it fires instead of harpoons.
-M.ahabs_crosshairs = { scale = 0.9, hold = CFrame.identity }
+M.ahabs_crosshairs = { scale = 0.9, hold = ANG(1.0, 0, 0) }
 function M.ahabs_crosshairs.build(add)
 	local blue, deep, pale, scopeC = "1A3CF0", "0E1F9C", "8FA4F8", "1A2FB8"
 	seg(add, 0.1, 1.4, 4.1, "4A6AF8", "Metal", 0.25)
@@ -356,6 +357,13 @@ function M.sickle.build(add)
 	local pts = { V(0, 0, -1.3), V(0, 0.55, -1.42), V(0, 1.0, -1.7), V(0, 1.25, -2.15), V(0, 1.2, -2.6), V(0, 0.9, -2.95),
 		V(0, 0.45, -3.1), V(0, -0.05, -3.02), V(0, -0.5, -2.8) }
 	for i = 1, #pts - 1 do flat(add, pts[i], pts[i + 1] + (pts[i + 1] - pts[i]).Unit * 0.04, 0.3 - 0.025 * i, 0.07, "C8CCD2", "Metal") end
+	local hub = V(0, 0.45, -2.3) -- the crescent's inside, for the bright edge along it
+	for i = 1, #pts - 1 do
+		local a, b, w = pts[i], pts[i + 1], 0.3 - 0.025 * i
+		flat(add, a + (hub - a).Unit * (w / 2 - 0.03), b + (hub - b).Unit * (w / 2 - 0.03), 0.05, 0.08, "F2F4F6", "Metal")
+	end
+	for _, z in { -0.2, 0.25, 0.7 } do seg(add, 0.29, z, z + 0.1, "1E1E1E") end -- the grip's bindings
+	for _, x in { -0.19, 0.19 } do add("Cylinder", V(0.04, 0.12, 0.12), CF(x, 0, -1.24), "8A8A8A", "Metal") end -- the neck's rivet
 end
 
 -- Kanaya's lipstick in its chainsaw form (Makeupkind, Lipstick.jpg and the chainsaw gif): a white lipstick case with a
@@ -368,6 +376,10 @@ function M.lipstick_chainsaw.build(add)
 	add("Block", V(0.5, 0.9, 0.7), CF(0, 0, -1.25), "EDEDED")
 	add("Block", V(0.14, 0.62, 3.1), CF(0, 0, -3.1), "F7F7F7", "Metal")
 	add("Cylinder", V(0.14, 0.62, 0.62), CF(0, 0, -4.65), "F7F7F7", "Metal")
+	for _, s in { -1, 1 } do add("Block", V(0.16, 0.05, 3.1), CF(0, s * 0.3, -3.1), "2A2A2A", "Metal") end -- the chain along the bar
+	add("Cylinder", V(0.15, 0.66, 0.66), CF(0, 0, -4.65), "2A2A2A", "Metal") -- and round its nose
+	add("Cylinder", V(0.16, 0.56, 0.56), CF(0, 0, -4.65), "F7F7F7", "Metal")
+	add("Cylinder", V(0.18, 0.14, 0.14), CF(0, 0, -4.65), "8A8A8A", "Metal") -- the nose sprocket's hub
 	for i = 0, 9 do
 		for _, s in { -1, 1 } do add("Wedge", V(0.1, 0.12, 0.2), CF(0, s * 0.36, -1.8 - i * 0.3) * ANG(s > 0 and 0 or math.pi, 0, 0), "151515", "Metal") end
 	end
@@ -400,7 +412,7 @@ end
 -- The 2x3dents (2x3dentKind): Feferi's Ψdon's Entente (Tridentfixed.png), a golden double culling fork whose outer
 -- prongs sweep outward, and Meenah's (MeenahTrident.png), thinner and brighter, with straight prongs. Held mid-shaft.
 local function twoThreeDent(add, gold, d, curved)
-	local L = 3.3 -- half the shaft: the whole fork stands taller than Feferi
+	local L = 3.0 -- half the shaft: the whole fork still stands taller than Feferi
 	seg(add, d, -L, L, gold, "Metal")
 	for _, e in { -1, 1 } do
 		local z = e * L
@@ -428,6 +440,8 @@ function M.meenah_trident.build(add) twoThreeDent(add, "F2D90B", 0.12, false) en
 M.claw_gloves = { scale = 0.85, tilt = 0.25, dual = true }
 function M.claw_gloves.build(add)
 	add("Block", V(0.36, 0.5, 0.4), CF(0, 0, -0.15), "5C5C5C", "Metal")
+	add("Block", V(0.4, 0.54, 0.16), CF(0, 0, 0.2), "3A3A3A", "Leather") -- the strap round the wrist
+	for _, y in { -0.16, 0, 0.16 } do add("Ball", V(0.08, 0.08, 0.08), CF(0.18, y, -0.3), "8A8A8A", "Metal") end -- each blade's rivet
 	for _, y in { -0.16, 0, 0.16 } do
 		local a, b, c = V(0, y, -0.3), V(0, y + 0.06, -0.95), V(0, y + 0.22, -1.45)
 		flat(add, a, b, 0.09, 0.05, "D8D8DC", "Metal")
@@ -475,6 +489,9 @@ function M.skaia_war_fork.build(add)
 	orb.Transparency = 0.1
 	for _, o in { V(0.2, 0.18, 1.95), V(-0.15, 0.22, 2.15), V(0.05, -0.25, 2.1) } do add("Ball", V(0.22, 0.22, 0.22), CF(o), "F4F8FF") end
 	seg(add, 0.17, -1.7, 4.0, "F4F4F4", "Metal")
+	seg(add, 0.3, -1.72, -1.6, "D8DCE4", "Metal") -- the cup the little Skaia sits in
+	seg(add, 0.24, -1.6, -1.45, "F4F4F4", "Metal")
+	seg(add, 0.22, 3.85, 4.0, "D8DCE4", "Metal") -- the neck below the tines
 	add("Block", V(0.1, 0.55, 0.45), CF(0, 0, -4.15), "F4F4F4", "Metal")
 	for i = 0, 3 do
 		local y = -0.24 + i * 0.16
@@ -490,13 +507,17 @@ local function katana(add, diamonds)
 	if diamonds then
 		for i = 0, 3 do for _, x in { -0.105, 0.105 } do add("Block", V(0.02, 0.1, 0.1), CF(x, 0, 0.75 - i * 0.33) * ANG(math.pi / 4, 0, 0), "F2F2F2") end end
 	end
+	add("Block", V(0.22, 0.32, 0.1), CF(0, 0, 0.96), "2E2E30", "Metal") -- the pommel cap
 	add("Cylinder", V(0.08, 0.72, 0.72), CF(0, 0, -0.56) * ANG(0, math.pi / 2, 0), "141414", "Metal")
+	add("Cylinder", V(0.1, 0.76, 0.76), CF(0, 0, -0.56) * ANG(0, math.pi / 2, 0), "2E2E30", "Metal") -- the guard's rim
+	add("Cylinder", V(0.11, 0.6, 0.6), CF(0, 0, -0.56) * ANG(0, math.pi / 2, 0), "141414", "Metal")
 	add("Block", V(0.1, 0.32, 0.16), CF(0, 0, -0.68), "B8A060", "Metal")
 	local a = V(0, 0, -0.76)
 	for i = 1, 4 do
 		local b = V(0, 0.035 * i * i, -0.76 - i * 1.0)
 		flat(add, a, b, 0.3, 0.06, "CDD1D6", "Metal")
 		flat(add, a + V(0, 0.13, 0), b + V(0, 0.13, 0), 0.05, 0.07, "F2F4F6", "Metal") -- the bright edge
+		flat(add, a - V(0, 0.12, 0), b - V(0, 0.12, 0), 0.06, 0.075, "8E939B", "Metal") -- the spine
 		a = b
 	end
 	add("Wedge", V(0.06, 0.3, 0.45), CF(a + V(0, 0.08, -0.22)) * ANG(0, 0, 0), "CDD1D6", "Metal")
@@ -505,6 +526,219 @@ M.unbreakable_katana = { scale = 0.65, tilt = 1.15 }
 function M.unbreakable_katana.build(add) katana(add, true) end
 M.ninja_sword = { scale = 0.62, tilt = 1.15 }
 function M.ninja_sword.build(add) katana(add, false) end
+
+-- Aradia's whip (Whipkind, which the comic gives her, likened to Indiana Jones's): a leather bullwhip, its braided
+-- handle ending in a knob, the thong coiled in three loops below the fist, and the fall and frayed cracker hanging free.
+M.aradia_whip = { scale = 0.85, tilt = 0.9 }
+function M.aradia_whip.build(add)
+	local hide, dark, pale = "6B4423", "3A2410", "D9C9A8"
+	add("Ball", V(0.3, 0.3, 0.3), CF(0, 0, 0.58), dark, "Leather")
+	seg(add, 0.22, -0.5, 0.48, hide, "Leather")
+	for i = 0, 5 do add("Cylinder", V(0.04, 0.245, 0.245), CF(0, 0, 0.38 - i * 0.16) * ANG(0, math.pi / 2, 0) * ANG(0, 0, 0.35), dark, "Leather") end
+	seg(add, 0.27, 0.5, 0.6, dark, "Leather")
+	local last = V(0, 0, -0.6)
+	for k = 0, 2 do
+		local c, r = V(0, 0.07 * k, -1.2 - 0.07 * k), 0.6 - 0.05 * k
+		for i = 0, k == 2 and 6 or 11 do
+			local p = c + V(r * math.sin(i * math.pi / 6), 0, r * math.cos(i * math.pi / 6))
+			if (p - last).Magnitude > 0.01 then rod(add, last, p, 0.12 - 0.015 * k, k % 2 == 0 and hide or "5A3A1A", "Leather") end
+			last = p
+		end
+	end
+	for _, d in { V(0.12, 0, -0.3), V(0.08, 0, -0.3), V(-0.04, 0, -0.25) } do
+		rod(add, last, last + d, 0.06, hide, "Leather")
+		last += d
+	end
+	for _, d in { V(0.05, 0.03, -0.22), V(-0.03, -0.04, -0.2), V(0, 0.05, -0.18) } do rod(add, last, last + d, 0.03, pale, "Fabric") end
+end
+
+-- Mituna's psionics (his specibus is his mind, as Sollux's is): no weapon, but a crackling ball of the Captors' red and
+-- blue psionic light, one colour in each palm.
+M.psionics = { scale = 0.8, tilt = 0, dual = true }
+function M.psionics.build(add, left)
+	local col = left and "3A7BFF" or "FF3030"
+	local c = V(0, 0.55, -0.35)
+	local core = add("Ball", V(0.32, 0.32, 0.32), CF(c), "FFFFFF", "Neon")
+	add("Ball", V(0.64, 0.64, 0.64), CF(c), col, "ForceField")
+	for k, a in { ANG(0, 0, 0), ANG(math.pi / 2, 0, 0), ANG(0, 0, math.pi / 2) } do
+		for i = 0, 7 do
+			local t = i * math.pi / 4 + k
+			add("Block", V(0.05, 0.05, 0.2), CF(c) * a * CF(0.45 * math.cos(t), 0, 0.45 * math.sin(t)) * ANG(0, -t, 0), col, "Neon")
+		end
+	end
+	for i = 0, 3 do -- sparks jumping off it
+		local d = V(math.cos(i * 1.7), math.sin(i * 2.3), math.sin(i * 1.1)).Unit
+		rod(add, c + d * 0.36, c + d * 0.62 + V(0, 0.06, 0), 0.03, col, "Neon")
+	end
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = B.hex(col), 6, 1.2, core
+end
+
+-- Sollux's 2x3dent (2x3dentKind, as Characters gives him): a plain mustard double fork with straight prongs, not Feferi's
+-- Ψdon's Entente, with his psionics' red and blue burning between the prongs at its two ends.
+M.sollux_2x3dent = { scale = 0.62, tilt = 1.3 }
+function M.sollux_2x3dent.build(add)
+	twoThreeDent(add, "B5A21A", 0.13, false)
+	for _, s in { { 1, "FF3030" }, { -1, "3A7BFF" } } do
+		local orb = add("Ball", V(0.46, 0.46, 0.46), CF(0, 0, -s[1] * 3.55), s[2], "ForceField")
+		add("Ball", V(0.2, 0.2, 0.2), CF(0, 0, -s[1] * 3.55), "FFFFFF", "Neon")
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness, l.Parent = B.hex(s[2]), 5, 1, orb
+	end
+end
+
+-- Latula's skateboard (Skateboard, as Characters gives her specibus): a deck in her red with both tails kicked up, black
+-- grip tape, steel trucks bolted through, and white wheels; carried by its tail.
+M.skateboard = { scale = 0.8, tilt = 1.0 }
+function M.skateboard.build(add)
+	local deck, steel = "E0343F", "B8BCC4"
+	add("Block", V(0.1, 1.0, 2.2), CF(0, 0, -1.1), deck, "Wood")
+	add("Block", V(0.02, 0.94, 2.2), CF(0.06, 0, -1.1), "1A1A1A", "Sand")
+	for _, t in { { 0, 0.4, 1 }, { -2.2, -0.4, -1 } } do
+		local cf = CF(0, 0, t[1]) * ANG(0, t[2], 0) * CF(0, 0, t[3] * 0.25)
+		add("Block", V(0.1, 1.0, 0.5), cf, deck, "Wood")
+		add("Cylinder", V(0.1, 1.0, 1.0), cf * CF(0, 0, t[3] * 0.25), deck, "Wood") -- the rounded nose or tail
+		add("Block", V(0.02, 0.94, 0.5), cf * CF(0.06, 0, 0), "1A1A1A", "Sand")
+	end
+	for _, z in { -0.45, -1.75 } do
+		add("Block", V(0.06, 0.34, 0.42), CF(-0.08, 0, z), steel, "Metal") -- baseplate
+		add("Block", V(0.12, 0.2, 0.2), CF(-0.17, 0, z), steel, "Metal") -- kingpin block
+		add("Block", V(0.1, 0.84, 0.14), CF(-0.24, 0, z), steel, "Metal") -- hanger
+		add("Cylinder", V(1.08, 0.06, 0.06), CF(-0.26, 0, z) * ANG(0, 0, math.pi / 2), steel, "Metal") -- axle
+		for _, y in { -0.48, 0.48 } do add("Cylinder", V(0.16, 0.28, 0.28), CF(-0.26, y, z) * ANG(0, 0, math.pi / 2), "F2F2F2") end
+		for _, y in { -0.1, 0.1 } do for _, dz in { -0.12, 0.12 } do add("Block", V(0.02, 0.04, 0.04), CF(0.075, y, z + dz), steel, "Metal") end end
+	end
+end
+
+-- The Beforan wands (Wands, as Characters gives Damara's and Cronus's specibus). No named wand of theirs is drawn, so each
+-- is a plain wand in its owner's blood colour: a knob, a ringed grip, a guard, a tapering shaft and a glowing star tip.
+local function wand(add, shaft, accent, glow)
+	add("Ball", V(0.26, 0.26, 0.26), CF(0, 0, 0.62), accent, "Metal")
+	seg(add, 0.2, -0.5, 0.55, shaft, "Wood")
+	for _, z in { -0.35, 0, 0.35 } do seg(add, 0.23, z - 0.04, z + 0.04, accent, "Metal") end
+	seg(add, 0.3, 0.55, 0.67, accent, "Metal")
+	for i = 0, 5 do seg(add, 0.16 - 0.018 * i, 0.67 + i * 0.3, 0.97 + i * 0.3, i == 2 and accent or shaft, i == 2 and "Metal" or "Wood") end
+	seg(add, 0.1, 2.47, 2.53, accent, "Metal")
+	local tipBall = add("Ball", V(0.2, 0.2, 0.2), CF(0, 0, -2.62), glow, "Neon")
+	for k = 0, 1 do add("Block", V(0.04, 0.34, 0.34), CF(0, 0, -2.62) * ANG(k * math.pi / 4, 0, 0), glow, "Neon") end
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = B.hex(glow), 5, 0.9, tipBall
+end
+M.damara_wand = { scale = 0.72, tilt = 1.1 }
+function M.damara_wand.build(add) wand(add, "2A1414", "A10000", "FF5A5A") end
+M.cronus_wand = { scale = 0.72, tilt = 1.1 }
+function M.cronus_wand.build(add) wand(add, "5A4A6E", "6A006A", "C77BFF") end
+
+-- Rufioh's lance (Lancekind, as Characters gives it, following Tavros's): a plain wooden jousting lance, not Tavros's
+-- striped cone: a bronze-capped butt, a bound leather grip, a bronze vamplate over the hand, a tapering shaft ringed in
+-- bronze and a steel point.
+M.rufioh_lance = { scale = 0.6, tilt = 1.3 }
+function M.rufioh_lance.build(add)
+	local wood, bronze, leather, steel = "9A6A3A", "A15000", "4A2E18", "C8CCD2"
+	add("Ball", V(0.42, 0.42, 0.42), CF(0, 0, 0.9), bronze, "Metal")
+	seg(add, 0.36, -0.85, -0.5, wood, "Wood")
+	seg(add, 0.3, -0.5, 0.5, leather, "Leather")
+	for i = 0, 4 do add("Cylinder", V(0.05, 0.33, 0.33), CF(0, 0, 0.4 - i * 0.2) * ANG(0, math.pi / 2, 0) * ANG(0, 0, 0.4), "2A1A0A", "Leather") end
+	for i = 0, 3 do seg(add, 1.25 - i * 0.25, 0.5 + i * 0.1, 0.6 + i * 0.1, bronze, "Metal") end -- the vamplate, widest over the hand
+	for i = 0, 8 do
+		local d = 0.4 - 0.028 * i
+		seg(add, d, 0.9 + i * 0.6, 1.5 + i * 0.6, wood, "Wood")
+		if i % 3 == 2 then seg(add, d + 0.05, 1.42 + i * 0.6, 1.5 + i * 0.6, bronze, "Metal") end
+	end
+	seg(add, 0.2, 6.3, 6.45, steel, "Metal")
+	tip(add, 0.2, 0.7, 6.45, 0, steel, "Metal", 0.2)
+end
+
+-- Kankri's sickle (Sicklekind, as Characters gives it, following Karkat's): not Karkat's drawn Sickle but a plain harvest
+-- sickle: a turned wooden handle bound in his red, a steel ferrule, and a thin blade bent through most of a half circle
+-- with a bright edge along its inside.
+M.kankri_sickle = { scale = 0.72, tilt = 1.05 }
+function M.kankri_sickle.build(add)
+	local wood, red, steel, edge = "7A4E2A", "FF0000", "9EA2AA", "E6E8EC"
+	add("Ball", V(0.3, 0.3, 0.3), CF(0, 0, 0.82), wood, "Wood")
+	seg(add, 0.26, -0.75, 0.9, wood, "Wood")
+	for _, z in { -0.5, -0.1, 0.3, 0.7 } do seg(add, 0.29, z, z + 0.12, red, "Fabric") end
+	seg(add, 0.3, 0.9, 1.1, steel, "Metal")
+	local r = 0.85
+	local c = V(0, r, -1.1)
+	local function p(t) return V(0, r - r * math.cos(t), -1.1 - r * math.sin(t)) end
+	local n = 10
+	for i = 1, n do
+		local a, b = p(0.85 * math.pi * (i - 1) / n), p(0.85 * math.pi * i / n)
+		local w = 0.3 - 0.022 * i
+		flat(add, a, b + (b - a).Unit * 0.03, w, 0.06, steel, "Metal")
+		flat(add, a + (c - a).Unit * (w / 2 - 0.03), b + (c - b).Unit * (w / 2 - 0.03), 0.06, 0.07, edge, "Metal")
+	end
+end
+
+-- Meulin's claws (Clawkind, as Characters gives it, following Nepeta's): not Nepeta's drawn gloves but an olive leather
+-- wrist band and a knuckle plate with four short hooked claws, one set on each hand.
+M.meulin_claws = { scale = 0.85, tilt = 0.25, dual = true }
+function M.meulin_claws.build(add)
+	local band, plate, claw = "416600", "5E6A52", "E8ECDC"
+	add("Block", V(0.44, 0.56, 0.3), CF(0, 0, 0.3), band, "Leather")
+	for _, z in { 0.18, 0.42 } do add("Block", V(0.46, 0.58, 0.03), CF(0, 0, z), "2E4A00", "Leather") end -- the band's stitched edges
+	add("Block", V(0.38, 0.52, 0.42), CF(0, 0, -0.12), plate, "Metal")
+	for _, y in { -0.2, -0.07, 0.07, 0.2 } do
+		local a = V(0, y, -0.32)
+		local b = a + V(0, 0, -0.45)
+		local tipAt = b + V(0, 0.12, -0.28)
+		add("Ball", V(0.1, 0.1, 0.1), CF(a), plate, "Metal")
+		flat(add, a, b, 0.08, 0.05, claw, "Metal")
+		flat(add, b, tipAt, 0.06, 0.05, claw, "Metal")
+		add("Wedge", V(0.05, 0.06, 0.14), CF(tipAt + V(0, 0.04, -0.06)) * ANG(-0.5, 0, 0), claw, "Metal")
+	end
+end
+
+-- Porrim's lipstick (Lipstickkind, as Characters gives it, following Kanaya's): not Kanaya's chainsaw, but a lipstick
+-- the size of a baton: a black case with a gold base and collar, jade bands, and the jade bullet with its slanted tip.
+M.porrim_lipstick = { scale = 0.72, tilt = 1.1 }
+function M.porrim_lipstick.build(add)
+	local case, gold, jade = "141414", "C9A227", "0FA060"
+	add("Cylinder", V(0.12, 0.62, 0.62), CF(0, 0, 0.86) * ANG(0, math.pi / 2, 0), gold, "Metal")
+	seg(add, 0.56, -0.8, 0.6, case)
+	for _, z in { -0.55, 0.0, 0.45 } do seg(add, 0.58, z, z + 0.06, jade) end
+	seg(add, 0.6, 0.6, 0.78, gold, "Metal")
+	seg(add, 0.5, 0.78, 1.7, case)
+	seg(add, 0.52, 1.66, 1.74, gold, "Metal")
+	seg(add, 0.38, 1.74, 2.5, jade)
+	add("Wedge", V(0.38, 0.38, 0.4), CF(0, 0, -2.7), jade)
+end
+
+-- Aranea's dice (Dicekind, as Characters gives it, following Vriska's): not the Fluorite Octet but plain six-sided dice
+-- in her blue, white pips, opposite faces summing to seven; one in each palm.
+M.aranea_dice = { scale = 0.8, tilt = 0, dual = true }
+function M.aranea_dice.build(add)
+	local s, c = 0.5, V(0, 0.1, -0.35)
+	add("Block", V(s, s, s), CF(c), "2F8FD0")
+	local PIPS = { { { 0, 0 } }, { { -1, -1 }, { 1, 1 } }, { { -1, -1 }, { 0, 0 }, { 1, 1 } },
+		{ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }, { { -1, -1 }, { 1, -1 }, { 0, 0 }, { -1, 1 }, { 1, 1 } },
+		{ { -1, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 1, 1 } } }
+	for _, f in { { V(0, 1, 0), V(1, 0, 0), V(0, 0, 1), 1 }, { V(0, -1, 0), V(1, 0, 0), V(0, 0, 1), 6 },
+		{ V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 2 }, { V(-1, 0, 0), V(0, 1, 0), V(0, 0, 1), 5 },
+		{ V(0, 0, 1), V(1, 0, 0), V(0, 1, 0), 3 }, { V(0, 0, -1), V(1, 0, 0), V(0, 1, 0), 4 } } do
+		for _, uv in PIPS[f[4]] do
+			add("Ball", V(0.09, 0.09, 0.09), CF(c + f[1] * (s / 2 - 0.02) + (f[2] * uv[1] + f[3] * uv[2]) * 0.13), "FFFFFF")
+		end
+	end
+end
+
+-- Kurloz's clubs (Clubkind, as Characters gives it, following Gamzee's): not the Deuce Clubs, but stout juggling clubs in
+-- his purple and white, ringed grips, and the X stitches of his sewn mouth across each bulb. One in each hand.
+M.kurloz_clubs = { scale = 0.78, tilt = 1.0, dual = true }
+function M.kurloz_clubs.build(add)
+	local purple, white = "2B0057", "F0F0F0"
+	add("Ball", V(0.26, 0.26, 0.26), CF(0, 0, 0.42), purple)
+	seg(add, 0.14, -0.35, 0.9, white)
+	for i = 0, 2 do seg(add, 0.2, i * 0.3, 0.06 + i * 0.3, purple) end
+	for i = 0, 3 do seg(add, 0.2 + i * 0.12, 0.9 + i * 0.18, 1.08 + i * 0.18, purple) end
+	seg(add, 0.8, 1.62, 2.05, white)
+	add("Ball", V(0.82, 0.82, 0.82), CF(0, 0, -2.05), white)
+	seg(add, 0.5, 2.38, 2.5, purple)
+	for k = -1, 1 do
+		for _, a in { math.pi / 4, -math.pi / 4 } do add("Block", V(0.03, 0.22, 0.04), CF(0.41, 0, -2.05 + k * 0.2) * ANG(a, 0, 0), purple) end
+	end
+end
 
 -- Builds weapon parts welded to `hand` (BasePart): the canon `model` when there is one, else the stand-in for `kind`.
 -- Returns a Folder.

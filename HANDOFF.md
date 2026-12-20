@@ -254,3 +254,41 @@ NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E o
 - Gun sounds by ear (tests are muted).
 - The dice's pips (not drawn).
 - Weapons in the character menu previews (Dolls and UI pass `model` through, but the previews weren't looked at for the new models).
+
+## Update, 20 December 2026 (afternoon): every roster weapon modelled (newest: overrides the above)
+- **Twelve more weapon models** (`src/shared/Builders.luau`, assigned in `Characters.luau`):
+  - Aradia's coiled leather whip. Whipkind is hers in canon.
+  - Sollux's mustard 2x3dent, with red and blue psionic light at its two ends.
+  - Mituna's red and blue psionic orbs (Psionics). The colours follow Sollux's.
+  - Latula's skateboard.
+  - Damara's and Cronus's wands.
+  - Rufioh's wooden lance.
+  - Kankri's harvest sickle.
+  - Meulin's claws.
+  - Porrim's lipstick.
+  - Aranea's six-sided dice.
+  - Kurloz's stitched clubs.
+- **These are not named canon weapons.** The wiki couldn't be read (Fandom refuses automated access). So each Beforan troll's model is a weapon of the kind `Characters` already gives them, in their own colours. Per the header of `Characters.luau`, those kinds follow what they carry or what their Alternian counterpart fought with. None copies a named canon item (Feferi's Entente, the Fluorite Octet, the Deuce Clubs and so on). Replace any of them if canon art turns up.
+- **Fists stay empty:** Equius, Horuss and Dad fight with their fists.
+- **Detail pass on older models:**
+  - Karkat's sickle: grip bindings, rivet, bright inner edge.
+  - Both katanas: pommel cap, guard rim, spine line.
+  - Kanaya's chainsaw: the chain round the bar and its nose.
+  - Nepeta's gloves: wrist strap and rivets.
+  - Jane's fork: collars.
+  - Vriska's dice: numbered 1 to 8.
+  - Terezi's dragon head: now caps the cane above her fist.
+- **Floor clearance:**
+  - Rifles are now carried tilted up between shots (`hold = ANG(1.0,0,0)`); each shot still swings them onto the aim through the Pivot weld.
+  - 2x3dents are shortened (half-shaft 3.0) and tilted 1.3.
+- **Build:** `build.ps1` now writes `Lighting.Technology = Voxel`. Studio's new "Lighting Technology Migration" notice blocked play-testing the build.
+- **Checked** in muted test copies, now driven through the Roblox Studio MCP, which works again:
+  - All 33 weapon models clear the floor (33/33, lowest point above the feet).
+  - No script errors.
+  - Seen on screen in a lit lineup: Aradia, Vriska, Karkat, Kanaya, Terezi, Sollux, Damara, Cronus, Rufioh, Mituna, Kankri, Meulin, Porrim, Latula, Aranea, Kurloz, Eridan's carried rifle.
+- **Not checked:**
+  - Jane, Dirk, Bro, Nepeta, John, Rose, Dave, Jade and the guardians after this pass. Their changes are small additions.
+  - Weapons mid-swing.
+  - The menu previews.
+  - Two players at once.
+  - The sickles and the skateboard face sideways: from straight behind (the usual camera) you see the blade or deck edge-on; from the side they read well.
