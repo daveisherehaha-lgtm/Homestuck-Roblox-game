@@ -292,3 +292,57 @@ NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E o
   - The menu previews.
   - Two players at once.
   - Both sickles and the skateboard are now turned a quarter turn about the handle (`turned()` in Builders) so they face the camera behind the player: seen in Studio from behind, all three clear the floor.
+
+## Update, 20 December 2026 (evening): Beta Kids combat overhaul, Phase 2 (newest: overrides the above)
+The owner's "Combat animation, God Tier and lobby overhaul" brief says: Dave, John, Rose and Jade first, then STOP for the owner's review.
+**Do not start the Alpha Kids, trolls, God Tier outfits, lobby, Alchemiter or strife pads until the owner approves this milestone.**
+- **What changed**
+  - New `src/client/Kits.luau`. FX offers each swing, shot, cast and ultimate to it first. Only the four kids have kits; everyone else is unchanged.
+  - Presentation only. No server file changed: damage, cooldowns, hitboxes and timing are untouched.
+  - New pose clips and per-character idles and fighting stances in `Poses.luau`. Idles are looked up by CharId first, so the menu idles are unchanged.
+- **The four kits**
+  - **Dave (Time)**
+    - Low guard, with a head nod to a beat.
+    - One-handed draw cuts drawn as clock arcs with hour ticks. Each is echoed a beat later in orange.
+    - The spin cut leaves afterimages.
+    - Heavy: a Time dial at his feet, an afterimage, the world greys out for a moment, and time fragments hang in the air before they fall.
+    - Flash Step leaves a chain of afterimages. Rewind turns the screen sepia for him, with a dial at his feet that runs backward.
+    - Ultimate, about 2.3s, skippable:
+      - The Time sigil rises behind him with its hands running back to twelve, and the world greys out.
+      - The field becomes a clock face with one hand sweeping round it, and his duplicates arrive.
+      - Then it all shatters.
+  - **John (Breath)**
+    - Zillyhoo propped on his shoulder, bouncing.
+    - Overhead smash, golf swing, helicopter hop and a pogo heavy.
+    - Air streaks, a ring of pushed air, dust, and the Breath swirl unrolling on every landing.
+    - Ultimate: a tightening cyclone of streaks and lifted debris while he spins up it. The camera spirals up the funnel, then he slams down.
+  - **Rose (Light)**
+    - She hovers in combat and drifts back as she casts.
+    - Threads of light pulled from the wands and stitched through.
+    - A circle glyph that collapses and flares, and a Seer's eye that opens before rays fire.
+    - Seer's Insight draws branching paths across the ground.
+    - Ultimate: the lights go out, a glyph is drawn round her, then the eye opens into light across the floor.
+    - Rose is the canon **Seer of Light**. The brief called her Void, which is Roxy's aspect, so her look is Light, with the darkness only as the build-up.
+  - **Jade (Space)**
+    - She kneels for the Rifle Shot.
+    - Portal hoops on every muzzle, and a space ripple on the heavy shot.
+    - Wireframe cubes that fold and unfold for Spatial Shift, and floor squares that contract for Scale Warp.
+    - Ultimate: a starfield and a ruled sphere of space compressed into one point, shot as a dolly zoom.
+  - Every ultimate shows a small side banner instead of the full comic page, and shades the screen only for players within 70 studs.
+  - While a cinematic plays, anything standing between the camera and the caster is hidden for the caster.
+  - The shared burst, vortex and blink effects are skipped for about a second when a kit has drawn its own.
+- **Checked in a muted Studio test copy** (with a contact sheet of recordings, and stills):
+  - All four kids' light combos and heavies.
+  - Dave: Rewind, Temporal Duplicate, ultimate.
+  - John: Pogo Slam, Windy Thing, ultimate.
+  - Rose: Needle Volley, Seer's Insight, Fortune's Favour, ultimate.
+  - Jade: Rifle Shot, Scale Warp, ultimate.
+  - No script errors.
+- **Not checked**
+  - Dave's Caledfwlch Flurry: his Flash Step landed him on a lobby strife pad, and its queue panel covered the view.
+  - Jade's Spatial Shift destination: she left the frame.
+  - Breath Gale, Zephyr Rush and Light Lance.
+  - Jade's ultimate after shrinking its sphere and flash.
+  - The new idles and fighting stances while in combat.
+  - Two players at once.
+  - Hit reactions and movement (run) animations were not reworked.

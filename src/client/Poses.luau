@@ -152,6 +152,98 @@ local P = {
 	t_sky = { RightShoulder = A(2.9, 0, 0.5), LeftShoulder = A(2.9, 0, -0.5), Neck = A(-0.5, 0, 0), Waist = A(-0.2, 0, 0) },
 }
 
+-- The Beta Kids fight in their own clips (client/Kits plays them), so no two of them move alike:
+-- Dave cuts short and exact from a low guard, John winds up big and hops, Rose conducts with both wands and drifts back,
+-- Jade kneels to shoot. Lerps take the short way round, so a spin is keyed in steps of under half a turn.
+local function spinKeys(from, to, turns, lift, arms) -- keys for a turning hop, from progress `from` to `to`
+	local keys, n = {}, math.ceil(turns * 5)
+	for i = 1, n do
+		local k = i / n
+		local p = { Root = CFrame.new(0, math.sin(k * math.pi) * lift, 0) * A(0, -k * turns * math.pi * 2, 0) }
+		for j, c in arms do p[j] = c end
+		table.insert(keys, { from + (to - from) * k, p })
+	end
+	return keys
+end
+local function clip(...) -- joins key lists and single keys into one clip, ending at rest
+	local out = { { 0, {} } }
+	for _, x in { ... } do
+		if type(x[1]) == "number" then table.insert(out, x) else for _, key in x do table.insert(out, key) end end
+	end
+	table.insert(out, { 1, {} })
+	return out
+end
+
+-- Dave: a low guard, one-handed draws, the finish held a beat too long because he knows it looks good
+P.dave1 = clip({ 0.1, squat({ RightShoulder = A(0.3, 0, -0.9), RightElbow = A(1.0, 0, 0), LeftShoulder = A(0.4, 0, 0.5), LeftElbow = A(1.2, 0, 0), Waist = A(0, 0.7, 0), Neck = A(0, -0.5, 0) }, 0.3, 0.3) },
+	{ 0.32, squat({ RightShoulder = A(1.6, 0, 1.3), RightElbow = A(0.05, 0, 0), LeftShoulder = A(-0.4, 0, -0.4), Waist = A(-0.1, -0.8, 0), Neck = A(0, 0.6, 0) }, 0.35, 0.4) },
+	{ 0.66, squat({ RightShoulder = A(1.2, 0, 1.45), LeftShoulder = A(-0.3, 0, -0.35), Waist = A(-0.05, -0.85, 0), Neck = A(0, 0.6, 0) }, 0.3, 0.35) })
+P.dave2 = clip({ 0.1, squat({ RightShoulder = A(0.5, 0, 1.2), RightElbow = A(0.6, 0, 0), Waist = A(0, -0.7, 0), Neck = A(0, 0.4, 0) }, 0.25, -0.3) },
+	{ 0.34, { Root = CFrame.new(0, 0.25, 0), RightShoulder = A(2.4, 0, -0.8), RightElbow = A(0.1, 0, 0), LeftShoulder = A(0.2, 0, -0.6), Waist = A(-0.25, 0.7, 0), Neck = A(0.1, -0.5, 0) } },
+	{ 0.64, { Root = CFrame.new(0, 0.15, 0), RightShoulder = A(2.6, 0, -0.6), LeftShoulder = A(0.1, 0, -0.5), Waist = A(-0.2, 0.6, 0), Neck = A(0.1, -0.45, 0) } })
+P.dave3 = clip({ 0.08, squat({ Root = A(0, 0.4, 0), RightShoulder = A(1.4, 0, 1.3), Waist = A(0, -0.5, 0) }, 0.3, 0.2) },
+	spinKeys(0.12, 0.86, 1, 0.3, { RightShoulder = A(1.5, 0, 1.5), LeftShoulder = A(0.6, 0, -1.2), RightKnee = A(-0.4, 0, 0), LeftKnee = A(-0.4, 0, 0) }))
+P.dave_heavy = clip({ 0.3, squat({ RightShoulder = A(0.2, 0, -0.5), RightElbow = A(1.3, 0, 0), LeftShoulder = A(0.5, 0, 0.6), LeftElbow = A(1.4, 0, 0), Waist = A(0.1, 1.0, 0), Neck = A(0, -0.9, 0) }, 0.55, 0.5) },
+	{ 0.42, squat({ RightShoulder = A(1.6, 0, 1.5), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.6, 0, -0.6), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.6, 0.6) },
+	{ 0.8, squat({ RightShoulder = A(1.5, 0, 1.55), LeftShoulder = A(-0.6, 0, -0.6), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.55, 0.6) })
+P.dave_flurry = clip({ 0.08, P.dave1[2][2] }, { 0.22, P.dave1[3][2] }, { 0.36, P.dave2[2][2] }, { 0.5, P.dave2[3][2] }, { 0.62, P.dave1[2][2] }, { 0.78, P.dave1[3][2] })
+P.dave_ult = clip({ 0.12, { RightShoulder = A(2.2, 0, 0.15), RightElbow = A(0.6, 0, 0), LeftShoulder = A(0.3, 0, -0.4), Neck = A(0.15, 0, 0) } },
+	{ 0.7, { RightShoulder = A(2.25, 0, 0.1), RightElbow = A(0.55, 0, 0), LeftShoulder = A(0.3, 0, -0.45), Neck = A(0.2, 0, 0) } },
+	{ 0.8, squat({ RightShoulder = A(1.5, 0, 1.5), LeftShoulder = A(-0.6, 0, -0.6), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.55, 0.6) },
+	{ 0.94, squat({ RightShoulder = A(1.5, 0, 1.55), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.5, 0.6) })
+
+-- John: everything starts too far back and lands too hard, with a hop in it
+P.john1 = clip({ 0.22, { Root = CFrame.new(0, 0.45, 0), RightShoulder = A(3.1, 0, 0.1), LeftShoulder = A(3.0, 0, -0.1), RightElbow = A(0.7, 0, 0), LeftElbow = A(0.7, 0, 0), Waist = A(0.35, 0, 0), RightKnee = A(-0.5, 0, 0) } },
+	{ 0.42, squat({ RightShoulder = A(0.7, 0, 0), LeftShoulder = A(0.8, 0, 0.15), Waist = A(-0.65, 0, 0), Neck = A(0.35, 0, 0) }, 0.6, 0.3) },
+	{ 0.7, squat({ RightShoulder = A(0.6, 0, 0), LeftShoulder = A(0.7, 0, 0.15), Waist = A(-0.55, 0, 0), Neck = A(0.3, 0, 0) }, 0.5, 0.3) })
+P.john2 = clip({ 0.18, squat({ RightShoulder = A(1.0, 0, 1.4), LeftShoulder = A(1.0, 0, 0.9), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.8, 0, 0), Waist = A(0.1, -1.2, 0), Neck = A(0, 0.8, 0) }, 0.3, -0.3) },
+	{ 0.42, squat({ RightShoulder = A(1.3, 0, -1.2), LeftShoulder = A(1.3, 0, -1.4), Waist = A(-0.1, 1.2, 0), Neck = A(0, -0.6, 0) }, 0.3, 0.35) },
+	{ 0.66, squat({ RightShoulder = A(1.6, 0, -1.5), LeftShoulder = A(1.5, 0, -1.6), Waist = A(-0.05, 1.35, 0), Neck = A(0, -0.7, 0), RightAnkle = A(0.5, 0, 0) }, 0.25, 0.3) })
+P.john3 = clip({ 0.12, squat({ RightShoulder = A(1.5, 0, 1.5), Waist = A(0, -0.4, 0) }, 0.45, 0) },
+	spinKeys(0.16, 0.84, 1, 1.8, { RightShoulder = A(1.6, 0, 1.6), LeftShoulder = A(1.5, 0, -1.6), RightKnee = A(-1.0, 0, 0), LeftKnee = A(-1.2, 0, 0), RightHip = A(0.6, 0, 0), LeftHip = A(0.7, 0, 0) }),
+	{ 0.92, squat({ RightShoulder = A(1.0, 0, 0.4) }, 0.45, 0.2) })
+P.john_heavy = clip({ 0.18, squat({ RightShoulder = A(0.4, 0, 0.3), LeftShoulder = A(0.4, 0, -0.3), Waist = A(-0.3, 0, 0) }, 0.6, 0) },
+	{ 0.38, { Root = CFrame.new(0, 3.2, 0) * A(0.4, 0, 0), RightShoulder = A(3.0, 0, 0.2), LeftShoulder = A(3.0, 0, -0.2), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.5, 0, 0), Waist = A(0.4, 0, 0),
+		RightKnee = A(-1.4, 0, 0), LeftKnee = A(-1.4, 0, 0), RightHip = A(1.0, 0, 0), LeftHip = A(1.0, 0, 0) } },
+	{ 0.55, squat({ RightShoulder = A(0.6, 0, 0), LeftShoulder = A(0.6, 0, 0.1), Waist = A(-0.7, 0, 0), Neck = A(0.35, 0, 0) }, 0.7, 0.25) },
+	{ 0.8, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.5, 0, 0.1), Waist = A(-0.6, 0, 0), Neck = A(0.3, 0, 0) }, 0.6, 0.25) })
+P.john_ult = clip({ 0.08, squat({ RightShoulder = A(1.5, 0, 1.5), Waist = A(0, -0.4, 0) }, 0.45, 0) },
+	spinKeys(0.1, 0.72, 4, 4, { RightShoulder = A(1.6, 0, 1.6), LeftShoulder = A(1.4, 0, -1.6), RightKnee = A(-0.8, 0, 0), LeftKnee = A(-1.0, 0, 0), RightHip = A(0.4, 0, 0), LeftHip = A(0.5, 0, 0) }),
+	{ 0.8, { Root = CFrame.new(0, 3.5, 0) * A(0.4, 0, 0), RightShoulder = A(3.0, 0, 0.2), LeftShoulder = A(3.0, 0, -0.2), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.5, 0, 0), Waist = A(0.4, 0, 0),
+		RightKnee = A(-1.4, 0, 0), LeftKnee = A(-1.4, 0, 0), RightHip = A(1.0, 0, 0), LeftHip = A(1.0, 0, 0) } },
+	{ 0.86, squat({ RightShoulder = A(0.6, 0, 0), LeftShoulder = A(0.6, 0, 0.1), Waist = A(-0.7, 0, 0), Neck = A(0.35, 0, 0) }, 0.7, 0.25) },
+	{ 0.95, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.5, 0, 0.1), Waist = A(-0.6, 0, 0), Neck = A(0.3, 0, 0) }, 0.6, 0.25) })
+
+-- Rose: small exact wrist work, elbows leading, and she never steps in: she drifts back
+P.rose1 = clip({ 0.15, { RightShoulder = A(1.0, 0, 0.8), RightElbow = A(1.6, 0, 0), Waist = A(0, -0.25, 0), Root = CFrame.new(0, 0.2, 0) } },
+	{ 0.36, { RightShoulder = A(1.5, 0, -0.3), RightElbow = A(0.15, 0, 0), LeftShoulder = A(0.2, 0, -0.5), Waist = A(0, 0.2, 0), Root = CFrame.new(0, 0.25, 0.3) } },
+	{ 0.66, { RightShoulder = A(1.4, 0, -0.35), RightElbow = A(0.2, 0, 0), LeftShoulder = A(0.2, 0, -0.5), Root = CFrame.new(0, 0.2, 0.3) } })
+P.rose2 = clip({ 0.15, { LeftShoulder = A(1.0, 0, -0.8), LeftElbow = A(1.6, 0, 0), Waist = A(0, 0.25, 0), Root = CFrame.new(0, 0.2, 0) } },
+	{ 0.36, { LeftShoulder = A(1.5, 0, 0.3), LeftElbow = A(0.15, 0, 0), RightShoulder = A(0.2, 0, 0.5), Waist = A(0, -0.2, 0), Root = CFrame.new(0, 0.25, 0.3) } },
+	{ 0.66, { LeftShoulder = A(1.4, 0, 0.35), LeftElbow = A(0.2, 0, 0), RightShoulder = A(0.2, 0, 0.5), Root = CFrame.new(0, 0.2, 0.3) } })
+P.rose3 = clip({ 0.15, { RightShoulder = A(2.0, 0, 0.6), LeftShoulder = A(2.0, 0, -0.6), RightElbow = A(0.4, 0, 0), LeftElbow = A(0.4, 0, 0), Root = CFrame.new(0, 0.3, 0.4) } },
+	{ 0.3, { RightShoulder = A(1.0, 0, 1.0), LeftShoulder = A(1.0, 0, -1.0), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), Root = CFrame.new(0, 0.35, 0.6) } },
+	{ 0.45, { RightShoulder = A(1.6, 0, -0.15), LeftShoulder = A(1.6, 0, 0.15), Waist = A(-0.15, 0, 0), Root = CFrame.new(0, 0.3, 0.9) } },
+	{ 0.72, { RightShoulder = A(1.55, 0, -0.15), LeftShoulder = A(1.55, 0, 0.15), Waist = A(-0.1, 0, 0), Root = CFrame.new(0, 0.25, 0.9) } })
+P.rose_heavy = clip({ 0.35, { Root = CFrame.new(0, 0.5, 0), RightShoulder = A(2.9, 0, 0.4), LeftShoulder = A(2.9, 0, -0.4), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), Neck = A(0.25, 0, 0), Waist = A(0.15, 0, 0) } },
+	{ 0.5, { Root = CFrame.new(0, 0.3, 0.3), RightShoulder = A(1.4, 0, 1.1), LeftShoulder = A(1.4, 0, -1.1), Waist = A(-0.2, 0, 0) } },
+	{ 0.8, { Root = CFrame.new(0, 0.3, 0.3), RightShoulder = A(1.3, 0, 1.15), LeftShoulder = A(1.3, 0, -1.15), Waist = A(-0.15, 0, 0) } })
+P.rose_ult = clip({ 0.3, { Root = CFrame.new(0, 1.6, 0), RightShoulder = A(1.6, 0, 1.4), LeftShoulder = A(1.6, 0, -1.4), Neck = A(0.4, 0, 0), Waist = A(0.2, 0, 0), RightAnkle = A(-0.5, 0, 0), LeftAnkle = A(-0.5, 0, 0) } },
+	{ 0.62, { Root = CFrame.new(0, 2.0, 0), RightShoulder = A(1.7, 0, 1.3), LeftShoulder = A(1.7, 0, -1.3), Neck = A(0.5, 0, 0), Waist = A(0.25, 0, 0), RightAnkle = A(-0.5, 0, 0), LeftAnkle = A(-0.5, 0, 0) } },
+	{ 0.7, { Root = CFrame.new(0, 2.0, 0), RightShoulder = A(2.9, 0, 0.3), LeftShoulder = A(2.9, 0, -0.3), Neck = A(-0.2, 0, 0), RightAnkle = A(-0.5, 0, 0), LeftAnkle = A(-0.5, 0, 0) } },
+	{ 0.9, { Root = CFrame.new(0, 1.2, 0), RightShoulder = A(2.8, 0, 0.35), LeftShoulder = A(2.8, 0, -0.35), Neck = A(-0.2, 0, 0) } })
+
+-- Jade: down on one knee to take the shot, arms flung wide when she bends space
+P.jade_kneel = clip({ 0.15, squat({ RightShoulder = A(1.5, 0, 0), LeftShoulder = A(1.5, 0, 0.5), LeftElbow = A(0.6, 0, 0), Neck = A(0.1, 0.2, 0), Waist = A(0, -0.3, 0) }, 0.75, 0.55) },
+	{ 0.8, squat({ RightShoulder = A(1.55, 0, 0), LeftShoulder = A(1.5, 0, 0.5), LeftElbow = A(0.6, 0, 0), Neck = A(0.1, 0.2, 0), Waist = A(0, -0.3, 0) }, 0.75, 0.55) })
+P.jade_fold = clip({ 0.2, { RightShoulder = A(1.4, 0, 1.3), LeftShoulder = A(1.4, 0, -1.3), Waist = A(0.15, 0, 0), Neck = A(0.2, 0, 0) } },
+	{ 0.45, squat({ RightShoulder = A(1.3, 0, -0.5), LeftShoulder = A(1.3, 0, 0.5), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), Waist = A(-0.3, 0, 0) }, 0.4) },
+	{ 0.75, squat({ RightShoulder = A(1.2, 0, -0.45), LeftShoulder = A(1.2, 0, 0.45), RightElbow = A(1.1, 0, 0), LeftElbow = A(1.1, 0, 0), Waist = A(-0.25, 0, 0) }, 0.35) })
+P.jade_ult = clip({ 0.2, { Root = CFrame.new(0, 1.0, 0), RightShoulder = A(2.9, 0, 0.2), LeftShoulder = A(1.4, 0, -1.3), Neck = A(0.3, 0, 0), Waist = A(0.15, 0, 0), RightKnee = A(-0.6, 0, 0) } },
+	{ 0.62, { Root = CFrame.new(0, 1.4, 0), RightShoulder = A(2.9, 0, 0.25), LeftShoulder = A(1.5, 0, -1.2), Neck = A(0.35, 0, 0), Waist = A(0.2, 0, 0), RightKnee = A(-0.7, 0, 0) } },
+	{ 0.78, squat({ RightShoulder = A(1.3, 0, -0.5), LeftShoulder = A(1.3, 0, 0.5), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), Waist = A(-0.3, 0, 0) }, 0.45) },
+	{ 0.92, squat({ RightShoulder = A(1.2, 0, -0.45), LeftShoulder = A(1.2, 0, 0.45), Waist = A(-0.25, 0, 0) }, 0.35) })
+
 local IDLE = {
 	bouncy = function(t) return { Waist = CFrame.new(0, math.abs(math.sin(t * 3)) * 0.06, 0) } end,
 	cool = function(t) return { Neck = A(0, math.sin(t * 0.5) * 0.15, 0) } end,
@@ -177,6 +269,34 @@ local IDLE = {
 		return squat({ Waist = A(-0.55 + math.sin(t * 1.1) * 0.04, 0, 0), Neck = A(-0.45, math.sin(t * 0.6) * 0.08, 0),
 			RightShoulder = A(0.7, 0, 0), LeftShoulder = A(0.7, 0, 0), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0) }, 0.35)
 	end,}
+-- The Beta Kids' own idles and fighting stances, looked up by CharId ahead of the shared ones
+local function beat(t) return math.abs(math.sin(t * 3.6)) end -- Dave nods along to something only he can hear
+IDLE.dave = function(t) return { Neck = A(0.04 + beat(t) * 0.1, 0.15, 0), Waist = A(0, 0.05, 0), RightShoulder = A(0.1, 0, 0.12) } end
+IDLE.dave_ready = function(t)
+	return squat({ RightShoulder = A(0.25, 0, 0.35), RightElbow = A(0.3, 0, 0), LeftShoulder = A(0.15, 0, -0.15), Waist = A(0, -0.35, 0), Neck = A(0.04 + beat(t) * 0.08, 0.3, 0) }, 0.15, 0.15)
+end
+IDLE.john = function(t) -- Zillyhoo propped on his shoulder, up on his toes
+	local b = math.abs(math.sin(t * 3))
+	return { Root = CFrame.new(0, b * 0.08, 0), RightShoulder = A(2.1, 0, 0.25), RightElbow = A(2.0, 0, 0), Neck = A(0.05, math.sin(t * 0.9) * 0.25, 0) }
+end
+IDLE.john_ready = function(t)
+	local b = math.abs(math.sin(t * 5))
+	return squat({ Root = CFrame.new(0, b * 0.12, 0), RightShoulder = A(0.9, 0, -0.2), RightElbow = A(0.9, 0, 0), LeftShoulder = A(0.9, 0, 0.4), LeftElbow = A(1.0, 0, 0), Waist = A(0, 0.2, 0) }, 0.2, 0.2)
+end
+IDLE.rose = function(t) -- composed, hands folded with the wands
+	return { RightShoulder = A(0.35, 0, -0.2), RightElbow = A(1.2, 0, 0), LeftShoulder = A(0.35, 0, 0.2), LeftElbow = A(1.2, 0, 0), Waist = A(0, 0, math.sin(t) * 0.03), Neck = A(-0.05, 0, 0) }
+end
+IDLE.rose_ready = function(t) -- off the ground, wands low and out, feet pointed: not quite standing anywhere
+	return { Root = CFrame.new(0, 0.45 + math.sin(t * 1.4) * 0.12, 0), RightShoulder = A(0.3, 0, 0.45), RightElbow = A(0.5, 0, 0), LeftShoulder = A(0.3, 0, -0.45), LeftElbow = A(0.5, 0, 0),
+		RightAnkle = A(-0.4, 0, 0), LeftAnkle = A(-0.5, 0, 0), LeftKnee = A(-0.3, 0, 0), Neck = A(0.1, math.sin(t * 0.5) * 0.1, 0) }
+end
+IDLE.jade = function(t) -- bouncing, and her head tips at anything interesting
+	return { Waist = CFrame.new(0, math.abs(math.sin(t * 3)) * 0.05, 0), Neck = A(0.05, 0, math.sin(t * 0.7) * 0.18), RightShoulder = A(0.15, 0, 0.1) }
+end
+IDLE.jade_ready = function(t)
+	local b = math.abs(math.sin(t * 4))
+	return squat({ Root = CFrame.new(0, b * 0.08, 0), RightShoulder = A(0.8, 0, -0.3), RightElbow = A(1.2, 0, 0), LeftShoulder = A(1.1, 0, 0.5), LeftElbow = A(1.3, 0, 0), Neck = A(0.05, 0.15, 0) }, 0.2, 0.25)
+end
 
 local function sample(p, joint, k) -- joint offset of a pose, or of a clip at progress k
 	if not p[1] then return p[joint] or I end
@@ -289,7 +409,8 @@ local function animate(char, root, t, dt, seed, fighting)
 	local speed = Vector3.new(vel.X, 0, vel.Z).Magnitude
 	local flying = char:GetAttribute("Flying")
 	-- standing: the character's own idle, or a fighting stance while there is trouble; one eases out before the next eases in
-	local idleFn = speed < 2 and not flying and (fighting and IDLE.ready or IDLE[char:GetAttribute("Idle") or ""]) or nil
+	local id = char:GetAttribute("CharId") or ""
+	local idleFn = speed < 2 and not flying and (fighting and (IDLE[id .. "_ready"] or IDLE.ready) or IDLE[id] or IDLE[char:GetAttribute("Idle") or ""]) or nil
 	s.idleW = approach(s.idleW or 0, (idleFn and idleFn == s.idleFn) and 1 or 0, 10, dt)
 	if idleFn ~= s.idleFn and s.idleW < 0.08 then s.idleFn = idleFn end
 	local idle = s.idleFn and s.idleFn(t + seed) or {}

@@ -13,6 +13,7 @@ local Characters = require(Shared.Characters)
 local Transform = require(script.Parent.Transform)
 local Creatures = require(script.Parent.Creatures)
 local Strife = require(script.Parent.Strife)
+local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
 
 local FX = {}
@@ -232,6 +233,8 @@ local function cinematic(dur, step, onEnd)
 	return true
 end
 
+Kits.init({ part = fxPart, flash = flash, debris = debris, shake = shake, punch = punch, trail = weaponTrail, cinematic = cinematic, spline = spline, fx = FX })
+
 -- Arriving in the lobby: a swoop from high above it down to the player.
 function FX.arrive(onDone)
 	local cam, from = workspace.CurrentCamera, V(48, 70, 92)
@@ -283,7 +286,7 @@ function H.hit(d)
 end
 
 function H.swing(d)
-	if not d.char then return end
+	if not d.char or Kits.swing(d) then return end
 	local who = Characters.list[d.char:GetAttribute("CharId") or ""]
 	FX.poses.play(d.char, FX.poses.attack(who and who.weapon, d.combo, d.heavy), d.heavy and 0.55 or (d.combo == 3 and 0.5 or 0.36))
 	local trailed = weaponTrail(d.char, d.color, d.heavy and 0.4 or 0.25)
@@ -342,6 +345,7 @@ function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kic
 		l.Color, l.Range, l.Brightness, l.Parent = Color3.fromRGB(255, 214, 140), 10, 3, m
 		Debris:AddItem(l, 0.06)
 	end)
+	Kits.shot(d)
 end
 function H.reload(d)
 	if not d.char then return end
@@ -354,11 +358,12 @@ end
 
 function H.cast(d)
 	if not d.char then return end
+	local aspect = Strife.aspect(d.char)
+	if d.color then recent[d.color] = aspect end
+	if Kits.cast(d) then return end
 	FX.poses.play(d.char, d.ult and "ult" or FX.poses.cast(d.act), d.ult and 1.2 or 0.55)
 	weaponTrail(d.char, d.color, d.ult and 1 or 0.4)
 	local root = d.char:FindFirstChild("HumanoidRootPart")
-	local aspect = Strife.aspect(d.char)
-	if d.color then recent[d.color] = aspect end
 	if not root then return end
 	motes(root.Position, d.color, d.ult and 40 or 14, 3, 0.5)
 	Strife.sigil(aspect, CFrame.new(root.Position - V(0, 2.7, 0)) * CFrame.Angles(math.pi / 2, 0, 0), d.ult and 13 or 5, B.hex(d.color), d.ult and 1.8 or 0.7)
@@ -366,6 +371,7 @@ function H.cast(d)
 end
 
 function H.burst(d)
+	if Kits.quiet(d.color) then return end -- a Beta Kid's kit drew its own
 	ring(d.pos - V(0, 2, 0), d.radius, d.color, 0.4)
 	flash(d.pos, d.color, math.min(d.radius, 10))
 	ring(d.pos - V(0, 2.2, 0), d.radius * 0.7, "FFFFFF", 0.28)
@@ -454,7 +460,7 @@ function H.dodge(d)
 	if d.char == player.Character then FX.sound("dodge", 0.4) end
 end
 
-function H.blink(d) flash(d.pos, d.color, 7) end
+function H.blink(d) if not Kits.quiet(d.color) then flash(d.pos, d.color, 7) end end
 
 function H.rewind(d)
 	H.trail({ from = d.from, to = d.to, color = d.color })
@@ -600,6 +606,7 @@ function H.clones(d)
 end
 
 function H.vortex(d)
+	if Kits.quiet(d.color) then return end
 	for k = 0, 2 do
 		task.delay(k * 0.25, function() ring(d.pos, d.radius * (1 - k * 0.25), d.color, 0.5) end)
 	end
@@ -832,6 +839,7 @@ function H.ultimate(d)
 	local mine = d.char == player.Character
 	local aspect = Strife.aspect(d.char)
 	recent[d.color] = aspect
+	if Kits.ultimate(d) then return end
 	Strife.panel(d, mine, Characters.list[d.char:GetAttribute("CharId") or ""])
 	task.delay(mine and 0.95 or 0.4, function() -- the page tears open on the blow itself
 		if not root.Parent then return end
