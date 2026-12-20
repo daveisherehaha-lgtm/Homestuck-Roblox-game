@@ -535,3 +535,18 @@ any other is made, 4 models/rigs/animations, 5 encounters, 6 PvE progression, 7 
   from an execute_luau script on the Client and require that.
 - A photo booth helps: a plain floor and wall far from the lobby, the camera pinned with `RunService:BindToRenderStep` at
   priority 100000 (the game's camera wins at lower priorities), HUD ScreenGuis disabled, Lighting post effects removed.
+
+### Everything else the last Claude knew (so the next one starts level)
+- Owner preferences: canon only, comic style; the owner tests from the SUPABURB desktop shortcut, which opens `Homestuck.rbxlx`,
+  so ALWAYS run `.\build.ps1` after changes. Mute every test (the owner watches videos). Ask before downloads, posts or pushes.
+- God Tier for everyone = swap to the canon God Tier OUTFIT only; never model hoods or extra parts (the owner rejected that twice).
+- Lobby: one gate, step on it, then pick any mode in a menu (story, PvP, training...). The owner wants it much cooler and more Homestuck.
+- Weapons: John's Zillyhoo (`src/shared/Builders.luau`) is the quality bar the owner loved; enemies must match it.
+- Tools used: the Roblox Studio MCP (execute_luau on Client/Server, screen_capture, start_stop_play, list_roblox_studios);
+  its scripts get fresh module copies, so drive the game through the `Request` remote and `CodexAdminRemote` (see CLAUDE.md).
+  Studio-only dev keys: `]` grist + rung 12, `[` skip to boss, F4 admin panel.
+- Test entry to the rooftop training: pivot the character to (-21, 4, -10), then `Request:InvokeServer("pvpmode", "training")`
+  and `("ready")`. `Request:InvokeServer("dev", "ult")` fills the ultimate.
+- Python and ffmpeg are not installed; Node is.
+- Phase 6 (every character's own combat kit: `src/client/Kits*.luau`) is done and committed. Horuss's ultimate steam was cut
+  twice but not re-checked by eye after the second cut.
