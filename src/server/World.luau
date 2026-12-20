@@ -65,6 +65,7 @@ local function spirograph(center, radii, parent, color)
 	end
 end
 World.spirograph = spirograph
+World.prompt, World.label = prompt, label
 
 function World.setupLighting()
 	Lighting.ClockTime = 0
@@ -167,6 +168,16 @@ function World.buildLobby()
 		label(pad, "STRIFE PAD " .. i, "FF5A5A", V(0, 7, 0))
 		out.pvpPads[i] = at
 	end
+
+	-- Dream portal (server/Dreams): a bubble you fall asleep into
+	local dp = V(54, 0, 14)
+	local dBase = cyl(0.6, 9, CFrame.new(dp + V(0, 0.3, 0)), "13121C", m, "Slate")
+	neon(cyl(0.1, 9.6, CFrame.new(dp + V(0, 0.25, 0)), "A6FF45", m), 10)
+	local bubble = B.ball(11, "C8FFE0", CFrame.new(dp + V(0, 6.5, 0)), m)
+	bubble.Transparency, bubble.CastShadow = 0.72, false
+	K.piece("pawn", 0.9, K.INK, CFrame.new(dp + V(0, 4.4, 0)), m)
+	out.prompts.dreams = prompt(dBase, "Fall asleep", "DREAM BUBBLES", 12)
+	label(dBase, "DREAM BUBBLES · SOCIAL", "A6FF45", V(0, 14, 0))
 
 	-- Pesterchum lounge: social space
 	local lz = V(0, 0, 50)

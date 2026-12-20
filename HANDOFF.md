@@ -113,3 +113,22 @@ Seen working in Studio:
 NOT seen: 2 v 2, free-for-all 3/4, teammates not hurting each other, a host leaving the pad, and the loser's results
 screen (in the test, Player2 still had the main menu open). These need 3 or 4 clients. Spectating and a rematch button
 don't exist yet. Roblox's default health regen (1%/s) also runs during matches, so a KO takes slightly more than 250 damage.
+
+## Update, 20 December 2026: Dream Bubbles (Stage 5 begun) (newest: overrides the above)
+
+New: `server/Dreams.luau`, a social world at `Content.DREAMS` (0, 0, 9000). The lobby has a DREAM BUBBLES portal at (54, 0, 14),
+right of the spawn: "Fall asleep" puts you there, and the gold slab in the middle ("Wake up") brings you back. While you're there your
+`Floor` attribute is "dreams", so the client dresses a green sky full of other bubbles (`Arena` BUILD.dreams, plus particles and low
+gravity in `Main.client`). Layout: a meeting island (board, spirograph, 8 benches) and six memory bubbles on floating checkerboard
+stairs: John's house, the Frog Temple, LOHAC, Derse, Prospit and the Battlefield. Each one holds a memory fragment ("Remember"): it
+shows a card the first time and pays 60 grist. A seventh, hidden room (green felt, a cue ball and an eight ball: a hint for the
+Felt/Snowman story later) sits under the missing step on the Battlefield stair. Finding all 7 pays 500 grist and sets
+`Secrets.dreamer`. They're saved in the new profile field `Memories`. Falling off puts you back at the meeting place, and so does dying
+asleep. The SBURB GATE button wakes you first.
+Seen in Studio (muted test copy, Play solo, a test-only script not in src/): 18/18 checks. They cover the world being built (~1,100
+parts), the portal prompt, pressing E on it for real, standing on all six stairs, all 7 memories paying 920 grist once and no more,
+the secret flag, falling off, respawning asleep, and waking. I looked at the meeting place, five of the bubbles and the hidden room on
+screen. The first look found every island floor glowing white (the rim was a full neon disc); that's fixed and was seen fixed.
+No script errors in the Studio log.
+NOT seen: two players there together, the card popups when several memories arrive at once (only the newest shows), personal
+dream spaces, events, NPCs. Not built yet: personal spaces, group events, ghosts/NPCs. Stage 4 still lacks spectating.

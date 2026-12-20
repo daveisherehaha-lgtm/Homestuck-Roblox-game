@@ -172,7 +172,7 @@ RunService.RenderStepped:Connect(function()
 	local char, root = parts()
 	if root and root.Position.Y < -60 and not player:GetAttribute("Run") and not player:GetAttribute("Match") then -- the lobby rail is knee-high: a dash can clear it
 		root.AssemblyLinearVelocity = Vector3.zero
-		char:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
+		char:PivotTo(CFrame.new(player:GetAttribute("Floor") == "dreams" and Content.DREAMS + Vector3.new(0, 4, 8) or Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
 	end
 	if flyLV then
 		local _, root, hum = parts()
@@ -197,6 +197,7 @@ local WEATHER = {
 	derse = { 45, 8, 3, 0.26, "B07AFF", "Top", 0.9 },
 	dreambubble = { 50, 8, 3, 0.55, "FFD6F2", "Top", 0.6 },
 	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
+	dreams = { 40, 10, 2, 0.4, "C8FFE0", "Top", 0.8 },
 }
 local function lowGravity(on)
 	local _, root = parts()
@@ -231,7 +232,7 @@ local function ambience()
 		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(0.8, 0.4), NumberSequenceKeypoint.new(1, 1) })
 		pe.Parent = skyPart
 	end
-	lowGravity(f and f.mechanic == "lowgrav")
+	lowGravity(f and f.mechanic == "lowgrav" or id == "dreams")
 end
 player:GetAttributeChangedSignal("Floor"):Connect(ambience)
 RunService.RenderStepped:Connect(function()

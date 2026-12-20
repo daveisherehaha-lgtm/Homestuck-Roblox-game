@@ -29,6 +29,7 @@ local LOOK = {
 	prospit = { 0.05, 1.9, 0.7, "A07C40", "B48C48", { 0.14, 1.6, 0.2, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
 	derse = { 0.6, 2.1, 23, "6A4A9C", "7652B4", { 0.17, 1.6, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
+	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 }
 local grade = Instance.new("ColorCorrectionEffect")
@@ -382,6 +383,30 @@ function BUILD.dreambubble() -- other people's memories, each in its own bubble
 	end
 	for i = 1, 8 do GL(polar(i, 8, 420, rng:NextNumber(0, 190), 0.3), 380, hex(({ "FF9ADC", "8AB8FF", "B08AFF", "FFD09A" })[i % 4 + 1]), 0.5) end
 	skaia(V(0, 260, -640), 190)
+end
+
+function BUILD.dreams() -- the social world (server/Dreams): a green sky full of other people's bubbles, none of them close
+	sky("2E9A6A", "1E6A6A", "5AC08A", "24507A")
+	local pastel = { "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0", "E0CCFF" }
+	for i = 1, 16 do
+		local at, d = C * polar(i, 16, rng:NextNumber(230, 420), rng:NextNumber(-90, 170), 0.15), rng:NextNumber(30, 70)
+		local m = Instance.new("Model")
+		m.PrimaryPart = K.ball(d, at, hex(pastel[i % 5 + 1]), "SmoothPlastic", m, { Transparency = 0.8, CastShadow = false })
+		local inside, what = at * CF(0, -d * 0.2, 0), i % 5
+		if what == 0 then K.piece("king", d * 0.06, INK, inside, m) -- silhouettes: someone else's war, far away
+		elseif what == 1 then K.pine(inside, d * 0.5, hex("2E6A4A"), PAPER, m)
+		elseif what == 2 then K.tower(inside, d * 0.32, d * 0.1, hex("5A3A94"), hex("D0A8FF"), false, m)
+		elseif what == 3 then K.gear(inside * CF(0, d * 0.22, 0), d * 0.36, hex("B07A3C"), INK, m)
+		else K.piece("knight", d * 0.07, PAPER, inside, m) end
+		m.Parent = F
+		bob(m, 6, 0.2)
+	end
+	for i = 1, 22 do BA(rng:NextNumber(1, 3), polar(i, 22, rng:NextNumber(300, 560), rng:NextNumber(60, 300), 0.3), PAPER, "Neon", NEON) end -- stars
+	SP(CF(0, 140, -260) * A(0.35, 0, 0), 44, 28, 11, 1.4, GREEN, 0.25, 0.05)
+	SP(CF(0, 146, -268) * A(0.35, 0, 0), 24, 16, 8, 0.9, PAPER, 0.45, -0.1)
+	for i = 1, 9 do GL(polar(i, 9, 460, rng:NextNumber(-80, 220), 0.3), 420, ({ hex("2EC87A"), hex("1E7A6A"), hex("A6FF45"), hex("3A5AA8") })[i % 4 + 1], 0.55) end
+	skaia(V(260, -160, -620), 170, 0.35)
+	fallingChecks(30, 320)
 end
 
 function BUILD.battlefield() -- the centre of everything: a war on rolling squares under Skaia's own sky
