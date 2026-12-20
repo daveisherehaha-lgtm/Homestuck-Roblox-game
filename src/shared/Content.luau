@@ -3,7 +3,7 @@
 local C = {}
 
 -- Title screen wordmark and tagline.
-C.TITLE, C.TAGLINE = "CHECKERFALL", "A CO-OP SESSION FOR 1 TO 4 PLAYERS"
+C.TITLE, C.TAGLINE = "SUPABURB", "A CO-OP SESSION FOR 1 TO 4 PLAYERS"
 
 C.LOBBY_SPAWN = Vector3.new(0, 4, 20)
 C.GATE_PAD = Vector3.new(0, 0, -48)
