@@ -144,7 +144,6 @@ C.list = {
 		price = 900, idle = "gentle", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10, gtPrice = 4000,
 		outfit = { Shirt = 14547156673, Pants = 14547146778 }, gtOutfit = { Shirt = 7705255459, Pants = 7705260866 }, horns = "118273734839935",
-		gtGear = { "hood" }, gearColors = { "B91C1C", "6B0A0A", "FFFFFF" }, -- every God Tier wears the hood; the catalog suit has none
 		forms = {
 			O = { abilities = {
 				{ name = "Whip Lash", kind = "aoe", cd = 4, dmg = 22, radius = 15, front = true,
@@ -171,7 +170,6 @@ C.list = {
 		price = 1200, idle = "smug", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10, gtPrice = 4000,
 		outfit = { Shirt = 14686412891, Pants = 14686422494 }, gtOutfit = { Shirt = 0, Pants = 9104459431 }, horns = "82804809704359",
-		gtGear = { "hood", "tee" }, gearColors = { "F28C1A", "B34F00", "FFE066" }, gtSign = "☀", -- Thief of Light: orange hood, the sun on the shirt
 		forms = {
 			O = { abilities = {
 				{ name = "Fluorite Octet", kind = "projectile", cd = 5, dmg = 6, dice = true, speed = 130, range = 80,
