@@ -291,4 +291,4 @@ NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E o
   - Weapons mid-swing.
   - The menu previews.
   - Two players at once.
-  - The sickles and the skateboard face sideways: from straight behind (the usual camera) you see the blade or deck edge-on; from the side they read well.
+  - Both sickles and the skateboard are now turned a quarter turn about the handle (`turned()` in Builders) so they face the camera behind the player: seen in Studio from behind, all three clear the floor.

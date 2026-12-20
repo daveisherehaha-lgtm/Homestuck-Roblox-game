@@ -300,6 +300,9 @@ B.models = M
 local function flat(add, a, b, wide, thick, color, mat) -- a flat strip (a blade's run) from a to b, its width in the Y-Z plane
 	return add("Block", V(thick, wide, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b, Vector3.xAxis:Cross(b - a)), color, mat)
 end
+local function turned(add, a) -- the same drawing given a turn about the handle (the grip's Z): X is the wielder's side to side
+	return function(shape, size, cf, col, mat) return add(shape, size, ANG(0, 0, a) * cf, col, mat) end
+end
 local AX, AZ = 1, -1 -- the corner of a CornerWedgePart that its two sloped faces rise to (measured in Studio)
 local function pyramid(add, c, s, h, down, c1, c2, mat) -- a square pyramid of four corner wedges, base centred on c
 	for q = 0, 3 do
@@ -351,6 +354,7 @@ end
 -- the neck, arcs over and hooks back down to its point.
 M.sickle = { scale = 0.72, tilt = 1.05 }
 function M.sickle.build(add)
+	add = turned(add, -math.pi / 2) -- the crescent swings out to the side, so it faces the camera behind the wielder
 	seg(add, 0.3, -0.75, -0.6, "8A8A8A", "Metal")
 	seg(add, 0.26, -0.6, 1.15, "3A3A3A")
 	seg(add, 0.36, 1.15, 1.32, "8A8A8A", "Metal")
@@ -591,6 +595,7 @@ end
 -- grip tape, steel trucks bolted through, and white wheels; carried by its tail.
 M.skateboard = { scale = 0.8, tilt = 1.0 }
 function M.skateboard.build(add)
+	add = turned(add, math.pi / 2) -- the deck faces back, so the camera behind sees its wheels
 	local deck, steel = "E0343F", "B8BCC4"
 	add("Block", V(0.1, 1.0, 2.2), CF(0, 0, -1.1), deck, "Wood")
 	add("Block", V(0.02, 0.94, 2.2), CF(0.06, 0, -1.1), "1A1A1A", "Sand")
@@ -654,6 +659,7 @@ end
 -- with a bright edge along its inside.
 M.kankri_sickle = { scale = 0.72, tilt = 1.05 }
 function M.kankri_sickle.build(add)
+	add = turned(add, -math.pi / 2) -- the blade swings out to the side, facing the camera behind the wielder
 	local wood, red, steel, edge = "7A4E2A", "FF0000", "9EA2AA", "E6E8EC"
 	add("Ball", V(0.3, 0.3, 0.3), CF(0, 0, 0.82), wood, "Wood")
 	seg(add, 0.26, -0.75, 0.9, wood, "Wood")
