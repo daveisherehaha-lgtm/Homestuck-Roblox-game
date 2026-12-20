@@ -461,3 +461,26 @@ The owner tested the last build and asked for three fixes: no modelled God Tier 
 - A full 2 v 2 or FFA from the new gates.
 - The turntables' lit edge was only checked for errors, not looked at. The saved sunset light was looked at on the final build.
 - Once, an empty outlined box sat at the top of the screen for about 20 s after a gate sent me off. It came from a HUD frame, `HS.Frame`, and it cleared on its own. Not traced.
+
+## Update, 20 December 2026 (Phase 6): every character has their own combat kit (newest: overrides the above)
+- **What changed:** each of the 36 characters now draws their own swings, casts, idles and [S] ultimate. Presentation only: no damage, cooldown or hitbox changed.
+  - client/KitsAlpha: Jane, Roxy, Dirk, Jake (committed before).
+  - client/KitsTrolls: Aradia (O + GT), Tavros, Sollux, Karkat, Nepeta, Kanaya.
+  - client/KitsTrolls2: Vriska (O + GT), Terezi, Equius, Gamzee, Eridan (rifle), Feferi.
+  - client/KitsAncestors: Mituna, Damara, Rufioh, Kankri, Meulin, Porrim.
+  - client/KitsAncestors2: Latula, Aranea, Kurloz, Horuss, Cronus, Meenah.
+  - client/KitsGuardians: Bro, Mom (rifle), Grandpa (pistols), Dad.
+  - client/KitsHelp: the drawing helpers the kit files share (rings, lettering, ink lines, the ultimate camera).
+  - client/Kits loads them all from one list. A kit file is `return function(T, add)`; `add(id, {swing or shot, cast, ult, page})` checks every cast name against Characters.
+- **Each kit has its own motif,** for example: Sollux fires a red and a blue line with a gap between them; Kurloz greys the world, boxes the target in mime walls and stitches a line shut; Latula grinds a rail circuit with scores popping off it; Bro rings the target with afterimages; Grandpa's pistols throw black-powder smoke and a trophy plaque.
+- **Beams glow,** so dark or coloured lines over a bright sky wash out to white. Use `H.ink` (non-glowing paint) for a solid core and a soft glowing stroke round it; Sollux was fixed this way.
+
+**Checked in a muted test copy (one player, rooftop):**
+- Every light combo, heavy, both abilities and the ultimate of all 28 new kits, the trolls twice: no warnings or errors in the log.
+- Frozen frames of ultimates, looked at: Kankri, Porrim, Latula, Kurloz, Horuss, Bro, Mom, Grandpa, Dad, Sollux; earlier Equius, Feferi, Terezi, Gamzee, Vriska GT, Aradia GT.
+- Fixed after looking: Sollux's beam (was white), Horuss's burst (filled the screen with steam), Kankri's orbiting words (red on the red sun, now white).
+
+**Not checked:**
+- On screen: the swings and casts of most characters (they ran without errors but I only looked at ultimates); the ultimates of Tavros, Karkat, Nepeta, Kanaya, Eridan, Mituna, Damara, Rufioh, Meulin, Aranea, Cronus, Meenah.
+- Horuss's last steam cut (halved again) was not rebuilt and looked at.
+- Two players watching each other's kits; frame rate with four ultimates at once.

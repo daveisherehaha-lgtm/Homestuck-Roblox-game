@@ -1143,7 +1143,7 @@ function Kits.ultimate(d)
 	return true
 end
 
-for _, name in { "KitsAlpha", "KitsTrolls", "KitsAncestors", "KitsGuardians" } do
+for _, name in { "KitsAlpha", "KitsTrolls", "KitsTrolls2", "KitsAncestors", "KitsAncestors2", "KitsGuardians" } do
 	local m = script.Parent:FindFirstChild(name)
 	if m then require(m)(Kits.tools, Kits.add) end
 end
