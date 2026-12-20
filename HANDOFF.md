@@ -105,5 +105,11 @@ Seen working in Studio:
   the KO toast and credit, rewards, the STRIFE WON results, the return to the lobby with normal health, and the arena cleanup.
   That test found the Jaspersprite heal-in-PvP bug, which is now fixed.
 - After the redesign to generic pads (1 player only): the host's mode menu, a mode change resizing the seats, the gate's own window unchanged, no errors.
-NOT seen: 2 v 2, free-for-all 3/4, teammates not hurting each other, a host leaving the pad, the loser's results screen,
-and the rebuilt 1 v 1 after the redesign. These need 3 or 4 clients. Spectating and a rematch button don't exist yet.
+- 20 Dec, after the redesign and the SUPABURB merge: a 1 v 1 with 2 clients. A Studio-only test script was put in the
+  test copy only, never in src/. It drove Player1's heavies through `Combat.handleAction` and all 12 checks passed:
+  match start on pad 1, opposite teams, 250 HP, the landing shield, 17 damage per heavy, the KO, the loser leaving the
+  match, the winner back in the lobby with normal health, the arena removed, and no rival entries left. Player1 saw
+  STRIFE WON in the STRIFE RESULTS window. The Roblox Studio MCP was down (protocol error), so the check went through a test script.
+NOT seen: 2 v 2, free-for-all 3/4, teammates not hurting each other, a host leaving the pad, and the loser's results
+screen (in the test, Player2 still had the main menu open). These need 3 or 4 clients. Spectating and a rematch button
+don't exist yet. Roblox's default health regen (1%/s) also runs during matches, so a KO takes slightly more than 250 damage.
