@@ -3,7 +3,8 @@ God Tier forms exist only for those who reached God Tier in the comic (John, Ros
 The rest of them get three abilities in their original form instead of an invented GT.
 Guardians and Beforus trolls have no chumhandle in the comic, so their plain names are used. The comic rarely names a Beforus troll's strife
 specibus either, so theirs follow what they carry or what their Alternian ancestor fought with.
-gtGear: the alpha kids' God Tier suits are not in the catalog, so Builders.gear builds them in gearColors { main, trim, glow }.
+gtGear: the alpha kids' God Tier suits are not in the catalog, so Builders.gear builds them in gearColors { main, dark, accent },
+from the pieces each class wears in the comic's art of them ascending (checked 2026-12-20). gtSign: an aspect sign on that suit.
 
 outfit / gtOutfit: classic Shirt/Pants (REAL catalog IDs) put on the player's OWN avatar; gtOutfit is
 layered on top in GT. Every ID was looked up in the catalog and its thumbnail checked on 2026-12-18.
@@ -143,6 +144,7 @@ C.list = {
 		price = 900, idle = "gentle", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10, gtPrice = 4000,
 		outfit = { Shirt = 14547156673, Pants = 14547146778 }, gtOutfit = { Shirt = 7705255459, Pants = 7705260866 }, horns = "118273734839935",
+		gtGear = { "hood" }, gearColors = { "B91C1C", "6B0A0A", "FFFFFF" }, -- every God Tier wears the hood; the catalog suit has none
 		forms = {
 			O = { abilities = {
 				{ name = "Whip Lash", kind = "aoe", cd = 4, dmg = 22, radius = 15, front = true,
@@ -169,6 +171,7 @@ C.list = {
 		price = 1200, idle = "smug", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10, gtPrice = 4000,
 		outfit = { Shirt = 14686412891, Pants = 14686422494 }, gtOutfit = { Shirt = 0, Pants = 9104459431 }, horns = "82804809704359",
+		gtGear = { "hood", "tee" }, gearColors = { "F28C1A", "B34F00", "FFE066" }, gtSign = "☀", -- Thief of Light: orange hood, the sun on the shirt
 		forms = {
 			O = { abilities = {
 				{ name = "Fluorite Octet", kind = "projectile", cd = 5, dmg = 6, dice = true, speed = 130, range = 80,
@@ -342,8 +345,8 @@ C.list = {
 		classpect = "Maid of Life", specibus = "Forkkind", weapon = "trident", model = "skaia_war_fork", weaponColor = "D8DCE4",
 		bio = "Baker, prankster and heiress to a baked goods empire she really should have asked more questions about. The Maid of Life.",
 		price = 900, idle = "prim", look = look(KID, { legs = "4A4A52" }),
-		gtLook = look(KID, { torso = "76C34E", arms = "76C34E", legs = "3E6B2A" }), gtRung = 9, gtPrice = 3500,
-		outfit = { Shirt = 14124540362, Pants = 0 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "coat", "belt", "boots" }, gearColors = { "76C34E", "DFF5CE", "FFFFFF" },
+		gtLook = look(KID, { torso = "CCC4B5", legs = "F4F4F4" }), gtRung = 9, gtPrice = 3500,
+		outfit = { Shirt = 14124540362, Pants = 0 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "hood", "tee", "puff", "dress", "tails", "shoes" }, gearColors = { "CCC4B5", "494132", "76C34E" }, -- Maid of Life: khaki dress, dark ragged tails
 		forms = {
 			O = { abilities = {
 				{ name = "Fork in the Road", kind = "aoe", cd = 4, dmg = 24, radius = 12, front = true, knock = 25,
@@ -366,8 +369,8 @@ C.list = {
 		classpect = "Rogue of Void", specibus = "Riflekind", weapon = "rifle", model = "laser_gun", weaponColor = "B84FA8",
 		bio = "Hacker, wizard enthusiast and the best friend any of them has. The Rogue of Void takes something out of nothing.",
 		price = 900, idle = "smug", look = KID,
-		gtLook = look(KID, { torso = "104EA2", arms = "104EA2", legs = "001856" }), gtRung = 9, gtPrice = 3500,
-		outfit = { Shirt = 10841091455, Pants = 10823917944 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "coat", "cape", "belt", "boots" }, gearColors = { "104EA2", "001856", "7FC4FF" },
+		gtLook = look(KID, { torso = "0F2E73", arms = "0F2E73", legs = "001856" }), gtRung = 9, gtPrice = 3500,
+		outfit = { Shirt = 10841091455, Pants = 10823917944 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "hood", "suit", "pants", "cuffs", "shoes" }, gearColors = { "0F2E73", "001856", "6FA8FF" }, -- Rogue of Void: navy hood and suit, light cuffs
 		forms = {
 			O = { abilities = {
 				{ name = "Wizard Gun", kind = "projectile", cd = 4, dmg = 17, speed = 190, range = 110, count = 3, spread = 8, radius = 2.2,
@@ -390,8 +393,8 @@ C.list = {
 		classpect = "Prince of Heart", specibus = "Bladekind", weapon = "sword", model = "ninja_sword", weaponColor = "E6E9F0",
 		bio = "Roboticist and swordsman who runs on several versions of himself at once. The Prince of Heart.",
 		price = 1000, idle = "cool", look = look(KID, { legs = "2A2A2A" }),
-		gtLook = look(KID, { torso = "BD1864", arms = "BD1864", legs = "55142A" }), gtRung = 10, gtPrice = 4000,
-		outfit = { Shirt = 7816657320, Pants = 7816660390 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "coat", "cape", "belt", "boots" }, gearColors = { "BD1864", "55142A", "FF8FC0" },
+		gtLook = look(KID, { torso = "7A1A33", arms = "7A1A33", legs = "F4F4F4" }), gtRung = 10, gtPrice = 4000,
+		outfit = { Shirt = 7816657320, Pants = 7816660390 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "hood", "tiara", "suit", "gloves", "culottes", "shoes" }, gearColors = { "7A1A33", "55142A", "FF6FB0" }, gtSign = "♥", -- Prince of Heart: tiara in the hood, culottes, long gloves
 		forms = {
 			O = { abilities = {
 				{ name = "Unbreakable Katana", kind = "dash", cd = 4, dist = 36, dmg = 24, width = 6,
@@ -414,8 +417,8 @@ C.list = {
 		classpect = "Page of Hope", specibus = "2xPistolkind", weapon = "pistols", model = "berettas", weaponColor = "C9A227",
 		bio = "Adventurer, film buff and gentleman of fisticuffs raised on an island that wanted him dead. The Page of Hope.",
 		price = 900, idle = "bouncy", look = KID,
-		gtLook = look(KID, { torso = "FFDE55", arms = "FFDE55", legs = "FDFDFD" }), gtRung = 10, gtPrice = 4000,
-		outfit = { Shirt = 10026807241, Pants = 10026796453 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "coat", "belt", "boots" }, gearColors = { "FFDE55", "C99A1E", "FDFDFD" },
+		gtLook = look(KID, { torso = "FFC928", legs = "F4F4F4" }), gtRung = 10, gtPrice = 4000,
+		outfit = { Shirt = 10026807241, Pants = 10026796453 }, gtOutfit = { Shirt = 0, Pants = 0 }, gtGear = { "hood", "hoodtip", "tee", "shortcape", "belt", "briefs", "boots" }, gearColors = { "FFC928", "E05A16", "FFF3B0" }, -- Page of Hope: pointed hood, short cape, shorts, bare legs
 		forms = {
 			O = { abilities = {
 				{ name = "Twin Pistols", kind = "projectile", cd = 3, dmg = 15, speed = 210, range = 120, count = 2, spread = 4, radius = 2.2, color = "8BE36A",

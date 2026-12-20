@@ -105,7 +105,16 @@ function Avatar.apply(player)
 
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand, c.model) end
-	if form == "GT" and c.gtGear then Builders.gear(char, c.gtGear, c.gearColors) end
+	if form == "GT" and c.gtGear then
+		local gear = Builders.gear(char, c.gtGear, c.gearColors)
+		local suit = gear:FindFirstChild("suit") or gear:FindFirstChild("tee")
+		if c.gtSign and suit then -- the aspect sign on the God Tier shirt
+			local sg = gui("SurfaceGui", { Name = "HSTag", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+				PixelsPerStud = 50 }, suit)
+			gui("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = c.gtSign, TextScaled = true,
+				TextColor3 = Builders.hex(c.gearColors[3]), Font = Enum.Font.SourceSansBold }, sg)
+		end
+	end
 
 	local color = Builders.hex(c.color)
 	local torsoPart = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
