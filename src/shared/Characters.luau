@@ -114,7 +114,7 @@ C.list = {
 	},
 	jade = {
 		name = "Jade Harley", handle = "gardenGnostic", initials = "GG", color = "4AC925",
-		classpect = "Witch of Space", specibus = "Riflekind", weapon = "rifle", weaponColor = "3A3A3A",
+		classpect = "Witch of Space", specibus = "Riflekind", weapon = "rifle", model = "hunting_rifle", weaponColor = "3A3A3A",
 		bio = "Island gardener, physicist and Bec's best friend. The Witch of Space bends size and distance at will.",
 		price = 0, idle = "bouncy", look = look(KID, { legs = "2F5D8C" }),
 		gtLook = look(KID, { torso = "1C1C1C", arms = "1C1C1C", legs = "1C1C1C" }), gtRung = 6, gtPrice = 2500,
@@ -308,7 +308,7 @@ C.list = {
 	},
 	eridan = {
 		name = "Eridan Ampora", handle = "caligulasAquarium", initials = "CA", color = "6A006A", sign = "♒",
-		classpect = "Prince of Hope", specibus = "Riflekind", weapon = "rifle", weaponColor = "6A006A",
+		classpect = "Prince of Hope", specibus = "Riflekind", weapon = "rifle", model = "ahabs_crosshairs", weaponColor = "6A006A",
 		bio = "A self-styled sea prince with Ahab's Crosshairs and a lot of grudges. The Prince of Hope.",
 		price = 1200, idle = "smug", troll = true, look = TROLL, outfit = { Shirt = 14686462776, Pants = 14686467200 }, horns = "75485587231108",
 		forms = { O = { abilities = {
@@ -363,7 +363,7 @@ C.list = {
 	},
 	roxy = {
 		name = "Roxy Lalonde", handle = "tipsyGnostalgic", initials = "TG", color = "FF6FF2", group = "alpha",
-		classpect = "Rogue of Void", specibus = "Riflekind", weapon = "rifle", weaponColor = "B84FA8",
+		classpect = "Rogue of Void", specibus = "Riflekind", weapon = "rifle", model = "laser_gun", weaponColor = "B84FA8",
 		bio = "Hacker, wizard enthusiast and the best friend any of them has. The Rogue of Void takes something out of nothing.",
 		price = 900, idle = "smug", look = KID,
 		gtLook = look(KID, { torso = "104EA2", arms = "104EA2", legs = "001856" }), gtRung = 9, gtPrice = 3500,
@@ -411,7 +411,7 @@ C.list = {
 	},
 	jake = {
 		name = "Jake English", handle = "golgothasTerror", initials = "GT", color = "1F9400", group = "alpha",
-		classpect = "Page of Hope", specibus = "2xPistolkind", weapon = "pistols", weaponColor = "C9A227",
+		classpect = "Page of Hope", specibus = "2xPistolkind", weapon = "pistols", model = "berettas", weaponColor = "C9A227",
 		bio = "Adventurer, film buff and gentleman of fisticuffs raised on an island that wanted him dead. The Page of Hope.",
 		price = 900, idle = "bouncy", look = KID,
 		gtLook = look(KID, { torso = "FFDE55", arms = "FFDE55", legs = "FDFDFD" }), gtRung = 10, gtPrice = 4000,
@@ -602,7 +602,7 @@ C.list = {
 	---------------------------------------------------------------- the rest of the guardians
 	mom = {
 		name = "Mom Lalonde", handle = "Mom", initials = "MOM", color = "FF6FB5", group = "guardian",
-		classpect = "Guardian", specibus = "Riflekind", weapon = "rifle", weaponColor = "E9A7D0",
+		classpect = "Guardian", specibus = "Riflekind", weapon = "rifle", model = "moms_rifle", weaponColor = "E9A7D0",
 		bio = "Scientist, wizard collector, and winner of every passive-aggressive war ever fought over a refrigerator door. Rose's guardian.",
 		price = 18000, need = { stat = "sgrades", n = 10, text = "Earn 10 S grades" }, idle = "sway", look = look(KID, { torso = "F4F4F4", legs = "1C1C1C" }), outfit = { Shirt = 11613470219, Pants = 431141662 },
 		forms = { O = { abilities = {
@@ -614,7 +614,7 @@ C.list = {
 	},
 	grandpa = {
 		name = "Grandpa Harley", handle = "Grandpa", initials = "GP", color = "2F8F2F", group = "guardian",
-		classpect = "Guardian", specibus = "2xPistolkind", weapon = "pistols", weaponColor = "B08A3C",
+		classpect = "Guardian", specibus = "2xPistolkind", weapon = "pistols", model = "flintlocks", weaponColor = "B08A3C",
 		bio = "Explorer, big game hunter and legend of the uncharted island he called home. Jade's guardian, in more ways than one.",
 		price = 20000, need = { stat = "primes", n = 100, text = "Defeat 100 Primes" }, idle = "rigid", look = look(KID, { torso = "9A8560", arms = "9A8560", legs = "8A744E" }), outfit = { Shirt = 138017765670969, Pants = 72183989998259 },
 		forms = { O = { abilities = {

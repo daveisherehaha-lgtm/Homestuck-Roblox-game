@@ -306,6 +306,52 @@ function H.swing(d)
 	end
 end
 
+function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kicks, and the muzzle flashes
+	if not d.char then return end
+	-- the gun swings off the hanging hand onto the aim for the shot and back (Builders pivot): avatars' own idle packs bend
+	-- the arm their own way, so the barrel is aimed directly instead of trusting the arm pose to line it up
+	local pv = d.dir and d.char:FindFirstChild("Weapon") and d.char.Weapon:FindFirstChild(d.left and "PivotL" or "Pivot")
+	local weld = pv and pv:FindFirstChild("Aim")
+	if weld then
+		local rest, t0, dur = weld:GetAttribute("Rest") or weld.C0, os.clock(), d.heavy and 0.55 or 0.34
+		weld:SetAttribute("Rest", rest)
+		weld:SetAttribute("Shot", t0)
+		local conn
+		conn = RunService.RenderStepped:Connect(function()
+			local k = (os.clock() - t0) / dur
+			local hand = weld.Part0
+			if k >= 1 or weld:GetAttribute("Shot") ~= t0 or not hand or not hand.Parent then
+				conn:Disconnect()
+				if weld:GetAttribute("Shot") == t0 then weld.C0 = rest end
+				return
+			end
+			local at = hand.CFrame * rest.Position
+			local aimed = hand.CFrame:ToObjectSpace(CFrame.lookAt(at, at + d.dir))
+			weld.C0 = rest:Lerp(aimed, math.min(k / 0.12, 1, (1 - k) / 0.3))
+		end)
+	end
+	local pose = d.heavy and "shot_heavy" or (d.rifle and "shot_rifle") or (d.left and "shot_l") or "shot_r"
+	FX.poses.play(d.char, pose, d.heavy and 0.5 or 0.32)
+	if d.char == player.Character then Strife.sound("shot", d.heavy and 0.32 or 0.22, (d.heavy and 0.75 or 1.0) * (d.rifle and 0.9 or 1.15)) end
+	task.delay(d.heavy and 0.22 or 0.05, function() -- once the arm is up (the clip's kick key)
+		local w = d.char:FindFirstChild("Weapon")
+		local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
+		if not m then return end
+		flash(m.Position, "FFE08A", d.heavy and 2.4 or 1.3)
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness, l.Parent = Color3.fromRGB(255, 214, 140), 10, 3, m
+		Debris:AddItem(l, 0.06)
+	end)
+end
+function H.reload(d)
+	if not d.char then return end
+	FX.poses.play(d.char, "reload", d.dur)
+	if d.char == player.Character then
+		Strife.sound("tick", 0.25, 0.8)
+		task.delay(d.dur * 0.8, Strife.sound, "snap", 0.25, 1.2)
+	end
+end
+
 function H.cast(d)
 	if not d.char then return end
 	FX.poses.play(d.char, d.ult and "ult" or FX.poses.cast(d.act), d.ult and 1.2 or 0.55)
@@ -331,6 +377,29 @@ function H.burst(d)
 end
 
 function H.proj(d)
+	if d.bullet then -- a tracer from the gun's own muzzle, easing onto the server's line within a few studs
+		local w = d.char and d.char:FindFirstChild("Weapon")
+		local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
+		local from = m and m.Position or d.from
+		local thick = d.radius > 1 and 0.22 or 0.1
+		local tr = fxPart({ Size = V(thick, thick, d.radius > 1 and 3 or 1.8), Color = d.color, Material = "Neon", CFrame = CFrame.lookAt(from, from + d.dir) })
+		tr:SetAttribute("Bullet", true)
+		projs[d.id] = tr
+		local t0 = os.clock()
+		local conn
+		conn = RunService.RenderStepped:Connect(function()
+			local dist = (os.clock() - t0) * d.speed
+			if dist >= d.range or projs[d.id] ~= tr then
+				conn:Disconnect()
+				if projs[d.id] == tr then projs[d.id] = nil end
+				tr:Destroy()
+				return
+			end
+			local on = d.from + d.dir * dist
+			tr.CFrame = CFrame.lookAt(from:Lerp(on, math.min(dist / 8, 1)), on + d.dir)
+		end)
+		return
+	end
 	local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1) * math.clamp(d.radius, 0.8, 6), Color = d.color, Material = "Neon",
 		CFrame = CFrame.new(d.from) })
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
@@ -357,7 +426,11 @@ function H.proj(d)
 end
 function H.projend(d)
 	local p = projs[d.id]
-	if p then
+	if p and p:GetAttribute("Bullet") then -- a spark where it stopped
+		flash(p.Position, "FFE6A0", 1.4)
+		projs[d.id] = nil
+		p:Destroy()
+	elseif p then
 		flash(p.Position, p.Color, 3)
 		Strife.play(styleFor(d.color) or p:GetAttribute("Aspect"), p.Position, p.Color, 4, 0.6, 0.7)
 		projs[d.id] = nil

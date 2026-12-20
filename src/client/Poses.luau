@@ -94,6 +94,15 @@ local P = {
 		{ 0.3, { Root = CFrame.new(0, 1.2, 0), RightShoulder = A(3.0, 0, 0.2), LeftShoulder = A(0.4, 0, -0.8), LeftElbow = A(1.6, 0, 0), Neck = A(0.4, 0, 0), RightKnee = A(-1.4, 0, 0), LeftKnee = A(-0.6, 0, 0) } },
 		{ 0.42, squat({ RightShoulder = A(2.8, 0, 0.2), LeftShoulder = A(0.3, 0, -0.6), LeftElbow = A(1.6, 0, 0), Neck = A(0.2, 0, 0) }, 0.45) },
 		{ 0.85, { RightShoulder = A(2.9, 0, 0.25), LeftShoulder = A(0.2, 0, -0.5), LeftElbow = A(1.7, 0, 0), Neck = A(0.3, 0.2, 0), Waist = A(0.12, 0, 0) } }, { 1, {} } },
+	-- guns (server/Combat GUN): the arm comes up along the barrel, kicks, and settles; a reload looks down at the gun
+	shot_r = { { 0, {} }, { 0.15, { RightShoulder = A(1.85, 0, 0), Neck = A(0.05, 0.1, 0) } }, { 0.5, { RightShoulder = A(1.57, 0, 0) } }, { 1, {} } },
+	shot_l = { { 0, {} }, { 0.15, { LeftShoulder = A(1.85, 0, 0), Neck = A(0.05, -0.1, 0) } }, { 0.5, { LeftShoulder = A(1.57, 0, 0) } }, { 1, {} } },
+	shot_rifle = { { 0, {} }, { 0.15, { RightShoulder = A(1.85, 0, 0.15), LeftShoulder = A(1.75, 0, -0.7), Waist = A(-0.1, -0.25, 0), Neck = A(0.05, 0.25, 0) } },
+		{ 0.5, { RightShoulder = A(1.57, 0, 0.15), LeftShoulder = A(1.5, 0, -0.7), Waist = A(0, -0.25, 0), Neck = A(0.05, 0.25, 0) } }, { 1, {} } },
+	shot_heavy = { { 0, {} }, { 0.35, squat({ RightShoulder = A(1.57, 0, 0.1), LeftShoulder = A(1.5, 0, -0.5), Waist = A(0, -0.2, 0) }, 0.3) },
+		{ 0.48, squat({ RightShoulder = A(2.0, 0, 0.1), LeftShoulder = A(1.9, 0, -0.5), Waist = A(-0.15, -0.2, 0) }, 0.36) }, { 1, {} } },
+	reload = { { 0, {} }, { 0.25, { RightShoulder = A(0.9, 0, 0.4), RightElbow = A(1.2, 0, 0), LeftShoulder = A(1.0, 0, -0.6), LeftElbow = A(1.0, 0, 0), Neck = A(-0.4, 0, 0) } },
+		{ 0.65, { RightShoulder = A(1.0, 0, 0.5), RightElbow = A(1.3, 0, 0), LeftShoulder = A(0.7, 0, -0.3), LeftElbow = A(1.4, 0, 0), Neck = A(-0.4, 0, 0) } }, { 1, {} } },
 	-- unlockable emotes (shared/Progress emotes)
 	emote_glub = { { 0, {} }, { 0.15, squat({ RightShoulder = A(0.3, 0, 0.6), LeftShoulder = A(0.3, 0, -0.6) }, 0.6) },
 		{ 0.3, { Root = CFrame.new(0, 1.1, 0), RightShoulder = A(0.2, 0, 1.2), LeftShoulder = A(0.2, 0, -1.2), Neck = A(-0.3, 0, 0) } },

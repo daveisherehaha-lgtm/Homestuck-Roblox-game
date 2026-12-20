@@ -279,7 +279,7 @@ function Combat.projectile(s)
 	projId += 1
 	local id = projId
 	Combat.fx("proj", { id = id, from = s.from, dir = s.dir, speed = s.speed, range = s.range,
-		radius = s.radius, color = s.color })
+		radius = s.radius, color = s.color, bullet = s.bullet, char = s.char, left = s.left })
 	task.spawn(function()
 		local pos, traveled, hit, done = s.from, 0, {}, false
 		while traveled < s.range and not done do
@@ -610,6 +610,25 @@ local function melee(player, root, aim, range, dmg, knock, stun)
 end
 
 local LIGHT = { 10, 12, 18 }
+
+-- Guns shoot (Characters weapon rifle or pistols): the light attack is a shot and the heavy a piercing one, with the
+-- melee numbers above. A shot hits one foe where a swing hits all in reach; a magazine and its reload pay for the range.
+-- The server owns every hit: Combat.projectile tests the path, and one raycast first stops it at the first wall.
+local GUN = { rifle = { mag = 6, reload = 1.4, range = 70, speed = 260 }, pistols = { mag = 12, reload = 1.2, range = 50, speed = 240 } }
+local wallParams = RaycastParams.new()
+wallParams.FilterType = Enum.RaycastFilterType.Exclude
+local function shoot(player, char, root, aim, gun, dmg, knock, heavy, color, left)
+	local from = root.Position + V(0, 1.1, 0) + aim * 1.2
+	local skip = {}
+	for _, pl in Players:GetPlayers() do if pl.Character then table.insert(skip, pl.Character) end end
+	for e in Combat.enemies do if e.model then table.insert(skip, e.model) end end
+	wallParams.FilterDescendantsInstances = skip
+	local range = heavy and gun.range * 1.15 or gun.range
+	local wall = workspace:Raycast(from, aim * range, wallParams)
+	Combat.projectile({ from = from, dir = aim, speed = gun.speed, range = wall and wall.Distance or range, radius = heavy and 1.2 or 0.5,
+		dmg = dmg, owner = player, knock = knock, pierce = heavy, color = color, bullet = true, char = char, left = left })
+end
+Combat.GUN = GUN
 function Combat.handleAction(player, kind, aimIn, extra)
 	local char = player.Character
 	local root, hum = rootOf(player)
@@ -624,23 +643,38 @@ function Combat.handleAction(player, kind, aimIn, extra)
 		if flat.Magnitude > 0.1 and flat.Magnitude < 1e4 then aim = flat.Unit end
 	end
 	aim = V(aim.X, 0, aim.Z).Unit
-	local color = Characters.list[char:GetAttribute("CharId") or "john"].color
+	local who = Characters.list[char:GetAttribute("CharId") or "john"]
+	local color = who.color
+	local gun = GUN[who.weapon]
 
 	if kind == "light" then
 		if t - st.lastLight < 0.3 then return end
+		if gun and (st.reloadUntil or 0) > t then return end
 		st.combo = (t - st.lastLight < 0.9) and (st.combo % 3 + 1) or 1
 		st.lastLight = t
 		markCombat(player)
-		Combat.fx("swing", { char = char, combo = st.combo, color = color })
-		melee(player, root, aim, 8, LIGHT[st.combo], st.combo == 3 and 35 or 6)
+		if gun then
+			local left = gun == GUN.pistols and st.combo % 2 == 0 -- two pistols take turns
+			Combat.fx("shot", { char = char, left = left, rifle = gun == GUN.rifle, color = color, dir = aim })
+			shoot(player, char, root, aim, gun, LIGHT[st.combo], st.combo == 3 and 35 or 6, false, color, left)
+			st.ammo = (st.ammo or gun.mag) - 1
+			if st.ammo <= 0 then
+				st.ammo, st.reloadUntil = gun.mag, t + gun.reload
+				Combat.fx("reload", { char = char, dur = gun.reload, rifle = gun == GUN.rifle })
+			end
+		else
+			Combat.fx("swing", { char = char, combo = st.combo, color = color })
+			melee(player, root, aim, 8, LIGHT[st.combo], st.combo == 3 and 35 or 6)
+		end
 	elseif kind == "heavy" then
 		if t - st.lastHeavy < 1.0 then return end
+		if gun and (st.reloadUntil or 0) > t then return end
 		st.lastHeavy = t
 		markCombat(player)
-		Combat.fx("swing", { char = char, heavy = true, color = color })
+		Combat.fx(gun and "shot" or "swing", { char = char, heavy = true, rifle = gun == GUN.rifle, color = color, dir = aim })
 		task.delay(0.22, function()
 			if not root.Parent then return end
-			melee(player, root, aim, 10, 28, 60, 0.4)
+			if gun then shoot(player, char, root, aim, gun, 28, 60, true, color) else melee(player, root, aim, 10, 28, 60, 0.4) end
 			local quake = Data.mod(player, "quake")
 			if quake > 0 then
 				Combat.fx("burst", { pos = root.Position, radius = 18, color = color })

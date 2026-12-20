@@ -74,13 +74,33 @@ local W = {
 -- Characters.model names one of these; `weapon` still names the kind (attack style, the stand-in above).
 -- Each draws one weapon from the comic's own art, piece by piece, in the grip's frame:
 -- -Z runs from the hand to the tip or head, Y is a blade's edge line and a hammer's striking line, X a blade's flat.
--- scale fits the drawing to an avatar; tilt (radians) lifts it from the hanging hand's straight-down toward forward,
--- so the idle arm holds it out in front, clear of the floor (measured in Studio: positive tilts it forward; negative swings it behind).
+-- scale fits the drawing to an avatar. In the hand, the grip's -Z runs down the arm and its +Y faces the palm's front
+-- (the same in both hands: RightGrip/LeftGripAttachment share one CFrame). Melee models tilt (radians, about X) from
+-- straight down the arm toward the front, so the idle arm carries them clear of the floor; guns keep hold = identity,
+-- the barrel continuing the arm, so a raised arm aims them.
 local M = {}
 local CF, ANG = CFrame.new, CFrame.Angles
-local function seg(add, d, from, to, color, mat) -- a round section of haft or grip, `from` to `to` studs out from the hand
-	return add("Cylinder", V(to - from, d, d), CF(0, 0, -(from + to) / 2) * ANG(0, math.pi / 2, 0), color, mat)
+local function seg(add, d, from, to, color, mat, y) -- a round section of haft, grip or barrel, `from` to `to` studs out from the hand
+	return add("Cylinder", V(to - from, d, d), CF(0, y or 0, -(from + to) / 2) * ANG(0, math.pi / 2, 0), color, mat)
 end
+local function tip(add, w, len, at, y, color, mat, thick) -- a point made of two wedges, aimed along -Z
+	add("Wedge", V(thick or 0.08, w / 2, len), CF(0, (y or 0) + w / 4, -at - len / 2), color, mat)
+	add("Wedge", V(thick or 0.08, w / 2, len), CF(0, (y or 0) - w / 4, -at - len / 2) * ANG(0, 0, math.pi), color, mat)
+end
+local function scope(add, from, to, y, d, color) -- a telescopic sight: tube, bells at both ends, two mounts
+	seg(add, d, from, to, color, "Metal", y)
+	seg(add, d * 1.45, from - 0.06, from + 0.12, color, "Metal", y)
+	seg(add, d * 1.45, to - 0.12, to + 0.06, color, "Metal", y)
+	for _, f in { from + (to - from) * 0.25, from + (to - from) * 0.75 } do add("Block", V(0.06, y - 0.3, 0.08), CF(0, (y + 0.3) / 2, -f), color, "Metal") end
+end
+local function guard(add, f, y, color) -- trigger and trigger guard below the receiver at `f` studs out
+	add("Block", V(0.04, 0.04, 0.34), CF(0, y - 0.17, -f), color, "Metal")
+	add("Block", V(0.04, 0.17, 0.04), CF(0, y - 0.085, -f - 0.17), color, "Metal")
+	add("Block", V(0.03, 0.12, 0.03), CF(0, y - 0.07, -f + 0.02) * ANG(0.3, 0, 0), color, "Metal")
+end
+
+-- Guns are held with the barrel continuing the arm: hanging, they point at the floor; raised to fire, ahead.
+-- Their +Y is the sights' side. The part named Muzzle (MuzzleL in the left hand) is where shots and flashes start.
 local function rod(add, a, b, w, color, mat) -- a straight piece from point a to point b
 	return add("Block", V(w, w, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), color, mat)
 end
@@ -156,6 +176,123 @@ function M.caledscratch.build(add)
 	add("Wedge", V(0.08, 0.25, 0.7), CF(0, 0.125, -6.05), "EDEDF0", "Metal")
 	add("Wedge", V(0.08, 0.25, 0.7), CF(0, -0.125, -6.05) * ANG(0, 0, math.pi), "EDEDF0", "Metal")
 end
+-- Jade's Hunting Rifle (MSPA wiki Riflekind, Hunting_rifle.png: drawn white): a long barrel with a front sight, a
+-- forestock, the receiver with its bolt, a black scope, a trigger guard, and a stock that drops to a wide butt.
+M.hunting_rifle = { scale = 0.9, hold = CFrame.identity }
+function M.hunting_rifle.build(add)
+	local body, ink = "ECE8DF", "1A1A1A"
+	seg(add, 0.14, 0.9, 4.4, body, "Metal", 0.33).Name = "Barrel"
+	add("Block", V(0.05, 0.06, 0.05), CF(0, 0.33, -4.42), ink).Name = "Muzzle"
+	add("Block", V(0.04, 0.14, 0.08), CF(0, 0.45, -4.25), ink)
+	add("Block", V(0.24, 0.26, 1.7), CF(0, 0.18, -1.7), body, "Wood")
+	add("Block", V(0.22, 0.32, 1.3), CF(0, 0.3, -0.35), body)
+	add("Block", V(0.3, 0.06, 0.06), CF(0.16, 0.38, -0.05), ink, "Metal")
+	add("Ball", V(0.11, 0.11, 0.11), CF(0.32, 0.38, -0.05), ink, "Metal")
+	scope(add, -0.2, 1.0, 0.64, 0.16, ink)
+	guard(add, 0.3, 0.14, ink)
+	add("Block", V(0.2, 0.46, 0.26), CF(0, -0.02, 0.22) * ANG(-0.35, 0, 0), body, "Wood")
+	add("Block", V(0.22, 0.32, 1.3), CF(0, 0.2, 1.0), body, "Wood")
+	add("Wedge", V(0.22, 0.42, 1.0), CF(0, -0.17, 1.15) * ANG(0, 0, math.pi), body, "Wood")
+	add("Block", V(0.24, 0.78, 0.1), CF(0, 0.0, 1.68), ink)
+end
+
+-- Roxy's Laser Gun (Riflekind, RoxyLaser.png): grey, an arrowhead muzzle on a thin barrel, a striped foregrip, a top
+-- rail with a tall rear post, a dark band, a squared-off stock and a pistol grip with a dark heel.
+M.laser_gun = { scale = 0.85, hold = CFrame.identity }
+function M.laser_gun.build(add)
+	local grey, dark, band = "9C9CA2", "6E6E76", "4A4A52"
+	seg(add, 0.12, 1.6, 3.6, grey, "Metal", 0.3)
+	tip(add, 0.44, 0.36, 3.6, 0.3, grey, "Metal", 0.12)
+	add("Block", V(0.05, 0.05, 0.05), CF(0, 0.3, -3.97), grey).Name = "Muzzle"
+	add("Block", V(0.28, 0.5, 2.2), CF(0, 0.22, -0.6), grey, "Metal")
+	add("Block", V(0.3, 0.3, 1.1), CF(0, -0.02, -1.15), grey, "Metal")
+	for i = 0, 3 do add("Block", V(0.31, 0.36, 0.08), CF(0, 0.0, -0.75 - i * 0.24) * ANG(0.6, 0, 0), dark) end
+	add("Block", V(0.14, 0.1, 1.4), CF(0, 0.52, -0.6), grey, "Metal")
+	add("Block", V(0.1, 0.32, 0.12), CF(0, 0.7, 0.05), grey, "Metal")
+	add("Block", V(0.32, 0.36, 0.14), CF(0, 0.22, 0.55), band, "Metal")
+	add("Block", V(0.3, 0.62, 1.5), CF(0, 0.13, 1.35), grey, "Metal")
+	add("Wedge", V(0.3, 0.3, 0.9), CF(0, -0.32, 1.65) * ANG(0, 0, math.pi), grey, "Metal")
+	add("Block", V(0.22, 0.58, 0.24), CF(0, -0.24, 0.1) * ANG(-0.25, 0, 0), grey, "Metal")
+	add("Block", V(0.24, 0.08, 0.3), CF(0, -0.52, 0.18), dark)
+	guard(add, -0.2, 0.0, band)
+end
+
+-- Mom's Rifle (Riflekind, Shotgun.png; the wiki likens it to a PSG-1): pale grey, a long plain barrel, a striped
+-- foregrip, a scope, a dark band, a long stock and a pistol grip with a rosy heel.
+M.moms_rifle = { scale = 0.85, hold = CFrame.identity }
+function M.moms_rifle.build(add)
+	local grey, dark, band = "BABABF", "8E8E95", "5A5A62"
+	seg(add, 0.16, 1.6, 4.5, grey, "Metal", 0.28)
+	add("Block", V(0.06, 0.06, 0.06), CF(0, 0.28, -4.52), grey).Name = "Muzzle"
+	add("Block", V(0.28, 0.42, 2.0), CF(0, 0.2, -0.6), grey, "Metal")
+	add("Block", V(0.3, 0.28, 1.1), CF(0, -0.02, -1.1), grey, "Metal")
+	for i = 0, 3 do add("Block", V(0.31, 0.34, 0.08), CF(0, -0.02, -0.72 - i * 0.24) * ANG(0.6, 0, 0), dark) end
+	scope(add, -0.1, 1.3, 0.62, 0.18, band)
+	add("Block", V(0.32, 0.34, 0.12), CF(0, 0.2, 0.45), band, "Metal")
+	add("Block", V(0.3, 0.5, 1.5), CF(0, 0.15, 1.25), grey, "Metal")
+	add("Wedge", V(0.3, 0.3, 1.0), CF(0, -0.25, 1.5) * ANG(0, 0, math.pi), grey, "Metal")
+	add("Block", V(0.22, 0.58, 0.24), CF(0, -0.24, 0.05) * ANG(-0.25, 0, 0), grey, "Metal")
+	add("Block", V(0.24, 0.08, 0.3), CF(0, -0.52, 0.13), "A08C86")
+	guard(add, -0.25, 0.0, band)
+end
+
+-- Ahab's Crosshairs (Riflekind, Ahab.png): a blue harpoon gun whose stock and trigger make a seahorse, a dark-blue
+-- scope, a thin barrel, and the crackling light at the tip it fires instead of harpoons.
+M.ahabs_crosshairs = { scale = 0.9, hold = CFrame.identity }
+function M.ahabs_crosshairs.build(add)
+	local blue, deep, pale, scopeC = "1A3CF0", "0E1F9C", "8FA4F8", "1A2FB8"
+	seg(add, 0.1, 1.4, 4.1, "4A6AF8", "Metal", 0.25)
+	local spark = add("Block", V(0.1, 0.36, 0.36), CF(0, 0.25, -4.25) * ANG(math.pi / 4, 0, 0), "E2C6FF", "Neon")
+	spark.Name = "Muzzle"
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = B.hex("B070FF"), 7, 1.4, spark
+	add("Block", V(0.34, 0.5, 2.0), CF(0, 0.25, -0.7), blue)
+	add("Block", V(0.36, 0.26, 1.0), CF(0, 0.05, -1.2), deep)
+	scope(add, 0.0, 1.1, 0.66, 0.18, scopeC)
+	add("Block", V(0.3, 0.18, 2.1), CF(0, 0.42, 1.25), blue)
+	for i = 0, 5 do -- the seahorse's ribbed body, curling down to the butt
+		add("Block", V(0.3, 0.4, 0.36), CF(0, 0.12 + 0.1 * math.sin(i * 1.3), 0.45 + i * 0.34), i % 2 == 0 and "6F8CF5" or pale)
+	end
+	add("Block", V(0.32, 0.72, 0.26), CF(0, 0.08, 2.4), blue)
+	add("Block", V(0.22, 0.55, 0.22), CF(0, -0.25, -0.15) * ANG(-0.2, 0, 0), pale)
+	add("Ball", V(0.2, 0.2, 0.2), CF(0, -0.52, -0.08), pale)
+	guard(add, 0.1, 0.0, pale)
+end
+
+-- Grandpa's flintlock pistols, one per hand (Pistolkind, Flintlock_Pistol.png): a dark banded barrel over a wooden
+-- forestock, a silver lock with its cock and frizzen, and a curved wooden grip ending in a silver cap.
+M.flintlocks = { scale = 0.95, hold = CFrame.identity, dual = true }
+function M.flintlocks.build(add, left)
+	local iron, band, wood, silver = "3A3A3E", "8A8A90", "3A2418", "A8A8B0"
+	seg(add, 0.16, 0.35, 1.9, iron, "Metal", 0.18)
+	for _, f in { 0.8, 1.3, 1.82 } do seg(add, 0.2, f, f + 0.06, band, "Metal", 0.18) end
+	add("Block", V(0.05, 0.05, 0.05), CF(0, 0.18, -1.92), iron).Name = left and "MuzzleL" or "Muzzle"
+	add("Block", V(0.16, 0.12, 1.2), CF(0, 0.06, -0.95), wood, "Wood")
+	add("Block", V(0.2, 0.22, 0.5), CF(0, 0.15, -0.15), silver, "Metal")
+	add("Block", V(0.06, 0.25, 0.08), CF(0, 0.36, -0.05) * ANG(-0.4, 0, 0), silver, "Metal")
+	add("Ball", V(0.09, 0.09, 0.09), CF(0, 0.48, -0.1), silver, "Metal")
+	add("Block", V(0.06, 0.18, 0.06), CF(0, 0.32, -0.32), silver, "Metal")
+	add("Block", V(0.2, 0.55, 0.26), CF(0, -0.12, 0.18) * ANG(-0.5, 0, 0), wood, "Wood")
+	add("Ball", V(0.26, 0.26, 0.26), CF(0, -0.36, 0.36), silver, "Metal")
+	guard(add, 0.25, 0.02, silver)
+end
+
+-- Jake's Twin M9 Berettas (Pistolkind): black slides with the silver barrel showing through the open top, dark grip
+-- panels, a hammer, sights; one per hand.
+M.berettas = { scale = 0.95, hold = CFrame.identity, dual = true }
+function M.berettas.build(add, left)
+	local black, steel, panel = "1C1C1E", "B8B8C0", "3A3A3E"
+	add("Block", V(0.2, 0.22, 1.0), CF(0, 0.22, -0.45), black, "Metal")
+	seg(add, 0.13, 0.4, 0.98, steel, "Metal", 0.3)
+	add("Block", V(0.05, 0.05, 0.05), CF(0, 0.3, -1.0), steel).Name = left and "MuzzleL" or "Muzzle"
+	add("Block", V(0.18, 0.12, 0.8), CF(0, 0.06, -0.45), black, "Metal")
+	add("Block", V(0.03, 0.05, 0.04), CF(0, 0.355, -0.92), black)
+	add("Block", V(0.12, 0.05, 0.04), CF(0, 0.355, 0.0), black)
+	add("Block", V(0.06, 0.1, 0.06), CF(0, 0.3, 0.08), black, "Metal")
+	add("Block", V(0.2, 0.6, 0.28), CF(0, -0.2, 0.08) * ANG(-0.25, 0, 0), black)
+	add("Block", V(0.22, 0.42, 0.2), CF(0, -0.2, 0.08) * ANG(-0.25, 0, 0), panel)
+	guard(add, 0.15, 0.0, black)
+end
 B.models = M
 
 -- Builds weapon parts welded to `hand` (BasePart): the canon `model` when there is one, else the stand-in for `kind`.
@@ -167,9 +304,20 @@ function B.weapon(kind, color, hand, model)
 	if model and M[model] then
 		local grip = right:FindFirstChild("RightGripAttachment")
 		local m = M[model]
-		local base = (grip and grip.WorldCFrame or right.CFrame) * ANG(m.tilt, 0, 0)
-		local k = m.scale
-		m.build(function(shape, size, cf, col, mat)
+		local k, hold = m.scale, m.hold or ANG(m.tilt, 0, 0)
+		local base = (grip and grip.WorldCFrame or right.CFrame) * hold
+		local into = right
+		local function pivot(h, name) -- guns hang off one jointed part, so client/FX can swing the whole gun onto the aim (H.shot)
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Transparency, p.CFrame = name, Vector3.new(0.2, 0.2, 0.2), 1, base
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
+			local w = Instance.new("Weld")
+			w.Name, w.Part0, w.Part1, w.C0 = "Aim", h, p, h.CFrame:ToObjectSpace(base)
+			w.Parent, p.Parent = p, f
+			return p
+		end
+		if m.hold then into = pivot(right, "Pivot") end
+		local function add(shape, size, cf, col, mat)
 			size, cf = size * k, cf - cf.Position + cf.Position * k
 			local p = Instance.new(shape == "Wedge" and "WedgePart" or "Part")
 			if shape == "Ball" or shape == "Cylinder" then p.Shape = Enum.PartType[shape] end
@@ -178,10 +326,17 @@ function B.weapon(kind, color, hand, model)
 			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 			p.CFrame = base * cf
 			local w = Instance.new("WeldConstraint")
-			w.Part0, w.Part1, w.Parent = right, p, p
+			w.Part0, w.Part1, w.Parent = into, p, p
 			p.Parent = f
 			return p
-		end)
+		end
+		m.build(add)
+		if m.dual and left then -- the same weapon again in the other hand
+			local lg = left:FindFirstChild("LeftGripAttachment")
+			base, into = (lg and lg.WorldCFrame or left.CFrame) * hold, left
+			if m.hold then into = pivot(left, "PivotL") end
+			m.build(add, true)
+		end
 		f.Parent = right.Parent
 		return f
 	end
