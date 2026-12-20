@@ -12,9 +12,11 @@ local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
 local CS = require(script.Parent.CompanionsServer)
 local Runs = require(script.Parent.Runs)
+local Pvp = require(script.Parent.Pvp)
 
 World.setupLighting()
 local lobby = World.buildLobby()
+Pvp.init(lobby.pvpPads)
 
 for i = -1, 1 do
 	Enemies.spawn("imp", CFrame.new(lobby.strife + Vector3.new(i * 7, 0, 0)), "lobby",
@@ -141,6 +143,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		local form = b == "GT" and "GT" or "O"
 		if not p.Owned[a .. "_" .. form] then return false, "Not owned yet." end
 		if Runs.get(pl) then return false, "Leave your session first." end
+		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
 		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
 		p.Selected, p.Form = a, form
 		Combat.reset(pl)
@@ -152,7 +155,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Data.setPrefs(pl, a)
 		return true
 	elseif cmd == "upgrade" then
-		if Runs.get(pl) then return false, "Leave your session first." end
+		if Runs.get(pl) or Pvp.inMatch(pl) then return false, "Leave your session first." end
 		return Data.upgrade(pl, a)
 	elseif cmd == "claim" then
 		return Data.claim(pl, a, b)
@@ -177,16 +180,22 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return true
 	elseif cmd == "enter" then
 		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
+		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
 		Runs.ready(pl)
+		Pvp.ready(pl)
 		return true
+	elseif cmd == "pvpmode" then
+		return Pvp.setMode(pl, a)
 	elseif cmd == "leavegate" then
 		Runs.leaveGate(pl)
+		Pvp.stepOff(pl)
 		return true
 	elseif cmd == "leave" then
 		Runs.leave(pl)
+		Pvp.leave(pl)
 		return true
 	end
 	return false, "Unknown request."

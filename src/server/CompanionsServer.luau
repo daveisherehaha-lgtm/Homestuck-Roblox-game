@@ -68,6 +68,7 @@ task.spawn(function()
 			local p = Data.get(player)
 			local root, hum = Combat.rootOf(player)
 			if not p or not root then continue end
+			if player:GetAttribute("Match") then continue end -- a Strife match is fought on equal terms: companions only watch
 			local tm = timers[player] or {}
 			timers[player] = tm
 			local rung = Data.rung(player)

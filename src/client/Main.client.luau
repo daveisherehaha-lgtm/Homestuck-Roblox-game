@@ -170,7 +170,7 @@ RunService.RenderStepped:Connect(function()
 		act("heavy")
 	end
 	local char, root = parts()
-	if root and root.Position.Y < -60 and not player:GetAttribute("Run") then -- the lobby rail is knee-high: a dash can clear it
+	if root and root.Position.Y < -60 and not player:GetAttribute("Run") and not player:GetAttribute("Match") then -- the lobby rail is knee-high: a dash can clear it
 		root.AssemblyLinearVelocity = Vector3.zero
 		char:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
 	end

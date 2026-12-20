@@ -809,7 +809,7 @@ for i = 1, 4 do
 	seat.tag = center({ Text = "", Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, -26), FontFace = S.BOLD, TextSize = SZ.caption, BackgroundTransparency = 0, Parent = f })
 	seats[i] = seat
 end
-center({ Text = "STARTS IN", Size = UDim2.fromOffset(152, 16), Position = UDim2.fromOffset(594, 16), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = yBody })
+local startsL = center({ Text = "STARTS IN", Size = UDim2.fromOffset(152, 16), Position = UDim2.fromOffset(594, 16), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = yBody })
 local clockL = center({ Text = "", Size = UDim2.fromOffset(152, 76), Position = UDim2.fromOffset(594, 32), FontFace = S.HEAVY, TextSize = 64, Parent = yBody })
 local clockPop = new("UIScale", { Parent = clockL })
 local readyB = button({ Text = "READY", Size = UDim2.fromOffset(144, 48), Position = UDim2.fromOffset(598, 124), TextSize = SZ.heading }, function() request("ready") end, "command")
@@ -821,6 +821,27 @@ local function showDepth()
 	local p = UI.profile
 	depthB.Text = p and string.format("DEPTH %d OF %d", p.PickDepth, p.Depth) or ""
 end
+-- Strife pads only (server/Pvp): the host's mode menu under the seats
+local modeBtns, modeIds = {}, {}
+for k = 1, 4 do
+	modeBtns[k] = button({ Text = "", Size = UDim2.fromOffset(138, 34), Position = UDim2.fromOffset(12 + (k - 1) * 144, 244), TextSize = SZ.caption },
+		function() if modeIds[k] then request("pvpmode", modeIds[k]) end end)
+	modeBtns[k].Parent = yBody
+end
+local modeHint = center({ Text = "", Size = UDim2.fromOffset(152, 34), Position = UDim2.fromOffset(594, 244), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextWrapped = true, Parent = yBody })
+local function showModes(d)
+	modeHint.Visible = d.pvp ~= nil
+	for k, b in modeBtns do
+		local m = d.modes and d.modes[k]
+		b.Visible = m ~= nil
+		if not m then continue end
+		modeIds[k], b.Text = m.id, m.name
+		local col = m.id == d.mode and S.P.green or (d.host and C.paper or C.page) -- the chosen mode is lit; only the host can change it
+		b.BackgroundColor3, b.Active = col, d.host
+		b:SetAttribute("Base", col:ToHex())
+	end
+	modeHint.Text = d.host and "YOU HOST: PICK THE MODE" or ("HOST: " .. (d.hostName or ""):upper())
+end
 local waitBack = new("Frame", { Size = UDim2.new(1, -24, 0, 8), Position = UDim2.new(0, 12, 1, -20), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = yBody })
 local waitFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = waitBack })
 
@@ -831,12 +852,20 @@ lobbyVisible = function(on)
 		tween(lobbyW, 0.45, { Position = UDim2.new(0.5, -380, 0, 12) })
 	end
 	lobbyW.Visible = on
-	toasts.Position = UDim2.new(0.5, -260, 0, on and 344 or 164)
+	toasts.Position = UDim2.new(0.5, -260, 0, on and lobbyW.Size.Y.Offset + 26 or 164)
 end
+local lobbyTitle
+for _, t in lobbyW:GetDescendants() do if t:IsA("TextLabel") and t.Text == "SESSION LOBBY" then lobbyTitle = t end end
 showLobby = function(d)
 	if d.left == d.wait - 1 or not lobbyW.Visible then waitFill.Size = UDim2.fromScale(1, 1) end
 	lobbyVisible(true)
+	lobbyTitle.Text = d.pvp and ("STRIFE · " .. d.pvp) or "SESSION LOBBY" -- the Strife pads (server/Pvp) share this screen
+	depthB.Visible = not d.pvp
+	lobbyW.Size = UDim2.fromOffset(760, d.pvp and 362 or 318)
+	showModes(d)
+	startsL.Text = d.need and "WAITING FOR" or "STARTS IN"
 	for i, seat in seats do
+		seat.frame.Visible = i <= (d.seats or 4)
 		local e = d.party[i]
 		local pl = e and e.player
 		seat.empty.Visible = not pl
@@ -848,13 +877,14 @@ showLobby = function(d)
 		end
 		seat.view.set(pl.Character, e.ready and "victory" or "ready", pl:GetAttribute("TextColor") or "29253D")
 		seat.name.Text = pl.DisplayName:upper()
-		seat.tag.Text = (e.ready and "READY" or "NOT READY") .. " · D" .. e.depth
+		seat.tag.Text = (e.ready and "READY" or "NOT READY") .. (e.depth and " · D" .. e.depth or "")
 		seat.tag.BackgroundColor3, seat.tag.TextColor3 = e.ready and C.health or C.paper, e.ready and C.white or C.dim
 		if pl == player then S.setCommand(readyB, e.ready and "WAIT" or "READY") end
 	end
 	showDepth()
-	clockL.Text = tostring(d.left)
-	clockL.TextColor3 = d.left <= 3 and C.danger or C.ink
+	clockL.Text = d.need and (d.need .. " MORE") or tostring(d.left)
+	clockL.TextSize = d.need and 40 or 64
+	clockL.TextColor3 = (d.left <= 3 and not d.need) and C.danger or C.ink
 	clockPop.Scale = d.left <= 3 and 1.5 or 1.12
 	tween(clockPop, 0.35, { Scale = 1 })
 	tween(waitFill, 1, { Size = UDim2.fromScale(d.left / d.wait, 1) }, Enum.EasingStyle.Linear)
@@ -863,6 +893,8 @@ end
 ------------------------------------------------------------------ RESULTS
 local resW, vBody = window(920, 540, "SESSION RESULTS", C.gold)
 menus.results = resW
+local resTitle
+for _, t in resW:GetDescendants() do if t:IsA("TextLabel") and t.Text == "SESSION RESULTS" then resTitle = t end end
 local resView = avatarView({ Size = UDim2.new(0, 280, 1, -24), Position = UDim2.fromOffset(12, 12), Parent = vBody }, resW)
 local stamp = center({ Text = "", Size = UDim2.fromOffset(96, 96), Position = UDim2.new(1, -108, 0, 12), FontFace = S.HEAVY, TextSize = 72, Rotation = -8,
 	BackgroundTransparency = 0, BackgroundColor3 = C.paper, ZIndex = 4, Parent = resView.frame })
@@ -871,11 +903,13 @@ local stampPop = new("UIScale", { Parent = stamp })
 local resHead = text({ Text = "", Size = UDim2.new(1, -320, 0, 40), Position = UDim2.fromOffset(308, 8), FontFace = S.HEAVY, TextSize = 44, Parent = vBody })
 local resSub = text({ Text = "", Size = UDim2.new(1, -320, 0, 18), Position = UDim2.fromOffset(308, 50), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = C.dim, Parent = vBody })
 S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 76), Parent = vBody })
-local rows = {}
-for i, label in { "TIME", "FLOORS CLEARED", "UNDERLINGS BEATEN", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" } do
+local rows, rowLabels = {}, {}
+local LABELS = { "TIME", "FLOORS CLEARED", "UNDERLINGS BEATEN", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" }
+local PVP_LABELS = { "TIME", "PLACE", "KNOCKOUTS", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" }
+for i, label in LABELS do
 	local c, r = (i - 1) % 2, math.floor((i - 1) / 2)
 	local x, y = 308 + c * 300, 88 + r * 60
-	text({ Text = label, Size = UDim2.fromOffset(280, 14), Position = UDim2.fromOffset(x, y), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = vBody })
+	rowLabels[i] = text({ Text = label, Size = UDim2.fromOffset(280, 14), Position = UDim2.fromOffset(x, y), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = vBody })
 	rows[i] = text({ Text = "", Size = UDim2.fromOffset(280, 34), Position = UDim2.fromOffset(x, y + 14), FontFace = S.HEAVY, TextSize = 28, Parent = vBody })
 end
 S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 272), Parent = vBody })
@@ -886,9 +920,11 @@ button({ Text = "RETURN TO LOBBY", Size = UDim2.new(1, -322, 0, 46), Position = 
 local GRADE = { S = "D9A400", A = "2E9E3A", B = "1E6FB0", C = "5E5878", F = "BD2438" }
 function UI.results(d)
 	UI.close()
-	resHead.Text = d.win and "SESSION COMPLETE" or "SESSION LOST"
+	resHead.Text = d.pvp and (d.win and "STRIFE WON" or "STRIFE LOST") or (d.win and "SESSION COMPLETE" or "SESSION LOST")
+	for i, l in rowLabels do l.Text = (d.pvp and PVP_LABELS or LABELS)[i] end
+	resTitle.Text = d.pvp and "STRIFE RESULTS" or "SESSION RESULTS"
 	resHead.TextColor3 = d.win and C.ink or C.danger
-	resSub.Text = d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
+	resSub.Text = d.pvp and (d.mode .. " · STEP ON A STRIFE PAD FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
 	resView.stance = d.win and "victory" or "defeat" -- the copy taken when the session began stands in until the live one is ready
 	task.spawn(function() -- after a loss the player is still respawning; CharId marks a dressed character
 		while resW.Visible or not UI.menuOpen do
@@ -1000,19 +1036,22 @@ sideBtn("MAIN MENU", 0, function()
 	request("leavegate") -- or the countdown would start a session behind the menu
 	UI.mainMenu()
 end)
+local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") end -- a session or a Strife match (server/Pvp)
 local sessionBtn = sideBtn("SBURB GATE", 8, function()
-	if player:GetAttribute("Run") then request("leave") else request("enter") end
+	if busy() then request("leave") else request("enter") end
 end, "command")
-player:GetAttributeChangedSignal("Run"):Connect(function()
-	S.setCommand(sessionBtn, player:GetAttribute("Run") and "LEAVE SESSION" or "SBURB GATE")
-	for _, b in side:GetChildren() do -- a session only needs the way out and the settings
-		if b:IsA("TextButton") then b.Visible = not player:GetAttribute("Run") or b.LayoutOrder >= 7 end
+local function onBusy()
+	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or "SBURB GATE")
+	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
+		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 7 end
 	end
-	if player:GetAttribute("Run") then
+	if busy() then
 		UI.close()
 		resView.set(player.Character, "ready", player:GetAttribute("TextColor"))
 	end
-end)
+end
+player:GetAttributeChangedSignal("Run"):Connect(onBusy)
+player:GetAttributeChangedSignal("Match"):Connect(onBusy)
 
 ------------------------------------------------------------------ profile
 function UI.setProfile(p)

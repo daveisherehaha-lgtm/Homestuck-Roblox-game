@@ -157,6 +157,17 @@ function World.buildLobby()
 	out.strife = V(-40, 3, 36)
 	label(block(V(1, 6, 1), CFrame.new(-52, 3, 24), "2A2A2A", m), "STRIFE DECK · TRAINING", "FF6A6A")
 
+	-- Strife pads (server/Pvp): the first player on a pad picks the mode; others join it
+	out.pvpPads = {}
+	for i = 1, 4 do
+		local at = V(-70 + i * 12, 0, 58)
+		local pad = cyl(0.5, 8, CFrame.new(at + V(0, 0.25, 0)), "13121C", m, "Slate")
+		neon(cyl(0.1, 8.6, CFrame.new(at + V(0, 0.2, 0)), "FF5A5A", m))
+		block(V(5.6, 0.1, 5.6), CFrame.new(at + V(0, 0.55, 0)) * CFrame.Angles(0, math.rad(45), 0), "DAD6E2", m, "Marble").CanCollide = false
+		label(pad, "STRIFE PAD " .. i, "FF5A5A", V(0, 7, 0))
+		out.pvpPads[i] = at
+	end
+
 	-- Pesterchum lounge: social space
 	local lz = V(0, 0, 50)
 	block(V(6, 1.6, 4), CFrame.new(lz + V(0, 0.8, 0)), "4A3A2A", m, "Wood")

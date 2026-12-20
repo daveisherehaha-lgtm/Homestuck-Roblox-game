@@ -75,3 +75,24 @@ Seen in Studio: hit line, companion exchange, quirk escaping. 2-player test (Ser
 NOT seen: the 3-kill streak line. Boon-card overlap FIXED: the popup hides while the boon cards (ProgressUI "BoonOffer") are up and returns, lines kept, once one is picked. Seen in Studio.
 The admin panel uses its own purple look, not Style.luau. The Codex victory animation (107379796892986) is not wired in.
 4-fix session stopped before testing: reroll button position and the empty avatar picture after a real loss.
+
+## Update, 20 December 2026: Strife (PvP) (newest: overrides the above)
+
+New: `server/Pvp.luau`. There are four identical STRIFE PADs in the lobby, next to the training deck. The first player on a
+pad hosts it and picks the mode from the menu in the queue window: 1 V 1, 2 V 2, FREE FOR ALL · 3 or FREE FOR ALL · 4.
+Anyone who steps on joins that mode. The match is fought on a random land floor at z -6000.
+- Everyone gets 250 HP and fights on the same numbers. No rung, upgrades, boons or crits, and ability damage is scaled ×0.6.
+  Companion assists are off during a match.
+- A KO is final: the fallen player wakes in the lobby. Leaving the game, FORFEIT STRIFE, or falling off the arena also count as KOs.
+- Results: win +150 grist / +120 XP, loss +40 / +40, paid once by the server. Stats `pvp` and `pvpwins` are bumped.
+How it hooks into combat: players in a match are entered in `Combat.enemies` as `pvp` targets. `Combat.foe(e, by)` decides
+who may hit whom, so every existing ability works against rivals. `Combat.sameSide` keeps party heals and buffs on teammates.
+Base: `backups/src-2026-12-19-before-pvp`.
+
+Seen working in Studio:
+- 1 v 1 with 2 real clients (Server & Clients): pads and queue, the match start, damage numbers (light 6/7/11, heavy 17),
+  the KO toast and credit, rewards, the STRIFE WON results, the return to the lobby with normal health, and the arena cleanup.
+  That test found the Jaspersprite heal-in-PvP bug, which is now fixed.
+- After the redesign to generic pads (1 player only): the host's mode menu, a mode change resizing the seats, the gate's own window unchanged, no errors.
+NOT seen: 2 v 2, free-for-all 3/4, teammates not hurting each other, a host leaving the pad, the loser's results screen,
+and the rebuilt 1 v 1 after the redesign. These need 3 or 4 clients. Spectating and a rematch button don't exist yet.

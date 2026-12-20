@@ -1,5 +1,6 @@
 --[[ Server-authoritative combat. Clients only send intent (kind, aim, slot); every cooldown, hit,
-damage number and currency-relevant kill is decided here. No PvP: players only damage underlings. ]]
+damage number and currency-relevant kill is decided here. Players in a Strife match (server/Pvp) are also entered in
+Combat.enemies as `pvp` targets; Combat.foe decides who may hit whom, so attacks only reach rivals in the same match. ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -79,10 +80,25 @@ local function isAlly(e)
 end
 Combat.isAlly = isAlly
 
-function Combat.enemiesNear(pos, r)
+-- May `by` (a player, or nil for underlings, companions and meteors) hit target `e`? Rivals only count inside one match.
+local function foe(e, by)
+	if e.pvp then
+		return by ~= nil and by ~= e.player and by:GetAttribute("Match") == e.match and by:GetAttribute("Team") ~= e.team
+	end
+	return not isAlly(e)
+end
+Combat.foe = foe
+
+-- Players on one side: everyone outside a match, teammates inside one. Buffs and heals only reach these.
+function Combat.sameSide(a, b)
+	local m = a:GetAttribute("Match")
+	return a == b or (m == b:GetAttribute("Match") and (m == nil or a:GetAttribute("Team") == b:GetAttribute("Team")))
+end
+
+function Combat.enemiesNear(pos, r, by)
 	local out = {}
 	for e in Combat.enemies do
-		if e.alive and not isAlly(e) and (e.root.Position - pos).Magnitude <= r + e.radius then
+		if e.alive and foe(e, by) and (e.root.Position - pos).Magnitude <= r + e.radius then
 			table.insert(out, e)
 		end
 	end
@@ -103,9 +119,48 @@ local function markCombat(player)
 end
 
 ------------------------------------------------------------------ damage
+-- A rival's hit in a Strife match. No rung, upgrades, boons or crits: both sides fight on the same numbers.
+local PVP_SCALE = 0.6 -- abilities are tuned against underlings; players have Pvp.HP
+local function pvpHit(e, amount, attacker, opts)
+	local victim, t = e.player, now()
+	if e.model:FindFirstChildOfClass("ForceField") then return end
+	local vs = Combat.state(victim)
+	if vs.iframe > t then
+		Net.FX:FireClient(victim, "toast", { text = "DODGED", color = "9FD8FF", small = true })
+		return
+	end
+	local dmg = amount * PVP_SCALE * ((e.mark and e.mark.untilT > t) and e.mark.mult or 1)
+	if attacker then dmg *= buff(Combat.state(attacker), "dmg") end
+	if vs.blocking then dmg *= 0.3 end
+	dmg = math.max(1, math.floor(dmg * buff(vs, "def") + 0.5))
+	local real = math.min(dmg, math.ceil(e.hum.Health))
+	e.lastAttacker = attacker or e.lastAttacker
+	e.hum:TakeDamage(dmg)
+	if opts.stun then vs.stunUntil = math.max(vs.stunUntil or 0, t + math.min(opts.stun * 0.5, 0.6)) end
+	markCombat(victim)
+	victim:SetAttribute("HitT", workspace:GetServerTimeNow())
+	vs.aspect = math.min(100, vs.aspect + real * 0.2)
+	pushAspect(victim, vs)
+	Net.FX:FireClient(victim, "phit", { n = real, blocked = vs.blocking })
+	Combat.fx("hit", { pos = e.root.Position, n = real, model = e.model, by = attacker, melee = opts.melee })
+	if Combat.onHurt then Combat.onHurt(victim, real, e.hum) end
+	if not attacker then return end
+	Data.tally(attacker, "dmg", real)
+	local st = Combat.state(attacker)
+	if (st.ultLock or 0) < t then
+		st.aspect = math.min(100, st.aspect + real * 0.35)
+		pushAspect(attacker, st)
+	end
+	markCombat(attacker)
+	local ls = buff(st, "lifesteal")
+	local _, h = rootOf(attacker)
+	if ls > 0 and h then h.Health = math.min(h.MaxHealth, h.Health + real * ls) end
+end
+
 function Combat.damageEnemy(e, amount, attacker, opts)
 	if not e.alive or e.dummyImmune or e.hum.Health <= 0 then return end
 	opts = opts or {}
+	if e.pvp then return pvpHit(e, amount, attacker, opts) end
 	local t = now()
 	local mult, crit = 1, false
 	if e.mark and e.mark.untilT > t then mult *= e.mark.mult end
@@ -161,13 +216,13 @@ function Combat.procs(e, dmg, attacker, mod)
 		local blast = mod("blast")
 		if blast > 0 then
 			Combat.fx("burst", { pos = at, radius = 11, color = "FF7A1F" })
-			for _, o in Combat.enemiesNear(at, 11) do
+			for _, o in Combat.enemiesNear(at, 11, attacker) do
 				if o ~= e then Combat.damageEnemy(o, 22 * blast, attacker, { proc = true, knock = 30, dir = o.root.Position - at }) end
 			end
 		end
 	end
 	if math.random() < mod("arc") then
-		for _, o in Combat.enemiesNear(at, 18) do
+		for _, o in Combat.enemiesNear(at, 18, attacker) do
 			if o ~= e then
 				Combat.fx("bolt", { from = at, to = o.root.Position, color = "9FD8FF" })
 				Combat.damageEnemy(o, dmg * 0.5, attacker, { proc = true })
@@ -241,7 +296,7 @@ function Combat.projectile(s)
 				end
 			else
 				for e in Combat.enemies do
-					if e.alive and not hit[e] and not isAlly(e) and segDist(pos, nextPos, e.root.Position) <= s.radius + e.radius then
+					if e.alive and not hit[e] and foe(e, s.owner) and segDist(pos, nextPos, e.root.Position) <= s.radius + e.radius then
 						hit[e] = true
 						Combat.damageEnemy(e, s.dmg, s.owner, { knock = s.knock, dir = s.dir })
 						if not s.pierce then done = true break end
@@ -265,7 +320,11 @@ end
 ------------------------------------------------------------------ abilities
 local function party(ctx, a)
 	if not a.party then return { ctx.player } end
-	return Combat.playersNear(ctx.root.Position, a.radius or 40)
+	local out = {}
+	for _, pl in Combat.playersNear(ctx.root.Position, a.radius or 40) do
+		if Combat.sameSide(ctx.player, pl) then table.insert(out, pl) end
+	end
+	return out
 end
 
 local rayParams = RaycastParams.new()
@@ -277,7 +336,7 @@ function K.aoe(ctx, a)
 		if not ctx.root.Parent then return end
 		local center = a.front and (ctx.root.Position + ctx.aim * a.radius * 0.7) or ctx.root.Position
 		Combat.fx("burst", { pos = center, radius = a.radius, color = ctx.color })
-		for _, e in Combat.enemiesNear(center, a.radius) do
+		for _, e in Combat.enemiesNear(center, a.radius, ctx.player) do
 			local m = 1
 			if a.execute then m = 1 + a.execute * (1 - e.hum.Health / e.hum.MaxHealth) end
 			Combat.damageEnemy(e, a.dmg * m, ctx.player, { knock = a.knock, stun = a.stun })
@@ -311,7 +370,7 @@ function K.dash(ctx, a)
 	Combat.fx("trail", { from = from, to = to, color = ctx.color })
 	task.wait(0.12)
 	for e in Combat.enemies do
-		if e.alive and not isAlly(e) and segDist(from, to, e.root.Position) <= a.width / 2 + e.radius then
+		if e.alive and foe(e, ctx.player) and segDist(from, to, e.root.Position) <= a.width / 2 + e.radius then
 			Combat.damageEnemy(e, a.dmg, ctx.player, { knock = a.knock or 20, dir = ctx.aim })
 		end
 	end
@@ -371,7 +430,7 @@ function K.heal(ctx, a)
 end
 
 function K.mark(ctx, a)
-	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius) do
+	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius, ctx.player) do
 		e.mark = { mult = a.mult, untilT = now() + a.dur }
 		Combat.fx("mark", { model = e.model, dur = a.dur, color = ctx.color })
 	end
@@ -391,7 +450,7 @@ function K.clones(ctx, a)
 		for i = 1, a.count do
 			local ang = i / a.count * math.pi * 2 -- same ring the client draws
 			local p = ctx.root.Position + V(math.cos(ang) * 5, 0, math.sin(ang) * 5)
-			for _, e in Combat.enemiesNear(p, a.radius) do Combat.damageEnemy(e, a.dmg, ctx.player) end
+			for _, e in Combat.enemiesNear(p, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player) end
 		end
 		task.wait(a.interval)
 	end
@@ -400,7 +459,7 @@ end
 function K.pull(ctx, a)
 	local c = ctx.root.Position + ctx.aim * 10
 	Combat.fx("vortex", { pos = c, radius = a.radius, color = ctx.color, dur = 1 })
-	local victims = Combat.enemiesNear(c, a.radius)
+	local victims = Combat.enemiesNear(c, a.radius, ctx.player)
 	for _, e in victims do e.stunUntil = math.max(e.stunUntil, now() + a.stun + 1) end
 	for _ = 1, 10 do
 		for _, e in victims do
@@ -414,7 +473,7 @@ end
 
 function K.mindcontrol(ctx, a)
 	local best, bd = nil, a.range
-	for _, e in Combat.enemiesNear(ctx.root.Position, a.range) do
+	for _, e in Combat.enemiesNear(ctx.root.Position, a.range, ctx.player) do
 		local d = (e.root.Position - ctx.root.Position).Magnitude
 		if not e.def.boss and not e.dummy and d < bd then best, bd = e, d end
 	end
@@ -424,7 +483,7 @@ function K.mindcontrol(ctx, a)
 end
 
 function K.shrink(ctx, a)
-	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius) do
+	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius, ctx.player) do
 		if not e.def.boss then
 			e.shrinkUntil = now() + a.dur
 			if not e.shrunk then
@@ -446,7 +505,7 @@ function K.chain(ctx, a)
 	local at, hit = ctx.root.Position, {}
 	for _ = 1, a.jumps do
 		local best, bd = nil, math.huge
-		for _, e in Combat.enemiesNear(at, a.range) do
+		for _, e in Combat.enemiesNear(at, a.range, ctx.player) do
 			local d = (e.root.Position - at).Magnitude
 			if not hit[e] and d < bd then best, bd = e, d end
 		end
@@ -467,10 +526,10 @@ function K.zone(ctx, a)
 	task.spawn(function() -- its own thread, so an `also` effect does not wait for it to end
 		local t0 = now()
 		while now() - t0 < a.dur and ctx.player.Parent do
-			for _, e in Combat.enemiesNear(at, a.radius) do Combat.damageEnemy(e, a.dmg, ctx.player, { stun = a.stun }) end
+			for _, e in Combat.enemiesNear(at, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { stun = a.stun }) end
 			for _, pl in a.heal and Combat.playersNear(at, a.radius) or {} do
 				local _, hum = rootOf(pl)
-				if hum then hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * a.heal) end
+				if hum and Combat.sameSide(ctx.player, pl) then hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * a.heal) end
 			end
 			task.wait(a.interval)
 		end
@@ -481,13 +540,13 @@ end
 function K.barrage(ctx, a)
 	for _ = 1, a.count do
 		if not ctx.root.Parent then return end
-		local near = Combat.enemiesNear(ctx.root.Position, a.range)
+		local near = Combat.enemiesNear(ctx.root.Position, a.range, ctx.player)
 		local ang = math.random() * math.pi * 2
 		local pos = #near > 0 and near[math.random(#near)].root.Position or ctx.root.Position + V(math.cos(ang), 0, math.sin(ang)) * math.random(8, 24)
 		pos = V(pos.X, ctx.root.Position.Y, pos.Z)
 		Combat.fx("skyfall", { pos = pos, radius = a.radius, color = ctx.color, delay = 0.3 })
 		task.delay(0.3, function()
-			for _, e in Combat.enemiesNear(pos, a.radius) do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 25, dir = e.root.Position - pos }) end
+			for _, e in Combat.enemiesNear(pos, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 25, dir = e.root.Position - pos }) end
 		end)
 		task.wait(a.interval)
 	end
@@ -538,7 +597,7 @@ end
 ------------------------------------------------------------------ input
 local function melee(player, root, aim, range, dmg, knock, stun)
 	for e in Combat.enemies do
-		if e.alive and not isAlly(e) then
+		if e.alive and foe(e, player) then
 			local off = e.root.Position - root.Position
 			local flat = V(off.X, 0, off.Z)
 			local d = flat.Magnitude
@@ -557,6 +616,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 	if player:GetAttribute("Transforming") then return end -- no attacking out of a cinematic
 	local st = Combat.state(player)
 	local t = now()
+	if (st.stunUntil or 0) > t and kind ~= "block" then return end -- only a rival's hit in a Strife match sets this
 	local aim = root.CFrame.LookVector
 	if typeof(aimIn) == "Vector3" then
 		local flat = V(aimIn.X, 0, aimIn.Z)
@@ -583,7 +643,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 			local quake = Data.mod(player, "quake")
 			if quake > 0 then
 				Combat.fx("burst", { pos = root.Position, radius = 18, color = color })
-				for _, e in Combat.enemiesNear(root.Position, 18) do Combat.damageEnemy(e, 16 * quake, player, { proc = true, knock = 50 }) end
+				for _, e in Combat.enemiesNear(root.Position, 18, player) do Combat.damageEnemy(e, 16 * quake, player, { proc = true, knock = 50 }) end
 			end
 		end)
 	elseif kind == "block" then

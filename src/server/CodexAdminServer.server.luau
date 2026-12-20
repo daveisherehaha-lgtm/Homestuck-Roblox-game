@@ -79,7 +79,7 @@ end
 
 local function clearEnemies()
 	local doomed = {}
-	for enemy in Combat.enemies do table.insert(doomed, enemy) end
+	for enemy in Combat.enemies do if not enemy.pvp then table.insert(doomed, enemy) end end -- pvp entries are players
 	for _, enemy in doomed do
 		enemy.alive = false
 		if enemy.model and enemy.model.Parent then enemy.model:Destroy() end

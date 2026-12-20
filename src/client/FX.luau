@@ -645,6 +645,18 @@ end
 
 function H.compact(d) FX.comps.react(d) end
 function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
+
+-- A Strife match (server/Pvp) begins: the mode across the page, then the count while the landing shields hold.
+function H.pvpstart(d)
+	local color = B.hex(d.color)
+	Strife.page({ big = d.mode, small = (d.team and ("Team " .. d.team .. " · ") or "") .. "last side standing · " .. d.land, color = color, hold = 1.6 })
+	Strife.sound("thunder", 0.4, 1.2)
+	for i = 3, 1, -1 do task.delay(4 - i, FX.ui.toast, tostring(i), d.color) end
+	task.delay(3.9, function()
+		FX.ui.toast("STRIFE!", d.color)
+		Strife.sound("bass", 0.6, 1.2)
+	end)
+end
 function H.lore(d) FX.ui.lore(d.title, d.text) end
 function H.openmenu(d) FX.ui.open(d.menu, d.tab) end
 function H.cd(d) FX.ui.cooldown(d.slot, d.cd) end
@@ -710,7 +722,7 @@ function H.results(d)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local function show() FX.ui.results(d) end
 	if not d.win then
-		Strife.page({ big = "Session lost", small = "Floor " .. d.floors + 1 .. " of " .. d.total, color = B.hex("BD2438"), hold = 1.7 })
+		Strife.page({ big = d.pvp and "Strife lost" or "Session lost", small = d.pvp and (d.mode .. " · place " .. d.floors .. " of " .. d.total) or ("Floor " .. d.floors + 1 .. " of " .. d.total), color = B.hex("BD2438"), hold = 1.7 })
 		Strife.sound("bass", 0.7, 0.6)
 		task.delay(1.6, show)
 		return
@@ -725,7 +737,7 @@ function H.results(d)
 		end
 		if not cheered then
 			cheered = true
-			clear = Strife.page({ big = "Session complete", small = (d.boss or "") .. " defeated", color = B.hex("E7C94B"), hold = 2.6 })
+			clear = Strife.page({ big = d.pvp and "Strife won" or "Session complete", small = d.pvp and d.mode or ((d.boss or "") .. " defeated"), color = B.hex("E7C94B"), hold = 2.6 })
 			Strife.sound("thunder", 0.5, 1.3)
 			FX.poses.play(char, "win", 2.6)
 			sparks(root.Position + V(0, 5, 0), "FFC94D", 60, 50)
