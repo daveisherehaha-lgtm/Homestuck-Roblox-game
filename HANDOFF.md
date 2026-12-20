@@ -83,3 +83,6 @@ tiles (`MenuWorld.buildLetters`) and the intro's title drop read it, so they now
 The intro plays one theme note per letter, so `Audio.THEME` went from 11 notes to 8 and still ends on the high note. The credits
 now say "eight-note theme". The README, CLAUDE.md and this file's headings were updated too. The Roblox experience is still called
 "CHECKERFALL"; the owner renames it.
+Seen in Studio (muted test copy, Play solo): the intro ran into the main menu, the title reads SUPABURB on 8 alternating tiles,
+centred on an even arc, and the console shows no errors (only the usual DataStore note). NOT seen: the tiles while
+they fall, or the new 8-note theme by ear.
