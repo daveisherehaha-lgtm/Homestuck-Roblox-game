@@ -1,4 +1,4 @@
-# Homestuck (Roblox)
+# SUPABURB: Homestuck on Roblox
 
 **Open:** run `build.ps1`, then open `Homestuck.rbxlx` in Roblox Studio and press Play. (If you use Rojo, `rojo serve` with `default.project.json` works too.)
 **Testing in Studio:** press `]` for 20,000 grist and Echeladder rung 12, and `[` (inside a session) to skip to the Battlefield boss (press `[` again there to drop the boss to 5% health). These keys only work in Studio; live servers refuse them.

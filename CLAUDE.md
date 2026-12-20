@@ -1,4 +1,4 @@
-# CHECKERFALL: read this first
+# SUPABURB: read this first
 
 This is a Roblox fighting and roguelite game built from Homestuck: up to 4 players run Sburb sessions as canon characters.
 Two people (and their Claudes) work on it together.
@@ -75,6 +75,7 @@ Read these before you change anything:
 
 ## Working together
 - **Roblox home:** "CHECKERFALL", owned by the group Supa Dupa Games (980596196): universe 10790974756, place 103553484968448, Team Create on, private and unpublished. Roles: Supa (helladave, owner) and Dopa (DOWNRIGHTCH33KY). The older "Homestuck Codex Private" (universe 10790701639, user-owned) is Codex's copy; don't develop there.
+- **Name:** in game the title is now SUPABURB (`Content.TITLE`), but the Roblox experience is still listed as "CHECKERFALL". Only the owner renames or publishes it.
 - **Team Create and src/:** `src/` stays the source of truth. After building, copy the changed scripts into the Team Create place (or open the build and use Save to Roblox → Update existing experience). Scripts edited only in Team Create are lost at the next copy from src.
 - **Git:** this folder is a git repo on `main`.
   - Built places (`*.rbxlx`) and `backups/` are not tracked. After you pull, run `build.ps1`.

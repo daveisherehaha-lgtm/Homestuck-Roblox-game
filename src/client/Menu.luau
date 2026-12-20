@@ -122,7 +122,7 @@ for i, c in {
 	{ "HOMESTUCK, ITS WORLD AND ITS CHARACTERS", "Andrew Hussie. This is an unofficial fan game, not affiliated with or endorsed by its creators." },
 	{ "CONCEPT AND DIRECTION", "The person who made this place. They asked for falling checkerboards. They got falling checkerboards." },
 	{ "OUTFITS (ROBLOX CATALOG)", "SKAIA NET, Quick Dive, Soup's Madhouse, Sigma Rizzlers Ohio Clothing, Sillycon Valley, NYCTO'S CESSPOOL, AlumxX, Viridiantly, Furude Shrine, VoidThe_Unknown, Bicyclopss, Cultist_Daniel, NBC Shirt Makers, mametchi. Hoods: Hivebent. Horns: Archie's UGC Workshop." },
-	{ "SOUND", "Recordings from APM Music and Pro Sound Effects, licensed through Roblox. The eleven-note theme belongs to this game." },
+	{ "SOUND", "Recordings from APM Music and Pro Sound Effects, licensed through Roblox. The eight-note theme belongs to this game." },
 	{ "SPECIAL THANKS", "The salamander. Whoever is behind the sun. You, for reading credits." },
 } do
 	text({ Text = c[1], Size = UDim2.new(1, -48, 0, 16), Position = UDim2.fromOffset(26, 84 + (i - 1) * 92), FontFace = S.PIXEL, TextSize = 11, TextColor3 = P.blood, Parent = credits })

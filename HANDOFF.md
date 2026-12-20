@@ -1,4 +1,4 @@
-# CHECKERFALL: where the work stands (2026-12-18)
+# SUPABURB: where the work stands (2026-12-18)
 
 Goal: bring the whole game up to the standard of the main menu (black/white comic panels, Bangers lettering, lime highlights,
 void/purple worlds, spirographs, checkerboards).
@@ -75,3 +75,11 @@ Seen in Studio: hit line, companion exchange, quirk escaping. 2-player test (Ser
 NOT seen: the 3-kill streak line. Boon-card overlap FIXED: the popup hides while the boon cards (ProgressUI "BoonOffer") are up and returns, lines kept, once one is picked. Seen in Studio.
 The admin panel uses its own purple look, not Style.luau. The Codex victory animation (107379796892986) is not wired in.
 4-fix session stopped before testing: reroll button position and the empty avatar picture after a real loss.
+
+## Update, 20 December 2026: renamed to SUPABURB
+
+The in-game name is now SUPABURB. It lives in one place, `Content.TITLE` (`src/shared/Content.luau`). The main-menu letter
+tiles (`MenuWorld.buildLetters`) and the intro's title drop read it, so they now show 8 tiles. The tiles centre themselves from `#word`.
+The intro plays one theme note per letter, so `Audio.THEME` went from 11 notes to 8 and still ends on the high note. The credits
+now say "eight-note theme". The README, CLAUDE.md and this file's headings were updated too. The Roblox experience is still called
+"CHECKERFALL"; the owner renames it.

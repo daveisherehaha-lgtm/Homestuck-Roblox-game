@@ -1,5 +1,5 @@
 --[[ Menu and ambience audio: three buses (music, ambience, sfx), looping layers that cross-fade between moods, one-shot
-interface sounds, and short original motifs (the CHECKERFALL theme and one cue per aspect) played note by note.
+interface sounds, and short original motifs (the SUPABURB theme and one cue per aspect) played note by note.
 Recordings come only from the two libraries Roblox licenses for every experience: APM Music and Pro Sound Effects,
 plus Roblox's own "electronicpingshort". All IDs were looked up and loaded in Studio on 2026-12-18. ]]
 
@@ -100,8 +100,8 @@ function Audio.play(name, vol, speed, life)
 end
 
 ------------------------------------------------------------------ original motifs
--- Notes are semitones above the sample's own pitch. The theme is eleven notes: one for each letter of CHECKERFALL.
-Audio.THEME = { 0, 3, 7, 10, 7, 12, 15, 14, 10, 7, 19 }
+-- Notes are semitones above the sample's own pitch. The theme is eight notes: one for each letter of SUPABURB (Content.TITLE).
+Audio.THEME = { 0, 3, 7, 10, 12, 15, 14, 19 }
 function Audio.note(semi, vol, instrument)
 	Audio.play(instrument or "ping", vol, 2 ^ (semi / 12), 3)
 end

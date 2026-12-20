@@ -245,7 +245,7 @@ local function buildGuests()
 end
 
 local SIGN = CF(-44, 52, 40) * A(0, -0.42, 0) -- turned towards the home viewpoint
-local function buildLetters() -- the wordmark: eleven checks, each with its letter
+local function buildLetters() -- the wordmark: one check per letter of Content.TITLE
 	local word, W = Content.TITLE, 12.4
 	for i = 1, #word do
 		local dark = i % 2 == 0
