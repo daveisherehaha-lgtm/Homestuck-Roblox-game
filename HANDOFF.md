@@ -484,3 +484,54 @@ The owner tested the last build and asked for three fixes: no modelled God Tier 
 - On screen: the swings and casts of most characters (they ran without errors but I only looked at ultimates); the ultimates of Tavros, Karkat, Nepeta, Kanaya, Eridan, Mituna, Damara, Rufioh, Meulin, Aranea, Cronus, Meenah.
 - Horuss's last steam cut (halved again) was not rebuilt and looked at.
 - Two players watching each other's kits; frame rate with four ultimates at once.
+
+## Update, 20 December 2026 (PvE overhaul begun): the benchmark imp (newest: overrides the above)
+
+The owner pasted the "SUPABURB — COMPLETE PvE OVERHAUL, HOMESTUCK ENEMY REPLACEMENT, BOSSES, INFINITE MODE & PLAYER PROFILES"
+brief. Its order: 1 audit, 2 remove the old enemy roster + canon catalogue, 3 ONE benchmark enemy, approved by the owner before
+any other is made, 4 models/rigs/animations, 5 encounters, 6 PvE progression, 7 bosses, 8 XP + achievements, 9 Infinite mode,
+10 profiles, 11 testing, 12 polish. Steps 1 and most of 3 are done. Nothing in the game uses the new code yet.
+
+### New, not wired in
+- `src/client/Sculpt.luau`: builds real meshes in code with EditableMesh (loft / blob / tube / warp / paint / merge), smooth
+  normals, per-face colours, and a comic ink outline (an inflated, flipped shell: grey on black parts, a darker shade on coloured
+  ones). Finished meshes are turned into fixed content (`CreateDataModelContentAsync`) so the editable-mesh memory budget is not spent.
+- `src/client/Underlings.luau`: `Underlings.new("imp", variant)` returns a Model: invisible `Root` at the feet plus MeshParts,
+  each on a Motor6D named for its joint (head, torso, armL, armR, legL, legR) ready for animating. Built once per colour variant,
+  then cloned. Variant 1 is the red-tunic imp of John's house; other numbers pick canon harlequin colours.
+- The imp follows the comic panels (pages 2394-2563): black bucket head, white pill eyes with thin brow arcs, interlocking white
+  triangle grin, ribbed knitted cap band, three striped cap points with yellow bells, plain tunic with two black buttons, striped
+  noodle sleeves, black four-claw hands, short black legs, curled green elf shoes. About 4.9 studs tall. Builds in about 3.5 s
+  (first copy only).
+- Reference panels are in `references/underlings/` (gitignored, downloaded from homestuck.com with the owner's OK).
+
+### Checked in Studio (test copy, client, photo booth)
+- Front and three-quarter views match the close-up panels (act2_00500_2, act2_00636_2) well. No errors.
+
+### Not done / next, in order
+1. Finish the imp benchmark: look at it from the side and back. The arms hang a little wide and stiff; the umbrella panel
+   (act2_00656) shows floppier noodle sleeves. Then give it idle / walk / attack / hurt / death motion on the Motor6Ds.
+2. SHOW IT TO THE OWNER FOR APPROVAL before modelling any other enemy (the brief requires it).
+3. Then, per the brief: ogre (Crude Ogre: act2_00663_2, act2_00561_3), basilisk, lich, giclops, titachnid, acheron, carapacians
+   (Prospit/Derse), denizens. Look up each in the comic first; no invented monsters, no fanon. The fandom wiki and TV Tropes refuse
+   tools; homestuck.com works: page scripts at `homestuck.com/assets/00NNNNHS-<hash>.js` (names in
+   `assets/StandardPageView-*.js`) hold `src:"panels/act-N/xxxxx.gif"` and alt text; images at
+   `https://storage.homestuck.com/story/homestuck/media/images/<src>`.
+4. Wire it in: the server keeps an invisible hitbox rig and runs the AI (`src/server/Enemies.luau`); each client builds the
+   sculpted body and animates it (the pattern `src/client/Creatures.luau` already uses). Replace `builders.imp/ogre/basilisk/lich`
+   in `Enemies.luau` and the `C.enemies` / `C.floors` mixes in `src/shared/Content.luau`.
+5. Bosses (Doc Scratch, one canon Jack Noir, Lord English as the multi-phase final boss), XP/levels (extend the Echeladder in
+   `src/server/Data.luau`, don't add a second system), achievements + badges (no BadgeService code exists yet), Infinite mode with
+   a server-checked best-wave record, profile redesign, PvE and Infinite results screens.
+
+### The owner must do (Claude can't)
+- Turn on "Allow Mesh / Image APIs" for the experience (Creator Dashboard or Game Settings → Security) or the sculpted enemies
+  will not build in a published game. They work in Studio.
+- Create any Roblox badge (e.g. for beating Lord English) in the dashboard and give its real ID.
+
+### Testing tips for this work
+- Build a test copy with `.\build.ps1 -Out <path>` and open it in a SECOND Studio; never test in the owner's open Studio.
+- The Studio MCP can't fetch localhost, so to try a module edit without rebuilding, paste its source into a new ModuleScript
+  from an execute_luau script on the Client and require that.
+- A photo booth helps: a plain floor and wall far from the lobby, the camera pinned with `RunService:BindToRenderStep` at
+  priority 100000 (the game's camera wins at lower priorities), HUD ScreenGuis disabled, Lighting post effects removed.
