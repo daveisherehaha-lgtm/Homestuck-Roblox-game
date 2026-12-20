@@ -12,17 +12,25 @@ local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
+local B = require(Shared.Builders)
 
 local Pvp = {}
 Pvp.HP = 250
+-- Every mode a lobby gate can start. Strife modes (teams) need every seat filled; the rest go with whoever is on
+-- the pad (min), and their start is set by Main (Pvp.setStart), since those places live in other modules.
 Pvp.MODES = {
-	duel = { size = 2, teams = 2, name = "1 V 1", color = "A6FF45" },
-	team = { size = 4, teams = 2, name = "2 V 2", color = "39E0E0" },
-	ffa3 = { size = 3, teams = 3, name = "FREE FOR ALL · 3", color = "FFC94D" },
-	ffa = { size = 4, teams = 4, name = "FREE FOR ALL · 4", color = "FF5A5A" },
+	session = { size = 4, min = 1, wait = 20, name = "SBURB SESSION", sub = "STORY · CO-OP 1-4", color = "9FD8FF" },
+	adventure = { size = 4, min = 1, wait = 10, name = "ADVENTURE", sub = "THE LANDS · 1-4", color = "7FB2FF" },
+	dreams = { size = 4, min = 1, wait = 10, name = "DREAM BUBBLES", sub = "SOCIAL · 1-4", color = "D9B8FF" },
+	training = { size = 4, min = 1, wait = 10, name = "ROOFTOP TRAINING", sub = "DRILLS · XP · 1-4", color = "FF8A3C" },
+	duel = { size = 2, teams = 2, wait = 8, name = "1 V 1", sub = "STRIFE · 2", color = "A6FF45" },
+	team = { size = 4, teams = 2, wait = 8, name = "2 V 2", sub = "STRIFE · 4", color = "39E0E0" },
+	ffa3 = { size = 3, teams = 3, wait = 8, name = "FREE FOR ALL · 3", sub = "STRIFE · 3", color = "FFC94D" },
+	ffa = { size = 4, teams = 4, wait = 8, name = "FREE FOR ALL · 4", sub = "STRIFE · 4", color = "FF5A5A" },
 }
-local ORDER = { "duel", "team", "ffa3", "ffa" } -- the order of the host's mode menu
-local PAD_R, WAIT = 4, 8 -- countdown once a pad is full
+local ORDER = { "session", "adventure", "dreams", "training", "duel", "team", "ffa3", "ffa" } -- the host's menu
+local PAD_R = 5
+function Pvp.setStart(id, fn) Pvp.MODES[id].start = fn end
 local REWARD = { win = { grist = 150, xp = 120 }, lose = { grist = 40, xp = 40 } }
 local ARENAS = table.clone(Content.lands)
 table.insert(ARENAS, "battlefield")
@@ -216,11 +224,18 @@ function Pvp.leave(pl) -- quitting the menu or leaving the game counts as a KO
 	if m then knockOut(m, pl, true) toLobby(pl) end
 end
 
------------------------------------------------------------------- the pads
--- Each pad has a home mode. The first player standing on one hosts it and can switch the mode in the queue window
--- (request "pvpmode"); whoever steps on next joins that mode. Players beyond the mode's size wait for the next match.
+------------------------------------------------------------------ the lobby gates
+-- Every gate is the same and plays every mode. The first player standing on one hosts it and picks the mode in the
+-- queue window (request "pvpmode"); whoever steps on next joins that mode. Players beyond its seats wait for the next.
+-- The gate's sign and ring take the mode's colour, so the lobby can see what each gate is about to start.
 local shown, ready = {}, {}
-local padState = {} -- [i] = { at = Vector3, mode = id, order = { players in arrival order }, timer = seconds or nil }
+local padState = {} -- [i] = { at, sign, ring, mode = id, order = { players in arrival order }, timer = seconds or nil }
+local IDLE = "9FD8FF"
+local function paint(p, title, count, color)
+	if not p.sign then return end
+	p.sign.title.Text, p.sign.count.Text, p.sign.title.TextColor3 = title, count, color
+	if p.ring then for _, r in p.ring do r.Color = color end end
+end
 
 local function padOf(pl)
 	for _, p in padState do
@@ -248,10 +263,10 @@ function Pvp.setMode(pl, id)
 end
 
 local MENU = {}
-for _, id in ORDER do table.insert(MENU, { id = id, name = Pvp.MODES[id].name }) end
+for _, id in ORDER do local d = Pvp.MODES[id] table.insert(MENU, { id = id, name = d.name, sub = d.sub, color = d.color }) end
 
 function Pvp.init(lobbyPads)
-	for i, pad in lobbyPads do padState[i] = { at = pad.at, mode = pad.mode, home = pad.mode, sign = pad.sign, order = {} } end
+	for i, pad in lobbyPads do padState[i] = { at = pad.at, sign = pad.sign, ring = pad.ring, mode = ORDER[1], order = {} } end
 	task.spawn(function()
 		while true do
 			task.wait(1)
@@ -272,13 +287,13 @@ function Pvp.init(lobbyPads)
 					if not table.find(p.order, pl) then table.insert(p.order, pl) end
 				end
 				if #p.order == 0 then
-					p.mode, p.timer = p.home, nil
-					if p.sign then p.sign.title.Text, p.sign.count.Text = Pvp.MODES[p.home].name, "0 / " .. Pvp.MODES[p.home].size end
+					p.mode, p.timer = ORDER[1], nil
+					paint(p, "GATE " .. i, "STEP ON · PICK A MODE", B.hex(IDLE))
 					continue
 				end
 				local def, on = Pvp.MODES[p.mode], p.order
-				local full = #on >= def.size
-				if p.sign then p.sign.title.Text, p.sign.count.Text = def.name, math.min(#on, def.size) .. " / " .. def.size end
+				local full = #on >= (def.min or def.size)
+				local WAIT = def.wait
 				local all = true
 				local party = {}
 				for k = 1, math.min(#on, def.size) do
@@ -292,14 +307,19 @@ function Pvp.init(lobbyPads)
 					p.timer = nil
 				end
 				local left = p.timer or WAIT
+				paint(p, def.name, math.min(#on, def.size) .. " / " .. def.size .. (p.timer and ("  ·  " .. math.max(left, 0) .. "s") or ""), B.hex(def.color))
 				for _, pl in on do
 					nowShown[pl] = true
-					Net.State:FireClient(pl, "hud", { lobby = true, pvp = def.name .. " · PAD " .. i, seats = def.size, need = not full and def.size - #on or nil,
-						left = math.max(left, 0), wait = WAIT, party = party, modes = MENU, mode = p.mode, host = on[1] == pl, hostName = on[1].DisplayName })
+					local q = Data.get(pl)
+					Net.State:FireClient(pl, "hud", { lobby = true, gate = i, title = "GATE " .. i .. " · " .. def.name, seats = def.size,
+						need = not full and (def.min or def.size) - #on or nil, left = math.max(left, 0), wait = WAIT, party = party, modes = MENU,
+						mode = p.mode, host = on[1] == pl, hostName = on[1].DisplayName, depth = p.mode == "session" and q and q.PickDepth or nil })
 				end
 				if full and left <= 0 then
 					p.timer = nil
-					start(p.mode, { table.unpack(on, 1, def.size) })
+					local list = { table.unpack(on, 1, math.min(#on, def.size)) }
+					for _, pl in list do ready[pl] = nil end
+					if def.start then def.start(list) else start(p.mode, list) end
 				end
 			end
 			for pl in shown do

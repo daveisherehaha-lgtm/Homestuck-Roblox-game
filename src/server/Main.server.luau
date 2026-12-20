@@ -22,7 +22,6 @@ local Training = require(script.Parent.Training)
 World.setupLighting()
 local lobby = World.buildLobby()
 Pvp.init(lobby.pvpPads)
-Runs.sign = lobby.gateSign
 Dreams.build()
 Adventure.build()
 Adventure.spawnImps()
@@ -48,37 +47,14 @@ lobby.prompts.characters.Triggered:Connect(openMenu("characters", "O"))
 lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
 lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
-lobby.prompts.training.Triggered:Connect(Training.enter)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
--- The plaza's two solo pads take you once you have stood on them a moment.
-do
-	local STAND = 1.5
-	local enter = { adventure = Adventure.enter, dreams = Dreams.enter }
-	local since = {} -- [player] = { pad id, when they stepped on }
-	task.spawn(function()
-		while true do
-			task.wait(0.25)
-			for _, pl in Players:GetPlayers() do
-				local r, on = Combat.rootOf(pl), nil
-				if r and not (pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe")) then
-					for id, pad in lobby.soloPads do
-						local d = r.Position - pad.at
-						if Vector3.new(d.X, 0, d.Z).Magnitude < 5 and math.abs(d.Y) < 8 then on = id end
-					end
-				end
-				local s = since[pl]
-				if not on then since[pl] = nil
-				elseif not s or s[1] ~= on then since[pl] = { on, os.clock() }
-				elseif os.clock() - s[2] >= STAND then
-					since[pl] = nil
-					enter[on](pl)
-				end
-			end
-			for pl in since do if not pl.Parent then since[pl] = nil end end
-		end
-	end)
-end
+-- The lobby gates (server/Pvp) start every mode; these are the ones that live outside Pvp.
+local function each(enter) return function(list) for _, pl in list do task.spawn(enter, pl) end end end
+Pvp.setStart("session", Runs.startParty)
+Pvp.setStart("adventure", each(Adventure.enter))
+Pvp.setStart("dreams", each(Dreams.enter))
+Pvp.setStart("training", each(Training.enter))
 
 lobby.prompts.secret.Triggered:Connect(function(pl)
 	local p = Data.get(pl)
@@ -252,7 +228,6 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
-		Runs.ready(pl)
 		Pvp.ready(pl)
 		return true
 	elseif cmd == "emote" then
@@ -267,7 +242,6 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "pvpmode" then
 		return Pvp.setMode(pl, a)
 	elseif cmd == "leavegate" then
-		Runs.leaveGate(pl)
 		Pvp.stepOff(pl)
 		return true
 	elseif cmd == "leave" then

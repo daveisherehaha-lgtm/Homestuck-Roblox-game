@@ -875,26 +875,33 @@ local function showDepth()
 	local p = UI.profile
 	depthB.Text = p and string.format("DEPTH %d OF %d", p.PickDepth, p.Depth) or ""
 end
--- Strife pads only (server/Pvp): the host's mode menu under the seats
-local modeBtns, modeIds = {}, {}
-for k = 1, 4 do
-	modeBtns[k] = button({ Text = "", Size = UDim2.fromOffset(138, 34), Position = UDim2.fromOffset(12 + (k - 1) * 144, 244), TextSize = SZ.caption },
+-- The host's mode menu under the seats (server/Pvp runs the gates): two rows of mode cards, each with its colour
+-- on the left edge and who it is for underneath. The chosen mode is lit; only the host can change it.
+local modeBtns, modeSubs, modeBars, modeIds = {}, {}, {}, {}
+for k = 1, 8 do
+	local c, r = (k - 1) % 4, math.floor((k - 1) / 4)
+	local b = button({ Text = "", Size = UDim2.fromOffset(138, 44), Position = UDim2.fromOffset(12 + c * 144, 244 + r * 52), TextSize = SZ.caption,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top },
 		function() if modeIds[k] then request("pvpmode", modeIds[k]) end end)
-	modeBtns[k].Parent = yBody
+	new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingTop = UDim.new(0, 6), Parent = b })
+	modeBars[k] = new("Frame", { Size = UDim2.new(0, 6, 1, 0), Position = UDim2.fromOffset(-14, -6), BorderSizePixel = 0, Parent = b })
+	modeSubs[k] = text({ Text = "", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 20), FontFace = S.BOLD, TextSize = 10, TextColor3 = C.dim, Parent = b })
+	b.Parent = yBody
+	modeBtns[k] = b
 end
-local modeHint = center({ Text = "", Size = UDim2.fromOffset(152, 34), Position = UDim2.fromOffset(594, 244), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextWrapped = true, Parent = yBody })
+local modeHint = center({ Text = "", Size = UDim2.fromOffset(152, 44), Position = UDim2.fromOffset(594, 296), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextWrapped = true, Parent = yBody })
 local function showModes(d)
-	modeHint.Visible = d.pvp ~= nil
 	for k, b in modeBtns do
 		local m = d.modes and d.modes[k]
 		b.Visible = m ~= nil
 		if not m then continue end
-		modeIds[k], b.Text = m.id, m.name
-		local col = m.id == d.mode and S.P.green or (d.host and C.paper or C.page) -- the chosen mode is lit; only the host can change it
+		modeIds[k], b.Text, modeSubs[k].Text = m.id, m.name, m.sub or ""
+		modeBars[k].BackgroundColor3 = hex(m.color)
+		local col = m.id == d.mode and S.P.green or (d.host and C.paper or C.page)
 		b.BackgroundColor3, b.Active = col, d.host
 		b:SetAttribute("Base", col:ToHex())
 	end
-	modeHint.Text = d.host and "YOU HOST: PICK THE MODE" or ("HOST: " .. (d.hostName or ""):upper())
+	modeHint.Text = d.host and "YOU HOST: PICK A MODE" or ("HOST: " .. (d.hostName or ""):upper() .. " PICKS")
 end
 local waitBack = new("Frame", { Size = UDim2.new(1, -24, 0, 8), Position = UDim2.new(0, 12, 1, -20), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = yBody })
 local waitFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = waitBack })
@@ -913,9 +920,9 @@ for _, t in lobbyW:GetDescendants() do if t:IsA("TextLabel") and t.Text == "SESS
 showLobby = function(d)
 	if d.left == d.wait - 1 or not lobbyW.Visible then waitFill.Size = UDim2.fromScale(1, 1) end
 	lobbyVisible(true)
-	lobbyTitle.Text = d.pvp and ("STRIFE · " .. d.pvp) or "SESSION LOBBY" -- the Strife pads (server/Pvp) share this screen
-	depthB.Visible = not d.pvp
-	lobbyW.Size = UDim2.fromOffset(760, d.pvp and 362 or 318)
+	lobbyTitle.Text = d.title or "SESSION LOBBY"
+	depthB.Visible = d.depth ~= nil -- the session's depth only matters to a session
+	lobbyW.Size = UDim2.fromOffset(760, d.modes and 414 or 318)
 	showModes(d)
 	startsL.Text = d.need and "WAITING FOR" or "STARTS IN"
 	for i, seat in seats do
@@ -978,7 +985,7 @@ function UI.results(d)
 	for i, l in rowLabels do l.Text = (d.pvp and PVP_LABELS or LABELS)[i] end
 	resTitle.Text = d.pvp and "STRIFE RESULTS" or "SESSION RESULTS"
 	resHead.TextColor3 = d.win and C.ink or C.danger
-	resSub.Text = d.pvp and (d.mode .. " · STEP ON A STRIFE PAD FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
+	resSub.Text = d.pvp and (d.mode .. " · STEP ON A GATE FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
 	resView.stance = d.win and "victory" or "defeat" -- the copy taken when the session began stands in until the live one is ready
 	task.spawn(function() -- after a loss the player is still respawning; CharId marks a dressed character
 		while resW.Visible or not UI.menuOpen do

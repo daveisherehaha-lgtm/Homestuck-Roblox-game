@@ -411,3 +411,51 @@ The other phases (God Tier, lobby rework, the rest of the roster) are still wait
   - The Quest Bed's "rung too low" message (the first try had the camera away from the prompt).
   - Two players on one pad, or a full match / session started from the new pads.
   - The God Tier backs, and Jake's bare legs after the fix.
+
+## Update, 20 December 2026 (small hours): one gate, every mode; God Tier with nothing modelled; the rooftop rebuilt (newest: overrides the above)
+The owner tested the last build and asked for three fixes: no modelled God Tier pieces anywhere, a lobby where you step on a pad and *then* pick the mode, and a rooftop that actually looks like Dave's.
+
+**God Tier (Characters, Builders, Avatar).**
+- The alpha kids' modelled God Tier pieces are gone: gtGear, gearColors and gtSign are removed. Builders and Avatar are back to how they were before 52eaf62.
+- Roxy wears the catalog Rogue of Void set (by Arsen_Lupin's "Homestuck classpects"): shirt 12662178451, pants 12662181755.
+- The catalog has no God Tier for Jane (Maid of Life), Dirk (Prince of Heart) or Jake (Page of Hope); it was searched by name and by creator. Like Vriska, they get the colour swap only: gtLook in their God Tier colours, gtOutfit 0. If anyone finds or uploads real outfits for them, put the IDs in gtOutfit.
+
+**The Sburb Gates (World, Pvp, Runs, Main, UI, Content).**
+- The plaza now has four identical gates (`Content.plazaPad(1..4)`). The first player on a gate hosts it and picks any of eight modes in the queue window: SBURB SESSION, ADVENTURE, DREAM BUBBLES, ROOFTOP TRAINING, 1 V 1, 2 V 2, FFA 3, FFA 4.
+- The window shows two rows of mode cards, each with its colour bar and who it's for.
+- Each gate's sign and rings take the chosen mode's colour, and the sign shows the count and the clock.
+- Server/Pvp runs every gate (`Pvp.MODES` has size, min and wait for each mode). The co-op modes go with whoever is on the gate; strife modes need every seat filled.
+- Main registers the starts for the modes outside Pvp with `Pvp.setStart`: session → `Runs.startParty`, and Adventure/Dreams/Training `.enter` for each player.
+- Removed: Runs' own gate-pad queue, the solo-pad loop, and the Training gate. `Content.GATE_PAD` is gate 2, where the menu's SBURB GATE button puts you.
+- New lobby dressing:
+  - Dave's turntables (decks, mixer, speaker stacks, record crates) where the strife deck was.
+  - Gems of all 16 grist types piled round the Alchemiter and the Cruxtruder.
+  - The seven gates stacked in the sky over the plaza.
+
+**The rooftop (Training, client Arena).**
+- The roof is rebuilt after [S] Dave: Strife: a tar roof on a tall brick block with lit windows, a brick ledge with a concrete cap, the stair bulkhead, the water tank and AC units.
+- In the far corner stands a red and white lattice radio mast with a light on top.
+- About 25 crows sit on the ledge, the bulkhead and the tank; seven smuppets lie about the roof.
+- A dark red Houston skyline surrounds it, kept below the roof in front of the sun.
+- Client-side (Arena `rooftop`): a sunset LOOK, and the spiral sun (a red disc with a yellow-to-orange spiral arm, turning slowly). Sixteen crows wheel overhead, flapping and banking.
+- Bug fixed on the way: the roof model was parented to `workspace`, not `workspace.World`, so the client never found the rooftop and showed lobby lighting there.
+- Kept as before: the drill, the practice imps, the return pylon.
+- Also restored: a stray "a" had been typed in front of line 1 of client/Kits.luau, uncommitted, which would have broken every kit.
+
+**Checked in a muted test copy (one player):**
+- Gate 2 counted me ("1 / 4 · 17s"); the window showed all eight modes, with the depth button for the session only.
+- From the same gate:
+  - ROOFTOP TRAINING → Floor "rooftop";
+  - ADVENTURE → "lowas";
+  - DREAM BUBBLES → "dreams";
+  - SBURB SESSION → run "run1";
+  - 1 V 1 waited for a second player.
+- God Tier:
+  - Roxy wore the Rogue of Void templates (12662178434 / 12662181734), with no HSGear.
+  - Jane, Dirk and Jake had no HSGear, no shirt or pants, and their gtLook colours.
+- Screenshots: the rooftop at sunset with the spiral sun, mast, crows and smuppets; the lobby overview with the four gates, the grist and the stacked gates; the turntables.
+- No script errors.
+
+**Not checked:**
+- Two players on one gate: host hand-off, and a non-host trying to change the mode.
+- A full 2 v 2 or FFA from the new gates.

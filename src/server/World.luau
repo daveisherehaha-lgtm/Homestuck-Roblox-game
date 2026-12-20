@@ -155,14 +155,40 @@ local function dressLobby(m)
 		local a = (i - 0.5) / 4 * math.pi * 2
 		K.column(CFrame.new(qb + V(math.cos(a) * 7.4, 1, math.sin(a) * 7.4)), h, 1.2, B.hex("D8D0B8"), m, true)
 	end
-	-- Strife deck: a red ring line and four corner posts
+	-- Dave's turntables: two decks and a mixer on a table, crates of records, speakers stacked either side
 	local sd = V(-40, 0, 36)
-	for _, e in { { V(24, 0.1, 0.3), V(0, 0, 11.85) }, { V(24, 0.1, 0.3), V(0, 0, -11.85) }, { V(0.3, 0.1, 24), V(11.85, 0, 0) }, { V(0.3, 0.1, 24), V(-11.85, 0, 0) } } do
-		neon(block(e[1], CFrame.new(sd + e[2] + V(0, 0.45, 0)), "FF5A5A", m))
+	local desk = CFrame.lookAt(sd, sd + V(1, 0, -0.6)) -- turned toward the middle of the lobby
+	block(V(10, 0.5, 3.6), desk * CFrame.new(0, 3.2, 0), "1A1A1E", m, "Wood")
+	for _, sx in { -3, 3 } do block(V(0.5, 3, 3.2), desk * CFrame.new(sx * 1.55, 1.5, 0), "1A1A1E", m, "Wood") end
+	for _, sx in { -2.8, 2.8 } do
+		block(V(3.2, 0.5, 3), desk * CFrame.new(sx, 3.7, 0), "2A2A30", m, "Metal")
+		cyl(0.12, 2.6, desk * CFrame.new(sx, 4.02, 0), "0C0C10", m) -- the record
+		neon(cyl(0.13, 0.7, desk * CFrame.new(sx, 4.03, 0), sx < 0 and "FF3B3B" or "EDEBF0", m))
+		block(V(0.12, 0.12, 1.8), desk * CFrame.new(sx + 1.1, 4.1, 0.2) * CFrame.Angles(0, 0.4, 0), "B8BFCC", m, "Metal") -- tone arm
 	end
-	for _, c in { V(1, 0, 1), V(-1, 0, 1), V(1, 0, -1) } do -- the fourth corner already has the deck's sign post
-		block(V(1, 3, 1), CFrame.new(sd + c * 11.5 + V(0, 1.9, 0)), "2A2A2A", m)
-		neon(block(V(1.1, 0.3, 1.1), CFrame.new(sd + c * 11.5 + V(0, 3.5, 0)), "FF5A5A", m))
+	block(V(1.6, 0.6, 2.4), desk * CFrame.new(0, 3.75, 0), "3A3A42", m, "Metal")
+	neon(block(V(9.6, 0.2, 0.2), desk * CFrame.new(0, 3.3, -1.85), "FF3B3B", m), 16) -- a lit front edge, so the decks read from across the lobby
+	for k = -1, 1 do neon(block(V(0.2, 0.1, 0.9), desk * CFrame.new(k * 0.45, 4.08, 0.2), "A6FF45", m)) end
+	for _, sx in { -7, 7 } do -- speaker stacks
+		for h = 0, 1 do
+			local box = block(V(2.6, 2.8, 2.4), desk * CFrame.new(sx, 1.4 + h * 2.8, 0.3), "121216", m)
+			cyl(0.1, 1.8, box.CFrame * CFrame.new(0, -0.2, -1.21) * CFrame.Angles(math.pi / 2, 0, 0), "3A3A42", m)
+		end
+	end
+	for k = 0, 2 do -- crates of records
+		local crate = block(V(2, 1.6, 2), desk * CFrame.new(-3 + k * 2.2, 0.8, 3.4), "6B4A34", m, "WoodPlanks")
+		for r = 0, 4 do block(V(1.7, 1.5, 0.08), crate.CFrame * CFrame.new(0, 0.35, -0.7 + r * 0.35), r % 2 == 0 and "121216" or "B83A3A", m) end
+	end
+	label(block(V(0.2, 0.2, 0.2), desk * CFrame.new(0, 7.4, 0), "1A1A1E", m), "DAVE'S TURNTABLES", "FF3B3B", V(0, 2, 0))
+	-- grist the machines have to work with, piled around them: one gem for every grist type
+	for i, gr in Content.grist do
+		local a, ring = i * 2.4, i <= 8 and (i % 2 == 0 and 17 or 16) or (i % 2 == 0 and 11 or 10)
+		local spot = (i <= 8 and V(-46, 0, -6) or V(42, 0, -8)) + V(math.cos(a) * ring, 0, math.sin(a) * ring)
+		for k = 1, 3 do
+			local s = 0.7 + ((i * 7 + k * 3) % 5) * 0.18
+			local gem = block(V(s, s * 1.3, s), CFrame.new(spot + V(k * 0.9 - 1.8, s * 0.55, (k % 2) * 0.8)) * CFrame.Angles(0.6, i + k, 0.6), gr[2], m, "Glass")
+			gem.Transparency, gem.CanCollide = 0.15, false
+		end
 	end
 	-- Pesterchum lounge: a rug and two warm floor lamps
 	local lz = V(0, 0, 50)
@@ -290,38 +316,26 @@ function World.buildLobby()
 	out.prompts.godtier = prompt(bed, "Ascend", "QUEST BED", 12)
 	label(bed, "QUEST BED · GOD TIER", "FFC94D", V(0, 5, 0))
 
-	-- Training gate (server/Training): up to Dave and Bro's rooftop, where the dummies and the strife drills are
-	local tp = V(-40, 0, 36)
-	local tBase = cyl(0.6, 9, CFrame.new(tp + V(0, 0.3, 0)), "2A1416", m, "Slate")
-	neon(cyl(0.1, 9.6, CFrame.new(tp + V(0, 0.25, 0)), "FF5A5A", m), 10)
-	spirograph(tp + V(0, 5, 0), { 2.5, 3.5, 4.5 }, m, "FF5A5A")
-	out.prompts.training = prompt(tBase, "Go up", "THE ROOFTOP · TRAINING", 12)
-	label(tBase, "TRAINING · THE ROOFTOP", "FF5A5A", V(0, 14, 0))
-
-	-- The strife plaza (99 Nights style): a row of six pads facing the spawn, each under a sign with its count.
-	-- Stand on a pad to queue: server/Runs runs the session pad, server/Pvp the three strife pads, and Main the two
-	-- you go through alone (Adventure, Dream Bubbles), which take you once you have stood on them a moment.
-	local PADS = {
-		{ id = "dreams", name = "DREAM BUBBLES", sub = "STEP ON · SOCIAL", color = "D9B8FF" },
-		{ id = "adventure", name = "ADVENTURE", sub = "STEP ON · SOLO", color = "7FB2FF" },
-		{ id = "session", name = "SBURB SESSION", sub = "0 / 4", color = "9FD8FF" },
-		{ id = "duel", name = "1 V 1", sub = "0 / 2", color = "A6FF45", pvp = true },
-		{ id = "team", name = "2 V 2", sub = "0 / 4", color = "39E0E0", pvp = true },
-		{ id = "ffa", name = "FREE FOR ALL · 4", sub = "0 / 4", color = "FF5A5A", pvp = true },
-	}
-	out.pvpPads, out.soloPads = {}, {}
-	for i, d in PADS do
+	-- The Sburb Gates (99 Nights style): four identical pads in the middle, facing the spawn. Step on one and the queue
+	-- window lets the first one on (the host) pick any mode: the session, Adventure, the Dream Bubbles, rooftop
+	-- training or a strife (server/Pvp runs them all). Each gate's sign, rings and light take the chosen mode's colour.
+	out.pvpPads = {}
+	for i = 1, 4 do
 		local at = Content.plazaPad(i)
-		local face = (V(0, 0, 44) - at).Unit -- every sign turns to face the spawn, not just out of the arc
-		cyl(0.5, 8, CFrame.new(at + V(0, 0.25, 0)), "13121C", m, "Slate")
-		neon(cyl(0.1, 8.6, CFrame.new(at + V(0, 0.2, 0)), d.color, m))
-		block(V(5.6, 0.1, 5.6), CFrame.new(at + V(0, 0.55, 0)) * CFrame.Angles(0, math.rad(45), 0), "DAD6E2", m, "Marble").CanCollide = false
-		glowAt(at + V(0, 7, 0) + face * 2, d.color, 16, m)
+		local face = (V(0, 0, 44) - at).Unit -- every sign turns to face the spawn
+		cyl(0.6, 11, CFrame.new(at + V(0, 0.3, 0)), "13121C", m, "Slate")
+		local ring = { neon(cyl(0.12, 11.6, CFrame.new(at + V(0, 0.25, 0)), "9FD8FF", m), 18) }
+		for _, d in { 8.4, 5.2 } do -- the gate's own spirograph rings, flat on the pad
+			table.insert(ring, neon(cyl(0.08, d, CFrame.new(at + V(0, 0.62, 0)), "9FD8FF", m)))
+			cyl(0.09, d - 0.5, CFrame.new(at + V(0, 0.63, 0)), "13121C", m, "Slate")
+		end
+		table.insert(ring, ring[1]:FindFirstChildOfClass("PointLight"))
+		block(V(2.6, 0.1, 2.6), CFrame.new(at + V(0, 0.7, 0)) * CFrame.Angles(0, math.rad(45), 0), "DAD6E2", m, "Marble").CanCollide = false
 		-- the sign, behind the pad and facing out over it
-		local base = at - face * 5.6 + V(0, 6.9, 0)
+		local base = at - face * 6.4 + V(0, 7.2, 0)
 		local cf = CFrame.lookAt(base, base + face)
-		for _, sx in { -4.7, 4.7 } do block(V(0.6, 6.9, 0.6), cf * CFrame.new(sx, -3.45, 0.4), "2A2A2A", m, "Metal") end
-		local board = block(V(10.4, 5.8, 0.4), cf, "090910", m)
+		for _, sx in { -5.1, 5.1 } do block(V(0.6, 7.2, 0.6), cf * CFrame.new(sx, -3.6, 0.4), "2A2A2A", m, "Metal") end
+		local board = block(V(11.2, 6.2, 0.4), cf, "090910", m)
 		board.CastShadow = false
 		local panel = Instance.new("Frame")
 		panel.Size, panel.Position, panel.BackgroundColor3, panel.BorderSizePixel = UDim2.new(1, -24, 1, -24), UDim2.fromOffset(12, 12), B.hex("090910"), 0
@@ -330,18 +344,19 @@ function World.buildLobby()
 		panel.Parent = surface(board, Enum.NormalId.Front, 40)
 		local title = Instance.new("TextLabel")
 		title.Size, title.Position, title.BackgroundTransparency = UDim2.new(1, -24, 0.5, 0), UDim2.fromOffset(12, 8), 1
-		title.Font, title.TextScaled, title.Text, title.TextColor3 = Enum.Font.Bangers, true, d.name, B.hex(d.color)
+		title.Font, title.TextScaled, title.Text, title.TextColor3 = Enum.Font.Bangers, true, "GATE " .. i, B.hex("9FD8FF")
 		title.Parent = panel
 		local count = title:Clone()
-		count.Size, count.Position, count.Text, count.TextColor3 = UDim2.new(1, -24, 0.3, 0), UDim2.new(0, 12, 0.58, 0), d.sub, B.hex("EDEBF0")
+		count.Size, count.Position, count.Text, count.TextColor3 = UDim2.new(1, -24, 0.3, 0), UDim2.new(0, 12, 0.58, 0), "STEP ON · PICK A MODE", B.hex("EDEBF0")
 		count.Parent = panel
-		local sign = { title = title, count = count }
-		if d.pvp then table.insert(out.pvpPads, { at = at, mode = d.id, sign = sign })
-		elseif d.id == "session" then out.gateSign = count
-		else out.soloPads[d.id] = { at = at, sign = sign } end
+		table.insert(out.pvpPads, { at = at, sign = { title = title, count = count }, ring = ring })
 	end
-	-- the Sburb spirograph over the middle of the arc, and the post to watch a strife from (server/Pvp)
+	-- the Sburb spirograph behind the gates, the post to watch a strife from (server/Pvp), and above it all the
+	-- seven gates of a session, stacked into the sky as they stand over a player's house in the comic
 	spirograph(Content.PLAZA + V(0, 9, 0), { 4, 6, 8 }, m)
+	for g = 1, 7 do
+		spirograph(Content.PLAZA + V(0, 30 + g * 16 + g * g * 1.5, 0), { 3 + g * 1.6, 4.4 + g * 1.9 }, m, g % 2 == 0 and "A6FF45" or "9FD8FF")
+	end
 	local watch = block(V(1.2, 5, 1.2), CFrame.new(Content.PLAZA + V(0, 2.5, 0)), "2A2A2A", m)
 	neon(block(V(2.6, 1.6, 0.3), CFrame.new(Content.PLAZA + V(0, 5.6, 0.2)), "FF5A5A", m))
 	out.prompts.watch = prompt(watch, "Watch", "A STRIFE IN PROGRESS", 8)

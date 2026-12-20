@@ -810,19 +810,7 @@ end
 ------------------------------------------------------------------ costume pieces
 -- { body part, size, offset, colour (1 main, 2 trim, 3 glow), opts }. Sizes and offsets are fractions of that body part,
 -- so every piece fits every avatar. Sway is read by client/Poses, which swings those pieces.
--- A costume piece: { body part, size (× the part's size), offset (× the part's size), colour index, opts }.
--- "Both" parts go on the left and right limb alike (B.gear mirrors them), so a list may hold any number of them.
-local function both(part, size, off, color, opts) return { "Both" .. part, size, off, color, opts } end
-local F = {} -- flat colour: the knit Fabric texture reads as near-black under the lobby lights
-local SWAY = { Sway = 1 }
--- Canon God Tier pieces by class, read off the comic's art of the alpha kids ascending (see shared/Characters gtGear):
--- the hood every God Tier wears; the Page's long point; the Prince's cloth tiara set in the hood; the Maid's dress,
--- puffed sleeves and ragged tails; the Page's short shoulder cape and shorts; the Prince's culottes and long gloves.
-local HOOD = {
-	{ "Head", V(1.2, 0.2, 1.14), V(0, 0.56, 0.04), 1, F }, { "Head", V(1.2, 1.14, 0.2), V(0, 0.02, 0.54), 1, F },
-	{ "Head", V(0.16, 1.04, 1.02), V(-0.58, 0, 0.08), 1, F }, { "Head", V(0.16, 1.04, 1.02), V(0.58, 0, 0.08), 1, F },
-	{ "Head", V(1.24, 0.3, 1.2), V(0, -0.5, 0.06), 1, F }, -- the collar where the hood meets the shirt
-}
+local function both(part, size, off, color, opts) return { "Right" .. part, size, off, color, opts }, { "Left" .. part, size, off, color, opts } end
 local G = {
 	coat = { { "UpperTorso", V(1.08, 1.04, 1.14), V(0, 0, 0), 1, { mat = "Fabric" } }, { "UpperTorso", V(0.28, 1.05, 0.06), V(0, 0, -0.58), 2 },
 		{ "UpperTorso", V(0.5, 0.16, 1.2), V(0, 0.48, 0), 2 }, both("UpperArm", V(1.12, 0.9, 1.12), V(0, 0, 0), 1, { mat = "Fabric" }) },
@@ -830,25 +818,6 @@ local G = {
 		{ "UpperTorso", V(0.14, 0.14, 0.14), V(-0.42, 0.44, -0.56), 3, { mat = "Neon" } }, { "UpperTorso", V(0.14, 0.14, 0.14), V(0.42, 0.44, -0.56), 3, { mat = "Neon" } } },
 	belt = { { "LowerTorso", V(1.1, 0.7, 1.14), V(0, 0.1, 0), 2 }, { "LowerTorso", V(0.24, 0.8, 0.12), V(0, 0.1, -0.6), 3, { mat = "Metal" } } },
 	boots = { both("LowerLeg", V(1.16, 0.6, 1.16), V(0, -0.2, 0), 2) },
-	hood = HOOD,
-	hoodtip = { { "Head", V(0.34, 1.7, 0.22), V(0, -0.35, 0.66), 1, SWAY } },
-	tiara = { { "Head", V(1.22, 0.16, 0.16), V(0, 0.4, -0.52), 3, F } },
-	suit = { { "UpperTorso", V(1.06, 1.03, 1.1), V(0, 0, 0), 1, F }, both("UpperArm", V(1.1, 1.04, 1.1), V(0, 0, 0), 1, F),
-		both("LowerArm", V(1.1, 1.04, 1.1), V(0, 0, 0), 1, F) },
-	tee = { { "UpperTorso", V(1.06, 1.03, 1.1), V(0, 0, 0), 1, F }, both("UpperArm", V(1.1, 0.7, 1.1), V(0, 0.15, 0), 1, F) },
-	puff = { both("UpperArm", V(1.32, 0.55, 1.32), V(0, 0.28, 0), 1, F) },
-	gloves = { both("LowerArm", V(1.14, 1.04, 1.14), V(0, 0, 0), 2, F), both("Hand", V(1.12, 1.06, 1.12), V(0, 0, 0), 2, F) },
-	cuffs = { both("LowerArm", V(1.16, 0.26, 1.16), V(0, -0.38, 0), 3, F) },
-	pants = { { "LowerTorso", V(1.06, 1.1, 1.1), V(0, 0, 0), 2, F }, both("UpperLeg", V(1.1, 1.04, 1.1), V(0, 0, 0), 2, F),
-		both("LowerLeg", V(1.1, 1.04, 1.1), V(0, 0, 0), 2, F) },
-	culottes = { { "LowerTorso", V(1.08, 1.1, 1.12), V(0, 0, 0), 1, F }, both("UpperLeg", V(1.16, 1.04, 1.16), V(0, 0, 0), 1, F),
-		both("LowerLeg", V(1.18, 0.5, 1.18), V(0, 0.25, 0), 1, F) },
-	briefs = { { "LowerTorso", V(1.08, 1.15, 1.1), V(0, 0, 0), 1, F }, both("UpperLeg", V(1.1, 0.35, 1.1), V(0, 0.33, 0), 1, F) },
-	shortcape = { { "UpperTorso", V(1.26, 0.32, 1.26), V(0, 0.42, 0), 1, F }, { "UpperTorso", V(1.2, 1.0, 0.08), V(0, 0.02, 0.62), 1, SWAY } },
-	dress = { { "LowerTorso", V(1.16, 4.4, 1.36), V(0, -1.9, 0), 1, F } },
-	tails = { { "LowerTorso", V(0.24, 4.6, 0.08), V(-0.3, -2.5, 0.7), 2, SWAY }, { "LowerTorso", V(0.24, 5.4, 0.08), V(0, -2.9, 0.72), 2, SWAY },
-		{ "LowerTorso", V(0.24, 4.6, 0.08), V(0.3, -2.5, 0.7), 2, SWAY } },
-	shoes = { both("Foot", V(1.12, 1.12, 1.1), V(0, 0, 0), 2) },
 }
 
 function B.gear(char, pieces, colors)
@@ -856,22 +825,17 @@ function B.gear(char, pieces, colors)
 	f.Name = "HSGear"
 	for _, name in pieces or {} do
 		for _, g in G[name] do
-			local mirrored = g[1]:sub(1, 4) == "Both"
-			for _, partName in mirrored and { "Left" .. g[1]:sub(5), "Right" .. g[1]:sub(5) } or { g[1] } do
-				local on = char:FindFirstChild(partName)
-				if not on then continue end -- R6 bodies have no such part
-				-- a classic head is a 2×1×1 brick drawn smaller by its mesh: measure it as it looks
-				local size = on:FindFirstChildOfClass("SpecialMesh") and partName == "Head" and V(1.2, 1.2, 1.2) or on.Size
-				local o = g[5] or {}
-				local at = CFrame.new(size * g[3])
-				local p = B.part({ Name = name, Size = size * g[2], Color = colors[g[4]], Material = o.mat or "SmoothPlastic", Anchored = false, CanCollide = false,
-					CanQuery = false, CanTouch = false, Massless = true, CastShadow = o.mat ~= "Neon", CFrame = on.CFrame * at })
-				local w = Instance.new("Weld")
-				w.Part0, w.Part1, w.C0 = on, p, at
-				w:SetAttribute("Sway", o.Sway)
-				w.Parent = p
-				p.Parent = f
-			end
+			local on = char:FindFirstChild(g[1])
+			if not on then continue end -- R6 bodies have no such part
+			local o = g[5] or {}
+			local at = CFrame.new(on.Size * g[3])
+			local p = B.part({ Size = on.Size * g[2], Color = colors[g[4]], Material = o.mat or "SmoothPlastic", Anchored = false, CanCollide = false,
+				CanQuery = false, CanTouch = false, Massless = true, CastShadow = o.mat ~= "Neon", CFrame = on.CFrame * at })
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = on, p, at
+			w:SetAttribute("Sway", o.Sway)
+			w.Parent = p
+			p.Parent = f
 		end
 	end
 	f.Parent = char

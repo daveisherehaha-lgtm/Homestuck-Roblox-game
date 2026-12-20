@@ -464,58 +464,9 @@ Players.PlayerRemoving:Connect(function(pl)
 	end
 end)
 
------------------------------------------------------------------- matchmaking + floor loop
-local GATE_WAIT = 20
-local queueT, shown, ready = nil, {}, {}
-function Runs.ready(pl)
-	if shown[pl] then ready[pl] = not ready[pl] or nil end
-end
-function Runs.leaveGate(pl)
-	if shown[pl] and not Runs.get(pl) and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
-end
-task.spawn(function()
-	while true do
-		task.wait(1)
-		local inPad = {}
-		for _, pl in Players:GetPlayers() do
-			local r = Combat.rootOf(pl)
-			if r and not pl:GetAttribute("Run") then
-				local d = r.Position - Content.GATE_PAD
-				if V(d.X, 0, d.Z).Magnitude < 5 and math.abs(d.Y) < 8 then table.insert(inPad, pl) end
-			end
-		end
-		local now_shown = {}
-		if #inPad > 0 then
-			queueT = (queueT or GATE_WAIT) - 1
-			local party, all = {}, true
-			for i, pl in inPad do
-				if i > 4 then break end
-				local p = Data.get(pl)
-				party[i] = { player = pl, ready = ready[pl] or false, depth = p and p.PickDepth or 1 }
-				all = all and ready[pl]
-			end
-			if all then queueT = math.min(queueT, 3) end -- everyone is ready: 3, 2, 1
-			if Runs.sign then Runs.sign.Text = math.min(#inPad, 4) .. " / 4  ·  " .. math.max(queueT, 0) .. "s" end
-			for _, pl in inPad do
-				now_shown[pl] = true
-				Net.State:FireClient(pl, "hud", { lobby = true, left = math.max(queueT, 0), wait = GATE_WAIT, party = party })
-			end
-			if queueT <= 0 then
-				queueT = nil
-				start({ table.unpack(inPad, 1, math.min(4, #inPad)) })
-			end
-		else
-			queueT = nil
-			if Runs.sign then Runs.sign.Text = "0 / 4" end
-		end
-		for pl in shown do
-			if now_shown[pl] then continue end
-			ready[pl] = nil
-			if pl.Parent and not pl:GetAttribute("Run") then Net.State:FireClient(pl, "hud", { clear = true }) end
-		end
-		shown = now_shown
-	end
-end)
+------------------------------------------------------------------ floor loop
+-- Sessions start from the lobby gates (server/Pvp, mode "session"), which hold the queue.
+Runs.startParty = start
 
 task.spawn(function()
 	while true do

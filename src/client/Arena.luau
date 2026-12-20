@@ -31,6 +31,7 @@ local LOOK = {
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
+	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name, grade.Enabled, grade.Parent = "HS_ArenaGrade", false, Lighting
@@ -456,6 +457,53 @@ function BUILD.battlefield() -- the centre of everything: a war on rolling squar
 		local p = P(V(7, 7, 34), CFrame.lookAt(from, to), "FF9A4A", "Neon", NEON)
 		TweenService:Create(p, TweenInfo.new(1.8, Enum.EasingStyle.Linear), { CFrame = C * CFrame.lookAt(to, to + (to - from)) }):Play()
 		Debris:AddItem(p, 1.8)
+	end)
+end
+
+function BUILD.rooftop() -- [S] Dave: Strife: a sun wound into a spiral over Houston, and crows in the air (the roof is server/Training)
+	sky("E8401A", "F07A1E", "C8241A", "FFB02A")
+	-- the spiral sun, huge and low behind the drill: a red disc with an arm of yellow into orange wound round it, turning slowly
+	local sun = C * CF(0, 120, -560)
+	K.cyl(2, 400, sun * CF(0, 0, -6) * A(math.pi / 2, 0, 0), hex("C42A18"), "Neon", F, NEON)
+	K.cyl(1, 440, sun * CF(0, 0, -8) * A(math.pi / 2, 0, 0), hex("6A140E"), "Neon", F, NEON)
+	local spin = Instance.new("Model")
+	local turns, R, n, prev = 3.2, 190, 170, nil
+	local yellow, orange, red = hex("FFE25A"), hex("FF8A1E"), hex("FF4A1A")
+	for i = 0, n do
+		local k = i / n
+		local th = k * turns * math.pi * 2
+		local pt = V(math.cos(th), math.sin(th), 0) * R * k
+		if prev then
+			local w, dir = 3 + k * 20, (pt - prev).Unit
+			local col = k < 0.5 and yellow:Lerp(orange, k * 2) or orange:Lerp(red, (k - 0.5) * 2)
+			K.part(V(w, (pt - prev).Magnitude + w * 0.4, 1), sun * CFrame.fromMatrix((pt + prev) / 2, dir:Cross(V(0, 0, 1)).Unit, dir), col, "Neon", spin, NEON)
+		end
+		prev = pt
+	end
+	spin.WorldPivot, spin.Parent = sun, F
+	turn(spin, -0.05)
+	GL(CF(0, 120, -600), 900, hex("FF7A2A"), 0.6)
+	-- crows wheeling over the roof, wings beating, banking into their turns
+	local flock, crow = {}, hex("141216")
+	for i = 1, 16 do
+		local s = rng:NextNumber(0.8, 1.5)
+		local q = { r = rng:NextNumber(36, 120), y = rng:NextNumber(20, 72), w = rng:NextNumber(0.12, 0.3) * (i % 2 == 0 and 1 or -1), a = rng:NextNumber(0, 6.3), s = s }
+		q.body = EL(V(1, 0.9, 2.3) * s, CF(), crow)
+		q.head = BA(0.7 * s, CF(), crow, nil, NEON)
+		q.l = P(V(2.8, 0.1, 1.1) * s, CF(), crow, nil, NEON)
+		q.rw = P(V(2.8, 0.1, 1.1) * s, CF(), crow, nil, NEON)
+		flock[i] = q
+	end
+	table.insert(steps, function(t)
+		for _, q in flock do
+			local a, dirn = q.a + t * q.w, math.sign(q.w)
+			local pos = C * V(math.cos(a) * q.r, q.y + math.sin(t * 0.7 + q.a) * 4, math.sin(a) * q.r)
+			local cf = CFrame.lookAt(pos, pos + V(-math.sin(a), 0, math.cos(a)) * dirn) * A(0, 0, -0.35 * dirn)
+			local flap = math.sin(t * 9 + q.a) * 0.6
+			q.body.CFrame, q.head.CFrame = cf, cf * CF(0, 0.25 * q.s, -1.2 * q.s)
+			q.l.CFrame = cf * A(0, 0, flap) * CF(-1.4 * q.s, 0, 0)
+			q.rw.CFrame = cf * A(0, 0, -flap) * CF(1.4 * q.s, 0, 0)
+		end
 	end)
 end
 
