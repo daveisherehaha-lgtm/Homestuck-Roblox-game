@@ -60,7 +60,7 @@ return function(request, id, form, onBe)
 		model:PivotTo(CFrame.new())
 		model.Parent = new("WorldModel", { Parent = view })
 		local hand = model:FindFirstChild("RightHand")
-		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand) end
+		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand, c.model) end
 		for joint, partName in Poses.JOINTS do
 			local part = model:FindFirstChild(partName)
 			motors[joint] = part and part:FindFirstChild(joint)

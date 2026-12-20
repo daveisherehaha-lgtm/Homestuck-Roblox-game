@@ -17,7 +17,7 @@ local function prepare(model, id, form)
 	hum.EvaluateStateMachine = false -- it stands where it is put
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	local hand = model:FindFirstChild("RightHand")
-	if hand then B.weapon(c.weapon, B.hex(c.weaponColor), hand) end
+	if hand then B.weapon(c.weapon, B.hex(c.weaponColor), hand, c.model) end
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then p.CanCollide, p.CanQuery, p.CanTouch, p.Massless, p.Anchored = false, false, false, true, p == root end
 	end

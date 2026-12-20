@@ -320,7 +320,7 @@ local function stageModel(id, form)
 		model:PivotTo(CFrame.new())
 		model.Parent = world
 		local hand = model:FindFirstChild("RightHand")
-		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand) end
+		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand, c.model) end
 		for jn, partName in Poses.JOINTS do
 			local part = model:FindFirstChild(partName)
 			motors[jn] = part and part:FindFirstChild(jn)

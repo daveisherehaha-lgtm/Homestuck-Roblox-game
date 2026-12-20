@@ -104,7 +104,7 @@ function Avatar.apply(player)
 	end
 
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
-	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand) end
+	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand, c.model) end
 	if form == "GT" and c.gtGear then Builders.gear(char, c.gtGear, c.gearColors) end
 
 	local color = Builders.hex(c.color)

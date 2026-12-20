@@ -37,7 +37,7 @@ end
 C.list = {
 	john = {
 		name = "John Egbert", handle = "ectoBiologist", initials = "EB", color = "0715CD",
-		classpect = "Heir of Breath", specibus = "Hammerkind", weapon = "hammer", weaponColor = "C8C8D0",
+		classpect = "Heir of Breath", specibus = "Hammerkind", weapon = "hammer", model = "zillyhoo", weaponColor = "C8C8D0",
 		bio = "Prankster, Con Air devotee and reluctant leader. The Heir of Breath rides the wind of the Land of Wind and Shade.",
 		price = 0, idle = "bouncy", look = KID,
 		gtLook = look(KID, { torso = "1E40AF", arms = "1E40AF", legs = "1E40AF" }), gtRung = 6, gtPrice = 2500,
@@ -89,7 +89,7 @@ C.list = {
 	},
 	dave = {
 		name = "Dave Strider", handle = "turntechGodhead", initials = "TG", color = "E00707",
-		classpect = "Knight of Time", specibus = "Bladekind", weapon = "sword", weaponColor = "D9D9E0",
+		classpect = "Knight of Time", specibus = "Bladekind", weapon = "sword", model = "caledscratch", weaponColor = "D9D9E0",
 		bio = "Ironic rapper and turntablist raised on rooftop strifes with Bro. The Knight of Time fights across his own loops.",
 		price = 0, idle = "cool", look = KID,
 		gtLook = look(KID, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 6, gtPrice = 2500,

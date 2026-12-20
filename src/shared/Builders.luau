@@ -70,11 +70,121 @@ local W = {
 	board = { { V(0.22, 1.1, 3.6), 1.5 }, { V(0.24, 1.0, 1.2), 1.5, nil, nil, "1C1C1C" }, { V(0.5, 1.2, 0.3), 0.5, -0.25, nil, "FF3B3B" }, { V(0.5, 1.2, 0.3), 2.5, -0.25, nil, "3B7BFF" } },
 }
 
--- Builds weapon parts welded to `hand` (BasePart). Returns a Folder.
-function B.weapon(kind, color, hand)
+------------------------------------------------------------------ canon weapon models
+-- Characters.model names one of these; `weapon` still names the kind (attack style, the stand-in above).
+-- Each draws one weapon from the comic's own art, piece by piece, in the grip's frame:
+-- -Z runs from the hand to the tip or head, Y is a blade's edge line and a hammer's striking line, X a blade's flat.
+-- scale fits the drawing to an avatar; tilt (radians) lifts it from the hanging hand's straight-down toward forward,
+-- so the idle arm holds it out in front, clear of the floor (measured in Studio: positive tilts it forward; negative swings it behind).
+local M = {}
+local CF, ANG = CFrame.new, CFrame.Angles
+local function seg(add, d, from, to, color, mat) -- a round section of haft or grip, `from` to `to` studs out from the hand
+	return add("Cylinder", V(to - from, d, d), CF(0, 0, -(from + to) / 2) * ANG(0, math.pi / 2, 0), color, mat)
+end
+local function rod(add, a, b, w, color, mat) -- a straight piece from point a to point b
+	return add("Block", V(w, w, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), color, mat)
+end
+local function letter(p, face, text, color)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face, sg.LightInfluence, sg.CanvasSize = face, 0.6, Vector2.new(60, 60)
+	local t = Instance.new("TextLabel")
+	t.Size, t.BackgroundTransparency, t.Font, t.TextScaled = UDim2.fromScale(1, 1), 1, Enum.Font.Bangers, true
+	t.Text, t.TextColor3, t.Parent = text, B.hex(color), sg
+	sg.Parent = p
+end
+
+-- The Warhammer of Zillyhoo as John carries it (Homestuck's "Zillyhoo" page; the MSPA wiki's Warhammer_of_Zillyhoo.png):
+-- a cyan grip banded in yellow with a flared butt, a red and blue striped haft, a yellow collar marked Z, a blue head
+-- with a cyan notched band, and a rainbow tassel hanging to a smiling pink ball (with the blue triangular brows John's
+-- and Gamzee's copies have) and a little yellow star.
+M.zillyhoo = { scale = 0.72, tilt = 1.1 }
+function M.zillyhoo.build(add)
+	seg(add, 0.62, -0.75, -0.55, "33C8F0")
+	seg(add, 0.46, -0.55, -0.45, "33C8F0")
+	for i = 0, 5 do seg(add, 0.34, -0.45 + i * 0.2, -0.25 + i * 0.2, i % 2 == 0 and "33C8F0" or "F5D300") end
+	for i = 0, 11 do seg(add, 0.3, 0.75 + i * 0.25, 1.0 + i * 0.25, i % 2 == 0 and "E0262C" or "2A3AD8") end
+	local collar = add("Block", V(0.74, 0.74, 0.42), CF(0, 0, -3.96), "F5C800")
+	letter(collar, Enum.NormalId.Right, "Z", "111111")
+	letter(collar, Enum.NormalId.Left, "Z", "111111")
+	add("Block", V(1.5, 2.6, 1.6), CF(0, 0, -4.97), "1D4FE0")
+	add("Block", V(1.54, 0.56, 1.64), CF(0, 0.55, -4.97), "3DCBF5")
+	for _, x in { -0.77, 0.77 } do -- the band's notched lower edge
+		for _, z in { -0.52, 0, 0.52 } do add("Block", V(0.05, 0.24, 0.3), CF(x, 0.15, -4.97 + z), "3DCBF5") end
+	end
+	local ball = V(0, -1.75, -2.65)
+	for i, c in { "E0262C", "F58A1E", "F5D300", "3CC43C", "2A3AD8", "9A3AD8" } do
+		local x = (i - 3.5) * 0.09
+		rod(add, V(x, -0.3, -3.8), ball + V(x * 0.4, 0.3, 0), 0.08, c)
+	end
+	add("Ball", V(0.8, 0.8, 0.8), CF(ball), "FF7AE6")
+	for i = -2, 2 do -- the smile, on the ball's outward side
+		add("Block", V(0.06, 0.06, 0.07), CF(ball + V(0.37, -0.06 - (0.1 - 0.025 * i * i), i * 0.075)), "111111")
+	end
+	for _, s in { -1, 1 } do add("Wedge", V(0.05, 0.1, 0.16), CF(ball + V(0.36, 0.15, s * 0.12)) * ANG(0, 0, 0), "3F7BFF") end
+	local star = V(0.8, -1.05, -3.15)
+	rod(add, V(0.3, -0.3, -3.7), star, 0.07, "E0262C")
+	rod(add, V(0.36, -0.3, -3.62), star, 0.07, "F5D300")
+	for k = 0, 1 do add("Block", V(0.06, 0.36, 0.36), CF(star) * ANG(k * math.pi / 4, 0, 0), "F5E000", "Neon") end
+end
+
+-- Caledscratch, the sword Davesprite alchemized from the broken Caledfwlch (MSPA wiki Bladekind, OldCaledscratch.png):
+-- a white grip wound with black and a round pommel, a turntable for a guard (a square deck in a dark frame, a black
+-- record with a red label on each face, tonearm rods across it), and a long white double edge with a fuller and dark
+-- rails along the first stretch of blade.
+M.caledscratch = { scale = 0.62, tilt = 1.15 }
+function M.caledscratch.build(add)
+	add("Ball", V(0.42, 0.42, 0.42), CF(0, 0, 0.72), "F0F0F2", "Metal")
+	seg(add, 0.26, -0.55, 0.6, "F0F0F2")
+	for i = 0, 5 do add("Cylinder", V(0.05, 0.28, 0.28), CF(0, 0, 0.4 - i * 0.18) * ANG(0, math.pi / 2, 0) * ANG(0, 0, 0.35), "1A1A1A") end
+	add("Block", V(0.26, 1.3, 1.1), CF(0, 0, -1.1), "1C1C1E", "Metal")
+	add("Block", V(0.3, 1.12, 0.92), CF(0, 0, -1.1), "D6D6DA", "Metal")
+	for _, s in { -1, 1 } do
+		add("Cylinder", V(0.04, 0.82, 0.82), CF(s * 0.17, 0, -1.1), "111111")
+		add("Cylinder", V(0.04, 0.26, 0.26), CF(s * 0.19, 0, -1.1), "D0202A")
+		add("Cylinder", V(0.04, 0.06, 0.06), CF(s * 0.21, 0, -1.1), "EEEEEE", "Metal")
+		rod(add, V(0, s * 0.55, -1.5), V(0, s * 1.25, -0.4), 0.05, "2A2A2A", "Metal")
+	end
+	add("Block", V(0.06, 2.8, 0.06), CF(0, 0, -0.62), "2A2A2A", "Metal")
+	for _, s in { -1, 1 } do add("Ball", V(0.14, 0.14, 0.14), CF(0, s * 1.4, -0.62), "2A2A2A", "Metal") end
+	add("Block", V(0.09, 0.4, 1.8), CF(0, 0, -2.5), "EDEDF0", "Metal")
+	for _, s in { -1, 1 } do
+		add("Block", V(0.13, 0.08, 1.8), CF(0, s * 0.24, -2.5), "1C1C1E", "Metal")
+		add("Block", V(0.15, 0.12, 0.1), CF(0, s * 0.24, -3.4), "1C1C1E", "Metal")
+	end
+	add("Block", V(0.08, 0.5, 2.3), CF(0, 0, -4.55), "EDEDF0", "Metal")
+	add("Block", V(0.09, 0.05, 4.1), CF(0, 0, -3.65), "9A9AA6", "Metal")
+	add("Wedge", V(0.08, 0.25, 0.7), CF(0, 0.125, -6.05), "EDEDF0", "Metal")
+	add("Wedge", V(0.08, 0.25, 0.7), CF(0, -0.125, -6.05) * ANG(0, 0, math.pi), "EDEDF0", "Metal")
+end
+B.models = M
+
+-- Builds weapon parts welded to `hand` (BasePart): the canon `model` when there is one, else the stand-in for `kind`.
+-- Returns a Folder.
+function B.weapon(kind, color, hand, model)
 	local f = Instance.new("Folder")
 	f.Name = "Weapon"
 	local right, left = hand, hand.Parent:FindFirstChild("LeftHand")
+	if model and M[model] then
+		local grip = right:FindFirstChild("RightGripAttachment")
+		local m = M[model]
+		local base = (grip and grip.WorldCFrame or right.CFrame) * ANG(m.tilt, 0, 0)
+		local k = m.scale
+		m.build(function(shape, size, cf, col, mat)
+			size, cf = size * k, cf - cf.Position + cf.Position * k
+			local p = Instance.new(shape == "Wedge" and "WedgePart" or "Part")
+			if shape == "Ball" or shape == "Cylinder" then p.Shape = Enum.PartType[shape] end
+			p.Size, p.Color, p.Material = size, B.hex(col), Enum.Material[mat or "SmoothPlastic"]
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless, p.CastShadow = false, false, false, false, true, false
+			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			p.CFrame = base * cf
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1, w.Parent = right, p, p
+			p.Parent = f
+			return p
+		end)
+		f.Parent = right.Parent
+		return f
+	end
 	for _, s in W[kind] or {} do
 		hand = s[7] and left or right
 		local grip = hand:FindFirstChild(s[7] and "LeftGripAttachment" or "RightGripAttachment")
