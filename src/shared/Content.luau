@@ -11,6 +11,7 @@ C.DREAMS = Vector3.new(0, 0, 9000) -- server/Dreams builds the Dream Bubbles aro
 C.ADVENTURE = Vector3.new(9000, 0, 0) -- server/Adventure: the salamander village on LOWAS
 C.CREW = Vector3.new(-9000, 0, 0) -- server/Story: the Midnight Crew's back room
 C.FELT = Vector3.new(-9000, 0, 3000) -- server/Story: Snowman's table (one per fight, side by side along X)
+C.TRAINING = Vector3.new(0, 0, -9000) -- server/Training: Dave and Bro's rooftop
 
 function C.rung(xp)
 	return math.min(50, math.floor(math.sqrt((xp or 0) / 40)) + 1)

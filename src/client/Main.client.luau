@@ -200,6 +200,7 @@ local WEATHER = {
 	dreambubble = { 50, 8, 3, 0.55, "FFD6F2", "Top", 0.6 },
 	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
 	dreams = { 40, 10, 2, 0.4, "C8FFE0", "Top", 0.8 },
+	rooftop = { 60, 2, 40, 0.1, "FFD2A0", "Right", 0.3, true }, -- server/Training: wind across the roof
 }
 local function lowGravity(on)
 	local _, root = parts()

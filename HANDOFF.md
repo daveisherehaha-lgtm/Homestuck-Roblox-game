@@ -346,3 +346,40 @@ The owner's "Combat animation, God Tier and lobby overhaul" brief says: Dave, Jo
   - The new idles and fighting stances while in combat.
   - Two players at once.
   - Hit reactions and movement (run) animations were not reworked.
+
+## Update, 20 December 2026 (night): rooftop training, Echeladder rewards, ultimates shot as [S] pages (newest: overrides the above)
+The owner liked the Beta Kids' direction ("starting to get there") and asked for three things:
+- Make the ultimates cooler, more cinematic, and more their own.
+- Move training out of the lobby into an area of its own.
+- Let players level up from training, within a whole level system.
+
+The other phases (God Tier, lobby rework, the rest of the roster) are still waiting for the owner's go-ahead.
+- **Ultimates (`Kits.luau`)**
+  - Each Beta Kid's ultimate now plays as a Homestuck [S] page, for the caster only:
+    - The command is typed in their text colour, top left: "[S] DAVE: STOP TIME.", "[S] JOHN: BE THE WIND.", "[S] ROSE: SEE THE LIGHT.", "[S] JADE: MAKE SPACE.".
+    - Comic focus lines close in during the wind-up.
+    - On the hit, the camera holds for 0.14s while the picture goes to ink.
+    - Then the move's name is lettered in.
+  - The camera now also hides any scenery between it and the kid, not just enemies.
+- **Training (`server/Training.luau`, `Content.TRAINING`)**
+  - The lobby's Strife Deck is now a gate up to Dave and Bro's rooftop in Houston.
+  - Practice imps that don't hit back stand on the roof. They are the old lobby dummies, moved.
+  - The strife drill on the roof sends tougher waves; `Progress.drillWave` sets what each wave sends.
+  - Each cleared wave pays `Progress.drillXP` to everyone on the roof. A drill ends when a wave's 75s runs out or the roof is empty.
+  - The best wave is kept in `profile.Training.best`.
+- **Echeladder (`Data.addXP`, `FX` echeladder)**
+  - Every rung climbed pays `Progress.rungGrist(rung)` (25 × rung).
+  - Level-up now shows a ladder card that lights rung by rung to the new one, with the grist it paid. It also names any God Tier that this rung opens.
+- **Checked in a muted Studio test copy**
+  - The lobby gate takes you to the rooftop (Floor "rooftop").
+  - The roof is lit, with its props and skyline.
+  - Wave 1 spawned 4 imps; clearing it paid XP (rung 1 to 2).
+  - The rung toast showed +1875 grist across rungs 3–12.
+  - The ladder card appeared and climbed.
+  - Dave's and Jade's [S] pages: caption, focus lines, the lettered name on Dave's hit.
+  - John's and Rose's ultimates still play, recorded (their caption corner wasn't checked).
+  - No script errors.
+- **Not checked**
+  - Drill waves past 2, the 75s timeout, and two players on the roof.
+  - The rooftop gate and floodlight after being moved off the spawn's camera line.
+  - Whether the ink frame on the hit is visible to the eye. It lasts 0.14s; the recording shows a pale wash.

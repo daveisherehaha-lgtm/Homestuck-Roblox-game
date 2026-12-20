@@ -270,10 +270,13 @@ function World.buildLobby()
 	out.prompts.godtier = prompt(bed, "Ascend", "QUEST BED", 12)
 	label(bed, "QUEST BED · GOD TIER", "FFC94D", V(0, 5, 0))
 
-	-- Strife pad: training dummies spawn here
-	block(V(24, 0.4, 24), CFrame.new(-40, 0.2, 36), "6A1F1F", m)
-	out.strife = V(-40, 3, 36)
-	label(block(V(1, 6, 1), CFrame.new(-52, 3, 24), "2A2A2A", m), "STRIFE DECK · TRAINING", "FF6A6A")
+	-- Training gate (server/Training): up to Dave and Bro's rooftop, where the dummies and the strife drills are
+	local tp = V(-40, 0, 36)
+	local tBase = cyl(0.6, 9, CFrame.new(tp + V(0, 0.3, 0)), "2A1416", m, "Slate")
+	neon(cyl(0.1, 9.6, CFrame.new(tp + V(0, 0.25, 0)), "FF5A5A", m), 10)
+	spirograph(tp + V(0, 5, 0), { 2.5, 3.5, 4.5 }, m, "FF5A5A")
+	out.prompts.training = prompt(tBase, "Go up", "THE ROOFTOP · TRAINING", 12)
+	label(tBase, "TRAINING · THE ROOFTOP", "FF5A5A", V(0, 14, 0))
 
 	-- Strife pads (server/Pvp): the first player on a pad picks the mode; others join it
 	out.pvpPads = {}

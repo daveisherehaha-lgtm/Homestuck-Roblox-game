@@ -195,4 +195,20 @@ do -- self-check: prices climb, rolls are distinct and respect one-time boons, g
 	assert(kills().need == 250, "the next step follows a claim")
 end
 
+------------------------------------------------------------------ the Echeladder and the rooftop
+-- Every rung climbed pays grist; a strife drill wave cleared on the rooftop (server/Training) pays XP.
+function P.rungGrist(rung) return 25 * rung end
+function P.drillXP(wave) return 40 + 25 * wave end
+-- What wave n of a drill sends: imps always, then basilisks, ogres and liches as the waves climb. `hp` scales them up.
+function P.drillWave(n)
+	local list = {}
+	local function add(id, k) for _ = 1, k do table.insert(list, id) end end
+	add("imp", math.min(8, 3 + math.ceil(n / 2)))
+	add("basilisk", n >= 3 and math.min(3, math.floor((n - 1) / 2)) or 0)
+	add("ogre", n >= 4 and math.min(3, math.floor(n / 4)) or 0)
+	add("lich", n >= 5 and math.min(2, math.floor(n / 5)) or 0)
+	return list, 1 + 0.15 * math.max(0, n - 5)
+end
+assert(#P.drillWave(1) == 4 and #P.drillWave(5) == 10 and math.abs(select(2, P.drillWave(9)) - 1.6) < 1e-6, "drill waves")
+
 return P

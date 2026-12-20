@@ -13,6 +13,7 @@ local Characters = require(Shared.Characters)
 local Transform = require(script.Parent.Transform)
 local Creatures = require(script.Parent.Creatures)
 local Strife = require(script.Parent.Strife)
+local S = require(script.Parent.Style)
 local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
 
@@ -550,10 +551,61 @@ function H.boon(d)
 	if d.char == player.Character then punch(4) FX.sound("splash", 0.4) end
 end
 
+-- The Echeladder, the way Sburb shows it: a ladder of rungs on the right of the screen that lights up one rung at a
+-- time from where you were to where you are now, the new rung lettered big, then what climbing it paid.
+local LADDER = 7 -- rungs on the card
+local function echeladder(d)
+	local top = math.max(d.rung, LADDER)
+	local gui = S.new("ScreenGui", { Name = "Echeladder", IgnoreGuiInset = true, DisplayOrder = 30, ResetOnSpawn = false, Parent = player.PlayerGui })
+	local card = S.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 260, 0.45, 0), Size = UDim2.fromOffset(232, 348),
+		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Rotation = 1.5, Parent = gui }, { S.border(S.C.ink, 4) })
+	S.new("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = S.C.ink, BorderSizePixel = 0, Parent = card }, {
+		S.text({ Text = "ECHELADDER", Size = UDim2.fromScale(1, 1), FontFace = S.BOLD, TextSize = S.SIZE.heading,
+			TextColor3 = S.P.gold, TextXAlignment = Enum.TextXAlignment.Center }) })
+	local bars = {}
+	for i = 1, LADDER do -- bottom rung first; each is a step of the ladder between two rails
+		local r = top - LADDER + i
+		local y = 324 - i * 36
+		local bar = S.new("Frame", { Position = UDim2.fromOffset(24, y), Size = UDim2.fromOffset(184, 28),
+			BackgroundColor3 = r <= (d.from or d.rung - 1) and S.P.gold or S.C.page, BorderSizePixel = 0, Parent = card }, { S.border(S.C.ink, 3) })
+		S.text({ Text = "RUNG " .. r, Size = UDim2.fromScale(1, 1), FontFace = S.COMIC, TextSize = S.SIZE.title,
+			TextXAlignment = Enum.TextXAlignment.Center, Parent = bar })
+		bars[r] = bar
+	end
+	for _, x in { 12, 212 } do S.new("Frame", { Position = UDim2.fromOffset(x, 32), Size = UDim2.fromOffset(8, 312), BackgroundColor3 = S.C.ink, BorderSizePixel = 0, Parent = card }) end
+	local paid = S.text({ Text = "+" .. (d.grist or 0) .. " GRIST" .. (#(d.opens or {}) > 0 and ("\nGOD TIER OPENS: " .. table.concat(d.opens, ", ")) or ""),
+		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0.45, 182), Size = UDim2.fromOffset(300, 40), TextWrapped = true,
+		FontFace = S.BOLD, TextSize = S.SIZE.heading, TextColor3 = S.P.gold, TextXAlignment = Enum.TextXAlignment.Right,
+		TextYAlignment = Enum.TextYAlignment.Top, TextTransparency = 1, TextStrokeTransparency = 1, Parent = gui })
+	S.tween(card, 0.35, { Position = UDim2.new(1, -16, 0.45, 0) })
+	-- climb: each rung lights in turn, the pitch rising with it
+	local from = math.max(top - LADDER, d.from or d.rung - 1)
+	for r = from + 1, d.rung do
+		task.delay(0.4 + (r - from - 1) * 0.16, function()
+			local bar = bars[r]
+			if not bar then return end
+			bar.BackgroundColor3 = r == d.rung and S.P.green or S.P.gold
+			local sc = S.new("UIScale", { Scale = 1.25, Parent = bar })
+			S.tween(sc, 0.2, { Scale = 1 })
+			Strife.sound("tick", 0.3, 1 + (r - from) * 0.08)
+		end)
+	end
+	local landed = 0.4 + (d.rung - from) * 0.16
+	task.delay(landed, function()
+		FX.sound("slam", 0.3)
+		S.tween(paid, 0.25, { TextTransparency = 0, TextStrokeTransparency = 0.2 })
+	end)
+	task.delay(landed + 2.4, function()
+		S.tween(card, 0.3, { Position = UDim2.new(1, 260, 0.45, 0) })
+		S.tween(paid, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		task.delay(0.35, function() gui:Destroy() end)
+	end)
+end
+
 function H.levelup(d)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	FX.ui.title("RUNG " .. d.rung, "You climbed the Echeladder", "F2A400", 1.8)
+	echeladder(d)
 	if not root then return end
 	local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(60, 7, 7), Color = "F2A400", Material = "Neon", Transparency = 0.4, CFrame = CFrame.new(root.Position + V(0, 27, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
 	tween(pillar, 0.9, { Size = V(60, 0.1, 0.1), Transparency = 1 })
@@ -729,6 +781,10 @@ function H.talk(d)
 	if d.model and FX.comps then FX.comps.talk(d.model, math.clamp(#d.text * 0.035, 1, 5)) end
 end -- a consort's line (server/Adventure)
 function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
+function H.drill(d) -- server/Training: a strife drill wave begins
+	FX.ui.title("==> WAVE " .. d.wave .. ".", "STRIFE DRILL · CLEAR IT IN " .. d.time .. " SECONDS", "FF5A5A", 1.6)
+	FX.sound("slam", 0.25)
+end
 
 -- A Strife match (server/Pvp) begins: the mode across the page, then the count while the landing shields hold.
 function H.pvpstart(d)

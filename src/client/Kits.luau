@@ -19,6 +19,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Characters = require(Shared.Characters)
 local Strife = require(script.Parent.Strife)
+local S = require(script.Parent.Style)
 
 local Kits = {}
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -201,9 +202,88 @@ end
 
 -- The caster's cinematic: anything that wanders between the lens and the kid (an ultimate drags whole crowds in) is
 -- hidden for this player until the shot ends.
+-- Every ultimate is shot as an [S] page: the command typed in the kid's own colour, comic focus lines through the
+-- wind-up, then on the hit one held frame (the camera stops, the picture goes to ink) and the move's name lettered in.
+local PAGE = {
+	dave = { line = "[S] DAVE: STOP TIME.", hit = 1.75 },
+	john = { line = "[S] JOHN: BE THE WIND.", hit = 1.86 },
+	rose = { line = "[S] ROSE: SEE THE LIGHT.", hit = 1.4 },
+	jade = { line = "[S] JADE: MAKE SPACE.", hit = 1.5 },
+}
+local HOLD = 0.14 -- the held frame on the hit
+local casting -- the ultimate event being filmed (Kits.ultimate)
+
+local function page(d, dur, hit)
+	local id = d.char:GetAttribute("CharId")
+	local col = S.hex(Characters.list[id].color)
+	local gui = S.new("ScreenGui", { Name = "KitPage", IgnoreGuiInset = true, DisplayOrder = 40, ResetOnSpawn = false, Parent = player.PlayerGui })
+	-- the command, typed
+	local panel = S.new("Frame", { Size = UDim2.fromOffset(0, 56), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 32, 0.14, 0),
+		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Parent = gui }, { S.border(S.C.ink, 4), S.pad(8) })
+	local cmd = S.text({ Text = "", Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, FontFace = S.BOLD, TextSize = S.SIZE.display,
+		TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, Parent = panel })
+	local line = PAGE[id].line
+	task.spawn(function()
+		for i = 1, #line do
+			if not gui.Parent then return end
+			cmd.Text = line:sub(1, i)
+			task.wait(0.025)
+		end
+	end)
+	-- focus lines: thin streaks from the screen edge toward the middle, redrawn every few frames so they crackle
+	local lines = {}
+	for i = 1, 30 do
+		lines[i] = S.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = i % 2 == 0 and S.C.paper or col,
+			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = gui })
+	end
+	local t0, n = os.clock(), 0
+	local conn = RunService.RenderStepped:Connect(function()
+		n += 1
+		if n % 3 ~= 0 then return end
+		local t = os.clock() - t0
+		local on = t < hit and math.min(1, t / 0.4) or 0
+		local vs = workspace.CurrentCamera.ViewportSize
+		local outer = vs.Magnitude / 2 -- out past the corners
+		for i, f in lines do
+			local ang = (i + math.random() * 0.6) / #lines * TAU
+			local dir = Vector2.new(math.cos(ang), math.sin(ang))
+			local inner = (0.3 + math.random() * 0.14) * vs.Y -- where the line stops short of the middle
+			local mid = vs / 2 + dir * (inner + outer) / 2 -- a gui turns about its own centre, so place the centre
+			f.Position = UDim2.fromOffset(mid.X, mid.Y)
+			f.Size = UDim2.fromOffset(outer - inner, 3 + math.random() * 6)
+			f.Rotation = math.deg(ang)
+			f.BackgroundTransparency = 1 - on * 0.6
+		end
+	end)
+	-- the hit: one inked frame, then the name
+	task.delay(hit, function()
+		if not gui.Parent then return end
+		local cc = Instance.new("ColorCorrectionEffect")
+		cc.Saturation, cc.Contrast, cc.Brightness, cc.TintColor = -1, 1.6, 0.1, col:Lerp(Color3.new(1, 1, 1), 0.55)
+		cc.Parent = Lighting
+		task.delay(HOLD, function() tw(cc, 0.25, { Saturation = 0, Contrast = 0, Brightness = 0, TintColor = Color3.new(1, 1, 1) }) Debris:AddItem(cc, 0.3) end)
+		local name = S.text({ Text = (d.name or ""):upper(), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.74),
+			Size = UDim2.fromScale(0.9, 0.16), TextScaled = true, FontFace = S.COMIC, TextColor3 = col, Rotation = -4,
+			TextXAlignment = Enum.TextXAlignment.Center, Parent = gui })
+		local stroke = S.new("UIStroke", { Color = S.C.ink, Thickness = 5, Parent = name })
+		local scale = S.new("UIScale", { Scale = 1.7, Parent = name })
+		tw(scale, 0.14, { Scale = 1 }, Enum.EasingStyle.Back)
+		task.delay(math.max(0.3, dur - hit - 0.25), function() tw(name, 0.2, { TextTransparency = 1 }) tw(stroke, 0.2, { Transparency = 1 }) end)
+	end)
+	return function() conn:Disconnect() gui:Destroy() end
+end
+
 local function film(root, dur, step)
 	local hidden = {}
-	api.cinematic(dur, function(k)
+	local d = casting
+	local kit = d and PAGE[d.char:GetAttribute("CharId") or ""]
+	local hit = kit and kit.hit
+	local done = kit and page(d, dur + HOLD, hit)
+	api.cinematic(dur + (hit and HOLD or 0), function(k)
+		if hit then -- the held frame: time on the lens stops at the hit for HOLD seconds
+			local t = k * (dur + HOLD)
+			k = (t < hit and t or math.max(hit, t - HOLD)) / dur
+		end
 		local cf, fov, focus = step(k)
 		local enemies = workspace:FindFirstChild("Enemies")
 		if cf and enemies and root.Parent then
@@ -219,8 +299,26 @@ local function film(root, dur, step)
 				end
 			end
 		end
+		if cf and root.Parent then -- scenery too: a lamp post or a wall between the lens and the kid steps aside
+			local rp = RaycastParams.new()
+			rp.FilterType = Enum.RaycastFilterType.Exclude
+			local skip = { root.Parent, enemies }
+			for _, pl in Players:GetPlayers() do if pl.Character then table.insert(skip, pl.Character) end end
+			rp:AddToFilter(skip)
+			local to = root.Position + V(0, 1, 0)
+			for _ = 1, 4 do
+				local hitR = workspace:Spherecast(cf.Position, 1.2, to - cf.Position, rp)
+				if not hitR or (hitR.Position - to).Magnitude < 3 then break end
+				hidden[hitR.Instance] = true
+				hitR.Instance.LocalTransparencyModifier = 1
+				rp:AddToFilter(hitR.Instance)
+			end
+		end
 		return cf, fov, focus
-	end, function() for e in hidden do if e.Parent then e.LocalTransparencyModifier = 0 end end end)
+	end, function()
+		for e in hidden do if e.Parent then e.LocalTransparencyModifier = 0 end end
+		if done then done() end
+	end)
 end
 
 local function shot(cam, k, pts, looks) -- camera on a spline through pts, looking along a spline through looks
@@ -1022,7 +1120,9 @@ function Kits.ultimate(d)
 	local root = rootOf(d.char)
 	if not (k and k.ult and root) then return false end
 	Strife.panel(d, false, Characters.list[d.char:GetAttribute("CharId")]) -- the side banner, for everyone: the moment itself is the show
+	casting = d
 	k.ult(d, root)
+	casting = nil
 	return true
 end
 

@@ -32,7 +32,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Training = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -212,11 +212,19 @@ function Data.addXP(player, n)
 	Data.tally(player, "xp", math.floor(n))
 	local after = Content.rung(p.XP)
 	if after > before then
-		toast(player, "ECHELADDER: climbed to rung " .. after .. "!", "FFC94D")
+		local grist, opens = 0, {} -- every rung climbed pays (shared/Progress), and some open a God Tier
+		for r = before + 1, after do grist += Progress.rungGrist(r) end
+		for _, id in Characters.order do
+			local c = Characters.list[id]
+			if c.gtRung and c.gtRung > before and c.gtRung <= after then table.insert(opens, c.name:match("^%S+"):upper()) end
+		end
+		p.Grist += grist
+		Data.tally(player, "grist", grist)
+		toast(player, "ECHELADDER: climbed to rung " .. after .. "! +" .. grist .. " GRIST", "FFC94D")
 		player:SetAttribute("Rung", after)
 		Data.checkUnlocks(player)
 		Data.refreshBody(player, true)
-		Net.FX:FireClient(player, "levelup", { rung = after })
+		Net.FX:FireClient(player, "levelup", { rung = after, from = before, grist = grist, opens = opens })
 	end
 	Data.push(player)
 end

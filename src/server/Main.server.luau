@@ -17,6 +17,7 @@ local Pvp = require(script.Parent.Pvp)
 local Dreams = require(script.Parent.Dreams)
 local Adventure = require(script.Parent.Adventure)
 local Story = require(script.Parent.Story)
+local Training = require(script.Parent.Training)
 
 World.setupLighting()
 local lobby = World.buildLobby()
@@ -26,10 +27,7 @@ Adventure.build()
 Adventure.spawnImps()
 Story.build()
 
-for i = -1, 1 do
-	Enemies.spawn("imp", CFrame.new(lobby.strife + Vector3.new(i * 7, 0, 0)), "lobby",
-		{ dummy = true, hpScale = 8, grist = Content.grist[2] })
-end
+Training.build() -- the practice dummies moved up to the rooftop
 
 -- Studio-only testing shortcuts (] grant, [ skip to boss); live servers refuse them.
 local devCommands = game:GetService("RunService"):IsStudio() and {
@@ -52,6 +50,7 @@ lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
 lobby.prompts.dreams.Triggered:Connect(Dreams.enter)
 lobby.prompts.adventure.Triggered:Connect(Adventure.enter)
+lobby.prompts.training.Triggered:Connect(Training.enter)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
 lobby.prompts.secret.Triggered:Connect(function(pl)
@@ -200,6 +199,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
 		Dreams.wake(pl, true)
 		Adventure.leave(pl, true)
+		Training.leave(pl, true)
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
