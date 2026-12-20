@@ -328,12 +328,22 @@ function M.needlewands.build(add)
 end
 
 -- Vriska's Fluorite Octet (Dicekind, Flourite.png): eight-sided dice of blue fluorite, light and dark facets. She throws
--- them, so one sits in each palm. (Their pips are not drawn.)
+-- them, so one sits in each palm. Each face carries its number, 1 to 8, opposite faces summing to nine.
 M.fluorite_octet = { scale = 0.8, tilt = 0, dual = true }
 function M.fluorite_octet.build(add)
-	local c = V(0, 0.1, -0.35)
-	pyramid(add, c, 0.62, 0.42, false, "2F7BE0", "8EC8F5", "Glass")
-	pyramid(add, c, 0.62, 0.42, true, "8EC8F5", "2F7BE0", "Glass")
+	local c, s, h = V(0, 0.1, -0.35), 0.62, 0.42
+	pyramid(add, c, s, h, false, "2F7BE0", "8EC8F5", "Glass")
+	pyramid(add, c, s, h, true, "8EC8F5", "2F7BE0", "Glass")
+	local n = { { 1, 2, 3, 4 }, { 6, 5, 8, 7 } } -- upper then lower faces, toward +X, +Z, -X, -Z
+	for half, y in { 1, -1 } do
+		for q, dir in { V(1, 0, 0), V(0, 0, 1), V(-1, 0, 0), V(0, 0, -1) } do
+			local normal = (dir * h + V(0, y * s / 2, 0)).Unit
+			local at = c + dir * s / 3 + V(0, y * h / 3, 0) + normal * 0.012
+			local p = add("Block", V(0.2, 0.2, 0.01), CFrame.lookAt(at, at + normal), "FFFFFF")
+			p.Transparency = 1
+			letter(p, Enum.NormalId.Front, tostring(n[half][q]), "0E2F6B")
+		end
+	end
 end
 
 -- Karkat's Sickle (Sicklekind, Sickle.png): a plain handle, a ring at the neck, and a crescent blade that rises from
@@ -371,17 +381,18 @@ function M.dragon_cane.build(add)
 	seg(add, 0.22, -0.4, 1.45, red)
 	seg(add, 0.26, 1.45, 1.6, "141414")
 	local h = 1.6 -- the head is drawn about four times the cane's width
-	local o = V(0, 0, 0.35)
-	local function at(x, y, z) return o + V(x, y, z - 0.35) * h end
-	rod(add, o, at(0, 0.55, 0.55), 0.24, red) -- the neck rising from the end of the cane
-	add("Block", V(0.3, 0.36, 0.62) * h, CF(at(0, 0.72, 0.38)), red) -- the head, looking down the blade
-	add("Wedge", V(0.26, 0.22, 0.4) * h, CF(at(0, 0.75, -0.1)), red) -- the snout
-	add("Wedge", V(0.22, 0.1, 0.32) * h, CF(at(0, 0.5, -0.02)) * ANG(0, 0, math.pi), red) -- the open lower jaw
+	local hc = CF(0, 0, 0.35) * ANG(math.pi / 2, 0, 0) -- the neck runs on out of the top of the fist, so the head caps the cane
+	local function on(x, y, z) return hc * CF(V(x, y, z - 0.35) * h) end
+	local function at(x, y, z) return on(x, y, z).Position end
+	rod(add, V(0, 0, 0.35), at(0, 0.55, 0.55), 0.24, red) -- the neck rising from the end of the cane
+	add("Block", V(0.3, 0.36, 0.62) * h, on(0, 0.72, 0.38), red) -- the head, looking out over the knuckles
+	add("Wedge", V(0.26, 0.22, 0.4) * h, on(0, 0.75, -0.1), red) -- the snout
+	add("Wedge", V(0.22, 0.1, 0.32) * h, on(0, 0.5, -0.02) * ANG(0, 0, math.pi), red) -- the open lower jaw
 	for _, x in { -0.1, 0.1 } do
 		rod(add, at(x, 0.88, 0.5), at(x * 1.6, 1.2, 0.85), 0.09, red) -- horns swept back
-		add("Block", V(0.04, 0.07, 0.07), CF(at(x * 1.55, 0.8, 0.2)), "141414") -- eyes
+		add("Block", V(0.04, 0.07, 0.07), on(x * 1.55, 0.8, 0.2), "141414") -- eyes
 	end
-	for i = 0, 2 do add("Wedge", V(0.08, 0.2, 0.18) * h, CF(at(0, 0.45 - i * 0.12, 0.7 + i * 0.1)) * ANG(0, math.pi, 0), red) end -- the frill
+	for i = 0, 2 do add("Wedge", V(0.08, 0.2, 0.18) * h, on(0, 0.45 - i * 0.12, 0.7 + i * 0.1) * ANG(0, math.pi, 0), red) end -- the frill
 	add("Block", V(0.07, 0.3, 2.3), CF(0, 0, -2.75), "C8D0D4", "Metal")
 	tip(add, 0.3, 0.55, 3.9, 0, "C8D0D4", "Metal", 0.07)
 end
