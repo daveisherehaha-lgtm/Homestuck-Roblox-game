@@ -63,7 +63,7 @@ C.list = {
 	},
 	rose = {
 		name = "Rose Lalonde", handle = "tentacleTherapist", initials = "TT", color = "B536DA",
-		classpect = "Seer of Light", specibus = "Needlekind", weapon = "needles", weaponColor = "E9E3F0",
+		classpect = "Seer of Light", specibus = "Needlekind", weapon = "needles", model = "needlewands", weaponColor = "E9E3F0",
 		bio = "Writer, knitter and armchair psychoanalyst. The Seer of Light reads the paths that lead to the best outcome.",
 		price = 0, idle = "prim", look = look(KID, { legs = "1C1C1C" }),
 		gtLook = look(KID, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 6, gtPrice = 2500,
@@ -164,7 +164,7 @@ C.list = {
 	},
 	vriska = {
 		name = "Vriska Serket", handle = "arachnidsGrip", initials = "AG", color = "005682", sign = "♏",
-		classpect = "Thief of Light", specibus = "Dicekind", weapon = "dice", weaponColor = "1E6FB0",
+		classpect = "Thief of Light", specibus = "Dicekind", weapon = "dice", model = "fluorite_octet", weaponColor = "1E6FB0",
 		bio = "Roleplayer, schemer and gambler armed with the Fluorite Octet. The Thief of Light steals luck for herself.",
 		price = 1200, idle = "smug", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10, gtPrice = 4000,
@@ -193,7 +193,7 @@ C.list = {
 	},
 	karkat = {
 		name = "Karkat Vantas", handle = "carcinoGeneticist", initials = "CG", color = "626262", sign = "♋",
-		classpect = "Knight of Blood", specibus = "Sicklekind", weapon = "sickle", weaponColor = "9A9AA0",
+		classpect = "Knight of Blood", specibus = "Sicklekind", weapon = "sickle", model = "sickle", weaponColor = "9A9AA0",
 		bio = "The trolls' loud, self-appointed leader, and secretly the one holding them together. The Knight of Blood.",
 		price = 700, idle = "slouch", troll = true, look = TROLL, outfit = { Shirt = 14686249701, Pants = 14686269936 }, horns = "78561305480115",
 		forms = { O = { abilities = {
@@ -208,7 +208,7 @@ C.list = {
 	},
 	kanaya = {
 		name = "Kanaya Maryam", handle = "grimAuxiliatrix", initials = "GA", color = "008141", sign = "♍",
-		classpect = "Sylph of Space", specibus = "Lipstickkind", weapon = "lipstick", weaponColor = "008141",
+		classpect = "Sylph of Space", specibus = "Lipstickkind", weapon = "lipstick", model = "lipstick_chainsaw", weaponColor = "008141",
 		bio = "Fashion designer, chainsaw duelist and the trolls' steady caretaker. The Sylph of Space.",
 		price = 800, idle = "prim", troll = true, look = TROLL, outfit = { Shirt = 14686380984, Pants = 14686386185 }, horns = "130654921209272",
 		forms = { O = { abilities = {
@@ -223,7 +223,7 @@ C.list = {
 	},
 	terezi = {
 		name = "Terezi Pyrope", handle = "gallowsCalibrator", initials = "GC", color = "008282", sign = "♎",
-		classpect = "Seer of Mind", specibus = "Canekind", weapon = "cane", weaponColor = "008282",
+		classpect = "Seer of Mind", specibus = "Canekind", weapon = "cane", model = "dragon_cane", weaponColor = "008282",
 		bio = "A blind legislacerator in training who smells colour and tastes justice. The Seer of Mind.",
 		price = 900, idle = "sniff", troll = true, look = TROLL, outfit = { Shirt = 14686395672, Pants = 14686399125 }, horns = "105587337235660",
 		forms = { O = { abilities = {
@@ -253,7 +253,7 @@ C.list = {
 	},
 	nepeta = {
 		name = "Nepeta Leijon", handle = "arsenicCatnip", initials = "AC", color = "416600", sign = "♌",
-		classpect = "Rogue of Heart", specibus = "Clawkind", weapon = "claws", weaponColor = "D0D0D8",
+		classpect = "Rogue of Heart", specibus = "Clawkind", weapon = "claws", model = "claw_gloves", weaponColor = "D0D0D8",
 		bio = "Cave-dwelling hunter, roleplayer and keeper of the shipping wall. The Rogue of Heart.",
 		price = 700, idle = "crouch", troll = true, look = TROLL, outfit = { Shirt = 14686364708, Pants = 14686372354 }, horns = "116323005211913",
 		forms = { O = { abilities = {
@@ -280,7 +280,7 @@ C.list = {
 	},
 	gamzee = {
 		name = "Gamzee Makara", handle = "terminallyCapricious", initials = "TC", color = "2B0057", sign = "♑",
-		classpect = "Bard of Rage", specibus = "Clubkind", weapon = "clubs", weaponColor = "6A2BA8",
+		classpect = "Bard of Rage", specibus = "Clubkind", weapon = "clubs", model = "deuce_clubs", weaponColor = "6A2BA8",
 		bio = "A laid-back clown and follower of the Mirthful Messiahs. The Bard of Rage, if he ever wakes up.",
 		price = 1100, idle = "sway", troll = true, look = TROLL, outfit = { Shirt = 14686451587, Pants = 14686457478 }, horns = "123833444966122",
 		forms = { O = { abilities = {
@@ -295,7 +295,7 @@ C.list = {
 	},
 	tavros = {
 		name = "Tavros Nitram", handle = "adiosToreador", initials = "AT", color = "A15000", sign = "♉",
-		classpect = "Page of Breath", specibus = "Lancekind", weapon = "lance", weaponColor = "A15000",
+		classpect = "Page of Breath", specibus = "Lancekind", weapon = "lance", model = "jousting_lance", weaponColor = "A15000",
 		bio = "A gentle fan of Pupa Pan who can commune with beasts. The Page of Breath, still finding his courage.",
 		price = 700, idle = "gentle", troll = true, look = TROLL, outfit = { Shirt = 14686187033, Pants = 14686193744 }, horns = "127364729218060",
 		forms = { O = { abilities = {
@@ -323,7 +323,7 @@ C.list = {
 	},
 	feferi = {
 		name = "Feferi Peixes", handle = "cuttlefishCuller", initials = "CC", color = "77003C", sign = "♓",
-		classpect = "Witch of Life", specibus = "2x3dentKind", weapon = "trident", weaponColor = "E0B040",
+		classpect = "Witch of Life", specibus = "2x3dentKind", weapon = "trident", model = "psidons_entente", weaponColor = "E0B040",
 		bio = "Heiress to the fuchsia throne who keeps her horrorterror lusus fed. The Witch of Life.",
 		price = 1100, idle = "prim", troll = true, look = TROLL, outfit = { Shirt = 14686475789, Pants = 14686480514 }, horns = "104100703516887",
 		forms = { O = { abilities = {
@@ -339,7 +339,7 @@ C.list = {
 	---------------------------------------------------------------- the alpha kids
 	jane = {
 		name = "Jane Crocker", handle = "gutsyGumshoe", initials = "GG", color = "00D5F2", group = "alpha",
-		classpect = "Maid of Life", specibus = "Forkkind", weapon = "trident", weaponColor = "D8DCE4",
+		classpect = "Maid of Life", specibus = "Forkkind", weapon = "trident", model = "skaia_war_fork", weaponColor = "D8DCE4",
 		bio = "Baker, prankster and heiress to a baked goods empire she really should have asked more questions about. The Maid of Life.",
 		price = 900, idle = "prim", look = look(KID, { legs = "4A4A52" }),
 		gtLook = look(KID, { torso = "76C34E", arms = "76C34E", legs = "3E6B2A" }), gtRung = 9, gtPrice = 3500,
@@ -387,7 +387,7 @@ C.list = {
 	},
 	dirk = {
 		name = "Dirk Strider", handle = "timaeusTestified", initials = "TT", color = "F2A400", group = "alpha",
-		classpect = "Prince of Heart", specibus = "Bladekind", weapon = "sword", weaponColor = "E6E9F0",
+		classpect = "Prince of Heart", specibus = "Bladekind", weapon = "sword", model = "ninja_sword", weaponColor = "E6E9F0",
 		bio = "Roboticist and swordsman who runs on several versions of himself at once. The Prince of Heart.",
 		price = 1000, idle = "cool", look = look(KID, { legs = "2A2A2A" }),
 		gtLook = look(KID, { torso = "BD1864", arms = "BD1864", legs = "55142A" }), gtRung = 10, gtPrice = 4000,
@@ -436,7 +436,7 @@ C.list = {
 	---------------------------------------------------------------- Bro and Mituna
 	bro = {
 		name = "Bro Strider", handle = "Bro", initials = "BRO", color = "E8720C", group = "guardian",
-		classpect = "Guardian", specibus = "Bladekind", weapon = "sword", weaponColor = "B8BCC8",
+		classpect = "Guardian", specibus = "Bladekind", weapon = "sword", model = "unbreakable_katana", weaponColor = "B8BCC8",
 		bio = "Puppeteer, web entrepreneur and the fastest thing on any roof in Texas. Dave's guardian, and not an easy one to have.",
 		price = 15000, need = { stat = "wins", n = 10, text = "Win 10 sessions" }, idle = "cool", look = look(KID, { torso = "F0F0F0", legs = "2A2A2A" }), outfit = { Shirt = 8198980612, Pants = 7816660390 },
 		forms = { O = { abilities = {
@@ -589,7 +589,7 @@ C.list = {
 	},
 	meenah = {
 		name = "Meenah Peixes", handle = "Meenah", initials = "MP", color = "77003C", sign = "♓", group = "beforus",
-		classpect = "Thief of Life", specibus = "2x3dentKind", weapon = "trident", weaponColor = "E8B92E",
+		classpect = "Thief of Life", specibus = "2x3dentKind", weapon = "trident", model = "meenah_trident", weaponColor = "E8B92E",
 		bio = "Heiress who ran off to the moon rather than take the throne. Wants a fight, an army and everything shiny, in that order.",
 		price = 2000, idle = "smug", troll = true, look = TROLL, outfit = { Shirt = 253433252, Pants = 7816726792 }, horns = "104100703516887",
 		forms = { O = { abilities = {
