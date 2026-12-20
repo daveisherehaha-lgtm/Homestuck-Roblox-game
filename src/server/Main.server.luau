@@ -14,11 +14,13 @@ local CS = require(script.Parent.CompanionsServer)
 local Runs = require(script.Parent.Runs)
 local Pvp = require(script.Parent.Pvp)
 local Dreams = require(script.Parent.Dreams)
+local Adventure = require(script.Parent.Adventure)
 
 World.setupLighting()
 local lobby = World.buildLobby()
 Pvp.init(lobby.pvpPads)
 Dreams.build()
+Adventure.build()
 
 for i = -1, 1 do
 	Enemies.spawn("imp", CFrame.new(lobby.strife + Vector3.new(i * 7, 0, 0)), "lobby",
@@ -45,6 +47,7 @@ lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
 lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
 lobby.prompts.dreams.Triggered:Connect(Dreams.enter)
+lobby.prompts.adventure.Triggered:Connect(Adventure.enter)
 
 lobby.prompts.secret.Triggered:Connect(function(pl)
 	local p = Data.get(pl)
@@ -102,7 +105,10 @@ local function onCharacter(pl, char)
 		local run = Runs.get(pl)
 		if run and pl.Character == char then Runs.placeAtSpawn(run, pl) end
 	end)
-	Dreams.respawn(pl, char)
+	task.delay(0.6, function() -- asleep or adventuring: dying keeps you where you were (server/Dreams, server/Adventure)
+		local safe = pl:GetAttribute("Safe")
+		if safe and pl.Character == char then char:PivotTo(CFrame.new(safe)) end
+	end)
 	hum.Died:Connect(function() Runs.onDeath(pl) end)
 	updatePester()
 end
@@ -186,12 +192,15 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
 		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
 		Dreams.wake(pl, true)
+		Adventure.leave(pl, true)
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
 		Runs.ready(pl)
 		Pvp.ready(pl)
 		return true
+	elseif cmd == "talk" then
+		return Adventure.choose(pl, a)
 	elseif cmd == "pvpmode" then
 		return Pvp.setMode(pl, a)
 	elseif cmd == "leavegate" then

@@ -179,6 +179,14 @@ function World.buildLobby()
 	out.prompts.dreams = prompt(dBase, "Fall asleep", "DREAM BUBBLES", 12)
 	label(dBase, "DREAM BUBBLES · SOCIAL", "A6FF45", V(0, 14, 0))
 
+	-- Adventure gate (server/Adventure): the first gate down to a Land, where the consorts live
+	local ap = V(-56, 0, 14)
+	local aBase = cyl(0.6, 9, CFrame.new(ap + V(0, 0.3, 0)), "1A2236", m, "Slate")
+	neon(cyl(0.1, 9.6, CFrame.new(ap + V(0, 0.25, 0)), "7FB2FF", m), 10)
+	spirograph(ap + V(0, 5, 0), { 2.5, 3.5, 4.5 }, m, "7FB2FF")
+	out.prompts.adventure = prompt(aBase, "Go through", "LAND OF WIND AND SHADE", 12)
+	label(aBase, "ADVENTURE · LAND OF WIND AND SHADE", "7FB2FF", V(0, 14, 0))
+
 	-- Pesterchum lounge: social space
 	local lz = V(0, 0, 50)
 	block(V(6, 1.6, 4), CFrame.new(lz + V(0, 0.8, 0)), "4A3A2A", m, "Wood")

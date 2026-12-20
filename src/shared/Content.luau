@@ -8,6 +8,7 @@ C.TITLE, C.TAGLINE = "SUPABURB", "A CO-OP SESSION FOR 1 TO 4 PLAYERS"
 C.LOBBY_SPAWN = Vector3.new(0, 4, 20)
 C.GATE_PAD = Vector3.new(0, 0, -48)
 C.DREAMS = Vector3.new(0, 0, 9000) -- server/Dreams builds the Dream Bubbles around this
+C.ADVENTURE = Vector3.new(9000, 0, 0) -- server/Adventure: the salamander village on LOWAS
 
 function C.rung(xp)
 	return math.min(50, math.floor(math.sqrt((xp or 0) / 40)) + 1)

@@ -1,6 +1,7 @@
 -- Sprite art for companions: real Homestuck sprites (homestuck.net walkaround/misc sprite archives),
 -- uploaded to the Supa Dupa Games group (980596196), which owns the game, so they load in its places. Source PNGs are kept in companion_assets/.
--- States: idle, walk (walk2 alternates with it when present), sit, attack. Missing states fall back to idle.
+-- States: idle, walk (walk2 alternates with it when present), sit, attack, talk (mouth open; CompanionsClient flips to it
+-- while a companion or consort speaks, and squashes the sprite instead when there is none). Missing states fall back to idle.
 
 local NANNA = "rbxassetid://140270762950600"
 local JASPER = "rbxassetid://81227355899129"

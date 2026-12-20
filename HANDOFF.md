@@ -132,3 +132,32 @@ screen. The first look found every island floor glowing white (the rim was a ful
 No script errors in the Studio log.
 NOT seen: two players there together, the card popups when several memories arrive at once (only the newest shows), personal
 dream spaces, events, NPCs. Not built yet: personal spaces, group events, ghosts/NPCs. Stage 4 still lacks spectating.
+
+## Update, 20 December 2026: Adventure foundation (Stage 6 begun) (newest: overrides the above)
+
+New: `server/Adventure.luau` and `client/Adventure.luau`. There's a second lobby portal at (-56, 0, 14), left of the spawn: "ADVENTURE · LAND
+OF WIND AND SHADE". "Go through" puts you in a salamander village at `Content.ADVENTURE` (9000, 0, 0). Its model is named Floor_lowas
+and the `Floor` attribute is "lowas", so the client dresses the existing LOWAS horizon around it. The village has a plaza lamp, 7 huts,
+small lamps, an oil sea to the north, the old pipe and a gate back to the lobby.
+Consorts: 6 salamanders (the same PNG sprite as the salamander companion), each with a "Talk" prompt. The server runs every conversation:
+a node's text plus up to 3 choices, and a choice is refused unless you're within 16 studs and it belongs to the node you were shown. The
+client draws the comic-panel TALK window (`UI.talk`) and sends `Request("talk", i)`. Writing: consorts speak in lower case and say glub.
+The Eldest's opening line changes once the quest is done.
+First quest: the Lamplighter asks you to relight the three far lamps (by the oil, the old pipe and the rocks). It pays 150 grist once.
+Progress is in the new profile field `Adventure` ({quest, lit, glubbed}). The relit lamps show lit only on your own screen. Secret: say
+"Glub." to the very small salamander.
+Shared change: Dreams and Adventure both set a `Safe` attribute (a Vector3). Falling off (client/Main) and respawning (Main) return you
+there instead of the lobby, and the SBURB GATE button and leaving clear it.
+Talking sprites: every companion/consort sprite can have a `talk` frame in CompanionSprites (mouth open). While one speaks,
+`CompanionsClient.talk` flips to that frame. With no frame, it squashes the sprite from the top like a jaw. NO talk frames are uploaded
+yet, so it's always the squash for now. Upload mouth-open PNGs to the group, put the IDs in CompanionSprites as `talk =`, and keep the
+source PNG in companion_assets/.
+Also fixed: the turtle consort's description said Land of Frost and Frogs. Canon is Light and Rain (LOFAF's consorts are iguanas).
+Its unlock condition is unchanged.
+Seen in Studio (muted test copy, Play solo, test-only scripts not in src/): 20/20 checks. They cover taking the quest by pressing E and
+clicking the dialogue button by hand, the three lamps, the reward paid once, a choice refused from 40 studs, the glub secret, a bad
+choice index ignored, falling off and respawning in the land, not being able to fall asleep from the land, leaving, and Dreams still
+working with `Safe`. Seen on screen: the TALK window, the consort sprites, and the lamps lit after the fix (they were blowing out white
+before). No script errors in the log.
+NOT seen: the jaw squash moving (a still screenshot can't show it), pressing E on the lobby gate itself (the test entered by script after
+20 s), and two players in the village. Not built yet: more lands, consort shops, encounters/imps, and the quest journal.

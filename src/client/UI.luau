@@ -593,6 +593,38 @@ function UI.lore(title, body)
 	lorePanel.Visible, UI.menuOpen = true, true
 end
 
+------------------------------------------------------------------ TALK (a consort speaking; server/Adventure runs the conversation)
+local talkPanel, talkBody = S.window({ Size = UDim2.fromOffset(640, 200), Position = UDim2.new(0.5, -320, 1, -236), Visible = false, ZIndex = 5, Parent = gui },
+	"", C.sburb, function() request("talk", 0) end)
+menus.talk = talkPanel
+local talkBar
+for _, f in talkPanel:GetChildren() do if f:IsA("Frame") and f ~= talkBody then talkBar = f end end
+local talkName = talkBar:FindFirstChildOfClass("TextLabel")
+local talkT = text({ Text = "", Size = UDim2.new(1, -28, 0, 92), Position = UDim2.fromOffset(14, 10), TextSize = SZ.heading, TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top, Parent = talkBody })
+local talkBtns = {}
+for i = 1, 3 do
+	talkBtns[i] = button({ Text = "", Size = UDim2.fromOffset(196, 34), Position = UDim2.fromOffset(14 + (i - 1) * 204, 116), TextSize = SZ.body }, function()
+		for _, b in talkBtns do b.Active = false end
+		request("talk", i)
+	end)
+	talkBtns[i].Parent = talkBody
+end
+function UI.talk(d)
+	if d.close then
+		if talkPanel.Visible then UI.close() end
+		return
+	end
+	if not talkPanel.Visible then UI.close() end
+	talkBar.BackgroundColor3, talkName.Text = hex(d.color), d.name
+	talkName.TextColor3 = S.onColor(hex(d.color))
+	talkT.Text = d.text
+	for i, b in talkBtns do
+		b.Visible, b.Active, b.Text = d.choices[i] ~= nil, true, d.choices[i] or ""
+	end
+	talkPanel.Visible, UI.menuOpen = true, true
+end
+
 ------------------------------------------------------------------ shared pieces for the screens below
 local function center(props) props.TextXAlignment = Enum.TextXAlignment.Center return text(props) end
 

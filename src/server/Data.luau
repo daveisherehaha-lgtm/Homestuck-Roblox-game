@@ -32,7 +32,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end

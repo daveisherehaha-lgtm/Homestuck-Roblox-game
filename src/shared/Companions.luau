@@ -34,7 +34,7 @@ C.list = {
 	turtle = {
 		name = "Turtle Consort", rarity = "Uncommon", role = "Shell", move = "ground", personality = "hop",
 		color = "5E8C3A", glow = "B5E08A",
-		desc = "A consort from the Land of Frost and Frogs. Calm, patient, sturdy.",
+		desc = "A consort from the Land of Light and Rain. Calm, patient, sturdy.",
 		ability = "You take 12% less damage.",
 		unlock = { type = "clear", floor = "lofaf", text = "Clear a Land of Frost and Frogs floor." },
 		lines = { "...", "Hm.", "!" },

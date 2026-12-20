@@ -23,8 +23,36 @@ folder.Parent = workspace
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
+-- Talking: a sprite with a "talk" frame (CompanionSprites) flips to it and back while the words come out;
+-- one without just squashes from the top, like a jaw going up and down. Used by companions and consorts.
+local talking = {} -- model -> until
+function Comps.talk(model, seconds)
+	if model and model.PrimaryPart then talking[model] = os.clock() + seconds end
+end
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	for model, untilT in talking do
+		local bb = model.PrimaryPart and model.PrimaryPart:FindFirstChild("Sprite")
+		if not bb then talking[model] = nil continue end
+		local open = t < untilT and math.floor(t * 8) % 2 == 0
+		local frame = model:GetAttribute("Sprite_talk")
+		local rest = model:GetAttribute("Sprite_" .. (model:GetAttribute("SpriteState") or "idle")) or model:GetAttribute("Sprite_idle")
+		for _, name in { "SpriteMain", "SpriteGlow" } do
+			local im = bb:FindFirstChild(name)
+			if not im then continue end
+			if frame then
+				im.Image = open and frame or rest
+			elseif name == "SpriteMain" then
+				im.Size, im.Position = UDim2.fromScale(1, open and 0.93 or 1), UDim2.fromScale(0, open and 0.07 or 0)
+			end
+		end
+		if t >= untilT then talking[model] = nil end
+	end
+end)
+
 local function say(e, text) -- companions talk in the Pesterchum window, only to their owner
 	if e.owner ~= Players.LocalPlayer then return end
+	Comps.talk(e.model, math.clamp(#text * 0.06, 0.8, 3))
 	Pester.show({ { initials = e.def.name:sub(1, 2):upper(), color = e.def.glow or e.def.color, text = text } })
 end
 

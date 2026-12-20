@@ -199,8 +199,9 @@ end
 function Dreams.inside(pl) return pl:GetAttribute("Floor") == "dreams" end
 
 function Dreams.enter(pl)
-	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or not pl.Character then return end
+	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
 	pl:SetAttribute("Floor", "dreams")
+	pl:SetAttribute("Safe", SPAWN.Position) -- where falling off or respawning puts you (Main, client/Main)
 	pl.Character:PivotTo(SPAWN)
 	Data.toast(pl, "YOU FALL ASLEEP", "A6FF45")
 end
@@ -208,11 +209,8 @@ end
 function Dreams.wake(pl, stay) -- stay: something else is about to move them (the gate button)
 	if not Dreams.inside(pl) then return end
 	pl:SetAttribute("Floor", nil)
+	pl:SetAttribute("Safe", nil)
 	if not stay and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
-end
-
-function Dreams.respawn(pl, char) -- dying asleep wakes nobody up
-	if Dreams.inside(pl) then task.delay(0.6, function() if pl.Character == char then char:PivotTo(SPAWN) end end) end
 end
 
 return Dreams

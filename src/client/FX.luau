@@ -644,6 +644,10 @@ function H.phit(d)
 end
 
 function H.compact(d) FX.comps.react(d) end
+function H.talk(d)
+	FX.ui.talk(d)
+	if d.model and FX.comps then FX.comps.talk(d.model, math.clamp(#d.text * 0.035, 1, 5)) end
+end -- a consort's line (server/Adventure)
 function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
 
 -- A Strife match (server/Pvp) begins: the mode across the page, then the count while the landing shields hold.

@@ -21,6 +21,7 @@ local Settings = require(script.Parent.Settings)
 local MenuWorld = require(script.Parent.MenuWorld)
 local Menu = require(script.Parent.Menu)
 local Arena = require(script.Parent.Arena)
+local AdventureClient = require(script.Parent.Adventure)
 
 local player = Players.LocalPlayer
 local V = Vector3.new
@@ -172,7 +173,7 @@ RunService.RenderStepped:Connect(function()
 	local char, root = parts()
 	if root and root.Position.Y < -60 and not player:GetAttribute("Run") and not player:GetAttribute("Match") then -- the lobby rail is knee-high: a dash can clear it
 		root.AssemblyLinearVelocity = Vector3.zero
-		char:PivotTo(CFrame.new(player:GetAttribute("Floor") == "dreams" and Content.DREAMS + Vector3.new(0, 4, 8) or Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
+		char:PivotTo(CFrame.new(player:GetAttribute("Safe") or Content.LOBBY_SPAWN)) -- below the secret ledge (y -40), so it still catches whoever finds it
 	end
 	if flyLV then
 		local _, root, hum = parts()
@@ -257,6 +258,7 @@ Net.State.OnClientEvent:Connect(function(kind, d)
 	if kind == "profile" then
 		Settings.load(d.Prefs)
 		UI.setProfile(d)
+		AdventureClient.profile(d)
 	elseif kind == "aspect" then
 		UI.setAspect(d)
 	elseif kind == "boons" then
