@@ -87,6 +87,123 @@ function World.setupLighting()
 end
 
 ------------------------------------------------------------------ lobby
+local function surface(part, face, ppx)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face, sg.SizingMode, sg.PixelsPerStud, sg.LightInfluence = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, ppx or 40, 0
+	sg.Parent = part
+	return sg
+end
+local function glowAt(pos, color, range, m) -- a pool of light on the board, from nothing you can see
+	local a = block(V(0.4, 0.4, 0.4), CFrame.new(pos), color, m)
+	a.Transparency, a.CanCollide, a.CanQuery, a.CanTouch, a.CastShadow = 1, false, false, false, false
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = B.hex(color), range, 1.3
+	l.Parent = a
+end
+
+-- The Sburb machines past their bare blocks, light where people gather, and the title over the gate.
+-- Only adds parts: every prompt and label stays on the part buildLobby gave it.
+local function dressLobby(m)
+	local A = CFrame.Angles
+	local CRUXITE = "63C7E6"
+	-- Totem Lathe: headstock with its card slot, tailstock, and a carved cruxite totem on the spindle
+	local lt = V(-30, 0, -34)
+	block(V(2.2, 4.2, 4.2), CFrame.new(lt + V(-4.4, 5, 0)), "8A9AAA", m, "Metal")
+	block(V(1.6, 3, 3), CFrame.new(lt + V(4.6, 4.5, 0)), "8A9AAA", m, "Metal")
+	neon(block(V(0.15, 1.4, 2), CFrame.new(lt + V(-5.55, 5.4, 0)), "6BDB52", m))
+	for i, d in { 1.5, 1.1, 1.8, 1.3, 1.6, 1.0, 1.4 } do
+		cyl(0.86, d, CFrame.new(lt + V(-3.25 + i * 0.86, 4, 0)) * A(0, 0, math.pi / 2), CRUXITE, m, "Ice")
+	end
+	-- Punch Designix: a row of punch keys, and a screen showing the card it is about to punch
+	local dx = V(30, 0, -34)
+	for i = 0, 7 do
+		block(V(0.62, 0.25, 0.62), CFrame.new(dx + V(-2.45 + i * 0.7, 4.12, 1.45)), i % 3 == 1 and "EDEBF0" or "3A4656", m)
+	end
+	block(V(0.6, 2.6, 0.6), CFrame.new(dx + V(0, 5.2, -1.7)), "5C6B7A", m, "Metal")
+	local screen = block(V(5, 2.4, 0.3), CFrame.new(dx + V(0, 6.6, -1.7)) * A(-0.12, 0, 0), "1A1E26", m)
+	local sg = surface(screen, Enum.NormalId.Back, 40)
+	local card = Instance.new("Frame")
+	card.Size, card.Position, card.BackgroundColor3, card.BorderSizePixel = UDim2.new(1, -16, 1, -16), UDim2.fromOffset(8, 8), B.hex("EDEBF0"), 0
+	card.Parent = sg
+	local holes = Random.new(612) -- a fixed pattern, the same for everyone
+	for r = 0, 3 do
+		for c = 0, 11 do
+			if holes:NextNumber() < 0.45 then
+				local h = Instance.new("Frame")
+				h.Size, h.Position, h.BackgroundColor3, h.BorderSizePixel = UDim2.fromOffset(10, 12), UDim2.fromOffset(14 + c * 15, 12 + r * 18), B.hex("13121C"), 0
+				h.Parent = card
+			end
+		end
+	end
+	-- Cruxtruder: the stepped lid and spout the kernelsprite comes out of, the crank, and the countdown on its side
+	local cx = V(42, 0, -8)
+	cyl(1.2, 7.4, CFrame.new(cx + V(0, 7.6, 0)), "B8C4D6", m, "Metal")
+	cyl(1.2, 3.6, CFrame.new(cx + V(0, 8.8, 0)), "8090A8", m, "Metal")
+	cyl(0.5, 4.2, CFrame.new(cx + V(5.9, 3, 0)) * A(0, 0, math.pi / 2), "4A5A78", m, "Metal")
+	cyl(1.2, 0.5, CFrame.new(cx + V(6.6, 4.5, 0)) * A(0, 0, math.pi / 2), "2A2A2A", m)
+	local timer = block(V(0.3, 1.6, 3.2), CFrame.new(cx + V(-4.85, 3.6, 0)), "0C0C10", m)
+	local tg = surface(timer, Enum.NormalId.Left, 50)
+	local digits = Instance.new("TextLabel")
+	digits.Size, digits.BackgroundTransparency, digits.Font, digits.TextScaled = UDim2.fromScale(1, 1), 1, Enum.Font.Code, true
+	digits.Text, digits.TextColor3 = "4:13", B.hex("FF3B3B")
+	digits.Parent = tg
+	-- Alchemiter: the arm and scanner head over the card, a green rim on the pad, a cruxite dowel waiting on it
+	local ax = V(-42, 0, -8)
+	block(V(9, 0.9, 1.8), CFrame.new(ax + V(-4.5, 9.3, 0)), "6E8CA8", m, "Metal")
+	block(V(2.4, 1.4, 3.2), CFrame.new(ax + V(0, 8.95, 0)), "5A7590", m, "Metal")
+	neon(block(V(1.8, 0.1, 2.6), CFrame.new(ax + V(0, 8.22, 0)), "6BDB52", m), 10)
+	neon(cyl(0.12, 22.6, CFrame.new(ax + V(0, 0.06, 0)), "6BDB52", m))
+	cyl(2.6, 0.9, CFrame.new(ax + V(3.5, 2.3, 4.5)), CRUXITE, m, "Ice")
+	-- Quest Bed: a headboard with a gold seal, and broken columns around the slab
+	local qb = V(40, 0, 36)
+	block(V(6.6, 3.4, 0.9), CFrame.new(qb + V(0, 2.7, -5.5)), "8A8070", m, "Slate")
+	neon(cyl(0.12, 2.4, CFrame.new(qb + V(0, 3.2, -5.02)) * A(math.pi / 2, 0, 0), "FFC94D", m))
+	for i, h in { 6, 4.2, 6, 3.4 } do
+		local a = (i - 0.5) / 4 * math.pi * 2
+		K.column(CFrame.new(qb + V(math.cos(a) * 7.4, 1, math.sin(a) * 7.4)), h, 1.2, B.hex("D8D0B8"), m, true)
+	end
+	-- Strife deck: a red ring line and four corner posts
+	local sd = V(-40, 0, 36)
+	for _, e in { { V(24, 0.1, 0.3), V(0, 0, 11.85) }, { V(24, 0.1, 0.3), V(0, 0, -11.85) }, { V(0.3, 0.1, 24), V(11.85, 0, 0) }, { V(0.3, 0.1, 24), V(-11.85, 0, 0) } } do
+		neon(block(e[1], CFrame.new(sd + e[2] + V(0, 0.45, 0)), "FF5A5A", m))
+	end
+	for _, c in { V(1, 0, 1), V(-1, 0, 1), V(1, 0, -1) } do -- the fourth corner already has the deck's sign post
+		block(V(1, 3, 1), CFrame.new(sd + c * 11.5 + V(0, 1.9, 0)), "2A2A2A", m)
+		neon(block(V(1.1, 0.3, 1.1), CFrame.new(sd + c * 11.5 + V(0, 3.5, 0)), "FF5A5A", m))
+	end
+	-- Pesterchum lounge: a rug and two warm floor lamps
+	local lz = V(0, 0, 50)
+	local rug = block(V(24, 0.1, 20), CFrame.new(lz + V(0, 0.05, 1)), "B8642E", m, "Fabric")
+	rug.CanCollide = false
+	for _, sx in { -11, 11 } do
+		cyl(6, 0.3, CFrame.new(lz + V(sx, 3, -6)), "2A2A2A", m, "Metal")
+		neon(cyl(1.4, 2.2, CFrame.new(lz + V(sx, 6.6, -6)), "FFE0B0", m), 20)
+	end
+	-- light where people gather (the board's own lights are the neon edges)
+	for _, g in { { V(-42, 11, -8), "6BDB52", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
+		{ V(40, 9, 36), "FFC94D", 24 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "F2A33A", 24 }, { V(-40, 8, 58), "FF5A5A", 22 },
+		{ V(0, 10, -48), "9FD8FF", 30 }, { V(54, 9, 14), "A6FF45", 20 }, { V(-56, 9, 14), "7FB2FF", 20 } } do
+		glowAt(g[1], g[2], g[3], m)
+	end
+	-- the title, as a comic panel hung over the gate
+	local sign = block(V(34, 9, 0.4), CFrame.new(0, 27, -56), "090910", m)
+	sign.CanCollide, sign.CastShadow = false, false
+	local tg2 = surface(sign, Enum.NormalId.Back, 24)
+	local panel = Instance.new("Frame")
+	panel.Size, panel.Position, panel.BackgroundColor3, panel.BorderSizePixel = UDim2.new(1, -24, 1, -24), UDim2.fromOffset(12, 12), B.hex("090910"), 0
+	local edge = Instance.new("UIStroke")
+	edge.Thickness, edge.Color, edge.Parent = 8, B.hex("EDEBF0"), panel
+	panel.Parent = tg2
+	local name = Instance.new("TextLabel")
+	name.Size, name.Position, name.BackgroundTransparency = UDim2.new(1, -40, 0.68, 0), UDim2.fromOffset(20, 6), 1
+	name.Font, name.TextScaled, name.Text, name.TextColor3 = Enum.Font.Bangers, true, Content.TITLE, B.hex("A6FF45")
+	name.Parent = panel
+	local tag = Instance.new("TextLabel")
+	tag.Size, tag.Position, tag.BackgroundTransparency = UDim2.new(1, -40, 0.2, 0), UDim2.new(0, 20, 0.72, 0), 1
+	tag.Font, tag.TextScaled, tag.Text, tag.TextColor3 = Enum.Font.Bangers, true, Content.TAGLINE, B.hex("EDEBF0")
+	tag.Parent = panel
+end
+
 function World.buildLobby()
 	local m = Instance.new("Model")
 	m.Name = "Lobby"
@@ -240,6 +357,7 @@ function World.buildLobby()
 	local pad = neon(cyl(0.4, 6, CFrame.new(ledgePos + V(-4, 1.2, -4)), "9FD8FF", m), 8)
 	out.returnPad = pad
 
+	dressLobby(m)
 	out.model = m
 	return out
 end

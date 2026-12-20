@@ -58,6 +58,11 @@ local MOOD = {
 	database = { wind = 0.18, hum = 0.1, music = 0.25, choir = 0.3 },
 	dread = { ghosts = 0.8, wind = 0.5, hum = 0.35 },
 	game = { wind = 0.16 },
+	-- places outside a session (picked from the player's attributes below)
+	dreams = { choir = 0.3, music = 0.28, wind = 0.1 },
+	lowas = { wind = 0.55, hum = 0.14 },
+	crew = { hum = 0.22, machine = 0.06 },
+	felt = { ghosts = 0.4, hum = 0.28, wind = 0.08 },
 }
 local layers, mood = {}, "off"
 for name, l in LAYER do
@@ -80,6 +85,23 @@ function Audio.mood(name, fade)
 	end
 end
 function Audio.current() return mood end
+
+-- Out in the world (server/Dreams, server/Adventure, server/Story), the game's quiet wind gives way to the place's own.
+-- Only "game" and the place moods are swapped here, so the menu, the intro and cinematics keep theirs.
+do
+	local me = game:GetService("Players").LocalPlayer
+	local PLACE = { dreams = true, lowas = true, crew = true, felt = true }
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if mood ~= "game" and not PLACE[mood] then continue end
+			local zone = me:GetAttribute("Zone")
+			local want = me:GetAttribute("Hideout") and "crew" or (zone and zone:sub(1, 5) == "felt_" and "felt")
+				or (PLACE[me:GetAttribute("Floor") or ""] and me:GetAttribute("Floor")) or "game"
+			if want ~= mood then Audio.mood(want, 3) end
+		end
+	end)
+end
 
 ------------------------------------------------------------------ one-shots
 local SHOT = { -- id, volume, pitch spread (so nothing repeats exactly)
