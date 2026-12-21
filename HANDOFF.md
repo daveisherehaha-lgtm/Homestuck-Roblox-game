@@ -1123,3 +1123,38 @@ The first crew sculpt was one shared body with size knobs. The owner rejected it
 
 ### Next (from the brief)
 Lil Cal (413 saved defeats, validated on the server, with a special reveal), then Squarewave and Sawtooth, then the rest of the roster. Each sculpt is built from its own panels, two at a time, and compared side by side.
+
+## 2026-12-21: Sculpt quality reset (Droog and Clubs as the test pair)
+
+The owner rejected the crew models as below the standard of Jack Noir and the imp, ogre, basilisk and lich.
+
+### What's in
+- **`SCULPT_STANDARD.md`** (new, repo root). Read it before you sculpt anything. It covers:
+  - what makes the approved models work;
+  - what went wrong with the crew;
+  - the rules every new model follows from now on.
+- **Diamonds Droog and Clubs Deuce** were rebuilt to that standard (`client/Underlings.luau`):
+  - separate head and coat masses;
+  - lapels, collar, tie, buttons and pocket as real relief slabs with a white edge line;
+  - no painted light crescent;
+  - a hat each, shaped for him;
+  - a rest pose with attitude.
+- **Droog:** left hand in his pocket with the elbow out (his left arm stays put in `crewPose`), bowed legs, and a brim curled up at the sides, as in panel 01228.
+- **Clubs:** a wide head bulb over a flared coat, and the hooked crowbar from panel 01208.
+- **New geometry helpers:** `skin`, `outward`, `slab`, `hring`, `hatLine`, `shoe`.
+- **Not changed:**
+  - Jack, imp, ogre, basilisk, lich and `Sculpt.luau`.
+  - Spades and Hearts still use the old crescent style. They are next, once the owner approves the test pair.
+
+### Checked in Studio (muted, Edit stage)
+- Droog and Clubs stood next to Jack and the imp, seen front, three-quarter and close up, against panels 01228 and 01192. The sheet is `references/midnight-crew/quality-test-droog-clubs.png` (gitignored).
+- The idle pose ran on both in Edit, and the console showed no errors.
+
+### NOT checked
+- A live fight with them (`dev invade`).
+- The attack and death poses with the new arms and crowbar.
+- Two players; phones.
+
+### Lesson
+A thin blob whose thin side lies along its own axis renders inside out: `Sculpt`'s normals face away from the axis. Lay a disc's axis along the surface instead, as Clubs' eyes do.
+
