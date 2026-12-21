@@ -4,6 +4,8 @@ This is a Roblox fighting and roguelite game built from Homestuck: up to 4 playe
 Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
+- `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
+- `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
 
