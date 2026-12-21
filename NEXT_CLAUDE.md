@@ -12,7 +12,7 @@ The owner wrote this handover with the previous Claude (Opus 5.5) on 2026-12-21.
 ## The repo
 
 - **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game, branch `main`. Everything is pushed; see `git log` for the latest commit.
-- **On this PC:** `C:\Users\davei\Claude Code\Homestuck Roblox game`.
+- **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
   2. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
@@ -66,7 +66,7 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 
 ## The Obsidian vault (on this PC only)
 
-Every finished slice also goes into their vault at `C:\Users\davei\Documents\SUPABURB Vault`:
+Every finished slice also goes into their vault at `C:\Users\Admin\Documents\SUPABURB Vault`:
 - Add one note in `wiki/sessions/<date>-<slug>.md` (Why, What changed, Checked and not checked, Next).
 - In the same transaction, update `wiki/index.md` and `wiki/log.md`, and refresh `wiki/hot.md`.
 - Copy `HANDOFF.md` over `SUPABURB Handoff.md` at the vault root.
@@ -74,7 +74,7 @@ Every finished slice also goes into their vault at `C:\Users\davei\Documents\SUP
 To write it:
 - Use the `claude-obsidian` save workflow (a `claude-obsidian.transaction.v1` bundle).
 - `workflow apply` only runs inside WSL. On native Windows it says UNSUPPORTED_PLATFORM. Run inspect and apply both in WSL with `/mnt/c/...` paths:
-  `python3 /mnt/c/Users/davei/Downloads/claude-obsidian-main/scripts/claude-obsidian.py workflow inspect|apply <bundle> --vault "/mnt/c/Users/davei/Documents/SUPABURB Vault"`
+  `python3 /mnt/c/Users/Admin/Downloads/claude-obsidian-main/scripts/claude-obsidian.py workflow inspect|apply <bundle> --vault "/mnt/c/Users/Admin/Documents/SUPABURB Vault"`
 - Pass the inspect result's `approval_sha256` to `apply --approved-plan-sha256`.
 
 ## Build and test cycle

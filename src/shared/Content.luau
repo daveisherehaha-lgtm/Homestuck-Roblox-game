@@ -66,6 +66,9 @@ C.enemies = {
 		grist = 500, boss = true, title = "HEARTS BOXCARS", sub = "The Midnight Crew's muscle. Brought his axe.", hip = 0 },
 	diamonds = { name = "Diamonds Droog", hp = 2200, dmg = 24, speed = 28, range = 8, windup = 0.35, cd = 1.2, blink = 3,
 		grist = 450, boss = true, title = "DIAMONDS DROOG", sub = "The Midnight Crew's second. Cold, calm, well dressed.", hip = 0 },
+	-- Bro's puppet: barely walks, but every time you look away he is behind you (act 2, pages 2464-2499).
+	lilcal = { name = "Lil Cal", hp = 1100, dmg = 18, speed = 9, range = 7, windup = 0.5, cd = 1.5, blink = 2.6,
+		grist = 200, boss = true, title = "LIL CAL", sub = "Bro's puppet. He has been here the whole time.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -253,6 +256,10 @@ C.invasions = {
 		toast = "HEARTS BOXCARS is here, and he brought his axe." },
 	{ id = "diamonds", enemy = "diamonds", chance = 0.015, hp = 0.45, floors = TROLL_FLOORS,
 		toast = "DIAMONDS DROOG has arrived. He already looks bored of you." },
+	-- Lil Cal keeps to places the comic puts him: the Striders' two apartments, Dave's Land, and Derse, where his dream self is
+	-- (act 4, page 3599). Likelier than the rest because beating him is counted (server/Runs CAL_WINS).
+	{ id = "lilcal", enemy = "lilcal", chance = 0.08, hp = 0.45, floors = { daveapt = true, dirkapt = true, lohac = true, derse = true },
+		toast = "There is a puppet on this floor. It wasn't there a second ago." },
 }
 
 C.objectives = {

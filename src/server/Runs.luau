@@ -221,6 +221,7 @@ local function openGate(run)
 end
 
 ------------------------------------------------------------------ invasions (Content.invasions)
+local CAL_WINS = 413 -- beat Lil Cal this many times, over any number of sessions, and he is yours. The game never says so.
 local function discover(pl, inv, field) -- counts a sighting or a win; true the first time
 	local p = Data.get(pl)
 	if not p then return false end
@@ -462,6 +463,14 @@ Enemies.onKilled = function(e)
 			Data.addXP(pl, 300)
 			if discover(pl, e.invasion, "beaten") then
 				Data.toast(pl, "DISCOVERY · " .. e.def.name .. " turned up uninvited, and you sent him packing.", "FFD700")
+			end
+			local p = Data.get(pl)
+			if p and e.id == "lilcal" and p.Discoveries.lilcal.beaten == CAL_WINS then -- players who found him in the lobby get the scene too
+				p.Comps.lilcal = true
+				Net.FX:FireClient(pl, "calReveal", {})
+				Combat.state(pl).iframe = os.clock() + 11 -- the scene covers the screen
+				Data.push(pl)
+				task.spawn(Data.save, pl)
 			end
 		end
 	end

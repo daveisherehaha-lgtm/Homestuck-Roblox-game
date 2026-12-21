@@ -1451,9 +1451,181 @@ local function diamondsParts()
 	return groups, V(3.6, 10.3, 2.6)
 end
 
+------------------------------------------------------------------ LIL CAL
+--[[ LIL CAL, Bro's puppet (act2_00463 and act5act2_02764_2 his face close up, act2_00599_2 sitting on the fridge, act2_00454 his
+arm, companion_assets/lilcal_idle.png full length). Measured off the full-length sprite (1030 px sole to cap, 6.15 studs here, a
+little over a kid's height): cap 11%, face 14%, shirt 37%, legs 30%, shoes 11%; the head at the jowls is 23% wide, the shirt 19%.
+Signature shapes: a pinched brow over fat jowls; a slab of a ventriloquist's jaw; a T-shirt hanging off nothing like a bell;
+noodle limbs; huge gloves. Breaks: the cap's brim out to one side, arms hung clear of the shirt, gloves, big shoes.
+Asymmetry: the backwards cap on crooked, its strap hole over one eye, one gold tooth, the brim. Attitude: limp from the neck
+down, bolt upright from the neck up. Face: round blue eyes that never shut, lashes, rouge, red lips, two rows of teeth. Under
+the shirt he has on an orange pinstriped suit with a bow tie; over it a gold chain. Outlined in black, his whites in grey, as drawn. ]]
+U.CAL = { {} }
+local CAL_HEAD = { { 4.6, 0 }, { 4.61, 0.3 }, { 4.67, 0.48 }, { 4.78, 0.62 }, { 4.92, 0.7 }, { 5.04, 0.715 }, { 5.15, 0.68 }, { 5.25, 0.6 }, { 5.35, 0.545 }, { 5.55, 0.52 }, { 5.72, 0.51 }, { 5.76, 0 } }
+local CAL_CAP = { { 5.5, 0 }, { 5.501, 0.55 }, { 5.6, 0.57 }, { 5.72, 0.565 }, { 5.86, 0.52 }, { 5.98, 0.43 }, { 6.07, 0.3 }, { 6.12, 0.15 }, { 6.13, 0 } }
+local CAL_SHIRT = { { 2.42, 0 }, { 2.43, 0.6 }, { 2.6, 0.615 }, { 3.2, 0.585 }, { 3.8, 0.56 }, { 4.2, 0.51 }, { 4.42, 0.42 }, { 4.56, 0.28 }, { 4.62, 0 } }
+local CAL_HD, CAL_SD, CAL_K, CAL_Z = 0.84, 0.62, 2.4, -0.05
+local function calParts()
+	local groups = {}
+	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
+	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
+	local ORANGE_, SEAM = rgb("FF7800"), rgb("CB5500")
+	local function lined(hex, w) return { color = rgb(hex), ink = w or 0.03, inkColor = BLACK } end
+	local function flat(hex) return { color = rgb(hex), ink = 0, facing = PAPER } end
+	local blue, wood, white = lined("0000FF"), lined("E9E0D1"), { color = WHITE, ink = 0.025, inkColor = rgb("9E9E9E") }
+	local function oval(x, y, rx, ry)
+		local pts = {}
+		for j = 1, 20 do local a = j / 20 * TAU pts[j] = { x + math.cos(a) * rx, y + math.sin(a) * ry } end
+		return pts
+	end
+	-- the suit's pinstripes, along the limb: coloured by where round the tube a triangle starts (a ring's points share a core)
+	local function pinstripe(shape)
+		local at, n = {}, 0
+		for i, c in shape.core do
+			n = i > 1 and c == shape.core[i - 1] and n + 1 or 0
+			at[i] = n
+		end
+		for _, t in shape.T do t.c = at[t[shape.P[t[1]] == shape.core[t[1]] and 2 or 1]] % 4 == 0 and SEAM or ORANGE_ end
+		return shape
+	end
+	local function stroke(g, surf, pts, w, opts) -- a line laid on a surface through pts, one width
+		local p, r = {}, {}
+		for i = 1, #pts - 1 do
+			for k = 0, 5 do table.insert(p, surf(pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k / 6, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k / 6)) end
+		end
+		table.insert(p, surf(pts[#pts][1], pts[#pts][2]))
+		for i = 1, #p do r[i] = w end
+		add(g, Sculpt.shape():tube(p, r, 6), opts)
+	end
+
+	-- the shirt: a bell with nobody in it
+	local torso = group("torso", CF(0, 2.6, 0))
+	add(torso, lathe(CAL_SHIRT, CAL_SD, 52, 0, CAL_K):warp(function(p)
+		local f = math.clamp((3.1 - p.Y) / 0.7, 0, 1)
+		local a = math.atan2(p.Z, p.X)
+		local k = 1 + 0.05 * f * math.sin(a * 7 + 0.6) -- the hem hangs in folds
+		return V(p.X * k, p.Y, p.Z * k)
+	end), blue)
+	local chest = skin(CAL_SHIRT, CAL_SD, CAL_K, 0)
+	slab(add, torso, chest, { { 0.33, 4.47 }, { 0.34, 4.3 }, { 0.26, 4.14 }, { 0.13, 4.05 }, { 0, 4.02 }, { -0.13, 4.05 }, { -0.26, 4.14 }, { -0.34, 4.3 }, { -0.33, 4.47 } }, 0.05, lined("FF7800", 0.02), nil, { 0, 4.3 }) -- the suit
+	slab(add, torso, chest, { { 0.13, 4.47 }, { 0.09, 4.1 }, { 0, 4.05 }, { -0.09, 4.1 }, { -0.13, 4.47 } }, 0.07, { color = WHITE, ink = 0.018, inkColor = SEAM }) -- the shirt front
+	add(torso, lathe({ { 4.4, 0 }, { 4.41, 0.33 }, { 4.62, 0.29 }, { 4.63, 0 } }, 0.85, 28, 0), white) -- and its collar
+	for _, y in { 4.26, 4.13 } do slab(add, torso, chest, oval(0, y, 0.022, 0.018), 0.09, flat("8A3A10")) end
+	for s = -1, 1, 2 do slab(add, torso, chest, { { 0, 4.41 }, { s * 0.19, 4.48 }, { s * 0.19, 4.32 }, { 0, 4.37 } }, 0.13, { color = BLACK, ink = 0.01 }, nil, { s * 0.11, 4.4 }) end
+	local gold = { color = rgb("F7E900"), ink = 0.012, inkColor = rgb("8A7A00") }
+	for i = 0, 14 do
+		local a = i / 14 * math.pi
+		local x, y = 0.38 * math.cos(a), 4.4 - 0.42 * math.sin(a) ^ 0.8
+		add(torso, Sculpt.shape():blob(CF(chest(x, y) + outward(chest, x, y) * 0.05), 0.034, 0.034, 0.034, 8), gold)
+	end
+	slab(add, torso, chest, oval(0, 3.87, 0.1, 0.09), 0.07, gold) -- the medallion
+	local ink_ = { color = WHITE, ink = 0, facing = PAPER } -- CAL; +X is the viewer's left
+	local c = {}
+	for i = 0, 14 do local a = math.rad(48 + 264 * i / 14) c[i + 1] = { 0.27 - 0.11 * math.cos(a), 3.52 + 0.17 * math.sin(a) } end
+	stroke(torso, chest, c, 0.036, ink_)
+	stroke(torso, chest, { { 0.12, 3.35 }, { 0.0, 3.69 }, { -0.12, 3.35 } }, 0.036, ink_)
+	stroke(torso, chest, { { 0.07, 3.46 }, { -0.07, 3.46 } }, 0.034, ink_)
+	stroke(torso, chest, { { -0.19, 3.71 }, { -0.2, 3.36 }, { -0.39, 3.39 } }, 0.036, ink_)
+
+	-- the head
+	local head = group("head", CF(0, 4.6, 0), "torso")
+	add(head, lathe(CAL_HEAD, CAL_HD, 52, CAL_Z), wood)
+	local face = skin(CAL_HEAD, CAL_HD, 2, CAL_Z)
+	for s = -1, 1, 2 do
+		local R = 0.15
+		local o = face(s * 0.255, 5.33) + V(0, 0, 0.075)
+		local ex, ey = o.X, o.Y
+		add(head, decal(function(q, w, out) return face(ex + q, ey + w) + V(0, 0, -out) end, 0.15, 0.147, 0.02), { color = BLACK, ink = 0 })
+		add(head, Sculpt.shape():blob(CF(o), R, R, R, 22), { color = WHITE, ink = 0, facing = PAPER })
+		local function ball(x, y) return V(x, y, o.Z - math.sqrt(math.max(R * R - (x - o.X) ^ 2 - (y - o.Y) ^ 2, 0))) end
+		local ix, iy = o.X - s * 0.012, o.Y - 0.005 -- both look at you
+		slab(add, head, ball, oval(ix, iy, 0.076, 0.076), 0.008, flat("2740BD"))
+		slab(add, head, ball, oval(ix, iy, 0.066, 0.066), 0.014, flat("00B4FF"))
+		slab(add, head, ball, oval(ix, iy, 0.033, 0.033), 0.02, flat("0B0B0D"))
+		slab(add, head, ball, oval(ix + 0.026, iy + 0.028, 0.015, 0.015), 0.026, flat("FFFFFF"))
+		for _, d in { -5, 22, 52, 80, 105 } do -- lashes
+			local a = math.rad(d)
+			local x, y = math.cos(a) * s, math.sin(a)
+			add(head, Sculpt.shape():tube({ face(o.X + x * 0.16, o.Y + y * 0.16) + V(0, 0, -0.03), face(o.X + x * 0.245, o.Y + y * 0.235) + V(0, 0, -0.06) }, { 0.016, 0.004 }, 5), { color = BLACK, ink = 0 })
+		end
+		slab(add, head, face, oval(s * 0.53, 5.02, 0.085, 0.085), 0.012, flat("FB1400")) -- rouge
+	end
+	add(head, decal(function(q, w, out) return face(q, 4.86 + w) + V(0, 0, -out) end, 0.225, 0.17, 0.015), { color = BLACK, ink = 0 }) -- the hole behind the jaw
+	for s = -1, 1, 2 do stroke(head, face, { { s * 0.24, 5.03 }, { s * 0.24, 4.84 }, { s * 0.235, 4.655 } }, 0.02, { color = BLACK, ink = 0 }) end -- the slots it slides in
+	stroke(head, function(x, y) return face(x, y) + V(0, 0, -0.012) end, { { 0.37, 5.1 }, { 0.36, 5.03 }, { 0.2, 5.045 }, { -0.2, 5.045 }, { -0.36, 5.03 }, { -0.37, 5.1 } }, 0.017, { color = BLACK, ink = 0 })
+	local lip = lined("FB1400", 0.016)
+	slab(add, head, face, { { 0.25, 5.035 }, { 0.14, 5.1 }, { 0.05, 5.13 }, { 0, 5.11 }, { -0.05, 5.13 }, { -0.14, 5.1 }, { -0.25, 5.035 } }, 0.06, lip, nil, { 0, 5.06 })
+	local function teeth(g, y0, y1, thick, goldAt)
+		for i = -2, 2 do
+			local x = i * 0.086
+			slab(add, g, face, { { x - 0.038, y0 }, { x + 0.038, y0 }, { x + 0.038, y1 }, { x - 0.038, y1 } }, thick, i == goldAt and flat("F7E900") or flat("FFFFFF"))
+		end
+	end
+	teeth(head, 4.965, 5.03, 0.035, -1) -- the gold one is on the viewer's right
+	local jaw = group("jaw", CF(0, 4.95, 0), "head")
+	slab(add, jaw, face, { { 0.215, 4.88 }, { 0.215, 4.72 }, { 0.17, 4.655 }, { -0.17, 4.655 }, { -0.215, 4.72 }, { -0.215, 4.88 } }, 0.065, lined("E9E0D1", 0.022), nil, { 0, 4.78 })
+	teeth(jaw, 4.9, 4.95, 0.055)
+	slab(add, jaw, face, { { 0.21, 4.9 }, { 0.12, 4.835 }, { 0, 4.815 }, { -0.12, 4.835 }, { -0.21, 4.9 } }, 0.1, lip, nil, { 0, 4.87 })
+
+	-- the cap: backwards, crooked, its strap hole at the front and its brim out to one side
+	local at = CF(0, 5.5, CAL_Z)
+	local tilt = at * A(0.02, 0, 0.07) * at:Inverse()
+	local function addC(g, shape, opts) add(g, shape:warp(function(p) return tilt * p end), opts) end
+	addC(head, lathe(CAL_CAP, 0.92, 48, CAL_Z), lined("A7A6A7"))
+	addC(head, lathe({ { 5.47, 0 }, { 5.471, 0.575 }, { 5.6, 0.59 }, { 5.601, 0 } }, 0.92, 48, CAL_Z), lined("767676", 0.028))
+	addC(head, Sculpt.shape():blob(CF(0, 6.13, CAL_Z) * A(math.pi / 2, 0, 0), 0.07, 0.07, 0.035, 12), lined("767676", 0.015))
+	local crown = skin(CAL_CAP, 0.92, 2, CAL_Z)
+	local function arch(k) return { { -0.17 + 0.12 * k, 5.63 - 0.02 * (k - 1) }, { -0.17 + 0.12 * k, 5.7 }, { -0.17 + 0.08 * k, 5.7 + 0.075 * k }, { -0.17, 5.7 + 0.1 * k }, { -0.17 - 0.08 * k, 5.7 + 0.075 * k }, { -0.17 - 0.12 * k, 5.7 }, { -0.17 - 0.12 * k, 5.63 - 0.02 * (k - 1) } } end
+	slab(addC, head, crown, arch(1.25), 0.014, { color = BLACK, ink = 0 }, nil, { -0.17, 5.71 })
+	slab(addC, head, crown, arch(1), 0.022, flat("E9E0D1"), nil, { -0.17, 5.71 })
+	local out = CF(0, 5.56, CAL_Z) * A(0, math.rad(-125), 0) * A(0.14, 0, 0) -- -Z runs out along the brim: to his right, and back
+	local bp, br = {}, {}
+	for i, q in { { 0.3, 0.42 }, { 0.6, 0.44 }, { 0.85, 0.42 }, { 1.0, 0.36 }, { 1.1, 0.25 }, { 1.15, 0.12 }, { 1.165, 0 } } do bp[i], br[i] = out * V(0, 0, -q[1]), q[2] end
+	addC(head, Sculpt.shape():tube(bp, br, 24, 0.17):warp(function(p)
+		local q = out:PointToObjectSpace(p)
+		return out * V(q.X, q.Y - 0.5 * q.X * q.X, q.Z) -- bent like a brim is
+	end), lined("767676", 0.022))
+
+	for s = -1, 1, 2 do
+		local L = s < 0 and "L" or "R"
+		-- arms: pinstriped noodles out of short wide sleeves
+		local p, r = spline({ { s * 0.4, 4.36, 0, 0.1 }, { s * 0.66, 3.9, 0.04, 0.105 }, { s * 0.82, 3.35, 0.04, 0.105 }, { s * 0.87, 2.85, -0.03, 0.1 }, { s * 0.88, 2.35, -0.12, 0.09 } }, 40)
+		local arm, fore = group("arm" .. L, CF(p[1]), "torso"), group("fore" .. L, CF(p[21]), "arm" .. L)
+		add(arm, pinstripe(link(p, r, 1, 21, false, true, 16, 0)), lined("FF7800", 0.028))
+		add(fore, pinstripe(link(p, r, 21, 41, true, false, 16, 0)), lined("FF7800", 0.028))
+		local sp, sr = spline({ { s * 0.3, 4.44, 0, 0.15 }, { s * 0.55, 4.16, 0.01, 0.2 }, { s * 0.73, 3.74, 0.03, 0.225 } }, 12)
+		local cols = {}
+		for i = 1, #sp do cols[i] = i >= #sp - 1 and rgb("0000C8") or rgb("0000FF") end
+		add(arm, Sculpt.shape():tube(sp, sr, 18, 1, cols), blue)
+		-- a cartoon's glove: a rolled cuff, a fat palm, three fingers and a thumb
+		local cf = CFrame.lookAt(p[41], p[41] + V(-s * 0.12, -1, -0.2), V(0, 0, -1)) * A(0, 0, s * 0.6) -- -Z to the fingertips, +Y forward and a little in
+		local G = 1.3
+		add(fore, hoop(cf, 0.13, 0.065, 18), white)
+		add(fore, Sculpt.shape():blob(cf * CF(0, 0, -0.24 * G), 0.14 * G, 0.2 * G, 0.25 * G, 18, 0.2), white)
+		for f = -1, 1 do add(fore, Sculpt.shape():blob(cf * CF(0, (f * 0.115 + 0.01) * G, -0.48 * G) * A(f * 0.12, 0, 0), 0.09 * G, 0.075 * G, 0.17 * G, 12), white) end
+		add(fore, Sculpt.shape():blob(cf * CF(0, 0.23 * G, -0.22 * G) * A(0.7, 0, 0), 0.075 * G, 0.075 * G, 0.17 * G, 12), white)
+
+		-- legs, and basketball boots with red toes and laces
+		local q, w = spline({ { s * 0.28, 2.6, 0, 0.17 }, { s * 0.3, 1.95, -0.02, 0.155 }, { s * 0.3, 1.35, -0.04, 0.135 }, { s * 0.29, 0.9, -0.01, 0.12 }, { s * 0.29, 0.45, 0.03, 0.11 } }, 40)
+		add(group("leg" .. L, CF(q[1])), pinstripe(link(q, w, 1, 21, false, true, 16, 0)), lined("FF7800", 0.028))
+		local shin = group("shin" .. L, CF(q[21]), "leg" .. L)
+		add(shin, pinstripe(link(q, w, 21, 41, true, false, 16, 0)), lined("FF7800", 0.028))
+		local ft = CF(s * 0.29, 0, 0.03) * A(0, -s * 0.28, 0)
+		add(shin, Sculpt.shape():tube({ ft * V(0, 0.2, 0), ft * V(0, 0.4, 0), ft * V(0, 0.6, 0.01), ft * V(0, 0.64, 0.01) }, { 0.19, 0.17, 0.175, 0.15 }, 18), white)
+		local function sole(shape) return shape:warp(function(v) return v.Y < 0.02 and V(v.X, 0.02, v.Z) or v end) end
+		add(shin, sole(Sculpt.shape():blob(ft * CF(0, 0.14, -0.2), 0.2, 0.19, 0.42, 20, 0.2)), white)
+		add(shin, sole(Sculpt.shape():blob(ft * CF(0, 0.13, -0.5), 0.205, 0.17, 0.2, 18)), { color = rgb("FF1E00"), ink = 0.02, inkColor = rgb("9E9E9E") })
+		for i = 0, 2 do
+			local lace = ft * CF(0, 0.44 - i * 0.075, -0.17 - i * 0.055)
+			add(shin, Sculpt.shape():tube({ lace * V(-0.09, 0, 0), lace * V(0.09, 0, 0) }, { 0.022, 0.022 }, 6), { color = rgb("FF1E00"), ink = 0 })
+		end
+	end
+	return groups, V(2, 6.15, 1.4)
+end
+
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
-	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS } }
+	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS }, lilcal = { parts = calParts, looks = U.CAL } }
 local CREW_PARTS = { spades = spadesParts, clubs = clubsParts, hearts = heartsParts, diamonds = diamondsParts }
 for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = looks } end
 
@@ -2063,7 +2235,72 @@ local function crewPose(r, dt, t)
 	end
 	return body, P
 end
-local POSES = { imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose }
+--[[ LIL CAL moves like something on strings. Idle: dead still, but the head has always just turned, and now and then the
+jaw goes (he is laughing). Walk: hauled along, knees flung up, arms trailing. Attack: the long arm swings back, then the
+glove comes round at you with his mouth wide open. Death: someone lets go of the strings, and he folds up where he stood. ]]
+local function calPose(r, dt, t)
+	local P = {}
+	local go = math.min(r.speed / 8, 1)
+	r.phase += dt * (1.5 + r.speed * 0.75)
+	local s = math.sin(r.phase)
+	local beat = math.floor((t + r.seed) / 2.4)
+	local lift = math.abs(s) * 0.22 * go
+	local lean, roll = 0.1 * go, s * 0.09 * go
+	local turn, tip = math.noise(beat * 0.73, r.seed) * 1.1, math.noise(beat * 0.73, r.seed + 9) * 0.7 -- jumps, never eases
+	local jaw = beat % 3 == 0 and math.abs(math.sin(t * 11)) or 0
+	local arm = { L = -0.35 * go - s * 0.3 * go, R = -0.35 * go + s * 0.3 * go }
+	local fore = { L = 0.12, R = 0.12 }
+	local leg = { L = math.max(s, -0.25) * 1.05 * go, R = math.max(-s, -0.25) * 1.05 * go }
+	local shin = { L = -math.max(s, 0) * 1.3 * go, R = -math.max(-s, 0) * 1.3 * go }
+	local back, slump, headX, lead = 0, 0, 0, false
+	if r.atkT then
+		local k, W = t - r.atkT, r.atkW
+		lead = true
+		if k < W then
+			local e = ease(k / W)
+			arm.R, slump, jaw = -1.5 * e, 0.22 * e, e
+		elseif k < W + 0.12 then
+			local e = (k - W) / 0.12
+			arm.R, slump, jaw = -1.5 + 3.2 * e, 0.22 - 0.6 * e, 1
+		elseif k < W + 0.6 then
+			local w = 1 - ease((k - W - 0.12) / 0.48)
+			arm.R, slump, jaw = 1.7 * w, -0.38 * w, w
+		else
+			r.atkT = nil
+		end
+		turn, tip = turn * 0.2, tip * 0.2
+	end
+	if r.hurtT then
+		local k = (t - r.hurtT) / 0.4
+		if k < 1 then
+			local h = k < 0.1 and k / 0.1 or (1 - (k - 0.1) / 0.9) ^ 2
+			back, slump, headX = 0.4 * h, slump + 0.35 * h, 0.6 * h
+			arm.L += 1.1 * h
+			if not lead then arm.R += 0.9 * h end
+		else
+			r.hurtT = nil
+		end
+	end
+	local body = CF(0, lift, back) * A(lean, 0, roll)
+	if r.dieT then
+		local e = math.clamp((t - r.dieT) / 0.45, 0, 1) ^ 2
+		local f = ease((t - r.dieT - 0.35) / 0.4)
+		body = CF(0, -2.38 * e, 0)
+		leg.L, leg.R, shin.L, shin.R = 1.35 * e, 1.62 * e, 0.22 * e, -0.05 * e -- sat down hard, legs out in front
+		slump, headX, turn, tip, jaw = -0.95 * f, -0.35 * f, 0.25 * f, 0.3 * f, 1
+		arm.L, arm.R, fore.L, fore.R = 0.75 * f, 0.6 * f, 0.1, 0.1
+	end
+	P.torso, P.head, P.jaw = A(slump, 0, 0), A(headX, turn, tip), CF(0, -0.075 * jaw, 0) * A(0.12 * jaw, 0, 0)
+	for _, L in { "L", "R" } do
+		local side = L == "L" and -1 or 1
+		local a = (lead and L == "R" and not r.dieT) and arm.R or spring(r, "arm" .. L, arm[L], dt, 70, 5) -- string, not muscle
+		P["arm" .. L] = A(a, 0, side * 0.06)
+		P["fore" .. L] = A(fore[L] + (spring(r, "fore" .. L, a, dt, 60, 4) - a) * 0.8, 0, 0)
+		P["leg" .. L], P["shin" .. L] = A(leg[L], 0, 0), A(shin[L], 0, 0)
+	end
+	return body, P
+end
+local POSES = { imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
 for kind in U.CREW do POSES[kind] = crewPose end
 
 RunService.PreRender:Connect(function(dt)

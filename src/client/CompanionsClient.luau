@@ -13,6 +13,9 @@ local Companions = require(Shared.Companions)
 local SpriteDefs = require(Shared.CompanionSprites)
 local Net = require(Shared.Net)
 local Pester = require(script.Parent.Pester)
+local S = require(script.Parent.Style)
+local Strife = require(script.Parent.Strife)
+local U = require(script.Parent.Underlings)
 
 local Comps = {}
 local V = Vector3.new
@@ -378,8 +381,40 @@ local function unlockCinematic(d)
 	end)
 end
 
+-- Lil Cal's own reveal (server/Runs CAL_WINS): the lights go out, and each time they come back he is closer, laughing. Then his card.
+local function calReveal()
+	local gui = S.new("ScreenGui", { Name = "CalReveal", IgnoreGuiInset = true, DisplayOrder = 130, ResetOnSpawn = false, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
+	S.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = S.P.void, BorderSizePixel = 0, Parent = gui })
+	local view = S.new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(190, 190, 200), LightColor = Color3.new(1, 1, 1), LightDirection = V(-0.4, -1, 0.8), Visible = false, ZIndex = 2, Parent = gui })
+	view.CurrentCamera = S.new("Camera", { FieldOfView = 40, Parent = view })
+	local ok, cal = pcall(U.new, "lilcal", 1)
+	if ok then
+		cal.PrimaryPart.CFrame = CFrame.identity
+		for _, m in cal:GetDescendants() do -- joints don't move parts in a viewport, so stand him up by hand
+			if m:IsA("Motor6D") then m.Part1.Anchored, m.Part1.CFrame = true, m.C0 * m.C1:Inverse() end
+		end
+		cal.Parent = view
+	end
+	task.wait(1.1)
+	for i, shot in { { 24, 3.4, "HAA HAA" }, { 12, 4.2, "HEE HEE" }, { 4.2, 5.1, "HOO HOO" } } do
+		view.CurrentCamera.CFrame = CFrame.lookAt(V(0, shot[2], -shot[1]), V(0, shot[2], 0))
+		view.Visible = true
+		Strife.sound("thunder", 0.4, 0.5 + i * 0.15)
+		local laugh = S.text({ Text = shot[3], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(i % 2 == 0 and 0.76 or 0.24, 0.2 + i * 0.16), Size = UDim2.fromScale(0.4, 0.2), Rotation = i % 2 == 0 and 7 or -7, FontFace = S.COMIC, TextScaled = true,
+			TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = B.hex("E00707"), ZIndex = 3, Parent = gui }, {})
+		S.new("UIStroke", { Color = S.P.paper, Thickness = 5, Parent = laugh })
+		task.wait(i == 3 and 1.6 or 0.9)
+		view.Visible = false
+		laugh:Destroy()
+		task.wait(0.25)
+	end
+	gui:Destroy()
+	unlockCinematic({ id = "lilcal" })
+end
+
 Net.FX.OnClientEvent:Connect(function(kind, d)
 	if kind == "companionUnlock" then task.spawn(unlockCinematic, d) end
+	if kind == "calReveal" then task.spawn(calReveal) end
 end)
 
 task.spawn(function()

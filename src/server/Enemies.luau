@@ -17,7 +17,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -107,6 +107,7 @@ local BOSS = {
 	clubs = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 0.85 },
 	hearts = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
 	diamonds = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
+	lilcal = { skin = "E9E0D1", torso = "0000FF", legs = "FF7800", scale = 1.1 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
