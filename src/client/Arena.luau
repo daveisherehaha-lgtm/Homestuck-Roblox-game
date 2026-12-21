@@ -54,6 +54,17 @@ local LOOK = {
 	gamzeehive = { 1.4, 2.6, 0, "AA9AA0", "BAAAB0", { 0.12, 1.2, 0, "6A2A6A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
 	eridanhive = { 1.4, 2.6, 0, "9A9AA8", "AAAAB8", { 0.12, 1.2, 0, "2A2A30", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
 	feferihive = { 1.4, 2.6, 0, "7ABABA", "8ACACA", { 0.12, 1.2, 0, "0E4A5A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	-- The troll Lands.
+	lopah = { 1.4, 2.6, 0, "B07080", "C08090", { 0.12, 1.2, 0, "4A1A3A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	loqam = { 1.4, 2.6, 0, "A0B8D8", "B0C8E8", { 0.12, 1.2, 0, "3A4A8A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lobaf = { 1.4, 2.6, 0, "B06050", "C07060", { 0.12, 1.2, 0, "4A0A0A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lotaf = { 1.4, 2.6, 0, "80B0A0", "90C0B0", { 0.12, 1.2, 0, "1E5A5A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	locas = { 1.4, 2.6, 0, "7090B0", "80A0C0", { 0.12, 1.2, 0, "0E2A4A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	losaz = { -0.2, 2, 0, "D8B080", "E8C090", { 0.12, 1.2, 0, "D89A1A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lolcat = { -0.2, 2, 0, "E0E0D0", "F0F0E0", { 0.12, 1.2, 0, "E8C810", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lomat = { -0.2, 2, 0, "D8B0A0", "E8C0B0", { 0.12, 1.2, 0, "E8A06A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lotam = { 1.4, 2.6, 0, "B090C0", "C0A0D0", { 0.12, 1.2, 0, "6A2A9A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	lodag = { -0.2, 2, 0, "A0D0C8", "B0E0D8", { 0.12, 1.2, 0, "4A8AE8", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -531,15 +542,20 @@ hills = { a, b }, sea = colour, crags = colour, forest = { trunk, leafA, leafB }
 local function alternia(o)
 	return function()
 		common(hex(o.rock), hex(o.ground), { checks = 12, homeless = true })
-		BA(110, CF(-280, 320, -560), hex(o.green or "5AD85A"), "Neon", NEON) -- the green moon
-		BA(64, CF(330, 250, -500), hex("FF8AD8"), "Neon", NEON) -- the pink one
+		if o.skaia then -- in the Medium: Skaia, not Alternia's moons
+			skaia(V(250, 210, -560), 110, 0.15)
+		else
+			BA(110, CF(-280, 320, -560), hex(o.green or "5AD85A"), "Neon", NEON) -- the green moon
+			BA(64, CF(330, 250, -500), hex("FF8AD8"), "Neon", NEON) -- the pink one
+		end
+		if o.ceiling then P(V(6000, 2, 6000), CF(0, 520, 0), hex(o.ceiling), "Neon", { CastShadow = false }) end -- a bright land's whole sky
 		for i = 1, 22 do -- the sky, in bands
-			local col = hex(i % 2 == 0 and o.bands[1] or o.bands[2]):Lerp(BLACK, rng:NextNumber(0.35, 0.65))
+			local col = hex(i % 2 == 0 and o.bands[1] or o.bands[2]):Lerp(BLACK, o.ceiling and rng:NextNumber(0, 0.25) or rng:NextNumber(0.35, 0.65))
 			local e = EL(V(rng:NextNumber(500, 800), rng:NextNumber(40, 90), rng:NextNumber(140, 220)), polar(i, 22, rng:NextNumber(560, 700), rng:NextNumber(120, 380), 0.2), col, "Neon")
 			e.Transparency = 0.15
 		end
 		for i = 1, 16 do -- a glow low on the horizon, so the hives stand out black against it (act5_02209)
-			BA(300, polar(i, 16, 640, 40), hex(o.glow or o.bands[2]):Lerp(BLACK, 0.6), "Neon", { Transparency = 0.15, CastShadow = false })
+			BA(300, polar(i, 16, 640, 40), hex(o.glow or (o.ceiling and o.bands[1]) or o.bands[2]):Lerp(BLACK, o.ceiling and 0.2 or 0.6), "Neon", { Transparency = 0.15, CastShadow = false })
 		end
 		if o.sea then P(V(4000, 2, 4000), CF(0, -20, 0), hex(o.sea), nil, { Transparency = 0.05 }) end
 		if o.hills then
@@ -602,6 +618,66 @@ BUILD.feferihive = alternia({ rock = "1E3A3A", ground = "1E4A4A", bands = { "0E5
 			P(V(3, h, 3), at * CF(0, h / 2, 0) * A(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)), hex("1E6A3A"), "Grass")
 		end
 	end })
+
+
+-- The troll Lands: the same builder, in the Medium.
+BUILD.lopah = alternia({ skaia = true, rock = "140A0E", ground = "5A0A10", bands = { "5A2A7A", "3A1A4A" }, crags = "140A0E",
+	extra = function() for i = 1, 30 do P(V(2, 0.3, rng:NextNumber(40, 90)), polar(i, 30, rng:NextNumber(130, 260), 0.2, 0.2), hex("C80A1A"), "Neon", NEON) end end }) -- the pulse in the ground
+BUILD.loqam = alternia({ skaia = true, rock = "5A6A7A", ground = "3A6A3A", bands = { "8A5AE8", "3A8AE8" },
+	extra = function() -- mountains of quartz
+		for i = 1, 22 do
+			local at, h, w = polar(i, 22, rng:NextNumber(170, 320), 0, 0.15), rng:NextNumber(60, 170), rng:NextNumber(26, 50)
+			P(V(w, h, w), at * CF(0, h / 2 - 10, 0) * A(rng:NextNumber(-0.2, 0.2), math.pi / 4, rng:NextNumber(-0.2, 0.2)), hex("BCE6F8"):Lerp(hex("8AB8E8"), rng:NextNumber(0, 1)), "Glass", { Transparency = 0.1 })
+		end
+	end })
+BUILD.losaz = alternia({ skaia = true, rock = "8A3A12", ground = "C8581E", bands = { "F0C020", "E07A1A" }, ceiling = "D89A1A", hills = { "D0561E", "E8902A" } })
+BUILD.lobaf = alternia({ skaia = true, rock = "3A0A0A", ground = "8A1A10", bands = { "5A0A0A", "2A0606" }, crags = "3A0A0A",
+	extra = function()
+		for i = 1, 26 do -- fire on the horizon
+			local at, h = polar(i, 26, rng:NextNumber(160, 300), 0, 0.2), rng:NextNumber(30, 80)
+			for k = 0, 2 do P(V(h * 0.12, h * (1 - k * 0.3), 2), at * CF((k - 1) * h * 0.1, h * (1 - k * 0.3) / 2, 0) * A(0, 0, (k - 1) * 0.3 + rng:NextNumber(-0.1, 0.1)), hex(k == 1 and "C85A10" or "A01010"), "Neon", NEON) end -- a tongue of flame
+		end
+		for i = 1, 24 do -- brains, adrift
+			local at = polar(i, 24, rng:NextNumber(120, 300), rng:NextNumber(40, 160), 0.3)
+			local m = Instance.new("Model")
+			for s = -1, 1, 2 do B.ellipsoid(V(5, 6, 9), hex("F0A0B8"), C * at * CF(s * 2.4, 0, 0), m) end
+			m.Parent = F
+			bob(m, 4, 0.4)
+		end
+	end })
+BUILD.lolcat = alternia({ skaia = true, rock = "D8D8E0", ground = "F0F0F6", bands = { "FFE020", "FFF0A0" }, ceiling = "E8C810", glow = "F0D020", hills = { "F0F0F6", "E0E0EA" },
+	extra = function() for i = 1, 14 do P(V(20, 20, 20), polar(i, 14, rng:NextNumber(150, 260), rng:NextNumber(0, 30), 0.3) * A(0, rng:NextNumber(0, 1), 0), hex("F8F8FC"), "Sand") end end }) -- sugar cubes the size of houses
+BUILD.lotaf = alternia({ skaia = true, rock = "1E4A2A", ground = "2E6A2A", bands = { "1E8A7A", "0E5A5A" }, ceiling = "0A4A42", glow = "1E8A7A", hills = { "2E6A2A", "3A8A2E" },
+	extra = function() -- the synapses: green nodes in the sky, energy running between them
+		local last
+		for i = 1, 18 do
+			local at = polar(i, 18, rng:NextNumber(380, 520), rng:NextNumber(140, 300), 0.2)
+			EL(V(70, 36, 10), at, hex("3AB07A"), "Neon")
+			if last then P(V(1.2, 1.2, (at.Position - last).Magnitude), CF((at.Position + last) / 2, at.Position), hex("5AC0A0"), "Neon", NEON) end
+			last = at.Position
+		end
+	end })
+BUILD.lomat = alternia({ skaia = true, rock = "8A3A6A", ground = "C88A5A", bands = { "F08A5A", "E0508A" }, ceiling = "E8A06A", glow = "F0B07A", sea = "2A9AB0",
+	extra = function() -- islands of pink rock, green on top
+		for i = 1, 14 do
+			local at, h, w = polar(i, 14, rng:NextNumber(180, 380), -20, 0.2), rng:NextNumber(30, 80), rng:NextNumber(30, 60)
+			CY(h, w, at * CF(0, h / 2, 0), hex("C04A8A"), "Rock")
+			BA(w * 1.1, at * CF(0, h, 0), hex("4A8A2A"), "Grass")
+		end
+	end })
+BUILD.locas = alternia({ skaia = true, rock = "0A1A2A", ground = "102A40", bands = { "0E2A4A", "081A2A" }, crags = "123048",
+	extra = function() for i = 1, 12 do P(V(3, 200, 3), polar(i, 12, rng:NextNumber(150, 260), 80, 0.3), hex("40E0F0"), "Neon", { Transparency = 0.3, CastShadow = false }) end end }) -- falling water
+BUILD.lotam = alternia({ skaia = true, rock = "2A1A4A", ground = "4A2A6A", bands = { "E8A02A", "8A2A9A" }, hills = { "4A2A8A", "6A2A9A" },
+	extra = function()
+		for i = 1, 20 do -- the sunburst behind everything
+			P(V(30, 900, 2), CF(0, -60, -700) * A(0, 0, (i - 10.5) * 0.15) * CF(0, 450, 0), hex(i % 2 == 0 and "E8A02A" or "C85A1A"), "Neon", { CastShadow = false })
+		end
+		for i = 1, 16 do -- tents on the hills
+			local at, h = polar(i, 16, rng:NextNumber(150, 260), 0, 0.2), rng:NextNumber(30, 60)
+			for k = 0, 3 do CY(h / 4, h * (0.8 - k * 0.2), at * CF(0, h / 8 + k * h / 4, 0), hex(k % 2 == 0 and "4A2A9A" or "E8E0F0"), "Fabric") end
+		end
+	end })
+BUILD.lodag = alternia({ skaia = true, rock = "2A6A2A", ground = "3A9A2A", bands = { "3A6AE8", "E8F0FF" }, ceiling = "4A8AE8", hills = { "3A9A2A", "4AB03A" } })
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
 	local rock, hill, leaf = hex("16203C"), hex("1E2C54"), hex("86B8FF")

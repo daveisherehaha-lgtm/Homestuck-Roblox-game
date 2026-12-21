@@ -1482,6 +1482,203 @@ local function feferiCastle(o, p)
 	for s = -1, 1, 2 do block(V(6, 26, 6), cf * CFrame.new(s * 22, 13, 6), "2A3048", p, "Slate") end
 end
 
+--[[ The troll Lands (act 5 act 1). Each troll's hive came into the Medium with them, so it stands in its Land as the
+landmark. Kanaya's and Eridan's Lands are never named or shown in the comic, so they aren't built. ]]
+
+-- Pulse and Haze, Karkat's (act5_02059): red ground, black jagged rock, purple haze.
+function props.pulse(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local h = rng:NextNumber(6, 18)
+	for i = 0, 2 do K.part(V(3, h * (1 - i * 0.25), 3), g * CFrame.new(i * 2 - 2, h * (1 - i * 0.25) / 2 - 1, 0) * CFrame.Angles(0, 0, (i - 1) * 0.35), B.hex("140A0E"), "Slate", p, i == 0 and SOLID or nil) end
+	if rng:NextNumber() < 0.4 then neon(cyl(0.2, rng:NextNumber(5, 9), g * CFrame.new(5, 0.1, 0), "E01020", p), 12) end -- a vein, pulsing
+end
+local function pulseHive(o, p)
+	karkatHive(o, p)
+	for i = 1, 6 do neon(block(V(1.2, 0.2, 30), CFrame.new(o + V(-40 + i * 12, 0.1, -60)) * CFrame.Angles(0, i * 0.4, 0), "C80A1A", p), 16) end
+end
+
+-- Quartz and Melody, Aradia's (act5_02189): her chunk of field and broken hive among giant jagged quartz.
+local function quartz(cf, h, w, p, color)
+	K.part(V(w, h, w), cf * CFrame.new(0, h / 2 - 1, 0) * CFrame.Angles(0, math.pi / 4, 0), B.hex(color or "BCE6F8"), "Glass", p, { CanCollide = true, Transparency = 0.15 })
+	K.part(V(w * 0.7, w * 0.7, w * 0.7), cf * CFrame.new(0, h - 1, 0) * CFrame.Angles(math.pi / 4, math.pi / 4, 0), B.hex(color or "BCE6F8"), "Glass", p, { Transparency = 0.15 })
+end
+function props.quartz(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	for i = 0, rng:NextInteger(1, 3) do
+		quartz(g * CFrame.new(i * 3 - 3, 0, (i % 2) * 2) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), 0, rng:NextNumber(-0.3, 0.3)), rng:NextNumber(6, 20) * (1 - i * 0.2), rng:NextNumber(2.4, 4), p, i == 0 and "D8F2FF" or nil)
+	end
+end
+local function quartzHive(o, p)
+	aradiaHive(o, p)
+	for s = -1, 1, 2 do
+		for k = 0, 2 do quartz(CFrame.new(o + V(s * (48 + k * 12), 0, -100 + k * 8)) * CFrame.Angles(0, 0, s * (0.2 + k * 0.1)), 60 - k * 14, 10 - k * 2, p) end
+	end
+end
+
+-- Caves and Silence, Equius's (act5_02277, 02283): a dark blue bed of rock full of cave mouths; stone stairs, and water
+-- falling in glowing threads.
+function props.caves(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = CFrame.lookAt(cf.Position, V(out.center.X, cf.Position.Y, out.center.Z))
+	if (cf.Position - out.center).Magnitude > 80 and rng:NextNumber() < 0.6 then -- a cave mouth in a hump of rock
+		B.ellipsoid(V(22, 16, 14), B.hex("123048"), g * CFrame.new(0, 2, 3), p).Material = Enum.Material.Slate
+		B.ellipsoid(V(7, 9, 4), B.hex("02060A"), g * CFrame.new(0, 3, -3.4), p)
+	elseif rng:NextNumber() < 0.5 then -- falling water
+		local h = rng:NextNumber(16, 28)
+		neon(block(V(1.4, h, 1.4), g * CFrame.new(0, h / 2, 0), "40E0F0", p), 14).Transparency = 0.3
+		neon(cyl(0.2, 5, g * CFrame.new(0, 0.1, 0), "40E0F0", p)).Transparency = 0.4
+	else
+		boulder(g, rng, "1A3A54", p)
+	end
+end
+local function cavesHive(o, p)
+	equiusHive(o, p)
+	local cf = face(o + V(0, 0, -97), o)
+	for k = 0, 7 do block(V(14, 1.2, 3), cf * CFrame.new(-30, 0.6 + k * 1.2, -k * 3) , "2A4A64", p, "Slate") end -- the stair up the rock
+	for s = -1, 1, 2 do neon(block(V(2, 60, 2), cf * CFrame.new(s * 40, 30, 10), "40E0F0", p), 30).Transparency = 0.3 end
+end
+
+-- Sand and Zephyr, Tavros's (act5_02348-02349): his hive on its patch of grass in red sand, under a swirling yellow sky.
+function props.sand(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	B.ellipsoid(V(rng:NextNumber(14, 26), rng:NextNumber(4, 9), rng:NextNumber(10, 18)), B.hex(rng:NextNumber() < 0.5 and "D0561E" or "E8902A"), g, p).Material = Enum.Material.Sand
+end
+local function sandHive(o, p)
+	cyl(1, 70, CFrame.new(o + V(0, 0.4, -95)), "2A5A1E", p, "Grass")
+	tavrosHive(o, p)
+end
+
+-- Maps and Treasure, Vriska's (act5_02372, 02515): islands of pink rock topped with green in a sunset sea; treasure.
+function props.maps(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local pick = rng:NextNumber()
+	if pick < 0.35 then -- a treasure chest, spilling boonbucks
+		block(V(5, 3, 3.4), g * CFrame.new(0, 1.5, 0), "7A4A1E", p, "Wood").CanCollide = true
+		block(V(5.2, 1.4, 3.6), g * CFrame.new(0, 3.4, -0.6) * CFrame.Angles(-0.6, 0, 0), "8A5A26", p, "Wood")
+		neon(block(V(4, 0.6, 2.6), g * CFrame.new(0, 3.1, 0), "FFD040", p), 10)
+	elseif pick < 0.7 then -- a pink rock with green on top
+		local h = rng:NextNumber(6, 14)
+		K.cyl(h, rng:NextNumber(6, 10), g * CFrame.new(0, h / 2, 0), B.hex("C04A8A"), "Rock", p, SOLID)
+		K.ball(rng:NextNumber(8, 12), g * CFrame.new(0, h, 0), B.hex("4A8A2A"), "Grass", p)
+	else
+		bareTree(g, rng:NextNumber(14, 20), "6A4A2A", "5AA02A", rng, p)
+	end
+end
+local function mapsHive(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	cyl(10, 60, cf * CFrame.new(0, 3, 4), "C04A8A", p, "Rock").CanCollide = true
+	K.ball(50, cf * CFrame.new(0, 4, 4), B.hex("4A8A2A"), "Grass", p)
+	vriskaHive(o + V(0, 10, 0), p)
+end
+
+-- Dew and Glass, Feferi's (act5_02465): her castle stands inside a huge glass bowl on curly green grass.
+function props.dew(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.6 then -- a curl of grass
+		local c = B.hex(({ "6ADA3A", "E0A030", "40B0E0" })[rng:NextInteger(1, 3)])
+		for k = 0, 6 do K.part(V(0.8, 2.6, 0.8), g * CFrame.new(0, 1 + k * 1.6, 0) * CFrame.Angles(0, 0, k * 0.5) * CFrame.new(k * 0.4, 0, 0), c, nil, p) end
+	else -- a dewdrop the size of a boulder
+		K.ball(rng:NextNumber(4, 8), g * CFrame.new(0, 3, 0), B.hex("C8F0FF"), "Glass", p, { Transparency = 0.4, CanCollide = true })
+	end
+end
+local function dewBowl(o, p)
+	feferiCastle(o, p)
+	local c = face(o + V(0, 0, -98), o)
+	K.ball(96, c * CFrame.new(0, 36, 0), B.hex("E0F8FF"), nil, p, { Transparency = 0.82, CastShadow = false }) -- plastic, not Glass: Glass renders this dark
+	cyl(46, 92, c * CFrame.new(0, 20, 0), "5AB8F0", p).Transparency = 0.6 -- the water in it
+end
+
+-- Tents and Mirth, Gamzee's (act5_02472): a striped platform, floating circus balls, tents and blue lamps below.
+local function circusBall(cf, d, p)
+	K.ball(d, cf, B.hex("E8601A"), nil, p)
+	neon(block(V(d * 0.3, d * 0.3, 0.2), cf * CFrame.new(0, 0, -d / 2), "FFE040", p))
+end
+local function tent(cf, h, color, p)
+	for k = 0, 3 do cyl(h / 4, h * (0.8 - k * 0.2), cf * CFrame.new(0, h / 8 + k * h / 4, 0), k % 2 == 0 and color or "E8E0F0", p, "Fabric").CanCollide = k == 0 end
+end
+function props.tents(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local pick = rng:NextNumber()
+	if pick < 0.4 then tent(g, rng:NextNumber(10, 18), ({ "4A2A9A", "2A4AC0", "8A2A9A" })[rng:NextInteger(1, 3)], p)
+	elseif pick < 0.7 then circusBall(g * CFrame.new(0, rng:NextNumber(4, 12), 0), rng:NextNumber(3, 6), p)
+	else -- a blue lamp on a pole
+		K.cyl(10, 0.5, g * CFrame.new(0, 5, 0), B.hex("2A2A3A"), "Metal", p)
+		neon(K.ball(1.8, g * CFrame.new(0, 10.6, 0), B.hex("40A0FF"), nil, p), 20)
+	end
+end
+local function tentsHive(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	for k = 0, 5 do cyl(3, 76 - k * 1.2, cf * CFrame.new(0, 1.5 + k * 3, 0), k % 2 == 0 and "E8601A" or "C8201A", p, "Fabric").CanCollide = true end
+	gamzeeHive(o + V(0, 18, 0), p)
+	for i = 1, 6 do circusBall(cf * CFrame.new(math.cos(i) * 36, 22 + i * 4, math.sin(i) * 12), 6 + i % 3 * 2, p) end
+end
+
+-- Brains and Fire, Sollux's (act5_02513): red ground, black sky, flames everywhere and brains floating in the air.
+function props.brains(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.55 then -- a tongue of flame
+		local h = rng:NextNumber(6, 14)
+		for k = 0, 2 do neon(K.part(V(h * 0.3 * (1 - k * 0.25), h * (1 - k * 0.2), 1), g * CFrame.new((k - 1) * 1.6, h * (1 - k * 0.2) / 2, 0) * CFrame.Angles(0, 0, (k - 1) * 0.25), B.hex(k == 1 and "FF7A1A" or "E01A1A"), nil, p), k == 1 and 18 or nil) end
+	else -- a brain, adrift
+		local b = g * CFrame.new(0, rng:NextNumber(6, 14), 0)
+		for s = -1, 1, 2 do B.ellipsoid(V(2.2, 2.6, 4), B.hex("F0A0B8"), b * CFrame.new(s * 1.05, 0, 0), p) end
+	end
+end
+local function brainsHive(o, p) solluxHive(o, p) end
+
+-- Thought and Flow, Terezi's (act5_02522-02524): green hills under a teal sky of synapses; a stone wall.
+function props.thought(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.5 then -- a piece of the stone wall
+		local w = rng:NextNumber(8, 16)
+		block(V(w, rng:NextNumber(5, 9), 2.4), g * CFrame.new(0, 3, 0), "7A7A80", p, "Cobblestone").CanCollide = true
+	else -- a node of thought, humming
+		local n = neon(K.ball(2.4, g * CFrame.new(0, rng:NextNumber(8, 14), 0), B.hex("60FFC8"), nil, p), 16)
+		n.Transparency = 0.2
+		B.ellipsoid(V(9, 4, 6), B.hex("3A8A2A"), g, p).Material = Enum.Material.Grass
+	end
+end
+local function thoughtHive(o, p)
+	tereziTree(o, p)
+	local cf = face(o + V(0, 0, -80), o)
+	for i = -2, 2 do block(V(16, 10 - math.abs(i) * 2, 3), cf * CFrame.new(i * 18, 5 - math.abs(i), 0), "7A7A80", p, "Cobblestone").CanCollide = true end
+end
+
+-- Little Cubes and Tea, Nepeta's (act5_02531): a sugar desert; cat teakettles on sugar mounds, stairs of sugar cubes.
+local function kettle(cf, s, p)
+	K.ball(6 * s, cf * CFrame.new(0, 3 * s, 0), B.hex("F4F0F8"), nil, p, SOLID)
+	K.part(V(1 * s, 1 * s, 5 * s), cf * CFrame.new(0, 3.6 * s, -4.6 * s) * CFrame.Angles(-0.6, 0, 0), B.hex("F4F0F8"), nil, p) -- the spout
+	B.part({ Shape = Enum.PartType.Cylinder, Size = V(0.6 * s, 4.4 * s, 4.4 * s), CFrame = cf * CFrame.new(0, 6.2 * s, 0) * CFrame.Angles(0, 0, 0), Color = "1A1A1A", Material = "SmoothPlastic", Parent = p }) -- the handle
+	for x = -1, 1, 2 do -- a black cat painted on the side
+		K.part(V(0.6 * s, 0.9 * s, 0.2), cf * CFrame.new(x * 0.7 * s, 4.4 * s, -3.05 * s) * CFrame.Angles(0, 0, x * 0.5), B.hex("1A1A1A"), nil, p)
+	end
+	K.ball(1.6 * s, cf * CFrame.new(0, 3.4 * s, -2.7 * s), B.hex("1A1A1A"), nil, p)
+end
+function props.cubes(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local pick = rng:NextNumber()
+	if pick < 0.45 then -- a stair of sugar cubes
+		for k = 0, rng:NextInteger(3, 6) do block(V(3, 3, 3), g * CFrame.new(0, 1.5 + k * 1.5, k * 2.6), "F8F8FC", p, "Sand").CanCollide = true end
+	elseif pick < 0.8 then
+		B.ellipsoid(V(rng:NextNumber(14, 24), rng:NextNumber(8, 14), rng:NextNumber(12, 20)), B.hex("F0F0F6"), g, p).Material = Enum.Material.Sand
+	else
+		kettle(g, rng:NextNumber(0.6, 0.9), p)
+	end
+end
+local function cubesHive(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	B.ellipsoid(V(70, 40, 40), B.hex("F0F0F6"), cf * CFrame.new(0, 6, 6), p).Material = Enum.Material.Sand
+	kettle(cf * CFrame.new(0, 22, 4), 3.4, p)
+	nepetaCave(o + V(62, 0, 24), p)
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -1551,6 +1748,16 @@ local landmarks = {
 	gamzee = gamzeeHive,
 	eridan = eridanWreck,
 	feferi = feferiCastle,
+	pulse = pulseHive,
+	quartz = quartzHive,
+	caves = cavesHive,
+	sand = sandHive,
+	maps = mapsHive,
+	dew = dewBowl,
+	tents = tentsHive,
+	brains = brainsHive,
+	thought = thoughtHive,
+	cubes = cubesHive,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,

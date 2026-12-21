@@ -985,3 +985,46 @@ The troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest
 
 ### Next (from the brief)
 The troll Lands, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+
+## 2026-12-21: the troll Lands
+
+### What's in
+- **Ten troll Lands**, each named in the comic (dialogue or narration) and built from its panels. Each troll's hive came into the Medium with them, so the hive stands in its Land as the landmark.
+  - **Karkat: Land of Pulse and Haze** (`lopah`, page 3959; act5_02059): red ground, black jagged rock, red veins pulsing in the ground.
+  - **Aradia: Land of Quartz and Melody** (`loqam`, 4089; act5_02189): her chunk of field and broken hive, giant jagged quartz all round.
+  - **Tavros: Land of Sand and Zephyr** (`losaz`, 4248; act5_02348): his hive on a patch of grass in red sand, swirling yellow sky. Mechanic: `gust`.
+  - **Sollux: Land of Brains and Fire** (`lobaf`, 4414; act5_02513): red ground, black sky, flames, brains adrift. Mechanic: `lava`.
+  - **Nepeta: Land of Little Cubes and Tea** (`lolcat`, 4432; act5_02531): a sugar desert, sugar-cube stairs, a cat teakettle on a sugar mound. Mechanic: `slick`.
+  - **Terezi: Land of Thought and Flow** (`lotaf`, 4423; act5_02522): green hills, teal sky with synapse nodes, a stone wall.
+  - **Vriska: Land of Maps and Treasure** (`lomat`, 4272 and 7272; act5_02372, 02515): pink rock islands topped with green, a sunset sea, treasure chests.
+  - **Equius: Land of Caves and Silence** (`locas`, 4177; act5_02277, 02283): dark blue rock full of cave mouths, water falling in glowing threads.
+  - **Gamzee: Land of Tents and Mirth** (`lotam`, 4373; act5_02472): his hive and lusus on a striped platform, circus balls, tents and blue lamps, a sunburst.
+  - **Feferi: Land of Dew and Glass** (`lodag`, 4366; act5_02465): her castle inside a giant glass bowl on curly grass.
+- **Not built:** Kanaya's and Eridan's Lands. I searched every page from 3880 to 10030 and the comic never names or shows them. Their routes stay hive → moon → Battlefield.
+- **Routes:** these ten trolls now go hive → Land → dream moon → Battlefield.
+- **Code:**
+  - The `alternia()` horizon builder has two new options. `skaia` swaps the two moons for Skaia. `ceiling` adds a bright sky for the daylight Lands; Sand, Cubes, Maps and Dew get lower exposure.
+  - Each Land has LOOK, BUILD and WEATHER entries.
+  - Enemies are the usual imps, ogres, basilisks and liches. Damage and balance are unchanged.
+- **Panels:** in `references/troll-lands/` (gitignored). The page numbers above are where each Land is named.
+
+### Checked in Studio (muted test copy, Play solo)
+- All ten built on the server without errors (Edit-mode `buildFloor`). Brains and Fire has its two lava pools.
+- Each Land came up as FLOOR 2/4 right after its troll's hive, using `dev next`, and I screenshotted all ten.
+- Fixes after the first looks:
+  - The daylight Lands were blown out, so they get lower exposure.
+  - Feferi's bowl rendered black in Glass material; it's plastic now.
+  - Nepeta's kettle was hidden behind her cave.
+  - Terezi's sky was black instead of teal.
+  - Sollux's horizon flames were boxes.
+- On the final build: Little Cubes and Tea and Maps and Treasure were screenshotted again. One build earlier: Dew and Glass, Thought and Flow, and Sand and Zephyr. No script errors.
+
+### NOT checked
+- After their fixes I didn't re-screenshot Sollux's thinner horizon flames or Equius's thinner horizon waterfalls.
+- Low gravity isn't used here. I didn't play `slick` on Nepeta's Land, `gust` on Tavros's, or `lava` on Sollux's (the mechanics themselves were already working on other floors).
+- Fighting through a Land; two players; phones; the weather in motion.
+- The four-floor troll routes are one floor longer than before, so a troll run now matches the kids' route length.
+
+### Next (from the brief)
+More invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+

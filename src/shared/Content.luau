@@ -156,6 +156,37 @@ C.floors = {
 	-- Feferi: the coral castle under the sea; everything floats (act5_02435).
 	feferihive = { name = "Feferi's Hive", ground = "1E4A4A", accent = "77003C", mat = "Sand", fog = "101018", fogEnd = 600,
 		ambient = "3A6A70", props = "feferi", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Build", "Ruby" } },
+	-- The troll Lands (act 5 act 1). Kanaya's and Eridan's are never named or shown in the comic, so they aren't built.
+	-- Karkat's: red ground, black jagged rock, purple haze (act5_02059).
+	lopah = { name = "Land of Pulse and Haze", ground = "5A0A10", accent = "626262", mat = "Slate", fog = "101018", fogEnd = 600,
+		ambient = "8A5060", props = "pulse", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Garnet", "Tar", "Ruby" } },
+	-- Aradia's: giant jagged quartz around her chunk of field (act5_02189).
+	loqam = { name = "Land of Quartz and Melody", ground = "3A6A3A", accent = "A10000", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "8AA8C8", props = "quartz", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Quartz", "Diamond", "Garnet" } },
+	-- Tavros's: red sand under a swirling yellow sky; the wind blows (act5_02348).
+	losaz = { name = "Land of Sand and Zephyr", ground = "C8581E", accent = "A15000", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "C8A070", props = "sand", mechanic = "gust", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Amber", "Rust", "Gold" } },
+	-- Sollux's: flames and floating brains; the fire burns (act5_02513).
+	lobaf = { name = "Land of Brains and Fire", ground = "8A1A10", accent = "A1A100", mat = "Basalt", fog = "101018", fogEnd = 600,
+		ambient = "8A4030", props = "brains", mechanic = "lava", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Ruby", "Amber", "Gold" } },
+	-- Nepeta's: a sugar desert, cat teakettles, stairs of sugar cubes; sugar is slippery (act5_02531).
+	lolcat = { name = "Land of Little Cubes and Tea", ground = "F0F0F6", accent = "416600", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "D0D0C0", props = "cubes", mechanic = "slick", enemies = { imp = 5, ogre = 1 }, grist = { "Quartz", "Chalk", "Uranium" } },
+	-- Terezi's: green hills under a teal sky of synapses, a stone wall (act5_02522).
+	lotaf = { name = "Land of Thought and Flow", ground = "2E6A2A", accent = "008282", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "5A9A8A", props = "thought", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Chalk", "Uranium", "Cobalt" } },
+	-- Vriska's: pink rock islands in a sunset sea, treasure (act5_02372, 02515).
+	lomat = { name = "Land of Maps and Treasure", ground = "C88A5A", accent = "005682", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "C89A8A", props = "maps", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Gold", "Cobalt", "Amber" } },
+	-- Equius's: dark blue rock full of caves, water falling in glowing threads (act5_02277, 02283).
+	locas = { name = "Land of Caves and Silence", ground = "102A40", accent = "000056", mat = "Slate", fog = "101018", fogEnd = 600,
+		ambient = "4A6A8A", props = "caves", mechanic = "none", enemies = { imp = 4, ogre = 2 }, grist = { "Mercury", "Cobalt", "Tar" } },
+	-- Gamzee's: a striped platform, circus balls, tents and blue lamps (act5_02472).
+	lotam = { name = "Land of Tents and Mirth", ground = "4A2A6A", accent = "2B0057", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
+		ambient = "9A7AA8", props = "tents", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Amethyst", "Amber", "Ruby" } },
+	-- Feferi's: her castle in a giant glass bowl on curly grass (act5_02465).
+	lodag = { name = "Land of Dew and Glass", ground = "3A9A2A", accent = "77003C", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "9AC8B8", props = "dew", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Diamond", "Quartz", "Ruby" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
@@ -173,19 +204,20 @@ C.routes = {
 	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "lomax", "prospit", "battlefield" } },
 	roxy = { kid = "roxy", chance = 0.7, anyone = 0.35, floors = { "roxyhouse", "derse", "battlefield" } },
 	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "lotak", "derse", "battlefield" } },
-	-- The trolls: hive, then the moon their dreamself was on (the first six signs Prospit, the last six Derse). Their Lands aren't built yet.
-	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "prospit", "battlefield" } },
-	tavros = { kid = "tavros", chance = 0.7, anyone = 0.35, floors = { "tavroshive", "prospit", "battlefield" } },
-	sollux = { kid = "sollux", chance = 0.7, anyone = 0.35, floors = { "solluxhive", "prospit", "battlefield" } },
-	karkat = { kid = "karkat", chance = 0.7, anyone = 0.35, floors = { "karkathive", "prospit", "battlefield" } },
-	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "prospit", "battlefield" } },
+	-- The trolls: hive, Land, then the moon their dreamself was on (the first six signs Prospit, the last six Derse).
+	-- Kanaya and Eridan have no Land: the comic never names or shows theirs.
+	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "loqam", "prospit", "battlefield" } },
+	tavros = { kid = "tavros", chance = 0.7, anyone = 0.35, floors = { "tavroshive", "losaz", "prospit", "battlefield" } },
+	sollux = { kid = "sollux", chance = 0.7, anyone = 0.35, floors = { "solluxhive", "lobaf", "prospit", "battlefield" } },
+	karkat = { kid = "karkat", chance = 0.7, anyone = 0.35, floors = { "karkathive", "lopah", "prospit", "battlefield" } },
+	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "lolcat", "prospit", "battlefield" } },
 	kanaya = { kid = "kanaya", chance = 0.7, anyone = 0.35, floors = { "kanayahive", "prospit", "battlefield" } },
-	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "derse", "battlefield" } },
-	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "derse", "battlefield" } },
-	equius = { kid = "equius", chance = 0.7, anyone = 0.35, floors = { "equiushive", "derse", "battlefield" } },
-	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "derse", "battlefield" } },
+	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "lotaf", "derse", "battlefield" } },
+	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "lomat", "derse", "battlefield" } },
+	equius = { kid = "equius", chance = 0.7, anyone = 0.35, floors = { "equiushive", "locas", "derse", "battlefield" } },
+	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "lotam", "derse", "battlefield" } },
 	eridan = { kid = "eridan", chance = 0.7, anyone = 0.35, floors = { "eridanhive", "derse", "battlefield" } },
-	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "derse", "battlefield" } },
+	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "lodag", "derse", "battlefield" } },
 }
 
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,
