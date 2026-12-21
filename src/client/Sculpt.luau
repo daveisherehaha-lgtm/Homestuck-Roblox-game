@@ -27,20 +27,21 @@ local function addv(s, p, core)
 end
 
 --[[ Loft rings into a closed surface. A ring: { cf = CFrame (the ring lies in its XY plane), rx, ry,
-prof = fn(theta) -> radius scale, col = Color3 for the band from this ring to the next }.
+prof = fn(theta) -> radius scale, col = Color3 for the band from this ring to the next,
+pts = the ring's n points themselves, for a section that isn't round (cf is then just a point inside it) }.
 A ring with rx = ry = 0 is a point (a tip). Open ends are capped. n = vertices around each ring. ]]
 function Shape:loft(rings, n)
 	n = n or 16
 	local ids = {}
 	for i, r in rings do
 		local row = {}
-		if (r.rx or 0) == 0 and (r.ry or 0) == 0 then
+		if not r.pts and (r.rx or 0) == 0 and (r.ry or 0) == 0 then
 			row.tip = addv(self, r.cf.Position, r.cf.Position)
 		else
 			for j = 0, n - 1 do
 				local a = j / n * TAU
 				local k = r.prof and r.prof(a) or 1
-				row[j] = addv(self, r.cf * V(math.cos(a) * r.rx * k, math.sin(a) * r.ry * k, 0), r.cf.Position)
+				row[j] = addv(self, r.pts and r.pts[j + 1] or r.cf * V(math.cos(a) * r.rx * k, math.sin(a) * r.ry * k, 0), r.cf.Position)
 			end
 		end
 		ids[i] = row
@@ -101,6 +102,12 @@ end
 -- Move every vertex: fn(position) -> new position. For bellies, brows, flattened soles.
 function Shape:warp(fn)
 	for i, p in self.P do self.P[i] = fn(p) end
+	return self
+end
+
+-- Scale by k about the origin, then move by cf.
+function Shape:place(cf, k)
+	for i, p in self.P do self.P[i], self.core[i] = cf * (p * k), cf * (self.core[i] * k) end
 	return self
 end
 

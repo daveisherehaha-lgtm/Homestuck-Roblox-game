@@ -647,3 +647,34 @@ is lifted. The ogre below is built and is waiting for the owner's approval; the 
 ### Next
 1. The owner's approval of the ogre. 2. The next canon enemy (basilisk, then lich), same method: panels first, compare side by side.
 3. Wire the approved ones in.
+
+## Update, 21 December 2026 (late night): ogre approved, basilisk built (newest: overrides the above)
+
+The owner APPROVED the ogre on 21 December 2026 and asked for the basilisk. It is built and is waiting for the owner's approval; the next
+enemy (lich) comes after that.
+
+### The basilisk (`U.new("basilisk", variant)` in `src/client/Underlings.luau`)
+- Panels (homestuck.com, `act-4/`): `01435.gif` (two tar basilisks full length), `01463_1.gif` and `01463_2.gif` (each one's face
+  close up), `01464_2.gif` (John in the mouth of one). These are the only pages whose alt text names a basilisk in the part
+  searched (most of pages 2400 to 6500).
+- `U.BASILISKS`: 1 = the harlequin cap and coloured bib, 2 = the pink striped jumper and grey horns.
+- Six bowed legs, splayed claws, a head twice as wide as the body, fanged grin, forked purple tongue, curled tail. Skull and jaw
+  are separate, so the mouth really opens.
+- Motion (`basiliskPose`): three legs down, three swinging; the body bends in an S with the tail following late. Attack rears up
+  with the mouth opening wide, then whips forward to spit (the game's basilisk is already a ranged attacker; one breathes fire in
+  01435). Death rolls onto its back with its legs curling in; the capped one keeps its head upright so the cap stays out of the floor.
+
+### Shared changes
+- `jesterCap` is the imp's cap as a function the basilisk wears too; `capSprings` is its motion.
+- `Sculpt`: `loft` rings can give their own points (`pts`), and shapes can be scaled and moved (`place`).
+
+### Checked in Studio (test copy, client, muted, photo booth)
+- Both beside their panels; front, side and three-quarter; mouth open; walk, spit, hurt and death on video, both variants.
+- Imp 1 looked at again after its cap code moved: same look. 12 imps, 4 ogres and 4 basilisks walking, owner's PC: 58 fps (cap 60).
+- No errors in the console.
+- Not checked: phones or slower PCs, anything over the network, a real fight. Nothing in the game uses these models yet.
+
+### For wiring in
+- The model is about 10 studs long and 5 tall, but the server's basilisk is a 2 stud box with `RADIUS` 2. Hits on the tail would
+  miss, so ask the owner before changing the hitbox (balance rule).
+- The spit starts 1 stud above the hitbox's middle; it should look like it leaves the mouth (about 3 up and 4 forward).

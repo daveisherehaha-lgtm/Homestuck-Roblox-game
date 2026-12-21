@@ -18,7 +18,13 @@
   of the shoulders: pinprick eyes in a knot of wrinkles, a jaw that juts past the face, stub fangs, tusks as long as the
   head is wide. A cap of three plain points, each with a bell; a pointed collar; a short vest with a jagged hem, two
   buttons, and the bare belly hanging out under it; ball shoulders, each in the other arm's colour, over sagging
-  sleeves; fists as big as the head; stump legs in fat curled boots. ]]
+  sleeves; fists as big as the head; stump legs in fat curled boots.
+
+  BASILISK (act4_01435 has two tar basilisks full length, 01463_1 and 01463_2 their faces close up, 01464_2 John in the
+  mouth of one): a long black lizard on six thin bowed legs with splayed claws. The head is a wide boat, twice as broad as
+  the body and mostly grin: grey gums from corner to corner, crooked fangs, little slanted eyes, a row of grey horns, and
+  a forked purple tongue lolling out. The tail curls up behind. One wears a pink striped jumper with legholes, the other
+  the harlequin's cap and a bib of coloured bands. They breathe fire. ]]
 
 local Sculpt = require(script.Parent.Sculpt)
 
@@ -132,12 +138,45 @@ for _, h in { { 3.2, 1.08 }, { 3.32, 0.9 }, { 3.36, 0 } } do table.insert(HEAD, 
 local TZ, TORSO_D, BOXY = 0.08, 0.74, 2.7
 local TORSO = { { 0.88, 0 }, { 0.89, 0.62 }, { 0.95, 0.76 }, { 1.1, 0.85 }, { 1.4, 0.88 }, { 1.75, 0.86 }, { 2.05, 0.8 }, { 2.3, 0.68 }, { 2.48, 0.5 }, { 2.58, 0.28 }, { 2.6, 0 } }
 
+local function ink(c) return Sculpt.darker(c, 0.7) end -- the comic outlines each colour in a darker shade of itself
+-- John's cap, as the imps wear it (built to an imp's head, then scaled by k and moved to `at` for anyone else's).
+local function jesterCap(group, add, head, pal, at, k)
+	local m = pal.flip -- +X is the viewer's left
+	-- the cap's band: a puffy knitted roll, 22 ribs light and dark, coloured by whichever point stands over it
+	local band = {}
+	for i = 0, 8 do
+		local puff = 1.1 + 0.11 * math.sin(math.pi * i / 8) - 0.03 * i / 8
+		table.insert(band, { cf = CF(0, 2.96 + i * 0.05, HZ) * A(math.pi / 2, 0, 0), rx = puff, ry = puff * HEAD_D,
+			prof = function(a) return 1 + 0.02 * math.cos(a * 22) end })
+	end
+	add(head, Sculpt.shape():loft(band, 66):paint(function(c)
+		local rib = math.floor(((math.atan2((c.Z - HZ) / HEAD_D, c.X * m) + math.pi) / TAU) * 22) -- rib 5 is dead front, 11 is the swoop's side
+		local col = pal[(rib >= 3 and rib < 8) and "main" or (rib >= 8 and rib < 14) and "small" or (rib >= 14 and rib < 19) and "back" or "side"]
+		return col[rib % 2 + 1]
+	end):place(at, k), { color = pal.main[1], ink = 0.035, inkColor = ink(pal.main[1]) })
+	add(head, lathe({ { 3.25, 1.05 }, { 3.36, 1.0 }, { 3.42, 0.7 }, { 3.44, 0 } }, HEAD_D, 24, HZ):place(at, k), { color = pal.main[1], ink = 0 }) -- closes the cap between the points
+	--[[ The points, no bells (only ogres wear those). Each { x, y, z, radius } runs from the band to a sharp tip; x is
+	towards the swoop's side. One huge swoop fills the cap and droops over; a little curl hooks out from under it; the
+	side point stands up and flicks outward; a plain spike pokes up behind. ]]
+	local POINTS = {
+		{ "cap4", "main", 3, 0.88, { { 0, 3.3, 0, 1.0 }, { -0.1, 3.8, 0.02, 0.86 }, { 0.12, 4.3, 0.02, 0.66 }, { 0.66, 4.52, 0, 0.46 }, { 1.24, 4.28, -0.05, 0.31 }, { 1.62, 3.82, -0.1, 0.15 }, { 1.85, 3.45, -0.12, 0 } } },
+		{ m > 0 and "cap3" or "cap1", "small", 3, 0.95, { { 0.7, 3.3, -0.3, 0.38 }, { 0.92, 3.55, -0.36, 0.28 }, { 1.2, 3.62, -0.4, 0.18 }, { 1.4, 3.45, -0.42, 0.1 }, { 1.42, 3.2, -0.42, 0 } } },
+		{ m > 0 and "cap1" or "cap3", "side", 3, 0.9, { { -0.66, 3.3, -0.12, 0.48 }, { -0.8, 3.72, -0.14, 0.4 }, { -0.96, 4.12, -0.15, 0.36 }, { -1.3, 4.3, -0.16, 0.25 }, { -1.68, 4.22, -0.17, 0.12 }, { -2.0, 4.05, -0.18, 0 } } },
+		{ "cap2", "back", 3, 0.8, { { -0.42, 3.4, 0.5, 0.42 }, { -0.56, 4.1, 0.55, 0.42 }, { -0.64, 4.7, 0.56, 0.3 }, { -0.72, 5.3, 0.55, 0 } } },
+	}
+	for _, pt in POINTS do
+		local name, col, every, flat, ctrl = pt[1], pal[pt[2]], pt[3], pt[4], pt[5]
+		for _, c in ctrl do c[1], c[3] = c[1] * m, c[3] + HZ end
+		local p, r = spline(ctrl, 30)
+		add(group(name, CF(at * (p[1] * k)), "head"), Sculpt.shape():tube(p, r, 18, flat, stripes(#p, col[1], col[2], every)):place(at, k), { color = col[1], ink = 0.035, inkColor = ink(col[1]) })
+	end
+end
+
 local function impParts(pal)
 	local groups = {}
 	-- parent: the joint this one rides on (nil = the whole body), so a swinging arm carries its forearm with it
 	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
 	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
-	local function ink(c) return Sculpt.darker(c, 0.7) end -- the comic outlines each colour in a darker shade of itself
 	local m = pal.flip -- +X is the viewer's left
 	local collar, shoe = pal.collar or pal.main[1], pal.shoe or pal.small[2]
 
@@ -164,34 +203,7 @@ local function impParts(pal)
 	end
 	add(head, teeth, { color = WHITE, ink = 0, facing = PAPER })
 
-	-- the cap's band: a puffy knitted roll, 22 ribs light and dark, coloured by whichever point stands over it
-	local band = {}
-	for i = 0, 8 do
-		local puff = 1.1 + 0.11 * math.sin(math.pi * i / 8) - 0.03 * i / 8
-		table.insert(band, { cf = CF(0, 2.96 + i * 0.05, HZ) * A(math.pi / 2, 0, 0), rx = puff, ry = puff * HEAD_D,
-			prof = function(a) return 1 + 0.02 * math.cos(a * 22) end })
-	end
-	add(head, Sculpt.shape():loft(band, 66):paint(function(c)
-		local rib = math.floor(((math.atan2((c.Z - HZ) / HEAD_D, c.X * m) + math.pi) / TAU) * 22) -- rib 5 is dead front, 11 is the swoop's side
-		local col = pal[(rib >= 3 and rib < 8) and "main" or (rib >= 8 and rib < 14) and "small" or (rib >= 14 and rib < 19) and "back" or "side"]
-		return col[rib % 2 + 1]
-	end), { color = pal.main[1], ink = 0.035, inkColor = ink(pal.main[1]) })
-	add(head, lathe({ { 3.25, 1.05 }, { 3.36, 1.0 }, { 3.42, 0.7 }, { 3.44, 0 } }, HEAD_D, 24, HZ), { color = pal.main[1], ink = 0 }) -- closes the cap between the points
-	--[[ The points, no bells (only ogres wear those). Each { x, y, z, radius } runs from the band to a sharp tip; x is
-	towards the swoop's side. One huge swoop fills the cap and droops over; a little curl hooks out from under it; the
-	side point stands up and flicks outward; a plain spike pokes up behind. ]]
-	local POINTS = {
-		{ "cap4", "main", 3, 0.88, { { 0, 3.3, 0, 1.0 }, { -0.1, 3.8, 0.02, 0.86 }, { 0.12, 4.3, 0.02, 0.66 }, { 0.66, 4.52, 0, 0.46 }, { 1.24, 4.28, -0.05, 0.31 }, { 1.62, 3.82, -0.1, 0.15 }, { 1.85, 3.45, -0.12, 0 } } },
-		{ m > 0 and "cap3" or "cap1", "small", 3, 0.95, { { 0.7, 3.3, -0.3, 0.38 }, { 0.92, 3.55, -0.36, 0.28 }, { 1.2, 3.62, -0.4, 0.18 }, { 1.4, 3.45, -0.42, 0.1 }, { 1.42, 3.2, -0.42, 0 } } },
-		{ m > 0 and "cap1" or "cap3", "side", 3, 0.9, { { -0.66, 3.3, -0.12, 0.48 }, { -0.8, 3.72, -0.14, 0.4 }, { -0.96, 4.12, -0.15, 0.36 }, { -1.3, 4.3, -0.16, 0.25 }, { -1.68, 4.22, -0.17, 0.12 }, { -2.0, 4.05, -0.18, 0 } } },
-		{ "cap2", "back", 3, 0.8, { { -0.42, 3.4, 0.5, 0.42 }, { -0.56, 4.1, 0.55, 0.42 }, { -0.64, 4.7, 0.56, 0.3 }, { -0.72, 5.3, 0.55, 0 } } },
-	}
-	for _, pt in POINTS do
-		local name, col, every, flat, ctrl = pt[1], pal[pt[2]], pt[3], pt[4], pt[5]
-		for _, c in ctrl do c[1], c[3] = c[1] * m, c[3] + HZ end
-		local p, r = spline(ctrl, 30)
-		add(group(name, CF(p[1]), "head"), Sculpt.shape():tube(p, r, 18, flat, stripes(#p, col[1], col[2], every)), { color = col[1], ink = 0.035, inkColor = ink(col[1]) })
-	end
+	jesterCap(group, add, head, pal, CF(), 1)
 
 	-- the body: black and boxy, hung at the waist
 	local torso = group("torso", CF(0, 1.1, 0))
@@ -417,8 +429,213 @@ local function ogreParts(pal)
 	return groups, V(8.6, 12.6, 6)
 end
 
+------------------------------------------------------------------ BASILISK
+-- The two tar basilisks burning down the salamanders' village: 1 has the cap and bib, 2 the pink jumper.
+U.BASILISKS = {
+	{ flip = -1, main = U.IMPS[1].main, side = U.IMPS[1].side, small = U.IMPS[1].small, back = U.IMPS[1].back,
+		bib = { band1 = rgb("FFA70A"), band2 = rgb("29A01C"), top = rgb("FF5400"), mid = rgb("F40C0C"), low = rgb("D84FEC") } },
+	{ jumper = two("FF2AD0", "FF62E2"), rim = rgb("E040B4") },
+}
+local GUM, HORN, TONGUE = rgb("4C4C50"), rgb("58585C"), rgb("5A0A9C")
+
+-- The head, in its own space: x across, half as wide as BW; the silhouette is top(x) and low(x), the mouth a crescent.
+local BW, BH = 2, V(0, 3.05, -3.4) -- BH: where the head's middle sits
+local function chin(x) return -0.98 + 1.25 * (math.abs(x) / BW) ^ 3 end
+local function crown(x)
+	x = math.abs(x)
+	local y = 0.5 + 0.48 * math.exp(-(x / 0.9) ^ 2)
+	return x < 1.6 and y or chin(x) + (y - chin(x)) * math.sqrt(math.max(0, 1 - ((x - 1.6) / 0.4) ^ 2)) -- the corners round off
+end
+local MOUTH = 1.78
+local function lipTop(x) return -0.14 + 0.42 * (math.abs(x) / MOUTH) ^ 2 end
+local function lipLow(x) return -0.8 + 1.08 * (math.abs(x) / MOUTH) ^ 2.6 end
+local function bite(x) return math.abs(x) < MOUTH and (lipTop(x) + lipLow(x)) / 2 or 0.28 end -- where the jaws meet
+local function headDepth(x) return 1.3 * math.sqrt(math.max(0, 1 - (math.abs(x) / BW) ^ 2.8)) end
+local BK = 2.5 -- boxiness of the head's section
+local function snout(x, y, out) -- the front of the head at (x, y), out studs clear of it
+	local t, c = crown(x), chin(x)
+	local v = math.clamp((y - (t + c) / 2) / math.max((t - c) / 2, 1e-3), -1, 1)
+	return BH + V(x, y, -headDepth(x) * (1 - math.abs(v) ^ BK) ^ (1 / BK) - (out or 0))
+end
+-- Half the head, skull (up = 1) or jaw (-1): the outside from the bite line round to the back, then flat across the mouth.
+local function halfHead(up)
+	local rings, OUT, IN = {}, 22, 6
+	for i = 0, 44 do
+		local x = BW * math.sin((i / 44 - 0.5) * math.pi)
+		if i == 0 or i == 44 then
+			rings[i + 1] = { cf = CF(BH + V(x, chin(x), 0)), rx = 0, ry = 0 }
+		else
+			local t, c, m, d = crown(x), chin(x), bite(x), headDepth(x)
+			m = math.clamp(m, c + (t - c) * 0.1, t - (t - c) * 0.1)
+			local mid, h = (t + c) / 2, (t - c) / 2
+			local v = (m - mid) / h
+			local a0 = math.asin(math.sign(v) * math.abs(v) ^ (BK / 2))
+			local pts = {}
+			for j = 0, OUT do
+				local a = a0 + (up * math.pi - 2 * a0) * j / OUT
+				local sa, ca = math.sin(a), math.cos(a)
+				pts[j + 1] = BH + V(x, mid + h * math.sign(sa) * math.abs(sa) ^ (2 / BK), -d * math.sign(ca) * math.abs(ca) ^ (2 / BK))
+			end
+			local from, to = pts[OUT + 1], pts[1]
+			for j = 1, IN do pts[OUT + 1 + j] = from:Lerp(to, j / (IN + 1)) end
+			rings[i + 1] = { cf = CF(BH + V(x, (m + (up > 0 and t or c)) / 2, 0)), pts = pts }
+		end
+	end
+	return Sculpt.shape():loft(rings, OUT + 1 + IN)
+end
+-- The gums: a strip laid on the face between two lines.
+local function gums(from, to)
+	local rings = {}
+	for i = 0, 40 do
+		local x = (i / 20 - 1) * (MOUTH - 0.04)
+		local pts, a, b = {}, from(x), to(x)
+		for j = 0, 4 do
+			local y = a + (b - a) * j / 4
+			pts[j + 1], pts[10 - j] = snout(x, y, 0.025), snout(x, y, -0.12)
+		end
+		rings[i + 1] = { cf = CF(snout(x, (a + b) / 2, -0.05)), pts = pts }
+	end
+	return Sculpt.shape():loft(rings, 10)
+end
+local function fangs(list, line, dir) -- list: { x, length }, standing on a lip
+	local out = Sculpt.shape()
+	for _, f in list do
+		local x, y = f[1], line(f[1])
+		local clear = V(math.sin(x / BW * 1.2), 0, -math.cos(x / BW * 1.2)) -- straight out of the face, which curves away to the sides
+		local a, b = snout(x, y) + clear * 0.05, snout(x * 0.98, y + dir * f[2]) + clear * 0.11
+		out:loft({ { cf = CFrame.lookAt(a, b, clear), rx = 0.05 + f[2] * 0.17, ry = 0.05 }, { cf = CF(b), rx = 0, ry = 0 } }, 4)
+	end
+	return out
+end
+
+--[[ One link of a chain cut from a long tube (points p, radii r), covering rings j0 to j1. An end with a joint (ball0,
+ball1) closes in a ball round it, so neighbouring links bend without a gap. grow: how far clear (clothes over a body). ]]
+local function link(p, r, j0, j1, ball0, ball1, n, grow, cols)
+	local pts, rad, col = {}, {}, {}
+	local function put(q, w, i) table.insert(pts, q) table.insert(rad, w) table.insert(col, cols and cols[i] or false) end
+	local function ball(j, dir)
+		local R, at, list = r[j] + grow, p[j], {}
+		local d = (p[j + dir] - at).Unit
+		for i = 1, 6 do local a = i / 6 * math.pi / 2 list[i] = { at + d * math.sin(a) * R, math.cos(a) * R } end
+		list[6][2] = 0
+		return list
+	end
+	if ball0 then local b = ball(j0, -1) for i = 6, 1, -1 do put(b[i][1], b[i][2], math.max(j0 - i, 1)) end end
+	for i = j0, j1 do put(p[i], r[i] > 0 and r[i] + grow or 0, i) end
+	if ball1 then for i, b in ball(j1, 1) do put(b[1], b[2], math.min(j1 + i - 1, #p)) end end
+	return Sculpt.shape():tube(pts, rad, n, 1, cols and col)
+end
+
+local BODY = { { 0, 2.6, -2.7, 0.6 }, { 0, 2.55, -1.9, 0.78 }, { 0, 2.65, -0.8, 0.92 }, { 0, 2.8, 0.5, 0.95 }, { 0, 2.65, 1.9, 0.88 }, { 0, 2.35, 3.0, 0.66 }, { 0, 2.25, 3.7, 0.48 } }
+local TAIL = { { 0, 2.28, 3.45, 0.55 }, { 0, 2.25, 4.1, 0.44 }, { 0, 2.6, 4.85, 0.38 }, { 0, 3.45, 5.35, 0.32 }, { 0, 4.35, 5.25, 0.24 }, { 0, 4.8, 4.7, 0.14 }, { 0, 4.6, 4.15, 0 } }
+local WAIST, HEM, BIB = 31, 46, 23 -- rings of 60 along the body: where it bends, the jumper's hem, the back edge of the bib
+local LEGS = { F = -1.55, M = 0.45, B = 2.55 } -- front, middle, back: how far along the body
+
+local function basiliskParts(pal)
+	local groups = {}
+	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
+	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
+	local tar = { color = BLACK, ink = 0.065 }
+
+	-- the body, in two halves that bend at the waist
+	local bp, br = spline(BODY, 60)
+	local chest, hips = group("torso", CF(bp[WAIST])), group("hips", CF(bp[WAIST]))
+	add(chest, link(bp, br, 1, WAIST, false, true, 24, 0), tar)
+	add(hips, link(bp, br, WAIST, 61, true, false, 24, 0), tar)
+	if pal.jumper then
+		local cols = {}
+		for i = 1, 61 do cols[i] = pal.jumper[math.floor(i / 5) % 2 + 1] end
+		local wool = { color = pal.jumper[1], ink = 0.055, inkColor = pal.rim }
+		add(chest, link(bp, br, 6, WAIST, false, true, 24, 0.07, cols), wool) -- from ring 6: any further and it shows down the open throat
+		add(hips, link(bp, br, WAIST, HEM, true, false, 24, 0.07, cols), wool)
+	else
+		local b, cols = pal.bib, {}
+		for i = 1, 61 do cols[i] = i >= BIB - 2 and b.band1 or b.band2 end
+		local cloth = { color = b.mid, ink = 0.055, inkColor = Sculpt.darker(b.mid, 0.7) }
+		add(chest, link(bp, br, BIB - 5, BIB, false, false, 24, 0.07, cols), cloth)
+		add(chest, link(bp, br, 6, BIB - 5, false, false, 24, 0.07):paint(function(c)
+			local i = 2
+			while bp[i].Z < c.Z do i += 1 end
+			local a = math.deg(math.atan2(c.Y - bp[i].Y, math.abs(c.X))) -- ring edges fall every 15 degrees
+			return a > 30 and b.top or a < -30 and b.low or b.mid
+		end), cloth)
+	end
+
+	-- the head: skull and jaw are separate, so the grin opens
+	local head = group("head", CF(0, 2.75, -2.4), "torso")
+	local jaw = group("jaw", CF(BH + V(0, 0.2, 0.55)), "head")
+	add(head, halfHead(1), tar)
+	add(jaw, halfHead(-1), tar)
+	local flat = { color = GUM, ink = 0, facing = PAPER }
+	add(head, gums(lipTop, function(x) return bite(x) - 0.03 end), flat) -- overlaps the jaw's, so a shut mouth shows no gap
+	add(jaw, gums(function(x) return bite(x) - 0.015 end, lipLow), flat)
+	local bone = { color = WHITE, ink = 0, facing = PAPER }
+	add(head, fangs({ { -1.42, 0.36 }, { -1.08, 0.5 }, { -0.7, 0.4 }, { -0.3, 0.26 }, { 0.12, 0.22 }, { 0.5, 0.3 }, { 0.86, 0.52 }, { 1.2, 0.44 }, { 1.5, 0.3 } }, lipTop, -1), bone)
+	add(jaw, fangs({ { -1.25, 0.32 }, { -0.88, 0.36 }, { -0.5, 0.26 }, { 0.68, 0.36 }, { 1.03, 0.34 }, { 1.36, 0.24 } }, lipLow, 1), bone)
+	for s = -1, 1, 2 do
+		add(head, eye(function(x, y) return snout(x, y) end, s, 0.34, 0.9, 0.14, 0.36, 0.09, 0.035), bone)
+	end
+	-- horns along the brow; under a cap only the little ones show, poking out below its band
+	local HORNS = pal.main and { { -0.62, 0.16, 0.08 }, { -0.12, 0.2, 0.09 }, { 0.5, 0.16, 0.08 } } or { { -0.72, 0.52, 0.13 }, { -0.34, 0.26, 0.08 }, { 0.02, 0.56, 0.13 }, { 0.36, 0.26, 0.08 }, { 0.78, 0.5, 0.13 } }
+	for _, h in HORNS do
+		local at = snout(h[1], crown(h[1]) - (pal.main and 0.3 or 0.12)) + V(0, 0, pal.main and 0.02 or 0.25)
+		local p, r = curve(6, function(t) return at + V(h[1] * 0.14 * t, h[2] * (t - 0.15), pal.main and -0.12 * t or 0.12 * t * t), t == 1 and 0 or h[3] * (1 - t) end)
+		add(head, Sculpt.shape():tube(p, r, 10), { color = HORN, ink = 0 })
+	end
+	if pal.main then jesterCap(group, add, head, pal, CF(BH + V(0, 0.72, -0.08)) * A(-0.12, 0, 0) * CF(0, -2.96 * 0.86, 0.24 * 0.86), 0.86) end
+
+	-- the tongue: out over the lower lip and down, forked at the end
+	local z = snout(0.1, -0.7).Z - BH.Z
+	local function lick(name, parent, ctrl, tips)
+		for _, c in ctrl do c[1], c[2], c[3] = c[1] + BH.X, c[2] + BH.Y, c[3] + BH.Z end
+		local p, r = spline(ctrl, 18)
+		local g = group(name, CF(p[1]), parent)
+		local shape = Sculpt.shape():tube(p, r, 14, 0.32)
+		for _, t in tips do
+			local tp, tr = spline(t, 10)
+			for i in tp do tp[i] += BH end
+			shape:merge(Sculpt.shape():tube(tp, tr, 10, 0.4))
+		end
+		add(g, shape, { color = TONGUE, ink = 0 })
+	end
+	lick("tongue1", "jaw", { { 0.1, -0.5, z + 0.9, 0.26 }, { 0.1, -0.42, z + 0.3, 0.34 }, { 0.12, -0.46, z - 0.14, 0.37 }, { 0.14, -0.8, z - 0.34, 0.36 }, { 0.15, -1.1, z - 0.34, 0.33 }, { 0.15, -1.22, z - 0.34, 0 } }, {})
+	lick("tongue2", "tongue1", { { 0.15, -0.9, z - 0.34, 0.24 }, { 0.15, -1.1, z - 0.34, 0.33 }, { 0.16, -1.35, z - 0.32, 0.33 }, { 0.17, -1.62, z - 0.3, 0.31 } }, {
+		{ { 0.03, -1.5, z - 0.31, 0.17 }, { 0.0, -1.75, z - 0.29, 0.15 }, { -0.04, -2.05, z - 0.27, 0 } },
+		{ { 0.31, -1.5, z - 0.31, 0.17 }, { 0.35, -1.75, z - 0.29, 0.15 }, { 0.41, -2.12, z - 0.27, 0 } },
+	})
+
+	-- the tail, in three links
+	local tp, tr = spline(TAIL, 45)
+	local cut = { 1, 14, 28, 46 }
+	for i = 1, 3 do
+		add(group("tail" .. i, CF(tp[cut[i]]), i == 1 and "hips" or "tail" .. (i - 1)), link(tp, tr, cut[i], cut[i + 1], i > 1, i < 3, 18, 0), tar)
+	end
+
+	-- six legs, bowed out and round to splayed claws
+	for pair, lz in LEGS do
+		for s = -1, 1, 2 do
+			local leg = group("leg" .. pair .. (s < 0 and "L" or "R"), CF(s * 0.72, 2.4, lz), pair == "B" and "hips" or "torso")
+			local kick = pair == "F" and -0.25 or pair == "B" and 0.3 or 0.05
+			local p, r = spline({ { s * 0.5, 2.35, lz, 0.38 }, { s * 1.15, 2.45, lz, 0.38 }, { s * 1.76, 2.05, lz + kick, 0.28 }, { s * 1.86, 1.25, lz + kick * 1.3, 0.2 }, { s * 1.6, 0.6, lz + kick, 0.16 }, { s * 1.66, 0.2, lz + kick * 0.7 - 0.05, 0.19 } }, 22)
+			add(leg, Sculpt.shape():tube(p, r, 14), tar)
+			local ankle = p[#p]
+			for _, t in { { -0.75, 0.85 }, { -0.12, 1.0 }, { 0.5, 0.92 }, { 2.5, 0.6 } } do -- turned out from dead ahead, length; the last points back
+				local dir = A(0, -s * (t[1] + 0.35), 0) * V(0, 0, -1)
+				local cp, cr = curve(8, function(q) return ankle + dir * (t[2] * q) + V(0, 0.1 * math.sin(math.pi * q) - 0.16 * q, 0), q == 1 and 0 or 0.16 * (1 - q ^ 1.6) end)
+				add(leg, Sculpt.shape():tube(cp, cr, 8), tar)
+			end
+			if pal.jumper and pair ~= "B" then -- a rolled leghole
+				local cuff = {}
+				for i = 0, 6 do cuff[i + 1] = { cf = CF(s * (0.86 + i * 0.045), 2.42, lz) * A(0, math.pi / 2, 0), rx = 0.44 + 0.13 * math.sin(math.pi * i / 6), ry = 0.44 + 0.13 * math.sin(math.pi * i / 6) } end
+				add(chest, Sculpt.shape():loft(cuff, 20), { color = pal.jumper[2], ink = 0.05, inkColor = pal.rim })
+			end
+		end
+	end
+	return groups, V(4.4, 5.4, 10)
+end
+
 ------------------------------------------------------------------ assembly
-local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES } }
+local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS } }
 
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
@@ -447,7 +664,7 @@ local function assemble(kind, groups, size)
 end
 
 local templates = {}
---[[ A new copy of an underling: kind ("imp", "ogre"), variant (any whole number from 1; picks which drawn one it
+--[[ A new copy of an underling: kind ("imp", "ogre", "basilisk"), variant (any whole number from 1; picks which drawn one it
 copies: imp 1 is the red one on the couch, ogre 1 is John's crude ogre). Root sits at the feet. ]]
 function U.new(kind, variant)
 	local k = KINDS[kind]
@@ -521,6 +738,15 @@ local function spring(r, key, target, dt, k, c)
 	return st.x
 end
 local function ease(x) x = math.clamp(x, 0, 1) return 1 - (1 - x) ^ 3 end
+
+-- The jester cap's points, for a head tilted hx, hz: each lags and sags on its own spring. droop: + as the head rises.
+local function capSprings(r, P, dt, hx, hz, droop)
+	P.cap1 = A(spring(r, "c1x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c1z", hz * 0.4 + droop, dt, 70, 4) - hz)
+	P.cap3 = A(spring(r, "c3x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c3z", hz * 0.4 - droop, dt, 70, 4) - hz)
+	P.cap2 = A(spring(r, "c2x", hx * 0.4 + droop, dt, 60, 3.5) - hx, 0, spring(r, "c2z", hz * 0.4, dt, 60, 3.5) - hz)
+	-- the big swoop: heavier, so slower and with less give; it droops towards the side it hangs over
+	P.cap4 = A(spring(r, "c4x", hx * 0.7, dt, 55, 4.5) - hx, 0, spring(r, "c4z", hz * 0.7 - r.flip * droop * 0.5, dt, 55, 4.5) - hz)
+end
 
 --[[ IMP: small, quick and silly. Idle: a bouncy breath, the head cocked and glancing about. Walk: a skipping
 waddle on its stubby legs, rocking side to side, the sleeves trailing. Attack: rears back with both claws up and out, then
@@ -604,11 +830,7 @@ local function impPose(r, dt, t)
 	r.lastLift = lift
 	local hx, hz = lean + torsoX + headX, rock + headZ
 	local droop = math.clamp(vy * 0.12, -0.5, 0.5)
-	P.cap1 = A(spring(r, "c1x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c1z", hz * 0.4 + droop, dt, 70, 4) - hz)
-	P.cap3 = A(spring(r, "c3x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c3z", hz * 0.4 - droop, dt, 70, 4) - hz)
-	P.cap2 = A(spring(r, "c2x", hx * 0.4 + droop, dt, 60, 3.5) - hx, 0, spring(r, "c2z", hz * 0.4, dt, 60, 3.5) - hz)
-	-- the big swoop: heavier, so slower and with less give; it droops towards the side it hangs over
-	P.cap4 = A(spring(r, "c4x", hx * 0.7, dt, 55, 4.5) - hx, 0, spring(r, "c4z", hz * 0.7 - r.flip * droop * 0.5, dt, 55, 4.5) - hz)
+	capSprings(r, P, dt, hx, hz, droop)
 	return body, P
 end
 --[[ OGRE: enormous and slow; everything it does has weight. Its feet stay planted: the body tips at the hips, not the
@@ -695,7 +917,94 @@ local function ogrePose(r, dt, t)
 	end
 	return body, P
 end
-local POSES = { imp = impPose, ogre = ogrePose }
+--[[ BASILISK: a scuttling, slithering lizard. Idle: head weaving low, tongue lolling and flicking, tail curling lazily.
+Walk: three legs down, three swinging (as six-legged things go), the body bending in an S and the tail snaking after it.
+Attack: rears up on its back legs with its mouth opening wide, then whips the head down and forward to spit, and snaps
+shut. Hurt: flinches back, head thrown aside, mouth open. Death: rolls over onto its back, legs curling in, and twitches. ]]
+local TRIPOD = { legFL = 1, legMR = 1, legBL = 1, legFR = -1, legML = -1, legBR = -1 }
+local function basiliskPose(r, dt, t)
+	local P = {}
+	local go = math.min(r.speed / 9, 1)
+	r.phase += dt * (1.5 + r.speed * 0.95)
+	local s, idle = math.sin(r.phase), 1 - go
+	local slow = t * 1.1 + r.seed
+
+	local chestX, chestY, hipY = math.sin(t * 2 + r.seed) * 0.015 * idle, s * 0.13 * go + math.sin(slow) * 0.05 * idle, -s * 0.13 * go
+	local headX, headY, headZ = math.sin(slow * 1.3) * 0.06 * idle, -chestY * 1.2 + math.sin(slow * 0.6) * 0.3 * idle, math.sin(slow * 0.8) * 0.12 * idle - s * 0.05 * go
+	local gape = (math.sin(t * 2 + r.seed) * 0.5 + 0.5) * 0.03 + 0.05 * go
+	local tailX, tailY = 0, math.sin(t * 1.3 + r.seed) * 0.16 * idle - s * 0.3 * go
+	local fwd, bob = 0, math.abs(math.cos(r.phase)) * 0.09 * go
+	local rear, curl = 0, 0 -- rear: how far the front end is off the ground; curl: legs folding in, in death
+
+	if r.atkT then
+		local k, W = t - r.atkT, r.atkW
+		if k < W then
+			local e = ease(k / W)
+			rear, chestX, headX, gape, fwd = e, 0.58 * e, -0.2 * e, 0.12 + 0.75 * e ^ 2, 0.35 * e
+		elseif k < W + 0.12 then
+			local e = (k - W) / 0.12
+			rear, chestX, headX, gape, fwd = 1 - e, 0.58 - 0.66 * e, -0.2 + 0.4 * e, 0.87 + 0.15 * e, 0.35 - 1.1 * e
+		elseif k < W + 0.65 then
+			local w = 1 - ease((k - W - 0.25) / 0.4)
+			chestX, headX, fwd = -0.08 * w, 0.2 * w, -0.75 * w
+			gape = 1.02 * (1 - math.clamp((k - W - 0.3) / 0.08, 0, 1)) -- holds, then snaps shut
+		else
+			r.atkT = nil
+		end
+		chestY, headY, headZ = chestY * 0.3, headY * 0.2, headZ * 0.3
+	end
+	if r.hurtT then
+		local k = (t - r.hurtT) / 0.4
+		if k < 1 then
+			local h = k < 0.12 and k / 0.12 or (1 - (k - 0.12) / 0.88) ^ 2
+			fwd, chestX, headX, headY, headZ, gape = fwd + 0.6 * h, chestX + 0.12 * h, headX + 0.3 * h, headY + 0.35 * h, headZ + 0.35 * h, gape + 0.45 * h
+			tailX -= 0.3 * h
+		else
+			r.hurtT = nil
+		end
+	end
+	local body = CF(0, bob, fwd)
+	if r.dieT then
+		local k = t - r.dieT
+		local e = ease(k / 0.6)
+		local twitch = math.max(0, 1 - k / 1.6) * math.sin(k * 34) * 0.12 * (k > 0.6 and 1 or 0)
+		curl = e
+		body = CF(0, 2.6 + math.sin(math.min(k / 0.6, 1) * math.pi) * 1.4 - 1.2 * e, 0) * A(0, 0, 2.9 * e) * CF(0, -2.6, 0)
+		chestX, chestY, hipY = -0.05 * e, 0.12 * e + twitch * 0.3, 0.1 * e
+		headX, headY, headZ, gape = 0.3 * e, 0.2 * e, 0.15 * e, 0.4 * e
+		if r.flip < 0 then headX, headZ, gape = -0.15 * e, -2.75 * e, 0.2 * e end -- the capped one lands on its chin: upside down, its hat would be in the floor
+		tailX, tailY = 0.35 * e, 0.2 * e
+		curl += twitch
+	end
+
+	P.torso, P.hips = A(chestX, chestY, 0), A(0, hipY, 0)
+	P.head = A(headX, headY, headZ)
+	P.jaw = A(-gape, 0, 0)
+	for name, side in TRIPOD do
+		local out = name:sub(-1) == "L" and -1 or 1
+		local a = s * side
+		local up = math.max(0, math.cos(r.phase) * side) -- off the ground while it swings forward
+		local x, z = a * 0.42 * go, up * 0.3 * go
+		if name:sub(4, 4) == "F" then x, z = x - 0.5 * rear, z + 0.25 * rear end -- forelegs dangle and spread
+		P[name] = A(x * (1 - curl), 0, out * (z * (1 - curl) - 0.55 * curl))
+	end
+	-- the tongue hangs straight down whatever the jaw does, and swings
+	local down = -(chestX + headX - gape) * (1 - math.clamp(curl, 0, 1))
+	local flick = math.max(0, math.sin(t * 0.9 + r.seed) - 0.9) * 10 * math.sin(t * 30) * 0.12 * idle
+	P.tongue1 = A(spring(r, "t1x", down * 0.5 + flick, dt, 90, 6), 0, spring(r, "t1z", -(headZ + headY * 0.4), dt, 60, 4))
+	P.tongue2 = A(spring(r, "t2x", down * 0.5 - flick, dt, 70, 5), 0, spring(r, "t2z", -(headZ + headY * 0.6), dt, 45, 3))
+	for i = 1, 3 do -- each link follows the one before, late: a wave runs down it
+		P["tail" .. i] = A(tailX * (i == 3 and 1.6 or 1), spring(r, "ty" .. i, tailY * (0.8 + i * 0.3), dt, 70 - i * 15, 6), 0)
+	end
+	if r.flip < 0 then -- only the capped one is flipped
+		r.lastBob = r.lastBob or bob
+		local droop = math.clamp((bob - r.lastBob) / math.max(dt, 1 / 240) * 0.12, -0.5, 0.5)
+		r.lastBob = bob
+		capSprings(r, P, dt, chestX + headX, headZ, droop)
+	end
+	return body, P
+end
+local POSES = { imp = impPose, ogre = ogrePose, basilisk = basiliskPose }
 
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)
