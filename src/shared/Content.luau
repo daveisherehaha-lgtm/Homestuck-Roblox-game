@@ -88,6 +88,15 @@ C.floors = {
 	-- Only imps and an ogre: the first underlings John met there.
 	johnhouse = { name = "John's House", ground = "37C24A", accent = "36C2F2", mat = "Grass", fog = "14141C", fogEnd = 380,
 		ambient = "8A8AA0", props = "john", mechanic = "none", enemies = { imp = 6, ogre = 1 }, grist = { "Build", "Shale" } },
+	-- Rose's back lawn the night she entered: rain, the forest burning, Mom's wizard statues, Jaspers' tomb (act 2, pages 2294-2313).
+	rosehouse = { name = "Rose's House", ground = "4E6A3A", accent = "B536DA", mat = "Grass", fog = "1A1C22", fogEnd = 300,
+		ambient = "8A8EA0", props = "rose", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Amethyst" } },
+	-- Dave's roof after entry, on its column of girders over the lava (act 4, pages 3545, 3718). Crows on everything.
+	daveapt = { name = "Dave's Apartment", ground = "8C8274", accent = "E00707", mat = "Concrete", fog = "2A0A06", fogEnd = 420,
+		ambient = "A07060", props = "dave", mechanic = "none", enemies = { imp = 5, ogre = 2 }, grist = { "Build", "Rust" } },
+	-- Jade's island before entry: green hills, the volcano, the frog temple's ruins, Grandpa's tower (act 3, pages 2842-2845).
+	jadehouse = { name = "Jade's Island", ground = "7EC42A", accent = "4AC925", mat = "Grass", fog = "BFE6FF", fogEnd = 700,
+		ambient = "C0D8B0", props = "jade", mechanic = "none", enemies = { imp = 4, basilisk = 2 }, grist = { "Build", "Chalk" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
@@ -97,6 +106,9 @@ C.lands = { "lowas", "lohac", "lofaf", "lolar", "prospit", "derse" }
 then anyway); otherwise the floors are shuffled from C.lands as before. ]]
 C.routes = {
 	john = { kid = "john", chance = 0.7, anyone = 0.35, floors = { "johnhouse", "lowas", "prospit", "battlefield" } },
+	rose = { kid = "rose", chance = 0.7, anyone = 0.35, floors = { "rosehouse", "lolar", "derse", "battlefield" } },
+	dave = { kid = "dave", chance = 0.7, anyone = 0.35, floors = { "daveapt", "lohac", "derse", "battlefield" } },
+	jade = { kid = "jade", chance = 0.7, anyone = 0.35, floors = { "jadehouse", "lofaf", "prospit", "battlefield" } },
 }
 
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,
@@ -105,7 +117,7 @@ profile's Discoveries, so the first meeting is announced once. chance is rolled 
 usual health (an invader is a detour, not the session's boss, so beating it doesn't end the run). ]]
 C.invasions = {
 	{ id = "jacknoir", enemy = "jacknoir", chance = 0.04, hp = 0.45,
-		floors = { johnhouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
+		floors = { johnhouse = true, rosehouse = true, daveapt = true, jadehouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
 		need = { clears = "battlefield" }, -- someone in the party has finished a session
 		toast = "JACK NOIR is loose on this floor. He doesn't care whose session it is." },
 }

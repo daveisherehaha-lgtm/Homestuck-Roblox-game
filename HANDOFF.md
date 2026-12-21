@@ -834,3 +834,49 @@ route, as asked, before adding more.
 More routes and rooms (Rose, Dave, Jade, then the alpha kids and troll hives), more invasions, Lil Cal (the rare encounter and the
 hidden 413-defeat unlock), Squarewave and Sawtooth, then the rest of the roster. Same pattern: `Content.floors` + `props.<id>` +
 `landmarks.<id>` + `BUILD.<id>`/`LOOK.<id>` + `WEATHER.<id>`. A floor without a WEATHER or LOOK entry breaks the client's ambience.
+
+## Update, 21 December 2026 (late night): Rose's, Dave's and Jade's routes (newest: overrides the above)
+
+Same pattern as John's route. Reference panels are in `references/rosehouse/`, `references/davehouse/` and `references/jadehouse/`
+(not in git; downloaded from homestuck.com with the owner's OK).
+
+### What's in
+- **Route picking changed** (`Runs.start`): there's now one roll per session. If anyone in the party plays a kid with a route, one of
+  those routes is picked at its `chance` (70%). Otherwise one route is picked at random at its `anyone` odds (35%). Before this change,
+  four routes rolling separately would have taken over nearly every session.
+- **`rosehouse` (Rose's House)**: the back lawn the night she entered (act 2, pages 2294-2313; act 1, page 2125).
+  - Pouring rain, with the forest burning all round and meteors falling.
+  - Mom's wizard statues stand on the lawn (`wizard()`), with Jaspers' mausoleum, its cat angel and the generator by the tree line.
+  - The house is the white modernist block on stilts with its observatory dome (act4_01588).
+  - Enemies: imps and an ogre. Route: Rose's House, LOLAR, Derse, Battlefield.
+- **`daveapt` (Dave's Apartment)**: the roof after entry, on its column of girders over LOHAC's lava sea (act4_01645, matches well).
+  - AC units and vent stacks with crows on them; heaps of smuppets and swords.
+  - The stair hut, the alchemiter, the radio tower with its red light, the toilet Jade dropped through the roof (page 3336), a parapet.
+  - The Houston sunset roof stays the Training ground; this floor doesn't copy it.
+  - Enemies: imps and two ogres. Route: Dave's Apartment, LOHAC, Derse, Battlefield.
+- **`jadehouse` (Jade's Island)**: the island at noon (act 3, pages 2701 and 2842-2845; act 5, pages 4889-4898).
+  - Green hills down to the sea, the flat-topped volcano, bushes and the frog temple's ruins.
+  - Grandpa's white tower: stepped base, banded spire, globe on top.
+  - Daytime: `LOOK` clock 13.5 uses Roblox's sky.
+  - Enemies: imps and two basilisks. Route: Jade's Island, LOFAF, Prospit, Battlefield.
+- Jack Noir's invasion can now happen on all three new floors.
+- `Arena.common` takes `bare = true`, which skips the edge rubble and the rock underneath (Dave's roof has girders instead).
+
+### Checked in Studio (muted test copy, Play solo)
+- **Routes came up:**
+  - Playing Rose: Rose's House on the 1st try.
+  - Playing Dave: LOFAF first (a normal shuffle), Dave's Apartment on the 2nd try.
+  - Playing Jade: Jade's Island on the 1st try, both times.
+- **Screenshots of every floor** from the landing and from a wide angle. Fixes made after the first look:
+  - Rose's fire was too blob-like and her lawn too dark.
+  - The mausoleum's pediment was wrong.
+  - Jade's volcano was stepped like a cake, and her tower's windows were too big.
+- No script errors.
+### NOT checked
+- Playing these three routes past their first floor. The later floors are the existing lands, and John's route was played through
+  the same way.
+- Two players; phones; the rain and ember weather in motion (still frames only); the 35% `anyone` rate with four routes.
+- Sburb's first gate sits behind Jade's globe from the landing; it reads as the gate above her house.
+
+### Next (from the brief)
+The alpha kids' rooms and the troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.

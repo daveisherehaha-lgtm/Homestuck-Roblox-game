@@ -616,6 +616,235 @@ local function house(o, p)
 	block(V(0.15, 1.4, 0.3), mb * CFrame.new(0.9, 5.2, 0.6), "E03030", p)
 end
 
+--[[ Rose's back lawn on the night of entry (act 2, pages 2294-2313 and act 1 page 2125): pouring rain, the forest on fire
+all round, Mom's wizard statues out in the wet, Jaspers' mausoleum at the tree line, the house dark behind. ]]
+local ROSE = { wall = "ECECEE", glass = "2A2C34", lit = "FFE6A0", post = "8A8C94", stone = "8C8C92", dark = "3A3C42" }
+local TOMB = V(-62, 0, -60) -- Jaspers' mausoleum, kept clear of the ring props
+local function wizard(cf, s, p) -- one of Mom's wizard statues (page 2258): robe, beard, tall hat, an orb held up
+	local stone, dark = "9A9AA2", "7A7A82"
+	block(V(5, 1.4, 5) * s, cf * CFrame.new(0, 0.7 * s, 0), dark, p, "Slate").CanCollide = true
+	for i = 0, 3 do cyl(1.6 * s, (3.8 - i * 0.55) * s, cf * CFrame.new(0, (2.2 + i * 1.5) * s, 0), stone, p, "Slate") end -- the robe narrowing to the shoulders
+	K.ball(2 * s, cf * CFrame.new(0, 8.6 * s, 0), B.hex(stone), "Slate", p)
+	block(V(1.5, 3.2, 0.7) * s, cf * CFrame.new(0, 6.9 * s, -0.9 * s) * CFrame.Angles(-0.12, 0, 0), "B4B4BA", p, "Slate") -- the beard
+	cyl(0.3 * s, 3 * s, cf * CFrame.new(0, 9.4 * s, 0), dark, p, "Slate") -- hat brim
+	for i = 0, 3 do cyl(1 * s, (1.8 - i * 0.42) * s, cf * CFrame.new(0, (10 + i * 0.95) * s, 0.1 * i * s), stone, p, "Slate") end
+	block(V(0.7, 3.4, 0.7) * s, cf * CFrame.new(1.6 * s, 8.3 * s, -0.4 * s) * CFrame.Angles(0, 0, -0.25), stone, p, "Slate") -- the raised arm
+	K.ball(1.4 * s, cf * CFrame.new(2.1 * s, 10.3 * s, -0.4 * s), B.hex("B4B4BA"), "Slate", p)
+end
+local function flames(cf, h, p) -- a pine going up: tongues of fire through its crown that light the rain
+	for i = 0, 5 do
+		local k = 1 - i / 7
+		local f = K.part(V(h * 0.12 * k, h * 0.42 * k, h * 0.05), cf * CFrame.Angles(0, i * 1.05, 0) * CFrame.new(h * 0.1 * k, h * (0.6 + i * 0.05), 0) * CFrame.Angles(0, 0, (i % 2 - 0.5) * 0.3), B.hex(i % 3 == 0 and "FFB030" or (i % 3 == 1 and "FF4A1A" or "D8280E")), "Neon", p, { CastShadow = false })
+		if i == 0 then K.light(f, B.hex("FF6A2A"), 26, 1.4) end
+	end
+end
+function props.rose(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -64 and math.abs(rel.X) < 54 then return end -- the house stands here
+	if (rel - TOMB).Magnitude < 22 then return end
+	if rel.Magnitude > 80 then -- the tree line: pines, some already burning
+		for i = 0, rng:NextInteger(1, 2) do
+			local h = rng:NextInteger(20, 32)
+			local at = cf * CFrame.new(i * 5 - 3, 0, i * 3)
+			K.pine(at, h, B.hex("26302C"), B.hex("3A443E"), p, i == 0)
+			if rng:NextNumber() < 0.45 then flames(at, h, p) end
+		end
+	elseif rng:NextNumber() < 0.6 then
+		wizard(cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0), rng:NextNumber(0.9, 1.25), p)
+	else -- rain standing on the lawn
+		local o = cyl(0.12, rng:NextNumber(6, 11), cf * CFrame.new(0, 0.06, 0), "5A6470", p, "Glass")
+		o.Reflectance, o.CanCollide, o.Transparency = 0.3, false, 0.2
+	end
+end
+local function roseHouse(o, p)
+	-- the house: white boxes stacked off-true on grey stilts, long dark ribbon windows, the observatory's dome to one side (act4_01588)
+	local base = CFrame.new(o + V(-6, 0, -96))
+	local function box(size, at, windows)
+		block(size, at, ROSE.wall, p, "Concrete")
+		block(V(size.X + 0.6, 0.6, size.Z + 0.6), at * CFrame.new(0, size.Y / 2 + 0.3, 0), "D4D4D8", p, "Concrete")
+		if windows then
+			for _, z in { -1, 1 } do
+				local w = block(V(size.X * 0.8, size.Y * 0.28, 0.4), at * CFrame.new(0, size.Y * 0.08, z * size.Z / 2), ROSE.glass, p, "Glass")
+				w.Reflectance = 0.15
+				if z == 1 then -- someone's left a light on
+					neon(block(V(size.X * 0.22, size.Y * 0.2, 0.5), at * CFrame.new(size.X * 0.2, size.Y * 0.08, size.Z / 2), ROSE.lit, p), 18)
+				end
+			end
+		end
+	end
+	for x = -1, 1 do for z = -1, 1, 2 do cyl(11, 1.2, base * CFrame.new(x * 13, 5.5, z * 8), ROSE.post, p, "Metal") end end
+	box(V(36, 10, 20), base * CFrame.new(0, 15, 0), true)
+	box(V(26, 9, 16), base * CFrame.new(-6, 24.5, -2) * CFrame.Angles(0, 0.03, 0), true)
+	box(V(18, 8, 14), base * CFrame.new(-10, 33, -4), true)
+	block(V(16, 10, 16), base * CFrame.new(-4, 5, -2), "D8D8DC", p, "Concrete") -- the ground floor under the stilts
+	neon(block(V(3, 6, 0.4), base * CFrame.new(2, 3, 6.2), ROSE.lit, p), 14) -- the back door, lit
+	for i = 0, 7 do -- the outside stair up the side
+		block(V(4, 0.6, 2), base * CFrame.new(20 + i * 0.1, 1 + i * 2.4, 6 - i * 2), "DCDCE0", p, "Concrete")
+	end
+	-- the observatory on its own block, the telescope's dome on top
+	local obs = base * CFrame.new(32, 0, 4)
+	block(V(16, 24, 16), obs * CFrame.new(0, 12, 0), ROSE.wall, p, "Concrete")
+	cyl(6, 13, obs * CFrame.new(0, 27, 0), "DCDCE0", p, "Concrete")
+	K.ball(13, obs * CFrame.new(0, 30, 0), B.hex("F2F2F4"), "SmoothPlastic", p)
+	block(V(2.4, 7, 13.4), obs * CFrame.new(0, 32, 0), ROSE.dark, p, "Metal") -- the slit
+	neon(block(V(2, 1.6, 0.4), obs * CFrame.new(0, 17, 8.1), ROSE.lit, p), 12)
+	-- Jaspers' mausoleum at the tree line: stone, columns, the cat angel over the door (pages 2299, 2313)
+	local t = CFrame.new(o + TOMB) * CFrame.Angles(0, math.rad(35), 0)
+	block(V(14, 0.8, 16), t * CFrame.new(0, 0.4, 1), ROSE.stone, p, "Slate")
+	block(V(12, 10, 12), t * CFrame.new(0, 5.8, -1), ROSE.stone, p, "Slate").CanCollide = true
+	for _, x in { -5, -2, 2, 5 } do cyl(10, 1.1, t * CFrame.new(x, 5.8, 5.6), "A4A4AA", p, "Slate") end
+	block(V(14, 1.2, 14), t * CFrame.new(0, 11.4, 0), "7A7A80", p, "Slate")
+	block(V(10, 1.2, 10), t * CFrame.new(0, 12.6, 0), "8A8A90", p, "Slate") -- the stepped top, flat like the panel
+	block(V(5, 7, 0.4), t * CFrame.new(0, 4.6, 5), "141418", p) -- the dark doorway
+	local cat = t * CFrame.new(0, 13.6, 6.4) -- the cat angel: a head, two ears, two wings
+	K.ball(2.2, cat, B.hex("A4A4AA"), "Slate", p)
+	for s = -1, 1, 2 do
+		wedge(V(0.4, 1, 0.8), cat * CFrame.new(s * 0.6, 1.2, 0), "A4A4AA", p)
+		block(V(2.6, 1.2, 0.3), cat * CFrame.new(s * 2.2, 0.2, 0) * CFrame.Angles(0, 0, s * 0.35), "B4B4BA", p, "Slate")
+	end
+	-- the generator Rose ran into it, still humming (page 2313)
+	block(V(4, 3, 3), t * CFrame.new(9, 1.5, 6), "5E6066", p, "Metal")
+	for i = 0, 3 do block(V(0.3, 2.6, 3.2), t * CFrame.new(7.6 + i * 0.9, 1.5, 6), "4A4C52", p, "Metal") end
+end
+
+--[[ Dave's apartment roof after entry (act 4, pages 3545 and 3718): the top of the block on a column of beams and girders,
+the Land of Heat and Clockwork's lava far below. Crows, smuppets and swords everywhere; the radio tower; the alchemiter. ]]
+local DAVE = { roof = "8C8274", wall = "B89A78", parapet = "A8977E", metal = "6A6E74", ink = "141216" }
+local function crow(cf, s, p) -- perched, looking along -Z (act4_01436)
+	local c = B.hex(DAVE.ink)
+	B.ellipsoid(V(1.1, 1.1, 2) * s, c, cf * CFrame.new(0, 1 * s, 0) * CFrame.Angles(0.3, 0, 0), p)
+	K.ball(0.8 * s, cf * CFrame.new(0, 1.9 * s, -0.8 * s), c, nil, p)
+	K.part(V(0.25, 0.25, 0.6) * s, cf * CFrame.new(0, 1.85 * s, -1.4 * s), DAVE.ink, nil, p)
+	K.part(V(0.5, 0.2, 1.4) * s, cf * CFrame.new(0, 0.9 * s, 1.4 * s) * CFrame.Angles(0.5, 0, 0), DAVE.ink, nil, p) -- tail
+	for x = -1, 1, 2 do K.part(V(0.1, 0.6, 0.1) * s, cf * CFrame.new(x * 0.25 * s, 0.3 * s, 0), DAVE.ink, nil, p) end
+end
+local SMUPPET = { "F2C21E", "FF8A1E", "3CC8E8", "8ADB3A", "E84A8A", "F2E8D8" }
+local function smuppet(cf, rng, p) -- one of Bro's puppets: a soft body, a round head, button eyes
+	local c = B.hex(SMUPPET[rng:NextInteger(1, #SMUPPET)])
+	B.ellipsoid(V(2, 1.4, 2.6), c, cf * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, rng:NextNumber(0, 6), 0.3), p)
+	K.ball(1.6, cf * CFrame.new(0.8, 1.4, 0), c, nil, p)
+	for z = -1, 1, 2 do K.ball(0.4, cf * CFrame.new(1.3, 1.7, z * 0.35), B.hex(DAVE.ink), nil, p) end
+end
+local function sword(cf, len, p) -- stuck in the roof where it landed
+	K.part(V(0.25, len, 0.7), cf * CFrame.new(0, len / 2 - 0.6, 0), "D8DCE2", "Metal", p)
+	K.part(V(1.6, 0.3, 0.4), cf * CFrame.new(0, len - 0.5, 0), "2A2A2E", "Metal", p)
+	K.part(V(0.4, 1.6, 0.4), cf * CFrame.new(0, len + 0.3, 0), "1A1A1E", "Fabric", p)
+end
+function props.dave(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -70 and math.abs(rel.X) < 40 then return end -- the stair hut and the alchemiter
+	if rel.Magnitude > 80 then -- roof plant along the edge: an AC unit, a vent stack, crows on everything
+		if rng:NextNumber() < 0.6 then
+			local g = cf * CFrame.Angles(0, rng:NextNumber(0, 3), 0)
+			block(V(10, 6, 8), g * CFrame.new(0, 3, 0), "C4C0B8", p, "Metal").CanCollide = true
+			cyl(0.4, 5.4, g * CFrame.new(0, 6.2, 0), "3A3C40", p, "Metal") -- the fan
+			for i = -2, 2 do block(V(0.2, 5, 0.3), g * CFrame.new(i * 1.8, 3, -4.05), "8A8680", p, "Metal") end
+			for i = 1, rng:NextInteger(1, 3) do crow(g * CFrame.new(rng:NextNumber(-4, 4), 6, rng:NextNumber(-3, 3)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1, p) end
+		else
+			local h = rng:NextInteger(5, 9)
+			cyl(h, 2.4, cf * CFrame.new(0, h / 2, 0), DAVE.metal, p, "Metal").CanCollide = true
+			cyl(0.6, 3.6, cf * CFrame.new(0, h + 0.3, 0), "4A4E54", p, "Metal")
+			crow(cf * CFrame.new(0, h + 0.6, 0) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1.1, p)
+		end
+	else -- what came down on the roof: a heap of smuppets and swords, crows picking over it
+		for i = 1, rng:NextInteger(3, 5) do smuppet(cf * CFrame.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3)), rng, p) end
+		for i = 1, rng:NextInteger(1, 2) do sword(cf * CFrame.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4)) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 3), rng:NextNumber(-0.4, 0.4)), rng:NextNumber(4, 6), p) end
+		crow(cf * CFrame.new(rng:NextNumber(4, 6), 0, rng:NextNumber(-2, 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1, p)
+	end
+end
+local function daveRoof(o, p)
+	local base = CFrame.new(o + V(0, 0, -92))
+	-- the stair hut with its door (act4_01645, the box on the corner)
+	block(V(16, 12, 12), base * CFrame.new(-18, 6, -4), DAVE.wall, p, "Concrete").CanCollide = true
+	block(V(17, 0.8, 13), base * CFrame.new(-18, 12.4, -4), DAVE.parapet, p, "Concrete")
+	block(V(3.6, 7, 0.4), base * CFrame.new(-16, 3.5, 2.1), "5A4A3A", p, "Metal")
+	-- the alchemiter: a white machine with the round pad, its scanner arm on a pole (act4_01737)
+	local a = base * CFrame.new(10, 0, 2)
+	block(V(16, 2.4, 14), a * CFrame.new(0, 1.2, 0), "F2F2F4", p).CanCollide = true
+	cyl(1.2, 12, a * CFrame.new(-1, 3, 0), "FAFAFC", p)
+	K.spirograph(a * CFrame.new(-1, 3.65, 0) * CFrame.Angles(math.pi / 2, 0, 0), 3.4, 2.2, 7, 0.18, B.hex("9A9AA6"), 0.2, p)
+	cyl(16, 0.8, a * CFrame.new(6.5, 10, -5), "C8CACE", p, "Metal")
+	block(V(2.6, 3.4, 3.4), a * CFrame.new(5, 16, -5) * CFrame.Angles(0, 0.6, 0), "F2F2F4", p)
+	neon(block(V(1.4, 1.4, 0.3), a * CFrame.new(4, 15, -6.6), "A6FF45", p))
+	-- the radio tower behind it all, red light on top
+	local t = base * CFrame.new(-4, 0, -14)
+	local H = 90
+	for _, c in { V(-3, 0, -3), V(3, 0, -3), V(-3, 0, 3), V(3, 0, 3) } do
+		local foot, top = t.Position + c, t.Position + c * 0.15 + V(0, H, 0)
+		block(V(0.6, (top - foot).Magnitude, 0.6), CFrame.lookAt((foot + top) / 2, top) * CFrame.Angles(math.pi / 2, 0, 0), "2A2A30", p, "Metal")
+	end
+	for i = 1, 11 do
+		local y, k = i * H / 12, 1 - i / 12 * 0.85
+		block(V(6 * k + 0.6, 0.4, 0.4), t * CFrame.new(0, y, -3 * k), "2A2A30", p, "Metal")
+		block(V(6 * k + 0.6, 0.4, 0.4), t * CFrame.new(0, y, 3 * k), "2A2A30", p, "Metal")
+		block(V(0.4, 0.4, 6 * k + 0.6), t * CFrame.new(-3 * k, y, 0), "2A2A30", p, "Metal")
+		block(V(0.4, 0.4, 6 * k + 0.6), t * CFrame.new(3 * k, y, 0), "2A2A30", p, "Metal")
+	end
+	neon(K.ball(2, t * CFrame.new(0, H + 1, 0), B.hex("FF2A1A"), nil, p), 30)
+	-- the toilet Jade dropped through the roof (page 3336)
+	local w = base * CFrame.new(28, 0, 14) * CFrame.Angles(0, 0.5, 0)
+	block(V(3.6, 0.8, 3.6), w * CFrame.new(0, 0.4, 0), "F2F2F4", p)
+	cyl(2, 2.6, w * CFrame.new(0, 1.8, 0.4), "FAFAFC", p)
+	block(V(3, 3.6, 1.2), w * CFrame.new(0, 3, -1.4), "FAFAFC", p)
+	block(V(3.2, 0.4, 3), w * CFrame.new(0, 3, 0.3), "EDEDF0", p)
+	-- the parapet that runs round the roof, low enough to fight over
+	for _, s in { { V(230, 3, 2), V(0, 1.5, 114) }, { V(230, 3, 2), V(0, 1.5, -114) }, { V(2, 3, 230), V(114, 1.5, 0) }, { V(2, 3, 230), V(-114, 1.5, 0) } } do
+		block(s[1], CFrame.new(o + s[2]), DAVE.parapet, p, "Concrete")
+	end
+end
+
+--[[ Jade's island before entry (act 3, pages 2701, 2842-2845; act 5, pages 4889-4898): green hills rolling down to the sea,
+the volcano, the frog temple's ruins in the grass, and Grandpa's white tower going up and up. Bright day. ]]
+local JADE = { grass = "7EC42A", hill = "6AB024", bush = "3E9A1E", ruin = "5E6E62", tower = "F4F4F6", band = "E0E0E6" }
+local function ruin(cf, rng, p) -- a weathered piece of the frog temple: a stub of column with a curl on top (page 2845)
+	local h = rng:NextNumber(6, 11)
+	local c = B.hex(JADE.ruin):Lerp(B.hex("3E4A40"), rng:NextNumber(0, 0.4))
+	K.cyl(h, 2.2, cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(rng:NextNumber(-0.12, 0.12), 0, rng:NextNumber(-0.12, 0.12)), c, "Slate", p, SOLID)
+	if rng:NextNumber() < 0.5 then K.ball(3, cf * CFrame.new(0, h + 0.8, 0), c, "Slate", p)
+	else
+		for i = 0, 4 do K.ball(1.5, cf * CFrame.new(math.sin(i * 0.9) * 2, h + math.cos(i * 0.9) * 1.6 - 0.6, 0), c, "Slate", p) end
+	end
+end
+function props.jade(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -62 and math.abs(rel.X) < 44 then return end -- the tower's foot
+	if rel.Magnitude > 80 then -- the hills
+		local s = V(rng:NextNumber(18, 30), rng:NextNumber(8, 14), rng:NextNumber(16, 26))
+		B.ellipsoid(s, B.hex(rng:NextNumber() < 0.5 and JADE.hill or JADE.grass), cf * CFrame.new(0, 0, 0) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), p).Material = Enum.Material.Grass
+		for i = 1, rng:NextInteger(1, 3) do K.ball(rng:NextNumber(2.5, 4.5), cf * CFrame.new(rng:NextNumber(-6, 6), s.Y * 0.42, rng:NextNumber(-5, 5)), B.hex(JADE.bush), "Grass", p) end
+		if rng:NextNumber() < 0.35 then ruin(cf * CFrame.new(rng:NextNumber(-4, 4), s.Y * 0.3, 0), rng, p) end
+	elseif rng:NextNumber() < 0.5 then
+		ruin(cf, rng, p)
+	else -- bushes dotted over the grass
+		for i = 1, rng:NextInteger(2, 4) do K.ball(rng:NextNumber(2, 4), cf * CFrame.new(rng:NextNumber(-4, 4), 0.8, rng:NextNumber(-4, 4)), B.hex(JADE.bush), "Grass", p) end
+	end
+end
+local function jadeTower(o, p)
+	-- Grandpa's tower (act5_02988, 02997): a stepped white base, a long banded spire, the globe on top
+	local base = CFrame.new(o + V(0, 0, -100))
+	B.ellipsoid(V(90, 22, 60), B.hex(JADE.grass), base * CFrame.new(0, -4, -6), p).Material = Enum.Material.Grass -- its hill
+	local y = 0
+	for i, t in { { 40, 22 }, { 32, 18 }, { 24, 16 }, { 16, 12 } } do
+		local w, h = t[1], t[2]
+		block(V(w, h, w * 0.8), base * CFrame.new(0, y + h / 2, 0), JADE.tower, p, "Concrete").CanCollide = i == 1
+		block(V(w + 1, 0.8, w * 0.8 + 1), base * CFrame.new(0, y + h, 0), JADE.band, p, "Concrete")
+		for k = -2, 2 do -- narrow windows up the front face
+			block(V(w / 16, h * 0.5, 0.4), base * CFrame.new(k * w / 5.5, y + h / 2, w * 0.4), "A8C4DC", p, "Glass").Reflectance = 0.2
+		end
+		y += h
+	end
+	local h, d = 110, 9
+	for i = 0, 10 do
+		local k = 1 - i / 13
+		cyl(h / 11, d * k, base * CFrame.new(0, y + (i + 0.5) * h / 11, 0), i % 2 == 0 and JADE.tower or JADE.band, p, "Concrete")
+	end
+	K.ball(22, base * CFrame.new(0, y + h + 10, 0), B.hex("FAFAFC"), "SmoothPlastic", p)
+	for i = 0, 2 do -- the atom on the globe
+		K.part(V(0.5, 10, 4), base * CFrame.new(0, y + h + 10, -10.9) * CFrame.Angles(0, 0, i * math.pi / 3), B.hex("9AA0AE"), nil, p)
+	end
+	block(V(1.6, 1.6, 7), base * CFrame.new(5.6, y + h - 8, 0), JADE.band, p) -- the little platform on the spire
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -663,6 +892,9 @@ local landmarks = {
 	end,
 	bubble = function(o, p) K.piece("queen", 8, K.PAPER, CFrame.new(o + V(0, 0, -97)), p, true) end,
 	john = house,
+	rose = roseHouse,
+	dave = daveRoof,
+	jade = jadeTower,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,

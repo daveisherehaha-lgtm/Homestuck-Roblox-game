@@ -340,16 +340,17 @@ local function start(list)
 	end
 	local floors = { lands[1], lands[2], lands[3], "battlefield" }
 	if rng:NextNumber() < 0.2 then floors[2] = "dreambubble" end
-	for _, route in Content.routes do -- shortcut: the first route whose roll passes wins; fine while there are few routes
-		local home = false
+	-- One roll for a route: a party member's own kid's route if anyone's playing one, else any route at the lower odds.
+	local all, homes = {}, {}
+	for _, route in Content.routes do
+		table.insert(all, route)
 		for _, pl in list do
-			if pl.Character and pl.Character:GetAttribute("CharId") == route.kid then home = true end
-		end
-		if rng:NextNumber() < (home and route.chance or route.anyone) then
-			floors = table.clone(route.floors)
-			break
+			if pl.Character and pl.Character:GetAttribute("CharId") == route.kid then table.insert(homes, route) break end
 		end
 	end
+	local pool = #homes > 0 and homes or all
+	local route = pool[rng:NextInteger(1, math.max(#pool, 1))]
+	if route and rng:NextNumber() < (#homes > 0 and route.chance or route.anyone) then floors = table.clone(route.floors) end
 	local depth = Progress.MAX_DEPTH -- a party plays at the depth of whoever picked the gentlest one
 	for _, pl in list do
 		local p = Data.get(pl)

@@ -31,6 +31,9 @@ local LOOK = {
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
 	johnhouse = { 0.35, 2, 23, "5A6488", "66709C", { 0.22, 1.7, 0, "8C94B0", "12141E" }, { "F0F4FF", 0.06, 0.12 } }, -- LOWAS night over the fog
+	rosehouse = { 0.7, 2.2, 23.5, "6E7690", "7A84A4", { 0.24, 1.6, 0, "6A5058", "1A0C0C" }, { "F4EEF0", -0.05, 0.12 } }, -- storm, fire under it
+	daveapt = { 0.45, 2, 1, "8A5040", "A05A44", { 0.18, 2, 0.2, "B03A14", "1A0402" }, { "FFF0E8", 0.1, 0.16 } }, -- LOHAC's glow from below
+	jadehouse = { 0.1, 2.6, 13.5, "A0B0A8", "B8C8C0", { 0.12, 0.6, 0.2, "BFE6FF", "6AA0D8" }, { "FFFFFF", 0.18, 0.08 } }, -- the one bright noon
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -124,14 +127,14 @@ end
 
 -- Every land: a broken edge instead of a ruler-straight one, checks set into the ground, a gate in the sky, and somebody's house.
 local function common(rock, ground, opts)
-	for i = 1, 44 do -- rubble along the edge hides where the floor stops
+	for i = 1, opts.bare and 0 or 44 do -- rubble along the edge hides where the floor stops
 		local at = polar(i, 44, 0, 0)
 		local dir = at.LookVector * -1
 		local reach = 121 / math.max(math.abs(dir.X), math.abs(dir.Z)) + rng:NextNumber(-1, 7)
 		local h = rng:NextNumber(3, 13)
 		P(V(rng:NextNumber(14, 26), h + 22, rng:NextNumber(12, 22)), CF(dir * reach + V(0, h / 2 - 12, 0)) * A(rng:NextNumber(-0.16, 0.16), rng:NextNumber(0, 3), rng:NextNumber(-0.16, 0.16)), i % 3 == 0 and ground or rock, "Slate")
 	end
-	for i = 1, 14 do -- the rock it was torn out of
+	for i = 1, opts.bare and 0 or 14 do -- the rock it was torn out of
 		local k = 1 - i / 16
 		P(V(236 * k * rng:NextNumber(0.85, 1), 14, 236 * k * rng:NextNumber(0.85, 1)), CF(rng:NextNumber(-6, 6), -8 - i * 10, rng:NextNumber(-6, 6)) * A(0, i * 0.6, 0), rock:Lerp(BLACK, i / 22), "Slate")
 	end
@@ -172,6 +175,101 @@ function BUILD.johnhouse() -- the yard on its pillar of torn-up rock, a sea of f
 		e.Transparency = 0.25
 	end
 	for i = 1, 5 do GL(polar(i, 5, 420, rng:NextNumber(70, 170), 0.3), 300, hex("3C52A8"), 0.6) end
+end
+
+function BUILD.rosehouse() -- the night Rose entered: rain, the forest on fire all round, the meteors coming down (act2_00399)
+	local rock = hex("4A3E34")
+	common(rock, hex("3E5230"), { plain = true, homeless = true, checks = 6 })
+	sky("2A2C36", "3A2A2E", "22242C")
+	for i = 1, 70 do -- the forest, burning more the further back it stands
+		local at = polar(i, 70, rng:NextNumber(135, 260), 0, 0.4)
+		local h = rng:NextNumber(30, 60)
+		K.pine(C * at * CF(0, -6, 0), h, hex("1E2420"), hex("2C322C"), F)
+		if rng:NextNumber() < 0.55 then -- tongues of fire up through the crown
+			for q = 0, 4 do
+				local k = 1 - q / 6
+				P(V(h * 0.14 * k, h * 0.5 * k, h * 0.05), at * CF(0, -6, 0) * A(0, q * 1.25, 0) * CF(h * 0.1 * k, h * (0.62 + q * 0.06), 0) * A(0, 0, (q % 2 - 0.5) * 0.3), hex(q % 3 == 0 and "FFB030" or (q % 3 == 1 and "FF4A1A" or "D8280E")), "Neon", NEON)
+			end
+		end
+	end
+	for i = 1, 9 do GL(polar(i, 9, 260, rng:NextNumber(20, 60), 0.3), 260, hex(i % 2 == 0 and "FF5A1E" or "C8240E"), 0.45) end
+	local nextRock = 0
+	table.insert(steps, function(t) -- the meteors that set it all off
+		if t < nextRock then return end
+		nextRock = t + 1.5 + math.random() * 2.5
+		local from = V(math.random(-500, 500), 360, math.random(-500, -200))
+		local to = from + V(math.random(-120, 120), -360, math.random(40, 160))
+		local p = P(V(5, 5, 26), CFrame.lookAt(from, to), "FF9A4A", "Neon", NEON)
+		TweenService:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Linear), { CFrame = C * CFrame.lookAt(to, to + (to - from)) }):Play()
+		Debris:AddItem(p, 1.6)
+	end)
+end
+
+function BUILD.daveapt() -- the roof on its column of beams and girders, the sea of lava far below (act4_01645)
+	common(hex("3A2420"), hex("8C8274"), { plain = true, homeless = true, bare = true, checks = 10, gate = 150 })
+	sky("2A0A06", "3A0C04", "140404")
+	P(V(4000, 4, 4000), CF(0, -330, 0), hex("FF4A12"), "Neon", NEON) -- the lava
+	for i = 1, 8 do GL(polar(i, 8, 700, -200, 0.3), 900, hex("FF5A1A"), 0.5) end
+	-- the top floors of the block, tan, with their windows, then the girders all the way down
+	P(V(228, 34, 228), CF(0, -19, 0), hex("B89A78"), "Concrete")
+	for i = 1, 24 do
+		local at = polar(i, 24, 0, 0)
+		local dir = at.LookVector * -1
+		local reach = 114.6 / math.max(math.abs(dir.X), math.abs(dir.Z))
+		P(V(5, 6, 0.4), CFrame.lookAt(dir * reach + V(0, -14, 0), dir * 2 * reach + V(0, -14, 0)), hex("4A5A6A"), "Glass")
+	end
+	local steel = hex("3A3A40")
+	for _, x in { -84, -28, 28, 84 } do
+		for _, z in { -84, -28, 28, 84 } do P(V(5, 300, 5), CF(x, -186, z), steel, "Metal") end
+	end
+	for lvl = 0, 7 do
+		local y = -40 - lvl * 38
+		for _, k in { -84, -28, 28, 84 } do
+			P(V(172, 3.4, 3.4), CF(0, y, k), steel, "Metal")
+			P(V(3.4, 3.4, 172), CF(k, y, 0), steel, "Metal")
+		end
+		for s = -1, 1, 2 do -- crossed braces on the outer faces
+			for b = -1, 1 do
+				local len = math.sqrt(56 ^ 2 + 38 ^ 2)
+				P(V(2.4, len, 2.4), CF(b * 56, y - 19, s * 84) * A(0, 0, (b + lvl) % 2 == 0 and 0.97 or -0.97), steel, "Metal")
+				P(V(2.4, len, 2.4), CF(s * 84, y - 19, b * 56) * A((b + lvl) % 2 == 0 and 0.97 or -0.97, 0, 0), steel, "Metal")
+			end
+		end
+	end
+	for i = 1, 6 do -- LOHAC's clockwork standing up out of the lava
+		local at = polar(i, 6, rng:NextNumber(320, 520), -330, 0.4)
+		local h = rng:NextNumber(160, 300)
+		P(V(36, h, 36), at * CF(0, h / 2, 0), hex("3C2420"), "Brick")
+		turn(K.gear(C * at * CF(0, h + 10, 18), 50, hex("B07A3C"), hex("3C2420"), F, 4), (i % 2 == 0 and 1 or -1) * 0.1)
+	end
+end
+
+function BUILD.jadehouse() -- the island at noon: green hills to the sea, the volcano, clouds of yellow and pink (act3_00801, 00942)
+	common(hex("8A6A3A"), hex("7EC42A"), { plain = true, homeless = true, checks = 6, gate = 240 })
+	P(V(4000, 2, 4000), CF(0, -24, 0), hex("1EA8F0"), nil, { Transparency = 0.05 }) -- the sea
+	for i = 1, 30 do -- the hills rolling away on every side, down to the beach
+		local at = polar(i, 30, rng:NextNumber(150, 300), -22, 0.3)
+		local e = EL(V(rng:NextNumber(110, 180), rng:NextNumber(40, 70), rng:NextNumber(90, 150)), at, hex(i % 3 == 0 and "6AB024" or "7EC42A"), "Grass")
+		e.Transparency = 0
+	end
+	for i = 1, 12 do EL(V(rng:NextNumber(60, 110), 8, rng:NextNumber(50, 90)), polar(i, 12, rng:NextNumber(300, 360), -22, 0.3), hex("E8D08A"), "Sand") end
+	-- the volcano: flat-topped, brown, ridged (act3_00801)
+	local v = CF(330, -24, -420)
+	for i = 0, 23 do -- thin layers, so its sides read as a slope
+		local k = 1 - i / 34
+		CY(9, 260 * k, v * CF(0, 4.5 + i * 8.6, 0), hex("C08A3A"):Lerp(hex("8A5A2A"), (i % 4) / 6), "Sand")
+	end
+	CY(3, 84, v * CF(0, 208, 0), hex("8A5A2A"), "Slate")
+	for i = 1, 10 do -- the clouds, white with yellow and pink edges
+		local m = Instance.new("Model")
+		local at = C * polar(i, 10, rng:NextNumber(380, 560), rng:NextNumber(150, 260), 0.25)
+		for k = -1, 1 do
+			local c = B.ellipsoid(V(110 - math.abs(k) * 30, 36, 46), i % 3 == 0 and "FFC8A0" or "FFF08A", at * CF(k * 40, math.abs(k) * -6, 0), m)
+			c.CastShadow, c.CanQuery = false, false
+		end
+		m.WorldPivot, m.Parent = at, F
+		bob(m, 4, 0.08)
+	end
 end
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
