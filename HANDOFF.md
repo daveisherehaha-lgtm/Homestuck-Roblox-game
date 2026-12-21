@@ -792,3 +792,45 @@ village's pipe imps and the F4 panel. Bro, Snowman and the Black King keep their
 
 ### Owner must do
 Turn on "Allow Mesh / Image APIs" for the experience, or every enemy keeps its old body in the published game.
+
+## Update, 21 December 2026 (late night): John's route and rare invasions, first slice of the floor expansion (newest: overrides the above)
+
+The owner's brief ("PvBots floor expansion") means the existing Sburb session, extended, not a new mode. Started with one small, complete
+route, as asked, before adding more.
+
+### What's in
+- **New floor `johnhouse` (John's House)**, from act 1 pages 2155-2191 and the model sheet act1_00290 (reference panels in
+  `references/johnhouse/`, not in git). The house and yard stand on a pillar of torn rock in a sea of fog under LOWAS's night:
+  - `server/World.luau` `house()`: white two-wing house with grey gabled roofs, blue windows, the salmon brick chimney, the porch, the
+    balcony with its rail and the plank catwalk, Dad's white car on the driveway, the tree with the tyre swing and the mailbox.
+  - `props.john`: Dad's cakes, oil puddles, and rock with a grass lip near the edge. Props skip the house's footprint; the tree and car
+    stand clear of the 70-stud ring enemies spawn on.
+  - `client/Arena.luau` `BUILD.johnhouse` (horizon, fog sea, Skaia) and its `LOOK`; `client/Main` weather (fog drifting).
+  - Enemies: imps and one ogre (the first underlings John met there). Grist: Build and Shale.
+- **Routes** (`Content.routes`, picked in `Runs.start`): John's route is John's House, then LOWAS, then Prospit, then the Battlefield. It's
+  picked 70% of the time when someone plays John and 35% otherwise. If it isn't picked, the old shuffle runs unchanged.
+- **Invasions** (`Content.invasions`, `Runs` `rollInvasion` and `invade`):
+  - A canon visitor turns up 12-30 s into an ordinary floor. Each invasion has its own odds (rolled per floor), its own floors and its own
+    condition. At most one per session.
+  - First one: Jack Noir, 4% per floor, once someone in the party has finished a session. He arrives with his boss entrance at 45% of his
+    usual health. Beating him gives his normal boss grist and 300 XP, and the first time a "DISCOVERY" toast.
+  - He is not the session's boss: killing him doesn't end the run, and leaving through the gate is allowed.
+  - Profiles have a new `Discoveries` table, `{ [id] = { seen = n, beaten = n } }`. It's added through `default()`, so old saves are fine.
+- Studio-only dev command: `Request:InvokeServer("dev", "invade")` forces the first invasion now on the current floor.
+
+### Checked in Studio (muted test copy, Play solo, John)
+- The route came up (second try; the first was a normal shuffled session, so both paths run). The house looks like act1_00290 from the
+  yard. No props inside the house.
+- Forced invasion on John's House: Jack's boss entrance, his health bar, 1215 HP (45% of 2700 solo). Killed him; the DISCOVERY toast showed
+  and the session went on (still on John's House, same run).
+- Played the route through by script (pylons, kills, gate): John's House, LOWAS, Prospit, Battlefield, in that order. No script errors.
+- Idle with no shield, my player was killed by the imps in about a minute: a normal session loss.
+### NOT checked
+- Two players; phones; the natural 4% roll (only the forced one); `Discoveries` surviving a save (DataStore is off in Studio).
+- The house from every angle: the right wing's gable and porch roof were seen from the yard only. The tyre swing is a dark ring, small.
+- Whether 35% John's-route-for-anyone is too often: it's a guess. Change `anyone` in `Content.routes.john`.
+
+### Next (from the brief, in order)
+More routes and rooms (Rose, Dave, Jade, then the alpha kids and troll hives), more invasions, Lil Cal (the rare encounter and the
+hidden 413-defeat unlock), Squarewave and Sawtooth, then the rest of the roster. Same pattern: `Content.floors` + `props.<id>` +
+`landmarks.<id>` + `BUILD.<id>`/`LOOK.<id>` + `WEATHER.<id>`. A floor without a WEATHER or LOOK entry breaks the client's ambience.

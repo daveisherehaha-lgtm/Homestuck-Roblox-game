@@ -30,6 +30,7 @@ local LOOK = {
 	derse = { 0.6, 2.1, 23, "6A4A9C", "7652B4", { 0.17, 1.6, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
+	johnhouse = { 0.35, 2, 23, "5A6488", "66709C", { 0.22, 1.7, 0, "8C94B0", "12141E" }, { "F0F4FF", 0.06, 0.12 } }, -- LOWAS night over the fog
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -159,6 +160,19 @@ end
 
 ------------------------------------------------------------------ the lands
 local BUILD = {}
+
+function BUILD.johnhouse() -- the yard on its pillar of torn-up rock, a sea of fog below, LOWAS's dark sky above (act1_00290)
+	local rock = hex("6E4524")
+	common(rock, hex("37C24A"), { plain = true, homeless = true, checks = 8 })
+	sky("2E3E70", "3A4A84", "26305A")
+	skaia(V(-260, 160, -560), 100, 0.3)
+	P(V(1600, 2, 1600), CF(0, -60, 0), hex("8E93A6"), nil, { Transparency = 0.1 }) -- the fog the pillar stands in
+	for i = 1, 26 do -- banks of it, piled up against the pillar and rolling off to the horizon
+		local e = EL(V(rng:NextNumber(110, 200), rng:NextNumber(20, 40), rng:NextNumber(80, 140)), polar(i, 26, rng:NextNumber(150, 340), -52, 0.3), hex("C4C8D6"))
+		e.Transparency = 0.25
+	end
+	for i = 1, 5 do GL(polar(i, 5, 420, rng:NextNumber(70, 170), 0.3), 300, hex("3C52A8"), 0.6) end
+end
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
 	local rock, hill, leaf = hex("16203C"), hex("1E2C54"), hex("86B8FF")

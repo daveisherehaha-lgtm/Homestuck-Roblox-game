@@ -84,10 +84,31 @@ C.floors = {
 		grist = { "Amethyst", "Tar", "Shale" } },
 	dreambubble = { name = "Dream Bubble", ground = "CDBCE8", accent = "FFFFFF", mat = "Marble", fog = "E8D8FF", fogEnd = 260,
 		ambient = "C8B8E8", props = "bubble", mechanic = "lowgrav", enemies = {}, grist = { "Quartz" } },
+	-- John's house just after entry: the yard on its pillar of rock in the fog, LOWAS's oil seeping in (act 1, pages 2155-2191).
+	-- Only imps and an ogre: the first underlings John met there.
+	johnhouse = { name = "John's House", ground = "37C24A", accent = "36C2F2", mat = "Grass", fog = "14141C", fogEnd = 380,
+		ambient = "8A8AA0", props = "john", mechanic = "none", enemies = { imp = 6, ogre = 1 }, grist = { "Build", "Shale" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
 C.lands = { "lowas", "lohac", "lofaf", "lolar", "prospit", "derse" }
+
+--[[ Routes: a kid's own path through the session, home first. Runs picks one when its kid is in the party (or now and
+then anyway); otherwise the floors are shuffled from C.lands as before. ]]
+C.routes = {
+	john = { kid = "john", chance = 0.7, anyone = 0.35, floors = { "johnhouse", "lowas", "prospit", "battlefield" } },
+}
+
+--[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,
+the floors it can happen on and what the party must have done first. Seen and beaten counts are kept in each
+profile's Discoveries, so the first meeting is announced once. chance is rolled per floor; hp is a share of a boss's
+usual health (an invader is a detour, not the session's boss, so beating it doesn't end the run). ]]
+C.invasions = {
+	{ id = "jacknoir", enemy = "jacknoir", chance = 0.04, hp = 0.45,
+		floors = { johnhouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
+		need = { clears = "battlefield" }, -- someone in the party has finished a session
+		toast = "JACK NOIR is loose on this floor. He doesn't care whose session it is." },
+}
 
 C.objectives = {
 	slay = "Defeat %d underlings",

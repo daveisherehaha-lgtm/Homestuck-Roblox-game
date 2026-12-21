@@ -477,6 +477,145 @@ function props.bubble(cf, rng, p)
 	K.ball(d, cf * CFrame.new(0, y, 0), c, "SmoothPlastic", p, { Transparency = 0.72, CastShadow = false })
 	K.piece(({ "pawn", "rook", "knight", "bishop" })[rng:NextInteger(1, 4)], d * 0.09, c:Lerp(Color3.new(1, 1, 1), 0.4), cf * CFrame.new(0, y - d * 0.25, 0), p)
 end
+--[[ John's House, just after entry (act 1, pages 2155-2191: panels act1_00255-00291). The house and its yard were cut out
+of the street and stand on a pillar of rock in fog; LOWAS's oil is already everywhere. The yard is the fight. ]]
+function props.john(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -62 and math.abs(rel.X) < 50 then return end -- the house stands here
+	if rel.Magnitude > 80 then -- on the edge: the torn rim of the lot, brown rock under a lip of lawn
+		for i = 0, rng:NextInteger(1, 2) do
+			local s = V(rng:NextNumber(5, 9), rng:NextNumber(3, 6), rng:NextNumber(5, 9))
+			local at = cf * CFrame.new(i * 3 - 2, s.Y / 2 - 0.8, i * 2) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 3), rng:NextNumber(-0.2, 0.2))
+			block(s, at, i % 2 == 0 and "8A5A2E" or "6E4524", p, "Slate")
+			block(V(s.X + 0.4, 0.6, s.Z + 0.4), at * CFrame.new(0, s.Y / 2, 0), "37C24A", p, "Grass")
+		end
+	elseif rng:NextNumber() < 0.5 then -- one of Dad's cakes, launched out of the bedroom window (page 2028-2030)
+		local d = rng:NextNumber(3.6, 5)
+		cyl(d * 0.45, d, cf * CFrame.new(0, d * 0.225, 0), "F6F3EE", p)
+		for i = 1, 14 do
+			local a = i / 14 * math.pi * 2
+			K.ball(d * 0.16, cf * CFrame.new(math.cos(a) * d * 0.5, d * 0.06, math.sin(a) * d * 0.5), B.hex("E4DED6"), nil, p)
+			K.ball(d * 0.1, cf * CFrame.new(math.cos(a) * d * 0.42, d * 0.46, math.sin(a) * d * 0.42), B.hex("E4DED6"), nil, p)
+		end
+	else -- oil: LOWAS seeps in through everything (pages 2155, 2191)
+		local o = cyl(0.12, rng:NextNumber(5, 10), cf * CFrame.new(0, 0.06, 0), "0B0B12", p, "Glass")
+		o.Reflectance, o.CanCollide = 0.25, false
+		cyl(0.12, rng:NextNumber(2, 4), cf * CFrame.new(rng:NextNumber(3, 5), 0.06, rng:NextNumber(-2, 2)), "0B0B12", p, "Glass").CanCollide = false
+	end
+end
+
+local function wedge(size, cf, color, p)
+	local w = Instance.new("WedgePart")
+	w.Anchored, w.Size, w.CFrame, w.Color = true, size, cf, B.hex(color)
+	w.Material, w.TopSurface, w.BottomSurface = Enum.Material.SmoothPlastic, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	w.Parent = p
+	return w
+end
+
+-- John's house from act1_00290: white siding, grey gabled roofs, blue windows in white frames, a salmon brick chimney,
+-- a front porch, a balcony with a white rail and the plank catwalk, the bare tree with the tyre swing, Dad's white car.
+local HOUSE = { wall = "F2F2F4", trim = "FFFFFF", roof = "6F6F78", glass = "36C2F2", brick = "D9876A", ink = "1A1A22" }
+local function window(cf, p) -- cf sits on the wall's face, its +Z pointing out of the house
+	local w, h = 3.2, 4.4
+	block(V(w + 0.8, h + 0.8, 0.5), cf, HOUSE.trim, p)
+	block(V(w, h, 0.56), cf, HOUSE.glass, p, "Glass").Reflectance = 0.1
+	block(V(0.3, h, 0.62), cf, HOUSE.trim, p)
+	block(V(w, 0.3, 0.62), cf * CFrame.new(0, h * 0.1, 0), HOUSE.trim, p)
+	block(V(w + 1.4, 0.4, 0.9), cf * CFrame.new(0, -h / 2 - 0.5, 0.2), HOUSE.trim, p) -- the sill
+end
+-- A two-storey wing whose roof ridge runs along its own X. Windows on every wall; gable ends get one per floor and one up top.
+local function wing(base, w, d, h, r, p)
+	block(V(w, h, d), base * CFrame.new(0, h / 2, 0), HOUSE.wall, p)
+	for _, s in { -1, 1 } do
+		for _, fy in { h * 0.26, h * 0.74 } do
+			for _, fx in { -w / 4, w / 4 } do
+				window(base * CFrame.new(fx, fy, s * d / 2) * CFrame.Angles(0, s == 1 and 0 or math.pi, 0), p)
+			end
+			window(base * CFrame.new(s * w / 2, fy, 0) * CFrame.Angles(0, s * math.pi / 2, 0), p)
+		end
+		-- gable triangle: two wedges back to back, tall sides meeting under the ridge
+		for _, half in { -1, 1 } do
+			wedge(V(0.6, r, d / 2), base * CFrame.new(s * (w / 2 - 0.3), h + r / 2, half * d / 4) * CFrame.Angles(0, half == -1 and 0 or math.pi, 0), HOUSE.wall, p)
+		end
+		window(base * CFrame.new(s * w / 2, h + r * 0.34, 0) * CFrame.Angles(0, s * math.pi / 2, 0), p)
+		local a, len = math.atan(r / (d / 2)), math.sqrt((d / 2) ^ 2 + r ^ 2) + 1.6
+		block(V(w + 2.4, 0.9, len), base * CFrame.new(0, h + r / 2 + 0.2, s * d / 4) * CFrame.Angles(s * a, 0, 0) * CFrame.new(0, 0, s * 0.6), HOUSE.roof, p, "Slate")
+		block(V(0.5, 0.5, d + 1), base * CFrame.new(s * (w / 2 + 0.1), h, 0), HOUSE.trim, p) -- eaves board
+	end
+	block(V(w + 2.6, 0.5, 0.7), base * CFrame.new(0, h + r + 0.55, 0), "5A5A62", p, "Slate") -- ridge cap
+end
+
+local function house(o, p)
+	local base = CFrame.new(o + V(0, 0, -93))
+	-- left wing: ridge across, gables to the sides; the chimney climbs its back
+	wing(base * CFrame.new(-17, 0, 0), 26, 24, 20, 8, p)
+	block(V(4, 36, 4), base * CFrame.new(-26, 18, -9), HOUSE.brick, p, "Brick")
+	block(V(4.8, 1, 4.8), base * CFrame.new(-26, 36.2, -9), "B06A52", p, "Brick")
+	-- right wing: turned so its gable looks at the yard, and a little forward
+	wing(base * CFrame.new(16, 0, 3) * CFrame.Angles(0, math.pi / 2, 0), 28, 24, 20, 9, p)
+	-- the middle, set back, with the porch below and the balcony above
+	block(V(8, 20, 22), base * CFrame.new(0, 10, -1), HOUSE.wall, p)
+	block(V(9.4, 0.8, 23.4), base * CFrame.new(0, 20.4, -1), HOUSE.roof, p, "Slate")
+	local front = 10
+	block(V(4.4, 7.4, 0.6), base * CFrame.new(0, 3.7, front), HOUSE.trim, p)
+	block(V(3.6, 6.8, 0.7), base * CFrame.new(0, 3.4, front), "E4E4EA", p)
+	K.ball(0.5, base * CFrame.new(1.2, 3.4, front + 0.45), B.hex("C9A227"), "Metal", p)
+	neon(block(V(0.8, 0.8, 0.5), base * CFrame.new(0, 7.9, front + 0.3), "FFF0B8", p), 14) -- the porch light
+	for s = -1, 1, 2 do -- porch gable on two white posts
+		block(V(0.6, 7.6, 0.6), base * CFrame.new(s * 2.6, 3.8, front + 3.6), HOUSE.trim, p)
+		block(V(4.2, 0.7, 5.8), base * CFrame.new(s * 1.55, 8.9, front + 2.2) * CFrame.Angles(0, 0, -s * 0.62), HOUSE.roof, p, "Slate")
+	end
+	block(V(7.6, 0.4, 4.8), base * CFrame.new(0, 0.2, front + 2.2), "BDBDC4", p, "Concrete") -- step
+	-- balcony on the second floor: deck, posts, rail; the catwalk runs off its right end towards the drop
+	local deck = base * CFrame.new(-4, 10, front + 4.5) -- 16 wide: from the left wing's front to the right wing's side
+	block(V(16, 0.8, 9), deck, "E6E6EC", p)
+	for i = 0, 16 do
+		block(V(0.25, 3.2, 0.25), deck * CFrame.new(-8 + i, 2, 4.3), HOUSE.trim, p)
+		if i % 3 == 0 and i < 10 then block(V(0.25, 3.2, 0.25), deck * CFrame.new(-8, 2, 4.3 - i * 0.9), HOUSE.trim, p) end
+	end
+	block(V(16.4, 0.4, 0.5), deck * CFrame.new(0, 3.7, 4.3), HOUSE.trim, p)
+	block(V(0.5, 0.4, 9), deck * CFrame.new(-8, 3.7, 0), HOUSE.trim, p)
+	block(V(3.4, 6.8, 0.6), base * CFrame.new(-3, 13.8, front + 0.1), "E4E4EA", p) -- the door out to it
+	local plank = deck * CFrame.new(8, 0.25, 4) * CFrame.Angles(0, -0.9, 0) -- off the front corner, out over the yard (page 2165)
+	block(V(30, 0.5, 2.6), plank * CFrame.new(15, 0, 0), "B8B8BE", p, "WoodPlanks")
+	-- driveway and the car (it tumbles off the edge on page 2190; here it's still parked)
+	block(V(12, 0.3, 46), CFrame.new(o + V(38, 0.15, -52)), "A8A8B0", p, "Concrete")
+	local car = CFrame.new(o + V(38, 0, -44)) * CFrame.Angles(0, math.pi, 0) -- clear of the 70-stud ring enemies spawn on
+	block(V(8.4, 2.4, 18.5), car * CFrame.new(0, 2.2, 0), "F4F4F6", p)
+	block(V(7.6, 2.6, 8.6), car * CFrame.new(0, 4.6, 0.8), "F4F4F6", p)
+	for s = -1, 1, 2 do
+		block(V(7.7, 2.1, 0.3), car * CFrame.new(0, 4.6, 0.8 + s * 4.35) * CFrame.Angles(s * 0.35, 0, 0), "2A3A4A", p, "Glass")
+		block(V(0.3, 1.9, 7.4), car * CFrame.new(s * 3.86, 4.7, 0.8), "2A3A4A", p, "Glass")
+		for _, z in { -5.8, 6.2 } do
+			cyl(1.3, 3.2, CFrame.new((car * CFrame.new(s * 4.1, 1.6, z)).Position) * car.Rotation * CFrame.Angles(0, 0, math.pi / 2), HOUSE.ink, p)
+			cyl(1.4, 1.5, CFrame.new((car * CFrame.new(s * 4.15, 1.6, z)).Position) * car.Rotation * CFrame.Angles(0, 0, math.pi / 2), "BFC2C8", p, "Metal")
+		end
+		neon(block(V(1.6, 0.8, 0.3), car * CFrame.new(s * 3, 2.6, -9.3), "FFF4C8", p))
+		neon(block(V(1.6, 0.8, 0.3), car * CFrame.new(s * 3, 2.6, 9.3), "E03030", p))
+	end
+	-- the bare tree with the tyre swing, front left
+	local t = CFrame.new(o + V(-50, 0, -60)) -- outside the 70-stud spawn ring
+	cyl(17, 2.6, t * CFrame.new(0, 8.5, 0) * CFrame.Angles(0, 0, 0.05), "B8783E", p, "Wood")
+	for i, b in { { 0.9, 0.4, 9 }, { -0.8, 1.6, 8 }, { 0.6, 2.9, 7 }, { -0.5, 4.2, 9 }, { 0.3, 5.3, 6 } } do
+		local c = t * CFrame.new(0, 13 + (i % 2), 0) * CFrame.Angles(0, b[2], b[1])
+		cyl(b[3], 0.9, c * CFrame.new(0, b[3] / 2, 0), "B8783E", p, "Wood").CanCollide = false
+		K.ball(1.7, c * CFrame.new(0, b[3], 0), B.hex("4BC94B"), nil, p)
+	end
+	local bough = t * CFrame.new(5.6, 16.3, 0)
+	cyl(6, 1, t * CFrame.new(2.8, 16.3, 0) * CFrame.Angles(0, 0, math.pi / 2), "B8783E", p, "Wood").CanCollide = false
+	cyl(9.5, 0.18, bough * CFrame.new(0, -4.75, 0), "3A2A1A", p).CanCollide = false -- the rope
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		local seg = block(V(0.75, 0.9, 0.95), bough * CFrame.new(0, -10.6, 0) * CFrame.Angles(0, 0, 0) * CFrame.new(math.cos(a) * 1.35, math.sin(a) * 1.35, 0) * CFrame.Angles(0, 0, a), HOUSE.ink, p)
+		seg.CanCollide = false
+	end
+	-- the mailbox by the street, flag up (page 1928)
+	local mb = CFrame.new(o + V(18, 0, 66))
+	block(V(0.6, 4, 0.6), mb * CFrame.new(0, 2, 0), "C9C9CF", p, "Wood")
+	block(V(1.6, 1.6, 3), mb * CFrame.new(0, 4.6, 0), "3A4A6A", p, "Metal")
+	block(V(0.15, 1.4, 0.3), mb * CFrame.new(0.9, 5.2, 0.6), "E03030", p)
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -523,6 +662,7 @@ local landmarks = {
 		for s = -1, 1, 2 do K.tower(CFrame.new(o + V(s * 21, 0, -98)), 40, 10, B.hex("341C5A"), B.hex("C08AFF"), false, p, true) end
 	end,
 	bubble = function(o, p) K.piece("queen", 8, K.PAPER, CFrame.new(o + V(0, 0, -97)), p, true) end,
+	john = house,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,

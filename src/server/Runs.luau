@@ -220,10 +220,50 @@ local function openGate(run)
 	hud(run)
 end
 
+------------------------------------------------------------------ invasions (Content.invasions)
+local function discover(pl, inv, field) -- counts a sighting or a win; true the first time
+	local p = Data.get(pl)
+	if not p then return false end
+	local d = p.Discoveries[inv.id] or { seen = 0, beaten = 0 }
+	p.Discoveries[inv.id] = d
+	d[field] += 1
+	return d[field] == 1
+end
+
+local function invade(run, idx, inv)
+	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
+	local n, d = count(run), Progress.depth(run.depth)
+	run.invader = Enemies.spawn(inv.enemy, CFrame.new(clearSpot(run) + V(0, 2, 0)), run.id,
+		{ hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] })
+	run.invader.invasion = inv
+	for _, pl in members(run) do
+		Data.toast(pl, inv.toast, "FF5A5A")
+		discover(pl, inv, "seen")
+	end
+end
+
+local function rollInvasion(run, idx)
+	if run.invaded then return end
+	for _, inv in Content.invasions do
+		if not inv.floors[run.fid] then continue end
+		local ok = not inv.need
+		for _, pl in members(run) do
+			local p = Data.get(pl)
+			if p and inv.need and (p.Clears[inv.need.clears] or 0) > 0 then ok = true end
+		end
+		if ok and run.rng:NextNumber() < inv.chance then
+			run.invaded = true
+			task.delay(run.rng:NextNumber(12, 30), invade, run, idx, inv)
+			return
+		end
+	end
+end
+
 local function loadFloor(run, idx)
 	clearFloor(run)
 	run.floorIdx, run.fid = idx, run.floors[idx]
 	run.gateOpen, run.event, run.mult, run.progress, run.target, run.pylons, run.boss = false, nil, 1, 0, nil, nil, nil
+	run.invader = nil
 	run.floorStart, run.kills, run.gristTotal, run.guardianDone = now(), 0, 0, false
 	run.lastSpawn, run.lastGust, run.lastMeteor, run.lastLava = 0, now(), now(), 0
 	local f = Content.floors[run.fid]
@@ -261,6 +301,7 @@ local function loadFloor(run, idx)
 			run.event = ({ "reckoning", "torrent", "guardian" })[run.rng:NextInteger(1, 3)]
 			if run.event == "torrent" then run.mult = 2 end
 		end
+		rollInvasion(run, idx)
 	end
 	run.obj = obj
 	if obj == "slay" then
@@ -299,6 +340,16 @@ local function start(list)
 	end
 	local floors = { lands[1], lands[2], lands[3], "battlefield" }
 	if rng:NextNumber() < 0.2 then floors[2] = "dreambubble" end
+	for _, route in Content.routes do -- shortcut: the first route whose roll passes wins; fine while there are few routes
+		local home = false
+		for _, pl in list do
+			if pl.Character and pl.Character:GetAttribute("CharId") == route.kid then home = true end
+		end
+		if rng:NextNumber() < (home and route.chance or route.anyone) then
+			floors = table.clone(route.floors)
+			break
+		end
+	end
 	local depth = Progress.MAX_DEPTH -- a party plays at the depth of whoever picked the gentlest one
 	for _, pl in list do
 		local p = Data.get(pl)
@@ -404,6 +455,15 @@ Enemies.onKilled = function(e)
 	for _, pl in members(run) do Data.addXP(pl, e.def.grist * 1.5) end
 	if run.obj == "slay" then run.progress = run.kills end
 	if e == run.boss then victory(run) end
+	if e == run.invader then
+		run.invader = nil
+		for _, pl in members(run) do
+			Data.addXP(pl, 300)
+			if discover(pl, e.invasion, "beaten") then
+				Data.toast(pl, "DISCOVERY · " .. e.def.name .. " turned up uninvited, and you sent him packing.", "FFD700")
+			end
+		end
+	end
 	hud(run)
 end
 
@@ -442,6 +502,13 @@ function Runs.devSkip(pl) -- Studio-only testing shortcut: jump to the final flo
 	elseif run.floorIdx ~= #run.floors then
 		loadFloor(run, #run.floors)
 	end
+end
+
+function Runs.devInvade(pl) -- Studio-only: the first invasion, now, on this floor
+	local run = Runs.get(pl)
+	if not run or run.fid == "battlefield" then return end
+	run.invaded = true
+	invade(run, run.floorIdx, Content.invasions[1])
 end
 
 function Runs.devPrime(pl) -- Studio-only: a Prime right now

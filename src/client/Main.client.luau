@@ -198,6 +198,7 @@ local WEATHER = {
 	prospit = { 45, 8, 3, 0.26, "FFE08A", "Top", 0.9 },
 	derse = { 45, 8, 3, 0.26, "B07AFF", "Top", 0.9 },
 	dreambubble = { 50, 8, 3, 0.55, "FFD6F2", "Top", 0.6 },
+	johnhouse = { 24, 9, 4, 0.5, "D4D8E4", "Right", 0.1 }, -- fog drifting off the edge
 	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
 	dreams = { 40, 10, 2, 0.4, "C8FFE0", "Top", 0.8 },
 	rooftop = { 60, 2, 40, 0.1, "FFD2A0", "Right", 0.3, true }, -- server/Training: wind across the roof
