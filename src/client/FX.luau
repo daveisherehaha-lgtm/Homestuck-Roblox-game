@@ -670,13 +670,10 @@ function H.vortex(d)
 end
 
 function H.telegraph(d)
-	if d.model then -- the attacker winds up in time with its warning
-		if d.model:FindFirstChild("UpperTorso") then
-			FX.poses.track(d.model)
-			FX.poses.play(d.model, "foe_strike", d.dur / 0.7)
-		else
-			Creatures.windup(d.model, d.dur)
-		end
+	-- the attacker winds up in time with its warning
+	if d.model and not Creatures.windup(d.model, d.dur) and d.model:FindFirstChild("UpperTorso") then
+		FX.poses.track(d.model)
+		FX.poses.play(d.model, "foe_strike", d.dur / 0.7)
 	end
 	if d.kind == "line" then
 		local len = (d.to - d.from).Magnitude

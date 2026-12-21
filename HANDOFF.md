@@ -757,3 +757,38 @@ bosses, XP, Infinite mode, achievements and profiles (order in "PvE overhaul beg
 On the owner's PC, the Studio test scripts are in `backups/studio-test-tools-2026-12-21/` (not in git): `studio.js` talks to Studio, `off.luau`
 stops the game scripts in the test copy, `studio2.luau` mutes and makes the photo booth, `reload.js` hot-loads the models, `show.js` poses them.
 Edit `src/client/Underlings.luau` directly from now on; the old generator for it is not needed.
+
+## Update, 21 December 2026 (night): the five new enemies are in real fights (newest: overrides the above)
+
+Imps, ogres, basilisks, liches and Jack Noir now wear their sculpted bodies in every fight: sessions, the rooftop dummies and drill, the
+village's pipe imps and the F4 panel. Bro, Snowman and the Black King keep their old bodies. No damage, cooldown or hitbox changed.
+
+### How it works
+- `server/Enemies.luau`: every enemy model gets attributes `Kind` (its id) and `Look` (1-6, random), so every client shows the same variant.
+- `client/Creatures.luau`: from the moment the client starts it builds every kind and variant in the background, one at a time (13
+  templates). When an enemy of a built kind appears, it hides the old parts (Transparency, also for parts that replicate later) and puts the
+  sculpted body INSIDE the server's model, standing at the root's feet and facing its way. So hit flashes, the prime outline and the
+  close-ups' hiding all reach it. The health bar is raised to the body's top.
+- Windup, flinch and death go to `U.attack / U.hurt / U.die`. On death the body is moved out to workspace and kept 4 s, so the death move
+  finishes after the server deletes its model (0.5 s; bosses 1.6 s). `FX.telegraph` asks Creatures first, so Jack goes there, not to Poses.
+- Scale: the body follows the server model's scale (primes 1.4 / ogres 1.12, Scale Warp's shrink). `Underlings.luau` multiplies the joint
+  offsets by `model:GetScale()`. Jack's boss build scale (1.3) is ignored; only later scaling counts.
+- If a body fails to build (a published game without "Allow Mesh / Image APIs" turned on), that kind keeps its old body and a warning is printed.
+
+### Checked in Studio (muted test copy, Play solo, one player)
+- All 13 bodies built in the background on the main menu; worst frame during it 106 ms. No script errors in the log.
+- Rooftop: the practice imps show the new imps, feet on the roof, facing forward, bars above the caps; hits land (360 to 320).
+- A real session (Prospit, then Derse): imps, basilisks, an ogre and a lich all wore new bodies and attacked; the lich's line telegraph showed.
+- Deaths: a killed imp's body stayed lying on its back after the server removed its model. Jack (F4) wore his body, chased me, attacked and
+  fell. His old sword stayed visible at first (it replicated after the body went on); fixed and rechecked.
+- A practice imp scaled to 1.4 on the server: the body scaled to 1.40, feet still on the floor, height exactly 1.4 times.
+### NOT checked
+- Two players (the Look attribute should make them agree), phones, many enemies at once in a real fight.
+- Jack's windup pose close up (the roof was unlit in that test; the swing reads only as a silhouette), Jack's boss intro.
+- The new grist-less colours: the old bodies showed the grist type by colour; the new ones don't (the name still says it). Ask the owner.
+- The basilisk's spit still starts 1 stud above the root's middle, not at its mouth (server/Enemies attack; not touched).
+- Test artefact, not a bug in play: teleporting by script from the roof straight to a gate kept the roof's `Safe` respawn, so dying in the
+  session woke me on the roof. Leaving by the pylon clears it.
+
+### Owner must do
+Turn on "Allow Mesh / Image APIs" for the experience, or every enemy keeps its old body in the published game.

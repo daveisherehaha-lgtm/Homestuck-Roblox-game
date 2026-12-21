@@ -2,9 +2,84 @@
 flinches and death tumbles. Purely visual; hitboxes follow the server's root part. ]]
 
 local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local U = require(script.Parent.Underlings)
 local Creatures = {}
 local A, N = CFrame.Angles, CFrame.new
 local rigs = {}
+
+--[[ Sculpted bodies (client/Underlings). The server's model keeps its rig, AI and hitbox; its old parts are hidden here
+and the sculpted body rides on its root, inside the model, so hit flashes, the prime outline and the close-ups' hiding
+reach it too. Until a kind's body is built (about 3 s each, all of them in the background from the start), or if
+building fails (a published game without "Allow Mesh / Image APIs"), the old body simply stays. ]]
+local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS }
+local bodies, ready, wanted, asked = {}, {}, {}, {}
+
+local function keyOf(model)
+	local kind = model:GetAttribute("Kind")
+	local looks = kind and LOOKS[kind]
+	if not looks then return nil end
+	local v = ((model:GetAttribute("Look") or 1) - 1) % #looks + 1
+	return kind .. ":" .. v, kind, v
+end
+
+for kind, looks in LOOKS do
+	for v = 1, #looks do table.insert(wanted, kind .. ":" .. v) end
+end
+task.spawn(function() -- one at a time; a kind seen in a fight jumps the queue
+	while #wanted > 0 do
+		local key = table.remove(wanted, 1)
+		if ready[key] == nil then
+			local kind, v = key:match("^(%a+):(%d+)$")
+			local ok, err = pcall(function() U.new(kind, tonumber(v)):Destroy() end)
+			ready[key] = ok
+			if not ok then warn("[Creatures] couldn't build " .. key .. ", keeping the old body: " .. tostring(err)) end
+		end
+	end
+end)
+
+local function attach(model)
+	local key, kind, v = keyOf(model)
+	if not key then return nil end
+	if ready[key] ~= true then
+		if ready[key] == nil and not asked[key] then asked[key] = true table.insert(wanted, 1, key) end
+		return nil
+	end
+	local root, hum = model:FindFirstChild("HumanoidRootPart"), model:FindFirstChildOfClass("Humanoid")
+	if not root or not hum or hum.Health <= 0 then return nil end
+	local body = U.new(kind, v)
+	local function hide(p) -- Transparency, not LocalTransparencyModifier: FX and Kits reset that one
+		if ((p:IsA("BasePart") and p ~= root) or p:IsA("Decal")) and not p:IsDescendantOf(body) then p.Transparency = 1 end
+	end
+	for _, p in model:GetDescendants() do hide(p) end
+	model.DescendantAdded:Connect(hide) -- parts that replicate after this (Jack's sword did)
+	body.Name = "Body"
+	-- a boss is built to its size (Enemies BOSS.scale); the sculpted one already is, so only later scaling counts
+	local b = { body = body, root = root, hum = hum, h = body.PrimaryPart.Size.Y, base = model:FindFirstChild("UpperTorso") and model:GetScale() or 1,
+		bar = root:FindFirstChildOfClass("BillboardGui") }
+	bodies[model] = b
+	body.Parent = model
+	return b
+end
+
+RunService.PreRender:Connect(function()
+	local folder = workspace:FindFirstChild("Enemies")
+	if not folder then return end
+	for _, model in folder:GetChildren() do
+		local b = bodies[model] or attach(model)
+		if not b or not b.root.Parent then continue end
+		local root = b.root
+		local s = model:GetScale() / b.base
+		if math.abs(b.body:GetScale() - s) > 1e-3 then b.body:ScaleTo(s) end
+		local down = root.Size.Y / 2 + b.hum.HipHeight -- U.new's root is at the feet; the server's is mid-body
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		b.body.PrimaryPart.CFrame = CFrame.lookAlong(root.Position - Vector3.new(0, down, 0), look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
+		if b.bar then b.bar.StudsOffsetWorldSpace = Vector3.new(0, b.h * s - down + 0.6, 0) end
+	end
+	for model in bodies do
+		if not model.Parent then bodies[model] = nil end
+	end
+end)
 
 local function rigOf(model)
 	local r = rigs[model]
@@ -22,9 +97,30 @@ local function rigOf(model)
 	return r
 end
 
-function Creatures.windup(model, dur) local r = rigOf(model) if r then r.windT, r.windDur = os.clock(), dur end end
-function Creatures.flinch(model) local r = rigOf(model) if r then r.hitT = os.clock() end end
-function Creatures.die(model) local r = rigOf(model) if r then r.dieT = os.clock() end end
+-- Each returns true if it animated something (FX sends a humanoid boss without a sculpted body to Poses instead).
+function Creatures.windup(model, dur)
+	local b = bodies[model]
+	if b then U.attack(b.body, dur) return true end
+	local r = rigOf(model)
+	if r then r.windT, r.windDur = os.clock(), dur end
+	return r ~= nil
+end
+function Creatures.flinch(model)
+	local b = bodies[model]
+	if b then U.hurt(b.body) return end
+	local r = rigOf(model) if r then r.hitT = os.clock() end
+end
+function Creatures.die(model)
+	local b = bodies[model]
+	if b then -- the server deletes its model 0.5 s after death (bosses 1.6 s), before the death move ends
+		bodies[model] = nil
+		b.body.Parent = workspace
+		U.die(b.body)
+		Debris:AddItem(b.body, 4)
+		return
+	end
+	local r = rigOf(model) if r then r.dieT = os.clock() end
+end
 
 local function swing(offset, h, angle) -- rotate a limb about its top end instead of its middle
 	return offset * N(0, h / 2, 0) * A(angle, 0, 0) * N(0, -h / 2, 0)
@@ -35,6 +131,7 @@ RunService.PreSimulation:Connect(function(dt)
 	if not folder then return end
 	local cam, t = workspace.CurrentCamera.CFrame.Position, os.clock()
 	for _, model in folder:GetChildren() do
+		if bodies[model] then continue end
 		local r = rigOf(model)
 		if not r or not r.root.Parent or (r.root.Position - cam).Magnitude > 220 then continue end
 		local v = r.root.AssemblyLinearVelocity

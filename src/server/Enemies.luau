@@ -181,6 +181,8 @@ function Enemies.spawn(id, cf, runId, opts)
 	local color = B.hex(grist[2])
 	local model = def.boss and buildBoss(id) or builders[id](color)
 	model.Name = def.boss and def.name or ((opts.prime and "Prime " or "") .. grist[1] .. " " .. def.name)
+	model:SetAttribute("Kind", id) -- client/Creatures dresses the kinds it has sculpted bodies for
+	model:SetAttribute("Look", math.random(1, 6)) -- which drawn variant; picked here so every client shows the same one
 	if opts.prime then -- bigger, tougher, outlined in gold, and worth hunting
 		model:ScaleTo(def.hip > 2 and 1.12 or 1.4) -- an ogre any bigger hides the whole fight
 		local h = Instance.new("Highlight")

@@ -1568,10 +1568,12 @@ RunService.PreRender:Connect(function(dt)
 		r.speed += (math.min(v, 24) - r.speed) * math.min(1, dt * 8)
 		if (pos - cam).Magnitude > 220 then continue end
 		local body, P = POSES[r.kind](r, dt, t)
+		local s = model:GetScale() -- poses are drawn at scale 1; ScaleTo has already scaled the parts and C1s
+		body = body.Rotation + body.Position * s
 		local world = {}
 		for _, j in r.order do
-			local c0 = (j.parent and world[j.parent] or body) * CF(j.at) * (P[j.name] or I)
-			world[j.name] = c0 * CF(-j.at)
+			local c0 = (j.parent and world[j.parent] or body) * CF(j.at * s) * (P[j.name] or I)
+			world[j.name] = c0 * CF(-j.at * s)
 			for _, m in j.motors do m.C0 = c0 end
 		end
 	end
