@@ -119,6 +119,43 @@ C.floors = {
 	-- Tombs and Krypton: a forest of black-green spires under green and orange lightning; gusts howl through (act6_05634).
 	lotak = { name = "Land of Tombs and Krypton", ground = "1E2A2A", accent = "3CFF8A", mat = "Slate", fog = "0E1E14", fogEnd = 340,
 		ambient = "3A5A48", props = "tombs", mechanic = "gust", enemies = { imp = 4, ogre = 2, lich = 1 }, grist = { "Tar", "Uranium", "Garnet" } },
+	-- The troll hives on Alternia (act 5 act 1): each troll's home floor.
+	-- Karkat: grey hives with red awnings under a purple sky (act5_02004, 02059).
+	karkathive = { name = "Karkat's Hive", ground = "2A4A2A", accent = "626262", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "5A5060", props = "karkat", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Tar" } },
+	-- Aradia: a windmill hive alone on the hills, ruins all round (act5_02239).
+	aradiahive = { name = "Aradia's Hive", ground = "2E5A2A", accent = "A10000", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "4A6058", props = "aradia", mechanic = "none", enemies = { imp = 4, lich = 1, ogre = 1 }, grist = { "Build", "Garnet" } },
+	-- Tavros: ramps all the way up (act5_02171).
+	tavroshive = { name = "Tavros's Hive", ground = "34502A", accent = "A15000", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "5A6048", props = "tavros", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Amber" } },
+	-- Sollux: a hive leaking honey, bees everywhere (act5_02147).
+	solluxhive = { name = "Sollux's Hive", ground = "3A3A40", accent = "A1A100", mat = "Concrete", fog = "101018", fogEnd = 600,
+		ambient = "5A5848", props = "sollux", mechanic = "none", enemies = { imp = 5, basilisk = 1 }, grist = { "Build", "Gold" } },
+	-- Nepeta: a red cave lit by torches, the shipping wall (act5_02155).
+	nepetahive = { name = "Nepeta's Cave", ground = "4A1A16", accent = "416600", mat = "Rock", fog = "101018", fogEnd = 600,
+		ambient = "604040", props = "nepeta", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Build", "Garnet" } },
+	-- Kanaya: a pale hive by the forest, the cocoon beside it (act5_02329).
+	kanayahive = { name = "Kanaya's Hive", ground = "2A3A2A", accent = "008141", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "4A5A50", props = "kanaya", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Build", "Uranium" } },
+	-- Terezi: the treehive in the blue forest, scalemates on ropes (act6_04758).
+	terezihive = { name = "Terezi's Hive", ground = "2A2A6A", accent = "008282", mat = "Grass", fog = "101018", fogEnd = 600,
+		ambient = "5A5A90", props = "terezi", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Chalk" } },
+	-- Vriska: a black hive on a red crag, webs between the rocks (act5_02205).
+	vriskahive = { name = "Vriska's Hive", ground = "5A1E10", accent = "005682", mat = "Rock", fog = "101018", fogEnd = 600,
+		ambient = "704040", props = "vriska", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Build", "Cobalt" } },
+	-- Equius: on the cliff over the chasm, broken robots (act5_02233).
+	equiushive = { name = "Equius's Hive", ground = "4A3420", accent = "000056", mat = "Rock", fog = "101018", fogEnd = 600,
+		ambient = "5A5048", props = "equius", mechanic = "none", enemies = { imp = 4, ogre = 2 }, grist = { "Build", "Mercury" } },
+	-- Gamzee: by the shore under a purple sky, the sea goat on the sand (act5_02019).
+	gamzeehive = { name = "Gamzee's Hive", ground = "7A6A2A", accent = "2B0057", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "6A5A60", props = "gamzee", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Amethyst" } },
+	-- Eridan: a wrecked ship on a sand island in a storm (act5_02436).
+	eridanhive = { name = "Eridan's Hive", ground = "A0702A", accent = "6A006A", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "4A4A58", props = "eridan", mechanic = "gust", enemies = { imp = 4, basilisk = 1, lich = 1 }, grist = { "Build", "Amethyst" } },
+	-- Feferi: the coral castle under the sea; everything floats (act5_02435).
+	feferihive = { name = "Feferi's Hive", ground = "1E4A4A", accent = "77003C", mat = "Sand", fog = "101018", fogEnd = 600,
+		ambient = "3A6A70", props = "feferi", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Build", "Ruby" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
@@ -136,6 +173,19 @@ C.routes = {
 	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "lomax", "prospit", "battlefield" } },
 	roxy = { kid = "roxy", chance = 0.7, anyone = 0.35, floors = { "roxyhouse", "derse", "battlefield" } },
 	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "lotak", "derse", "battlefield" } },
+	-- The trolls: hive, then the moon their dreamself was on (the first six signs Prospit, the last six Derse). Their Lands aren't built yet.
+	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "prospit", "battlefield" } },
+	tavros = { kid = "tavros", chance = 0.7, anyone = 0.35, floors = { "tavroshive", "prospit", "battlefield" } },
+	sollux = { kid = "sollux", chance = 0.7, anyone = 0.35, floors = { "solluxhive", "prospit", "battlefield" } },
+	karkat = { kid = "karkat", chance = 0.7, anyone = 0.35, floors = { "karkathive", "prospit", "battlefield" } },
+	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "prospit", "battlefield" } },
+	kanaya = { kid = "kanaya", chance = 0.7, anyone = 0.35, floors = { "kanayahive", "prospit", "battlefield" } },
+	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "derse", "battlefield" } },
+	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "derse", "battlefield" } },
+	equius = { kid = "equius", chance = 0.7, anyone = 0.35, floors = { "equiushive", "derse", "battlefield" } },
+	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "derse", "battlefield" } },
+	eridan = { kid = "eridan", chance = 0.7, anyone = 0.35, floors = { "eridanhive", "derse", "battlefield" } },
+	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "derse", "battlefield" } },
 }
 
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,

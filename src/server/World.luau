@@ -1165,6 +1165,323 @@ local function lotakSpires(o, p)
 	for s = -1, 1, 2 do spire(c * CFrame.new(s * 26, 0, 6), 14, 58, p, true) end
 end
 
+--[[ The troll hives on Alternia (act 5 act 1). Hives are stacks of rounded grey blocks with little grid windows and
+slanted red awnings (act5_02004). Front = -Z: every hive faces the fight. ]]
+local function face(at, o) return CFrame.lookAt(at, V(o.X, at.Y, o.Z)) end
+local function gridWindow(cf, s, color, p) -- the troll window: a little grid of lit panes
+	for x = -1, 1 do
+		for y = -1, 1 do neon(block(V(0.5 * s, 0.5 * s, 0.2), cf * CFrame.new(x * 0.62 * s, y * 0.62 * s, 0), color, p)) end
+	end
+end
+local function pod(cf, w, h, body, p) -- one stack of a hive: a block with a round top, like a gravestone
+	block(V(w, h, w * 0.8), cf * CFrame.new(0, h / 2, 0), body, p, "Slate").CanCollide = true
+	B.part({ Shape = Enum.PartType.Cylinder, Size = V(w * 0.8, w, w), CFrame = cf * CFrame.new(0, h, 0) * CFrame.Angles(0, math.pi / 2, 0), Color = body, Material = "Slate", Parent = p })
+end
+local HIVE = { { 0, 0, 0, 10, 16 }, { -8, 0, 2, 8, 10 }, { 7, 0, 1, 7, 12 }, { -3, 16, 0, 7, 9 }, { 4, 12, -1, 6, 8 } }
+local function trollHive(cf, s, body, win, awning, p) -- returns the top of the highest stack
+	for i, q in HIVE do
+		local at = cf * CFrame.new(q[1] * s, q[2] * s, q[3] * s)
+		pod(at, q[4] * s, q[5] * s, body, p)
+		local wy = q[5] * s * (i == 1 and 0.4 or 0.6)
+		gridWindow(at * CFrame.new(0, wy, -q[4] * s * 0.4 - 0.1), s * (i == 1 and 1.3 or 0.9), win, p)
+		if awning and i % 2 == 1 then -- a red slab propped over the window on one pole
+			block(V(q[4] * s * 0.7, 0.3, q[4] * s * 0.5), at * CFrame.new(0, wy + 2.4 * s, -q[4] * s * 0.6) * CFrame.Angles(-0.25, 0, 0), awning, p)
+			block(V(0.3, 2.6 * s, 0.3), at * CFrame.new(q[4] * s * 0.3, wy + 1.1 * s, -q[4] * s * 0.8), awning, p)
+		end
+	end
+	return cf * CFrame.new(-3 * s, 25 * s + 3.5 * s, 0)
+end
+local function boulder(cf, rng, color, p)
+	local s = rng:NextNumber(4, 9)
+	B.ellipsoid(V(s * 1.4, s, s * 1.2), B.hex(color), cf * CFrame.new(0, s * 0.3, 0) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), p).Material = Enum.Material.Slate
+end
+local function blocksLandmark(cf, out) -- a ring spot standing right in front of the far landmark
+	local rel = cf.Position - out.center
+	return rel.Z < -70 and math.abs(rel.X) < 45
+end
+local function hiveRing(body, win, awning, rock) -- props for a neighbourhood of hives: small hives out on the ring, rocks inside
+	return function(cf, rng, p, out)
+		if blocksLandmark(cf, out) then return end
+		if (cf.Position - out.center).Magnitude > 80 then
+			if rng:NextNumber() < 0.6 then trollHive(face(cf.Position, out.center), rng:NextNumber(0.5, 0.8), body, win, awning, p)
+			else boulder(cf, rng, rock, p) end
+		else
+			boulder(cf, rng, rock, p)
+		end
+	end
+end
+local function bareTree(cf, h, trunk, leaf, rng, p) -- an Alternian tree: a bent trunk, a few round heads of leaves
+	K.cyl(h, 2, cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)), B.hex(trunk), "Wood", p, SOLID)
+	if leaf then
+		for k = 0, 2 do K.ball(h * (0.45 - k * 0.08), cf * CFrame.new(math.cos(k * 2.1) * 3, h * (0.95 + k * 0.1), math.sin(k * 2.1) * 3), B.hex(leaf):Lerp(B.hex(trunk), k * 0.2), "Grass", p) end
+	end
+end
+
+-- Karkat: grey hives with red awnings on green ground under a purple sky (act5_02004). His own has a hole blown in it
+-- and Terezi's chalk drawings all over (act5_02059).
+props.karkat = hiveRing("4A4A50", "FF7A1A", "8A0A0A", "3A3A40")
+local function karkatHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	trollHive(cf, 2.4, "4A4A50", "FF7A1A", "8A0A0A", p)
+	block(V(9, 11, 1), cf * CFrame.new(-4, 26, -9.7), "0A0A0E", p) -- the hole
+	local chalk = { "008282", "FFFFFF", "FF4040", "40C040", "FFD800" }
+	for i = 1, 14 do -- chalkdraws
+		local a = i * 1.7
+		neon(block(V(0.4, 3 + i % 4, 0.2), cf * CFrame.new(math.sin(a) * 16, 8 + (i * 7 % 22), -9.8) * CFrame.Angles(0, 0, a), chalk[i % #chalk + 1], p))
+	end
+end
+
+-- Aradia: a hive topped with a windmill, alone on green hills under the stars (act5_02239); she digs ruins.
+function props.aradia(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.55 then -- ruined columns, toppled and standing
+		local h = rng:NextNumber(8, 18)
+		K.column(g, h, 3, B.hex("8A8270"), p, true)
+		if rng:NextNumber() < 0.4 then block(V(3, 3, 12), g * CFrame.new(0, 1.5, 7), "7A7262", p, "Slate") end
+	else
+		boulder(g, rng, "3A5A34", p)
+	end
+end
+local function aradiaHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	B.ellipsoid(V(90, 16, 50), B.hex("2E5A2A"), cf * CFrame.new(0, -2, 6), p).Material = Enum.Material.Grass
+	local top = trollHive(cf * CFrame.new(0, 4, 0), 1.6, "5A5248", "FFC060", nil, p)
+	block(V(1.2, 8, 1.2), top * CFrame.new(0, 2, 0), "3A3028", p, "Wood")
+	local m = Instance.new("Model")
+	for b = 0, 3 do
+		block(V(1.4, 22, 0.5), top * CFrame.new(0, 6, -1) * CFrame.Angles(0, 0, b * math.pi / 2) * CFrame.new(0, 11, 0), "C8B898", m, "Wood")
+		block(V(5, 16, 0.3), top * CFrame.new(0, 6, -1) * CFrame.Angles(0, 0, b * math.pi / 2) * CFrame.new(2.6, 13, 0), "A89878", m, "Fabric")
+	end
+	m.Parent = p
+	for i = -1, 1 do K.column(cf * CFrame.new(i * 30, 0, 18), i == 0 and 6 or 14, 4, B.hex("8A8270"), p, true) end
+end
+
+-- Tavros: a hive with ramps all the way up, out on the grass (act5_02171).
+function props.tavros(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.5 then bareTree(g, rng:NextNumber(12, 20), "3A2A1A", "2A5A1E", rng, p)
+	else boulder(g, rng, "4A4A3A", p) end
+end
+local function tavrosHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	trollHive(cf, 1.9, "4E4A44", "E8A040", nil, p)
+	for k = 0, 3 do -- ramps, zigzagging up the side
+		local side = k % 2 == 0 and 1 or -1
+		block(V(22, 1, 5), cf * CFrame.new(side * 4, 4 + k * 9, -17) * CFrame.Angles(0, 0, side * 0.38), "8A6A3A", p, "Wood")
+		block(V(22, 0.4, 0.4), cf * CFrame.new(side * 4, 6 + k * 9, -19.3) * CFrame.Angles(0, 0, side * 0.38), "5A4020", p, "Wood")
+	end
+	block(V(14, 10, 0.3), cf * CFrame.new(22, 14, -10), "A15000", p, "Fabric") -- a FLARP banner
+end
+
+-- Sollux: a tall hive leaking honey, bees everywhere (act5_02147).
+function props.sollux(cf, rng, p, out)
+	if blocksLandmark(cf, out) then return end
+	if (cf.Position - out.center).Magnitude > 80 then
+		trollHive(face(cf.Position, out.center), rng:NextNumber(0.5, 0.75), "4A4A50", "FFD800", nil, p)
+	else -- a puddle of honey with a comb in it
+		local c = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+		cyl(0.3, rng:NextNumber(6, 10), c * CFrame.new(0, 0.15, 0), "E8A010", p, "Glass").Transparency = 0.2
+		for i = 0, 2 do B.part({ Shape = Enum.PartType.Cylinder, Size = V(1.6, 2.4, 2.4), CFrame = c * CFrame.new(i * 2.1 - 2.1, 1.2, 0) * CFrame.Angles(0, math.pi / 2, 0), Color = "FFC020", Material = "SmoothPlastic", Parent = p }) end
+	end
+end
+local function solluxHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	for k = 0, 3 do pod(cf * CFrame.new((k % 2) * 4 - 2, k * 14, 0), 14 - k * 2, 14, "4A4A50", p) end
+	for k = 0, 3 do
+		local at = cf * CFrame.new((k % 2) * 4 - 2, k * 14 + 8, -(14 - k * 2) * 0.4 - 0.1)
+		gridWindow(at, 1.4, "FFD800", p)
+		block(V(3, k * 14 + 6, 0.6), at * CFrame.new(1.5, -(k * 14 + 6) / 2 - 1, -0.3), "E8A010", p, "Glass").Transparency = 0.15 -- honey running down
+	end
+	cyl(0.4, 30, cf * CFrame.new(0, 0.2, -14), "E8A010", p, "Glass").Transparency = 0.2
+	for i = 1, 18 do neon(K.ball(0.7, cf * CFrame.new(math.sin(i * 2.3) * 14, 10 + i * 2.6, -10 + math.cos(i * 1.7) * 8), B.hex("FFD800"), nil, p)) end
+end
+
+-- Nepeta: a cave in red rock, lit by torches; the shipping wall inside (act5_02155-02156).
+function props.nepeta(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local pick = rng:NextNumber()
+	if pick < 0.45 then -- a spike of red rock
+		local h = rng:NextNumber(10, 22)
+		K.part(V(5, h, 5), g * CFrame.new(0, h / 2 - 1, 0) * CFrame.Angles(rng:NextNumber(-0.15, 0.15), 0.7, rng:NextNumber(-0.15, 0.15)), B.hex("6A1E1E"), "Rock", p, SOLID)
+	elseif pick < 0.7 then -- a torch
+		K.cyl(7, 0.6, g * CFrame.new(0, 3.5, 0), B.hex("3A2010"), "Wood", p)
+		neon(K.ball(1.4, g * CFrame.new(0, 7.4, 0), B.hex("FF8A20"), nil, p), 22)
+	else -- bones from a hunt
+		for i = 0, 3 do K.part(V(0.5, 0.5, 3.6), g * CFrame.new(i * 0.9 - 1.4, 0.3, 0) * CFrame.Angles(0, i * 0.8, 0), B.hex("E8E0D0"), nil, p) end
+	end
+end
+local function nepetaCave(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	B.ellipsoid(V(80, 46, 40), B.hex("6A1E1E"), cf * CFrame.new(0, 8, 6), p).Material = Enum.Material.Rock
+	B.ellipsoid(V(14, 22, 10), B.hex("0A0404"), cf * CFrame.new(0, 6, -12), p) -- the cave mouth
+	for s = -1, 1, 2 do
+		K.cyl(10, 0.8, cf * CFrame.new(s * 11, 5, -14), B.hex("3A2010"), "Wood", p)
+		neon(K.ball(1.8, cf * CFrame.new(s * 11, 10.6, -14), B.hex("FF8A20"), nil, p), 30)
+	end
+	local suits = { "D2007A", "1A1A1A", "FF7AB8", "888888" } -- flushed, caliginous, pale, ashen
+	for i, c in suits do block(V(4, 4, 0.4), cf * CFrame.new(-9 + i * 3.6, 20, -15.5) * CFrame.Angles(0, 0, math.pi / 4), c, p) end
+end
+
+-- Kanaya: a pale hive at the edge of the forest; her lusus's cocoon hangs beside it (act5_02329, 03591).
+function props.kanaya(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if (cf.Position - out.center).Magnitude > 80 then bareTree(g, rng:NextNumber(18, 28), "4A4A38", "2E5A3A", rng, p)
+	else boulder(g, rng, "3A4A3A", p) end
+end
+local function kanayaHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	trollHive(cf, 1.9, "C8C8C0", "008141", nil, p)
+	block(V(1, 22, 1), cf * CFrame.new(22, 11, -4), "3A3A3A", p, "Metal")
+	block(V(10, 1, 1), cf * CFrame.new(18, 22, -4), "3A3A3A", p, "Metal")
+	B.ellipsoid(V(6, 12, 6), B.hex("B8306A"), cf * CFrame.new(14, 14, -4), p) -- the cocoon
+	neon(block(V(3, 0.5, 2), cf * CFrame.new(14, 13, -6.9), "A6FF45", p), 14)
+end
+
+-- Terezi: a treehive in a blue forest under pink leaves; scalemates hang on ropes from the branches (act6_04758-04760).
+function props.terezi(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local h = rng:NextNumber(18, 30)
+	K.cyl(h, 3, g * CFrame.new(0, h / 2, 0), B.hex("5050D0"), "Wood", p, SOLID)
+	for k = 0, 2 do
+		local b = K.ball(h * (0.5 - k * 0.08), g * CFrame.new(math.cos(k * 2.1) * 4, h * (0.92 + k * 0.1), math.sin(k * 2.1) * 4), B.hex(k == 0 and "C850D8" or "7A40C8"), "Grass", p)
+		b.CastShadow = false
+	end
+	if rng:NextNumber() < 0.5 then -- a scalemate on a rope
+		block(V(0.15, 8, 0.15), g * CFrame.new(3, h - 6, 0), "C8C8A0", p)
+		K.ball(1.6, g * CFrame.new(3, h - 10.5, 0), B.hex(({ "E02020", "20A040", "3060E0" })[rng:NextInteger(1, 3)]), nil, p)
+	end
+end
+local function tereziTree(o, p)
+	local cf = face(o + V(0, 0, -100), o)
+	K.cyl(70, 16, cf * CFrame.new(0, 35, 0), B.hex("5858E0"), "Wood", p, SOLID)
+	for k = 1, 4 do -- branches with hive pods riding them
+		local a = k * 1.6
+		local b = cf * CFrame.new(0, 26 + k * 10, 0) * CFrame.Angles(0, a, 0.9)
+		K.part(V(4, 30, 4), b * CFrame.new(0, 15, 0), B.hex("5858E0"), "Wood", p)
+		local at = cf * CFrame.new(math.cos(a) * 16, 20 + k * 11, -math.abs(math.sin(a)) * 10 - 6)
+		pod(at, 12 - k, 8, "3C3C40", p)
+		gridWindow(at * CFrame.new(0, 4, -(12 - k) * 0.4 - 0.1), 1.2, "FFE020", p)
+	end
+	for k = 0, 2 do K.ball(46 - k * 6, cf * CFrame.new(math.cos(k * 2) * 14, 78 + k * 6, math.sin(k * 2) * 10), B.hex(k == 1 and "7A40C8" or "C850D8"), "Grass", p).CastShadow = false end
+	K.cyl(3, 0.6, cf * CFrame.new(10, 1.5, -16), B.hex("1A1A1A"), "Metal", p) -- her telescope
+	K.part(V(0.9, 0.9, 5), cf * CFrame.new(10, 3.4, -16) * CFrame.Angles(0.5, 0, 0), B.hex("1A1A1A"), "Metal", p)
+end
+
+-- Vriska: a black hive on a crag, spires and blue windows, red cliffs all round (act5_02205-02209).
+function props.vriska(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local h = rng:NextNumber(12, 26)
+	K.part(V(6, h, 6), g * CFrame.new(0, h / 2 - 1, 0) * CFrame.Angles(rng:NextNumber(-0.12, 0.12), 0.6, rng:NextNumber(-0.12, 0.12)), B.hex("8A2A10"), "Rock", p, SOLID)
+	if rng:NextNumber() < 0.35 then -- a web strung to the next rock
+		for i = 0, 3 do block(V(0.12, 0.12, 14), g * CFrame.new(0, h * 0.6, -7) * CFrame.Angles(0, 0, i * math.pi / 4) * CFrame.new(0, 1.2, 0), "E8E8E8", p) end
+	end
+end
+local function vriskaHive(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	B.ellipsoid(V(60, 24, 40), B.hex("7A2410"), cf * CFrame.new(0, 0, 4), p).Material = Enum.Material.Rock
+	local top = trollHive(cf * CFrame.new(0, 8, 0), 1.8, "1E1E22", "3A5AD8", nil, p)
+	for s = -1, 1, 2 do -- spires
+		local at = cf * CFrame.new(s * 17, 8, -2)
+		block(V(5, 30, 5), at * CFrame.new(0, 15, 0), "1E1E22", p, "Slate")
+		block(V(3.4, 14, 3.4), at * CFrame.new(0, 37, 0) * CFrame.Angles(0, math.pi / 4, 0), "1E1E22", p, "Slate")
+		gridWindow(at * CFrame.new(0, 24, -2.6), 0.8, "3A5AD8", p)
+	end
+	block(V(2.4, 16, 2.4), top * CFrame.new(0, 6, 0) * CFrame.Angles(0, math.pi / 4, 0), "1E1E22", p, "Slate")
+end
+
+-- Equius: a hive on a cliff over the chasm, broken robots everywhere (act5_02233).
+function props.equius(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.5 then -- a robot, smashed
+		block(V(3.4, 4.4, 2.6), g * CFrame.new(0, 2.2, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.6, 0.6)), "7A8088", p, "Metal")
+		K.ball(2.6, g * CFrame.new(rng:NextNumber(-3, 3), 1.3, 2.5), B.hex("8A9098"), "Metal", p)
+		neon(block(V(1.6, 0.4, 0.2), g * CFrame.new(0, 3.4, -1.35), "000056", p))
+	else
+		boulder(g, rng, "6A4A2A", p)
+	end
+end
+local function equiusHive(o, p)
+	local cf = face(o + V(0, 0, -97), o)
+	B.ellipsoid(V(70, 30, 36), B.hex("6A4A2A"), cf * CFrame.new(0, 2, 6), p).Material = Enum.Material.Rock
+	trollHive(cf * CFrame.new(0, 10, 0), 1.7, "5A6070", "4060FF", nil, p)
+	for s = -1, 1, 2 do -- a pair of big robots standing guard, broken
+		local at = cf * CFrame.new(s * 26, 0, -6)
+		block(V(5, 9, 4), at * CFrame.new(0, 4.5, 0), "7A8088", p, "Metal")
+		K.ball(4.6, at * CFrame.new(0, 11.2, 0), B.hex("8A9098"), "Metal", p)
+		neon(block(V(3, 0.6, 0.2), at * CFrame.new(0, 11.4, -2.3), "000056", p))
+		block(V(1.6, 7, 1.6), at * CFrame.new(s * 3.4, 4, 0) * CFrame.Angles(0, 0, s * 0.5), "7A8088", p, "Metal")
+	end
+end
+
+-- Gamzee: a hive by the shore under a purple sky; his lusus, the white sea goat, came up on the beach (act5_02019, 02089).
+function props.gamzee(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if (cf.Position - out.center).Magnitude > 80 then -- dunes: his hive stands alone on the shore (act5_02019)
+		B.ellipsoid(V(rng:NextNumber(16, 30), rng:NextNumber(5, 10), rng:NextNumber(12, 20)), B.hex("8A7A32"), g, p).Material = Enum.Material.Sand
+	else -- bottles of soda, half buried in the sand
+		for i = 0, rng:NextInteger(1, 3) do
+			K.cyl(2.6, 1, g * CFrame.new(i * 1.4, 1.1, 0) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), 0, rng:NextNumber(-0.4, 0.4)), B.hex(({ "C02040", "E08020", "8040C0" })[i % 3 + 1]), "Glass", p)
+		end
+	end
+end
+local function gamzeeHive(o, p)
+	local cf = face(o + V(0, 0, -95), o)
+	trollHive(cf * CFrame.Angles(0, 0, 0.08), 2, "3E3E44", "9A3FC8", nil, p)
+	local goat = cf * CFrame.new(-30, 0, 4) * CFrame.Angles(0, 0.6, 0) -- the sea goat, lying on the sand
+	B.ellipsoid(V(10, 6, 22), B.hex("F0F0F0"), goat * CFrame.new(0, 3, 0), p)
+	B.ellipsoid(V(5, 5, 7), B.hex("F0F0F0"), goat * CFrame.new(0, 3, -13), p)
+	for s = -1, 1, 2 do K.part(V(1, 1, 6), goat * CFrame.new(s * 2, 6, -13) * CFrame.Angles(0.9, s * 0.4, 0), B.hex("D8C8A0"), nil, p) end
+end
+
+-- Eridan: a wrecked pirate ship on a sand island, black rocks, storm and purple lightning (act5_02436).
+function props.eridan(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.65 then
+		local s = rng:NextNumber(4, 9)
+		K.part(V(s, s * 1.4, s), g * CFrame.new(0, s * 0.4, 0) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 3), rng:NextNumber(-0.4, 0.4)), B.hex("1E1E24"), "Basalt", p, SOLID)
+	else -- a plank off the wreck
+		block(V(1.4, 0.5, rng:NextNumber(6, 10)), g * CFrame.new(0, 0.3, 0), "1E8A8A", p, "Wood")
+	end
+end
+local function eridanWreck(o, p)
+	local S = 1.7 -- the ship fills the panel
+	local cf = face(o + V(0, 0, -96), o) * CFrame.Angles(0, 0.4, -0.12)
+	local function at(x, y, z) return cf * CFrame.new(x * S, y * S, z * S) end
+	local teal = "1E8A8A"
+	block(V(50, 14, 16) * S, at(0, 7, 0), teal, p, "Wood").CanCollide = true -- the hull
+	block(V(14, 10, 12) * S, at(-28, 11, 0) * CFrame.Angles(0, 0, 0.3), teal, p, "Wood") -- the bow, broken off
+	block(V(16, 14, 14) * S, at(10, 21, 0), "28A0A0", p, "Wood") -- the castle
+	block(V(10, 8, 12) * S, at(12, 32, 0), "28A0A0", p, "Wood")
+	for i, x in { -12, 4, 20 } do
+		block(V(1.4, 34 - i * 4, 1.4) * S, at(x, 30 - i * 2, 0) * CFrame.Angles(0, 0, (i - 2) * 0.12), "16605E", p, "Wood")
+	end
+	for i = 0, 5 do neon(cyl(0.3, 2 * S, at(-20 + i * 7, 9, -8.1) * CFrame.Angles(0, math.pi / 2, 0), "D040D0", p), i == 2 and 14 or nil) end
+	for i = 1, 5 do K.part(V(8, 12, 8) * S, at(-20 + i * 9, 2, -10) * CFrame.Angles(0.4, i, 0.3), B.hex("1E1E24"), "Basalt", p) end
+end
+
+-- Feferi: a castle hive spiralling up from a bed of coral under the sea (act5_02435).
+function props.feferi(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	if rng:NextNumber() < 0.6 then -- coral, branching
+		local c = B.hex(({ "E04A8A", "FF7AB8", "C02060" })[rng:NextInteger(1, 3)])
+		local h = rng:NextNumber(5, 10)
+		K.cyl(h, 1.2, g * CFrame.new(0, h / 2, 0), c, nil, p)
+		for i = 1, 4 do K.cyl(h * 0.6, 0.8, g * CFrame.new(0, h * 0.5, 0) * CFrame.Angles(0, i * 1.6, 0.6) * CFrame.new(0, h * 0.3, 0), c, nil, p) end
+	else -- weed swaying up
+		for i = 0, 2 do K.part(V(0.6, rng:NextNumber(10, 18), 0.6), g * CFrame.new(i - 1, 6, 0) * CFrame.Angles(0, 0, (i - 1) * 0.15), B.hex("2A8A4A"), nil, p) end
+	end
+end
+local function feferiCastle(o, p)
+	local cf = face(o + V(0, 0, -98), o)
+	for k = 0, 9 do -- the spiral: shrinking rings, each turned a little
+		local d = 40 - k * 3.6
+		cyl(6, d, cf * CFrame.new(0, 3 + k * 6, 0) * CFrame.Angles(0, k * 0.5, 0), k % 2 == 0 and "2A3048" or "343A56", p, "Slate").CanCollide = k < 3
+		if k % 2 == 1 then gridWindow(cf * CFrame.new(0, 3 + k * 6, -d / 2 - 0.1), 0.8, "FF4FB0", p) end
+	end
+	block(V(2, 18, 2), cf * CFrame.new(0, 70, 0), "2A3048", p, "Slate")
+	for s = -1, 1, 2 do block(V(6, 26, 6), cf * CFrame.new(s * 22, 13, 6), "2A3048", p, "Slate") end
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -1222,6 +1539,18 @@ local landmarks = {
 	crypts = locahSkeleton,
 	mounds = henge,
 	tombs = lotakSpires,
+	karkat = karkatHive,
+	aradia = aradiaHive,
+	tavros = tavrosHive,
+	sollux = solluxHive,
+	nepeta = nepetaCave,
+	kanaya = kanayaHive,
+	terezi = tereziTree,
+	vriska = vriskaHive,
+	equius = equiusHive,
+	gamzee = gamzeeHive,
+	eridan = eridanWreck,
+	feferi = feferiCastle,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,

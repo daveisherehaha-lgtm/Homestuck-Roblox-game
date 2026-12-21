@@ -41,6 +41,19 @@ local LOOK = {
 	locah = { 1, 2.4, 0, "8A8A92", "9A9AA2", { 0.22, 1.2, 0, "4A4A52", "101014" }, { "F2F2F6", -0.55, 0.15 } }, -- grey, as the panels are
 	lomax = { 1, 2.6, 0, "6A8A72", "7A9A82", { 0.12, 1.4, 0, "2A1A4A", "0A0614" }, { "F0FFF4", 0.15, 0.14 } }, -- green under purple
 	lotak = { 1, 2.6, 0, "6A9A82", "7AAA92", { 0.12, 1.4, 0.2, "1E5A34", "0A1A10" }, { "F0FFF4", 0.1, 0.16 } }, -- the storm's green
+	-- Alternia: always night, lit up enough to read the hives.
+	karkathive = { 1.4, 2.6, 0, "9A92A8", "AAA2B8", { 0.12, 1.2, 0, "4A2A5A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	aradiahive = { 1.4, 2.6, 0, "8AAAA0", "9ABAB0", { 0.12, 1.2, 0, "1E4A5A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	tavroshive = { 1.4, 2.6, 0, "9AAA8A", "AABA9A", { 0.12, 1.2, 0, "2A4A3A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	solluxhive = { 1.4, 2.6, 0, "AAA490", "BAB4A0", { 0.12, 1.2, 0, "4A4A2A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	nepetahive = { 1.4, 2.6, 0, "AA8A8A", "BA9A9A", { 0.12, 1.2, 0, "4A1A2A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	kanayahive = { 1.4, 2.6, 0, "8AAA9A", "9ABAAA", { 0.12, 1.2, 0, "1E3A2A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	terezihive = { 1.4, 2.6, 0, "9A9AD8", "AAAAE8", { 0.12, 1.2, 0, "3A3A8A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	vriskahive = { 1.4, 2.6, 0, "BA8A7A", "CA9A8A", { 0.12, 1.2, 0, "6A2A1A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	equiushive = { 1.4, 2.6, 0, "AA9A8A", "BAAA9A", { 0.12, 1.2, 0, "4A3A2A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	gamzeehive = { 1.4, 2.6, 0, "AA9AA0", "BAAAB0", { 0.12, 1.2, 0, "6A2A6A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	eridanhive = { 1.4, 2.6, 0, "9A9AA8", "AAAAB8", { 0.12, 1.2, 0, "2A2A30", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
+	feferihive = { 1.4, 2.6, 0, "7ABABA", "8ACACA", { 0.12, 1.2, 0, "0E4A5A", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -511,6 +524,84 @@ function BUILD.lotak() -- tombs and krypton: spires to every horizon under green
 	end
 	lightning({ hex("B8FFF0"), hex("8AFFC8"), hex("FFD8A0") }, 2.5)
 end
+
+--[[ Alternia, around the troll hives: always night, the green moon and the pink one up, the sky in the colours of each
+panel (purple over Karkat's, red over Vriska's, storm over Eridan's). o: rock, ground, bands = { a, b }, and the land:
+hills = { a, b }, sea = colour, crags = colour, forest = { trunk, leafA, leafB }, hives = { body, window }, bolts. ]]
+local function alternia(o)
+	return function()
+		common(hex(o.rock), hex(o.ground), { checks = 12, homeless = true })
+		BA(110, CF(-280, 320, -560), hex(o.green or "5AD85A"), "Neon", NEON) -- the green moon
+		BA(64, CF(330, 250, -500), hex("FF8AD8"), "Neon", NEON) -- the pink one
+		for i = 1, 22 do -- the sky, in bands
+			local col = hex(i % 2 == 0 and o.bands[1] or o.bands[2]):Lerp(BLACK, rng:NextNumber(0.35, 0.65))
+			local e = EL(V(rng:NextNumber(500, 800), rng:NextNumber(40, 90), rng:NextNumber(140, 220)), polar(i, 22, rng:NextNumber(560, 700), rng:NextNumber(120, 380), 0.2), col, "Neon")
+			e.Transparency = 0.15
+		end
+		for i = 1, 16 do -- a glow low on the horizon, so the hives stand out black against it (act5_02209)
+			BA(300, polar(i, 16, 640, 40), hex(o.glow or o.bands[2]):Lerp(BLACK, 0.6), "Neon", { Transparency = 0.15, CastShadow = false })
+		end
+		if o.sea then P(V(4000, 2, 4000), CF(0, -20, 0), hex(o.sea), nil, { Transparency = 0.05 }) end
+		if o.hills then
+			for i = 1, 16 do EL(V(rng:NextNumber(120, 220), rng:NextNumber(40, 90), 140), polar(i, 16, rng:NextNumber(220, 330), -24, 0.2), hex(o.hills[i % 2 + 1]), "Grass") end
+		end
+		if o.crags then
+			for i = 1, 26 do
+				local at, h = polar(i, 26, rng:NextNumber(150, 300), 0, 0.15), rng:NextNumber(40, 120)
+				P(V(rng:NextNumber(20, 40), h, rng:NextNumber(20, 40)), at * CF(0, h / 2 - 20, 0) * A(rng:NextNumber(-0.1, 0.1), rng:NextNumber(0, 3), rng:NextNumber(-0.1, 0.1)), hex(o.crags):Lerp(BLACK, rng:NextNumber(0, 0.4)), "Rock")
+			end
+		end
+		if o.forest then
+			for i = 1, 60 do
+				local at, h = polar(i, 60, rng:NextNumber(135, 260), 0, 0.05), rng:NextNumber(26, 50)
+				CY(h, rng:NextNumber(3, 6), at * CF(0, h / 2, 0), hex(o.forest[1]), "Wood")
+				BA(h * rng:NextNumber(0.6, 0.9), at * CF(0, h, 0), hex(o.forest[i % 2 + 2]), "Grass")
+			end
+		end
+		if o.hives then -- the neighbours: grey stacks with lit grid windows
+			for i = 1, 14 do
+				local at = polar(i + 0.5, 14, rng:NextNumber(170, 320), 0, 0.2)
+				for k = 0, 2 do
+					local w, h = 26 - k * 6, 34 - k * 8
+					local c = at * CF((k % 2) * 8 - 4, k * 26, 0)
+					P(V(w, h, w * 0.8), c * CF(0, h / 2, 0), hex(o.hives[1]), "Slate")
+					P(V(w * 0.8, w, w), c * CF(0, h, 0) * A(0, math.pi / 2, 0), hex(o.hives[1]), "Slate", { Shape = Enum.PartType.Cylinder })
+					if rng:NextNumber() < 0.7 then P(V(5, 5, 0.4), c * CF(0, h * 0.6, -w * 0.4 - 0.3), hex(o.hives[2]), "Neon", NEON) end
+				end
+			end
+		end
+		if o.bolts then lightning(o.bolts, 3) end
+		if o.extra then o.extra() end
+	end
+end
+
+BUILD.karkathive = alternia({ rock = "3A3A40", ground = "2A4A2A", bands = { "6A2A8A", "8A1030" }, hills = { "1E4A2A", "2A5A30" }, hives = { "4A4A50", "FF7A1A" } })
+BUILD.aradiahive = alternia({ rock = "2A3A2A", ground = "2E5A2A", bands = { "1E5A6A", "0E2A3A" }, hills = { "2E5A2A", "1E4A24" },
+	extra = function() -- ruins on the hills
+		for i = 1, 10 do
+			local at = polar(i, 10, rng:NextNumber(160, 240), 0, 0.2)
+			for k = -1, 1 do CY(rng:NextNumber(10, 30), 6, at * CF(k * 12, 10, 0), hex("8A8270"), "Slate") end
+			P(V(36, 5, 7), at * CF(0, 24, 0), hex("7A7262"), "Slate")
+		end
+	end })
+BUILD.tavroshive = alternia({ rock = "3A3A2A", ground = "34502A", bands = { "2A5A3A", "1A2A4A" }, hills = { "34502A", "2A4224" }, crags = "4A4A3A" })
+BUILD.solluxhive = alternia({ rock = "3A3A40", ground = "3A3A40", bands = { "8A7A10", "2A2A5A" }, hives = { "4A4A50", "FFD800" }, hills = { "2A3A2A", "333A30" } })
+BUILD.nepetahive = alternia({ rock = "3A1210", ground = "4A1A16", bands = { "6A1E3A", "2A1A4A" }, crags = "6A1E1E" })
+BUILD.kanayahive = alternia({ rock = "2A3A2A", ground = "2A3A2A", bands = { "1E5A3A", "1A2A3A" }, forest = { "4A4A38", "2E5A3A", "24482C" } })
+BUILD.terezihive = alternia({ rock = "2A2A5A", ground = "2A2A6A", bands = { "3A3AD0", "8A40C8" }, forest = { "5050D0", "C850D8", "7A40C8" } })
+BUILD.vriskahive = alternia({ rock = "4A1A10", ground = "5A1E10", bands = { "C8401A", "8A1A0A" }, crags = "8A2A10", green = "2A8A8A" })
+BUILD.equiushive = alternia({ rock = "3A2A1A", ground = "4A3420", bands = { "6A3A1A", "1A2A4A" }, crags = "6A4A2A",
+	extra = function() P(V(260, 4, 70), CF(0, -30, -230), BLACK) end }) -- the chasm, between him and Vriska
+BUILD.gamzeehive = alternia({ rock = "5A4A20", ground = "7A6A2A", bands = { "8A208A", "C0306A" }, glow = "6A1A7A", sea = "1A3A8A" }) -- alone on the shore
+BUILD.eridanhive = alternia({ rock = "1E1E24", ground = "A0702A", bands = { "8A8A98", "5A5A68" }, sea = "142050", bolts = { hex("E040E0"), hex("FF60FF") } })
+BUILD.feferihive = alternia({ rock = "1E3A3A", ground = "1E4A4A", bands = { "0E5A6A", "0A3A4A" }, green = "3AC8A0",
+	extra = function() -- light coming down through the water, and kelp
+		for i = 1, 8 do P(V(18, 500, 18), polar(i, 8, rng:NextNumber(160, 300), 200, 0.3) * A(0.15, 0, 0.1), hex("8AE8E0"), "Neon", { Transparency = 0.85, CastShadow = false }) end
+		for i = 1, 40 do
+			local at, h = polar(i, 40, rng:NextNumber(135, 260), 0, 0.05), rng:NextNumber(30, 80)
+			P(V(3, h, 3), at * CF(0, h / 2, 0) * A(rng:NextNumber(-0.1, 0.1), 0, rng:NextNumber(-0.1, 0.1)), hex("1E6A3A"), "Grass")
+		end
+	end })
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
 	local rock, hill, leaf = hex("16203C"), hex("1E2C54"), hex("86B8FF")

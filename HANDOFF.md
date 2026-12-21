@@ -943,3 +943,45 @@ The alpha Lands (LOCAH, LOMAX, LORAS, LOTAK) to slot into these routes, the trol
 
 ### Next (from the brief)
 The troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+
+## Update, 21 December 2026 (evening): the 12 troll hives (newest: overrides the above)
+### What's in
+- **Twelve hive floors** on Alternia, `<troll>hive` (e.g. `karkathive`), built from the Act 5 Act 1 panels:
+  - **Karkat** (act5_02004, 02059): grey hives like gravestones, with grid windows and red awnings. His own has a hole in it and Terezi's chalk drawings.
+  - **Aradia** (act5_02239): a hive with a windmill on top, alone on green hills, with ruins all round.
+  - **Tavros** (act5_02171): a hive with ramps zigzagging up the side, and a FLARP banner.
+  - **Sollux** (act5_02147): a tall hive leaking honey, honeycomb puddles, bees.
+  - **Nepeta** (act5_02155): a red cave lit by torches, with the four suit marks of her shipping wall, and bones.
+  - **Kanaya** (act5_02329): a pale hive with jade windows at the forest's edge, her lusus's cocoon hanging beside it.
+  - **Terezi** (act6_04758-04760): the treehive in a blue forest under pink leaves, scalemates on ropes, her telescope.
+  - **Vriska** (act5_02205-02209): a black hive with spires and blue windows on a red crag, webs between the rocks.
+  - **Equius** (act5_02233): his hive on a rock over the chasm, broken robots everywhere.
+  - **Gamzee** (act5_02019, 02089): his hive alone on a sandy shore, the white sea goat on the sand, soda bottles.
+  - **Eridan** (act5_02436): the wrecked teal ship on a sand island, black rocks, grey storm, purple lightning. Mechanic: `gust`.
+  - **Feferi** (act5_02435): the spiral castle in a coral bed under the sea, kelp and light shafts. Mechanic: `lowgrav`.
+- **Shared code**:
+  - World: `trollHive(cf, s, body, window, awning)`, `pod`, `gridWindow`, `hiveRing`, `bareTree`, `boulder`, `blocksLandmark`.
+  - Arena: one `alternia(opts)` builder for all 12 horizons. It has the green moon and the pink moon, sky bands, a low horizon glow, and optional hills, sea, crags, forest, neighbour hives and lightning.
+- **Routes**: each troll goes hive → their dream moon → Battlefield. Aradia, Tavros, Sollux, Karkat, Nepeta and Kanaya go to Prospit (the first six signs). Terezi, Vriska, Equius, Gamzee, Eridan and Feferi go to Derse. The troll Lands aren't built yet.
+- Enemies are the usual imps, ogres, basilisks and liches. Damage and balance are unchanged.
+- Panels used are in `references/hives/` (gitignored).
+
+### Checked in Studio (muted test copy, Play solo)
+- All 12 hives built on the server without errors (Edit-mode `buildFloor`). There are now 20 routes.
+- Every troll's route came up when I played that troll, on the 1st to 3rd try.
+- I screenshotted all 12 from the landing. Fixes after the first looks:
+  - All the floors were too dark and the sky bands too bright, so I raised exposure and ambient and darkened the bands.
+  - Vriska's black hive vanished against black, so every hive got a low horizon glow.
+  - Eridan's wreck was too small (now 1.7x) and his storm read as black.
+  - Gamzee had neighbour hives, but his hive is alone in the panel, so his ring is dunes now.
+  - A neighbour hive blocked Sollux's tower, so the ring stays clear in front of the landmark.
+  - Aradia's windmill blades are bigger.
+- On the final build: Tavros, Kanaya, Eridan and Gamzee were screenshotted again. Gamzee's route ran hive → Derse → Battlefield with `dev next`. No script errors.
+### NOT checked
+- Kanaya's lighter forest colours went in after her last screenshot.
+- After the final build I didn't re-screenshot Karkat, Aradia, Sollux, Nepeta, Terezi, Vriska, Equius or Feferi. They were checked with the same lighting applied live.
+- The weather in motion; fighting through a hive; two players; phones.
+- `anyone` is still 35% and there are 20 routes now. A party with no route character gets a random character's route about a third of the time. The owners may want that lower.
+
+### Next (from the brief)
+The troll Lands, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
