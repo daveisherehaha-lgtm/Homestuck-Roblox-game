@@ -62,7 +62,8 @@ function Shape:loft(rings, n)
 	for k, e in { 1, #ids } do -- caps
 		local row = ids[e]
 		if not row.tip then
-			local c = addv(self, rings[e].cf.Position, rings[e].cf.Position)
+			-- its core is the next ring in: with its own centre as core a flat cap has no "outside" and faces at random
+			local c = addv(self, rings[e].cf.Position, rings[k == 1 and 2 or #rings - 1].cf.Position)
 			local col = k == 1 and rings[1].col or rings[math.max(1, #rings - 1)].col
 			for j = 0, n - 1 do tri(c, row[j], row[(j + 1) % n], col) end
 		end

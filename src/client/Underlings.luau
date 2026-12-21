@@ -104,8 +104,8 @@ local function impParts(pal)
 	local bandShape = Sculpt.shape():loft(band, 66):paint(function(c)
 		local seg = math.floor(((math.atan2(c.Z / 0.88, c.X) + math.pi) / TAU) * 66) -- the ring parameter, undoing the squash
 		-- thirds as in the close-up (act2_00636_2): the middle point's colour across the front, each side point's down its side
-		local a = math.atan2(c.X, -c.Z / 0.88) -- 0 at the front, + towards +X
-		local col = pal.cap[math.abs(a) < TAU / 6 and 2 or (a > 0 and 3 or 1)]
+		-- (seg 16.5 is dead front, 33 is +X; the splits fall on rib edges, so the colours meet in a clean line)
+		local col = pal.cap[(seg >= 6 and seg < 27) and 2 or (seg >= 27 and seg < 48) and 3 or 1]
 		return col[math.floor(seg / 3) % 2 + 1]
 	end)
 	add(head, bandShape, { color = pal.cap[1][1], ink = 0.04, inkColor = rgb("1A1A1A") })
@@ -140,15 +140,16 @@ local function impParts(pal)
 			local p, r, c = {}, {}, {}
 			for i = i0, i1 do
 				table.insert(p, at(i / 24))
-				table.insert(r, 0.2 - i / 24 * 0.045)
+				local past = i0 > 0 and 12 - i or i1 < 24 and i - 12 or 0 -- rings beyond the elbow close into a ball inside the other piece
+				table.insert(r, (0.2 - i / 24 * 0.045) * math.sqrt(1 - (math.max(past, 0) * 0.3) ^ 2))
 				table.insert(c, pal.sleeve[math.floor(i / 4) % 2 + 1])
 			end
 			return Sculpt.shape():tube(p, r, 12, 1, c)
 		end
 		local L = s < 0 and "L" or "R"
-		add(group("arm" .. L, CF(at(0)), "torso"), piece(0, 13), { color = pal.sleeve[1], ink = 0.04 })
+		add(group("arm" .. L, CF(at(0)), "torso"), piece(0, 15), { color = pal.sleeve[1], ink = 0.04 })
 		local arm = group("fore" .. L, CF(at(0.5)), "arm" .. L)
-		add(arm, piece(11, 24), { color = pal.sleeve[1], ink = 0.04 })
+		add(arm, piece(9, 24), { color = pal.sleeve[1], ink = 0.04 })
 		local wrist = at(1)
 		local hand = Sculpt.shape():blob(CF(wrist + V(s * 0.08, -0.2, -0.02)) * A(0, 0, s * 0.3), 0.27, 0.22, 0.25, 12)
 		for c = -1.5, 1.5 do -- four hooked claws
@@ -167,7 +168,7 @@ local function impParts(pal)
 		add(leg, Sculpt.shape():tube(p, r, 10), { color = BLACK, ink = 0.04 })
 		local sp, sr = curve(18, function(t)
 			local x = s * 0.36
-			if t < 0.55 then local u = t / 0.55 return V(x, 0.2 + u * 0.02, 0.22 - u * 0.75), 0.21 - u * 0.05 end
+			if t < 0.55 then local u = t / 0.55 return V(x, 0.2 + u * 0.02, 0.22 - u * 0.75), (0.21 - u * 0.05) * math.sqrt(1 - math.max(0, 1 - u / 0.28) ^ 2) end -- a round heel
 			local u = (t - 0.55) / 0.45
 			local a = u * math.pi * 1.25
 			return V(x, 0.22 + (1 - math.cos(a)) * 0.22, -0.53 - math.sin(a) * 0.22), 0.16 * (1 - u) + 0.03

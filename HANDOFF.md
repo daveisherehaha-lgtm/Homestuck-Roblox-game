@@ -577,7 +577,16 @@ Step 1 of "Not done / next" above is done. Step 2 (owner approval) is next: stil
 - Not checked: more than one imp at once, performance with many, other colour variants after the band change, anything
   over the network (nothing is wired in yet).
 
+### Fixed after seeing it in bright light
+- `Sculpt.luau`: flat end caps faced a random way (their centre was its own core), which left dashed seams at the elbows and a dark
+  wedge under the tunic. The cap's core is now the next ring in.
+- The elbow is now a ball joint (each sleeve piece closes into a ball inside the other), the cap band's colours meet on rib
+  edges instead of a jagged line, and the shoes have round heels.
+- Re-checked under neutral light: turnaround, walk, claws up, swipe, death. Known: lying dead, its cap points dip into the floor.
+
 ### Testing notes from this session
+- Best booth: in the TEST COPY only, disable the four game scripts (server Main + CodexAdminServer, client Main + CodexAdmin) in Edit,
+  then play. Nothing then fights you for the camera or the lighting, and flaws show that the menu's dark light hides.
 - The Roblox Studio MCP tools did not load in this Claude session. Talking to `%LOCALAPPDATA%\Roblox\mcp.bat` directly over
   stdio JSON-RPC works (a ~40-line Node client: initialize, then `tools/call` with `execute_luau` / `screen_capture`).
 - The main menu writes the camera on RenderStepped and wins over `BindToRenderStep`, so the booth was moved to the camera
