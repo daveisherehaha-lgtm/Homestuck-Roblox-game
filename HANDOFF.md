@@ -593,3 +593,26 @@ Step 1 of "Not done / next" above is done. Step 2 (owner approval) is next: stil
   instead: a floor and wall placed 8-11 studs in front of `CurrentCamera.CFrame`, the imp turned to show each side.
 - Hot reload: set a new ModuleScript's `Source` (beside `Sculpt` in PlayerScripts.Client) from execute_luau and require it.
 - Python is installed now (no Pillow). Node is installed.
+
+## Update, 21 December 2026 (later): the imp's face and outfit redone from the comic (newest: overrides the above)
+
+The owner liked where the imp was going but said the outfit and face didn't look like the comic's imps. They were right: the old
+one had a tunic, bells and pill eyes that no comic imp has. The descriptions of those above are out of date.
+Still waiting for the owner's approval; still NO other enemy until then.
+
+### What the panels show (act2_00494 has ten imps full-length: use it as the model sheet)
+- Head: black, flat under the cap, tapering to a round chin. Slanted flat-white eyes, two rows of separate white fangs.
+- Cap: one huge striped point swooping to one side, a small curl under it, a medium point on the other side, a spike behind.
+  Ribbed band. No bells (those are the ogres').
+- Body: plain black. The only clothes on it are a pointed jester collar and two round buttons, both in the cap's main colour.
+- Sleeves: thick, looping, and each a different colour. Black clawed hands, palms up. Splayed black legs, cuffed curl-toe shoes.
+
+### Changed
+- `Underlings.luau`: all of that. `U.IMPS` holds six palettes sampled from that panel (`flip` = which side the cap swoops to);
+  variant 1 is the red imp. New cap joint `cap4` (the big swoop). Windup now brings the claws up on each side of the face.
+- `Sculpt.luau`: `build` takes `facing`, one normal for a whole surface, so eyes and teeth light evenly and read as flat paper.
+
+### Checked in Studio (test copy, client, muted, photo booth)
+- Variants 1-3 side by side with their own panels; all six together; variant 1 from four sides; walk, windup, swipe recovery,
+  hurt and death as stills. The imp's own code logged no errors. Builds in about 2.8 s (first copy only).
+- Not checked: performance with many imps, anything over the network, the imp in a real fight (nothing is wired in yet).

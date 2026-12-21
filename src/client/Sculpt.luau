@@ -183,11 +183,13 @@ end
 
 --[[ Build the shape: returns { body = MeshPart, ink = MeshPart or nil, offset, inkOffset } where offset is the
 mesh's centre in the shape's own space (place a part at frame * CFrame.new(offset)).
-opts: color (base colour for unpainted triangles), material, ink (outline thickness, 0 = none), inkColor. ]]
+opts: color (base colour for unpainted triangles), material, ink (outline thickness, 0 = none), inkColor,
+facing (one normal for the whole surface, so it is lit evenly and reads as flat paper: eyes, teeth). ]]
 function Shape:build(opts)
 	opts = opts or {}
 	local base = opts.color or Color3.new(1, 1, 1)
 	local N = normals(self)
+	if opts.facing then for i in N do N[i] = opts.facing end end
 	local em, centre = make(self, N, 0, false, base)
 	local body = part(em)
 	body.Color = Color3.new(1, 1, 1) -- the colours live on the faces

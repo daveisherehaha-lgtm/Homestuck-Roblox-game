@@ -5,19 +5,20 @@
   another carries a "Chain" attribute naming it. Copies are clones of the template, and animate themselves (bottom).
   The server only ever has the hitbox; this is what players see.
 
-  IMP, as drawn in the kids' session (Homestuck pages 2394-2563, references/underlings): a pitch-black body about a
-  kid's height; a wide round bucket of a head; white pill eyes with a thin arc over each; a grin of white triangle
-  teeth; John's harlequin prototyping on top: a ribbed cap band splitting into three floppy points, each its own colour
-  with lighter stripes and a yellow bell; a plain tunic with black buttons; long striped noodle sleeves; black clawed
-  hands; short black legs; curled green elf shoes. Colours vary imp to imp; black parts are outlined in grey and
-  coloured parts in a darker shade of themselves, as in the comic. ]]
+  IMP, as drawn in the kids' session (Homestuck pages 2394-2563, references/underlings; act2_00494 shows ten of them
+  full length): a pitch-black boxy body about a kid's height, hunched, legs planted wide; a black bowl of a head, flat on
+  top and round at the chin; slanted white eyes and a grin of fangs; John's harlequin prototyping on top: a ribbed
+  cap with one huge striped swoop, a little curl, a side point that flicks out and a spike behind (no bells: those are
+  the ogres'); a pointed jester's collar with two buttons under it on the bare belly; fat noodle sleeves, one colour
+  each; black claws; curl-toed slippers with a jagged cuff. Coloured parts are outlined in a darker shade of
+  themselves, black parts in grey. ]]
 
 local Sculpt = require(script.Parent.Sculpt)
 
 local U = {}
 local V, CF, A, TAU = Vector3.new, CFrame.new, CFrame.Angles, math.pi * 2
 local function rgb(h) return Color3.fromHex(h) end
-local BLACK, WHITE, BELL = rgb("0B0B0D"), rgb("F6F6F2"), rgb("F5D300")
+local BLACK, WHITE = rgb("0B0B0D"), rgb("FFFFFF")
 
 local function stripes(n, a, b, every)
 	local t = {}
@@ -29,108 +30,171 @@ local function curve(n, fn)
 	for i = 0, n do p[i + 1], r[i + 1] = fn(i / n) end
 	return p, r
 end
--- A lathe: rings round the Y axis from a profile { {y, radius}, ... }, depth = radius * squash.
-local function lathe(profile, squash, n, prof)
+-- A smooth curve through control points { x, y, z, radius } (Catmull-Rom), as n + 1 points and radii for a tube.
+local function spline(ctrl, n)
+	return curve(n, function(t)
+		local f = t * (#ctrl - 1)
+		local i = math.min(math.floor(f), #ctrl - 2)
+		local u, q = f - i, {}
+		local a, b, c, d = ctrl[math.max(i, 1)], ctrl[i + 1], ctrl[i + 2], ctrl[math.min(i + 3, #ctrl)]
+		for k = 1, 4 do
+			q[k] = 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u ^ 2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ^ 3)
+		end
+		return V(q[1], q[2], q[3]), math.max(q[4], 0)
+	end)
+end
+-- Straight-line lookup in { { at, value }, ... }, sorted by at.
+local function lerpKeys(keys, x)
+	for i = 1, #keys - 1 do
+		local a, b = keys[i], keys[i + 1]
+		if x <= b[1] then return a[2] + (b[2] - a[2]) * math.max(0, x - a[1]) / (b[1] - a[1]) end
+	end
+	return keys[#keys][2]
+end
+-- Radius scale that squares a circle off: k = 2 is round, higher is boxier.
+local function boxy(a, k) return (math.abs(math.cos(a)) ^ k + math.abs(math.sin(a)) ^ k) ^ (-1 / k) end
+-- A lathe: rings round the Y axis (at depth z) from a profile { {y, radius}, ... }, depth = radius * squash.
+local function lathe(profile, squash, n, z, k)
 	local rings = {}
-	for _, h in profile do table.insert(rings, { cf = CF(0, h[1], 0) * A(math.pi / 2, 0, 0), rx = h[2], ry = h[2] * squash, prof = prof }) end
+	for _, h in profile do
+		table.insert(rings, { cf = CF(0, h[1], z or 0) * A(math.pi / 2, 0, 0), rx = h[2], ry = h[2] * squash, prof = k and function(a) return boxy(a, k) end or nil })
+	end
 	return Sculpt.shape():loft(rings, n)
 end
--- Where a lathe's front surface is at (x, y): for sitting a face on it.
+-- Where a round lathe's front surface is at (x, y), before its depth offset: for sitting a face on it.
 local function frontZ(profile, squash, x, y)
-	local r = 0
-	for i = 1, #profile - 1 do
-		local a, b = profile[i], profile[i + 1]
-		if y >= a[1] and y <= b[1] then r = a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]) end
-	end
-	return -r * squash * math.sqrt(math.max(0, 1 - (x / math.max(r, 0.01)) ^ 2))
+	return -squash * math.sqrt(math.max(0, lerpKeys(profile, y) ^ 2 - x * x))
 end
 
 ------------------------------------------------------------------ IMP
--- The harlequin colours seen on the imps of John's house: each cap point and the sleeves take one of these pairs.
-U.IMP_COLOURS = {
-	{ rgb("2FBF3A"), rgb("78E26E") }, { rgb("F02A1E"), rgb("FF8A1E") }, { rgb("D63AD8"), rgb("F28AF2") },
-	{ rgb("FFA51E"), rgb("FFD23A") }, { rgb("1EC8F0"), rgb("7EE6FA") },
+--[[ Six imps standing in John's living room (act2_00494), colours taken off the panel: { base, stripe } for each cap
+point. The rest of the outfit follows from the cap, as drawn: the collar and buttons match the big swoop, the sleeve on
+the swoop's side matches the side point, the other sleeve matches the back spike, and the shoes match the little curl.
+flip: 1 = the swoop goes to the viewer's left, -1 = to their right. ]]
+local function two(a, b) return { rgb(a), rgb(b) } end
+U.IMPS = {
+	{ flip = 1, main = two("F40C0C", "FF5400"), side = two("CF23E8", "D84FEC"), small = two("29A01C", "37BB28"), back = two("F2980A", "FFB400") },
+	{ flip = -1, main = two("03FC52", "03FEAC"), side = two("B9F01F", "CEF234"), small = two("5015B1", "561ADF"), back = two("02D8F0", "44EEFE") },
+	{ flip = -1, main = two("FC9001", "FDF903"), side = two("F22792", "F450AA"), small = two("12A25A", "23C76D"), back = two("B9F01F", "CEF234") },
+	{ flip = 1, main = two("D84AF5", "F84CFF"), side = two("519DF7", "73C2FD"), small = two("D18C02", "E0A030"), back = two("F01CA0", "FF50C0"),
+		collar = rgb("FED701"), shoe = rgb("0AD649") }, -- the one drawn breaking the rule
+	{ flip = -1, main = two("A803F9", "FE00FB"), side = two("496BEB", "519DF7"), small = two("A86420", "C0752A"), back = two("FC038E", "FD01B3") },
+	{ flip = -1, main = two("C8E60A", "9CF014"), side = two("E04038", "F0604E"), small = two("1C88A4", "30A4BE"), back = two("18DC20", "3CFF3C") },
 }
-U.IMP_TUNICS = { rgb("E8231E"), rgb("1EC8F0"), rgb("2FBF3A"), rgb("FFA51E") }
 
-local HEAD = { { 2.1, 0 }, { 2.16, 0.62 }, { 2.3, 0.97 }, { 2.55, 1.17 }, { 2.9, 1.27 }, { 3.3, 1.3 }, { 3.62, 1.28 }, { 3.85, 1.15 }, { 3.95, 0.8 }, { 4.0, 0 } }
-local HEAD_D = 0.86
+local PAPER = V(0, 0.8, -0.6) -- eyes and teeth all catch the light the same way: flat white on black, as drawn
+local HZ, HEAD_D = -0.24, 0.88 -- the head juts forward of the body: they stand hunched
+local HEAD = {} -- a bowl: flat across the top where the cap sits, tapering to a round chin
+for i = 0, 16 do
+	local u = math.cos(i / 16 * math.pi / 2) -- 1 at the chin, 0 at the brim; rings crowd together at the chin
+	HEAD[i + 1] = { 3.02 - u * 1.15, 1.1 * math.sqrt(math.max(0, 1 - u ^ 2.3)) }
+end
+for _, h in { { 3.2, 1.08 }, { 3.32, 0.9 }, { 3.36, 0 } } do table.insert(HEAD, h) end
+
+local TZ, TORSO_D, BOXY = 0.08, 0.74, 2.7
+local TORSO = { { 0.88, 0 }, { 0.89, 0.62 }, { 0.95, 0.76 }, { 1.1, 0.85 }, { 1.4, 0.88 }, { 1.75, 0.86 }, { 2.05, 0.8 }, { 2.3, 0.68 }, { 2.48, 0.5 }, { 2.58, 0.28 }, { 2.6, 0 } }
 
 local function impParts(pal)
 	local groups = {}
 	-- parent: the joint this one rides on (nil = the whole body), so a swinging arm carries its forearm with it
 	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
 	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
+	local function ink(c) return Sculpt.darker(c, 0.7) end -- the comic outlines each colour in a darker shade of itself
+	local m = pal.flip -- +X is the viewer's left
+	local collar, shoe = pal.collar or pal.main[1], pal.shoe or pal.small[2]
 
 	-- head, hung at the neck
-	local head = group("head", CF(0, 2.25, 0), "torso")
-	add(head, lathe(HEAD, HEAD_D, 24), { color = BLACK, ink = 0.05 })
+	local head = group("head", CF(0, 2.2, 0), "torso")
+	add(head, lathe(HEAD, HEAD_D, 32, HZ), { color = BLACK, ink = 0.04 })
+	local function face(x, y) return V(x, y, frontZ(HEAD, HEAD_D, x, y) + HZ) end
+	-- eyes: slanted white leaves, pointed at both ends, low and thin at the nose, high and fat outside
 	for s = -1, 1, 2 do
-		local x, y = s * 0.52, 3.1
-		local z = frontZ(HEAD, HEAD_D, x, y)
-		local ep, er = curve(12, function(t) -- a pill: round-ended, flat to the face
-			local xx = x + (t - 0.5) * 0.62
-			local e = math.max(0, math.abs(t * 2 - 1) - 0.55) / 0.45
-			return V(xx, y, frontZ(HEAD, HEAD_D, xx, y) + 0.03), 0.06 * math.sqrt(math.max(0, 1 - e * e)) + 0.004
-		end)
-		add(head, Sculpt.shape():tube(ep, er, 10, 2.1), { color = WHITE, ink = 0 })
-		local p, r = curve(8, function(t)
-			local xx, yy = x + (t - 0.5) * 0.52, y + 0.2 + math.sin(t * math.pi) * 0.07
-			return V(xx, yy, frontZ(HEAD, HEAD_D, xx, yy) - 0.01), 0.022
-		end)
-		add(head, Sculpt.shape():tube(p, r, 6), { color = WHITE, ink = 0 })
+		local rings = {}
+		for i = 0, 16 do
+			local t = i / 16
+			local x, mid = s * (0.12 + 0.74 * t), 2.6 + 0.27 * t
+			local h = 0.1 * math.sin(math.pi * t ^ 1.35)
+			local lo, hi = face(x, mid - h * 1.15), face(x, mid + h * 0.55)
+			if h < 0.004 then
+				rings[i + 1] = { cf = CF(face(x, mid)), rx = 0, ry = 0 }
+			else
+				local up = (hi - lo).Unit
+				rings[i + 1] = { cf = CFrame.fromMatrix((lo + hi) / 2, up, up:Cross(V(1, 0, 0)).Unit), rx = (hi - lo).Magnitude / 2, ry = 0.035 }
+			end
+		end
+		add(head, Sculpt.shape():loft(rings, 8), { color = WHITE, ink = 0, facing = PAPER })
 	end
+	-- the grin: a wide row of fangs hanging down, a smaller row coming up between them, curling up at the corners
 	local teeth = Sculpt.shape()
-	for row = 0, 1 do -- six down, five up in the gaps between them, so they interlock
-		local n = row == 0 and 6 or 5
+	for row = 0, 1 do
+		local n = row == 0 and 7 or 6
 		for i = 0, n - 1 do
-			local x = (i - (n - 1) / 2) * 0.235
-			local base = (row == 0 and 2.72 or 2.38) + 0.16 * (x / 0.7) ^ 2 -- the grin curls up at the corners
-			local tip = row == 0 and base - 0.27 or base + 0.22
-			local z1, z2 = frontZ(HEAD, HEAD_D, x, base) - 0.01, frontZ(HEAD, HEAD_D, x, tip) - 0.01
-			teeth:loft({ { cf = CFrame.lookAt(V(x, base, z1), V(x, tip, z2)), rx = 0.12, ry = 0.035 },
-				{ cf = CF(x, tip, z2), rx = 0, ry = 0 } }, 4)
+			local x = (i - (n - 1) / 2) * 0.2
+			local small = 1 - 0.35 * (math.abs(x) / 0.6) ^ 2
+			local base = (row == 0 and 2.44 or 2.06) + 0.13 * (x / 0.6) ^ 2
+			local tip = row == 0 and base - 0.25 * small or base + 0.21 * small
+			local a, b = face(x, base) - V(0, 0, 0.005), face(x, tip) - V(0, 0, 0.01)
+			teeth:loft({ { cf = CFrame.lookAt(a, b), rx = 0.092 * small, ry = 0.03 }, { cf = CF(b), rx = 0, ry = 0 } }, 4)
 		end
 	end
-	add(head, teeth, { color = WHITE, ink = 0 })
-	-- the cap: a ribbed band in the three points' colours, then three striped points, each ending in a bell
-	-- the band: a puffy knitted roll, 22 ribs, each third in its point's colour, ribs alternating light and dark
+	add(head, teeth, { color = WHITE, ink = 0, facing = PAPER })
+
+	-- the cap's band: a puffy knitted roll, 22 ribs light and dark, coloured by whichever point stands over it
 	local band = {}
-	for i = 0, 6 do
-		local puff = 1.34 + 0.12 * math.sin(math.pi * i / 6)
-		table.insert(band, { cf = CF(0, 3.5 + i * 0.07, 0) * A(math.pi / 2, 0, 0), rx = puff, ry = puff * 0.88,
-			prof = function(a) return 1 + 0.03 * math.cos(a * 22) end })
+	for i = 0, 8 do
+		local puff = 1.1 + 0.11 * math.sin(math.pi * i / 8) - 0.03 * i / 8
+		table.insert(band, { cf = CF(0, 2.96 + i * 0.05, HZ) * A(math.pi / 2, 0, 0), rx = puff, ry = puff * HEAD_D,
+			prof = function(a) return 1 + 0.02 * math.cos(a * 22) end })
 	end
-	local bandShape = Sculpt.shape():loft(band, 66):paint(function(c)
-		local seg = math.floor(((math.atan2(c.Z / 0.88, c.X) + math.pi) / TAU) * 66) -- the ring parameter, undoing the squash
-		-- thirds as in the close-up (act2_00636_2): the middle point's colour across the front, each side point's down its side
-		-- (seg 16.5 is dead front, 33 is +X; the splits fall on rib edges, so the colours meet in a clean line)
-		local col = pal.cap[(seg >= 6 and seg < 27) and 2 or (seg >= 27 and seg < 48) and 3 or 1]
-		return col[math.floor(seg / 3) % 2 + 1]
-	end)
-	add(head, bandShape, { color = pal.cap[1][1], ink = 0.04, inkColor = rgb("1A1A1A") })
-	-- the points: two flop out to the sides, the third stands tall and tips over backwards. Each hinges at the band.
-	for k, pt in { { V(-1, 0, 0.12), 1.9, 1.35 }, { V(0, 0, 1), 0.85, 2.1 }, { V(1, 0, 0.12), 1.9, 1.35 } } do
-		local col, flat, reach, lift = pal.cap[k], pt[1].Unit, pt[2], pt[3]
-		local cap = group("cap" .. k, CF(V(0, 3.75, 0) + flat * 0.3), "head")
-		local p, r = curve(16, function(t)
-			local up = math.sin(math.min(t * 1.4, 1) * math.pi * 0.5) * lift - math.max(0, t - 0.7) ^ 2 * 2.6
-			return V(0, 3.75, 0) + flat * (0.25 + t * reach) + V(0, up, 0), 0.72 * (1 - t) ^ 0.85 + 0.04
-		end)
-		add(cap, Sculpt.shape():tube(p, r, 14, 1, stripes(#p, col[1], col[2], 2)), { color = col[1], ink = 0.04 })
-		add(cap, Sculpt.shape():blob(CF(p[#p] + flat * 0.12 - V(0, 0.08, 0)), 0.2, 0.2, 0.2, 12), { color = BELL, ink = 0.035 })
+	add(head, Sculpt.shape():loft(band, 66):paint(function(c)
+		local rib = math.floor(((math.atan2((c.Z - HZ) / HEAD_D, c.X * m) + math.pi) / TAU) * 22) -- rib 5 is dead front, 11 is the swoop's side
+		local col = pal[(rib >= 3 and rib < 8) and "main" or (rib >= 8 and rib < 14) and "small" or (rib >= 14 and rib < 19) and "back" or "side"]
+		return col[rib % 2 + 1]
+	end), { color = pal.main[1], ink = 0.035, inkColor = ink(pal.main[1]) })
+	add(head, lathe({ { 3.25, 1.05 }, { 3.36, 1.0 }, { 3.42, 0.7 }, { 3.44, 0 } }, HEAD_D, 24, HZ), { color = pal.main[1], ink = 0 }) -- closes the cap between the points
+	--[[ The points, no bells (only ogres wear those). Each { x, y, z, radius } runs from the band to a sharp tip; x is
+	towards the swoop's side. One huge swoop fills the cap and droops over; a little curl hooks out from under it; the
+	side point stands up and flicks outward; a plain spike pokes up behind. ]]
+	local POINTS = {
+		{ "cap4", "main", 3, 0.88, { { 0, 3.3, 0, 1.0 }, { -0.1, 3.8, 0.02, 0.86 }, { 0.12, 4.3, 0.02, 0.66 }, { 0.66, 4.52, 0, 0.46 }, { 1.24, 4.28, -0.05, 0.31 }, { 1.62, 3.82, -0.1, 0.15 }, { 1.85, 3.45, -0.12, 0 } } },
+		{ m > 0 and "cap3" or "cap1", "small", 3, 0.95, { { 0.7, 3.3, -0.3, 0.38 }, { 0.92, 3.55, -0.36, 0.28 }, { 1.2, 3.62, -0.4, 0.18 }, { 1.4, 3.45, -0.42, 0.1 }, { 1.42, 3.2, -0.42, 0 } } },
+		{ m > 0 and "cap1" or "cap3", "side", 3, 0.9, { { -0.66, 3.3, -0.12, 0.48 }, { -0.8, 3.72, -0.14, 0.4 }, { -0.96, 4.12, -0.15, 0.36 }, { -1.3, 4.3, -0.16, 0.25 }, { -1.68, 4.22, -0.17, 0.12 }, { -2.0, 4.05, -0.18, 0 } } },
+		{ "cap2", "back", 3, 0.8, { { -0.42, 3.4, 0.5, 0.42 }, { -0.56, 4.1, 0.55, 0.42 }, { -0.64, 4.7, 0.56, 0.3 }, { -0.72, 5.3, 0.55, 0 } } },
+	}
+	for _, pt in POINTS do
+		local name, col, every, flat, ctrl = pt[1], pal[pt[2]], pt[3], pt[4], pt[5]
+		for _, c in ctrl do c[1], c[3] = c[1] * m, c[3] + HZ end
+		local p, r = spline(ctrl, 30)
+		add(group(name, CF(p[1]), "head"), Sculpt.shape():tube(p, r, 18, flat, stripes(#p, col[1], col[2], every)), { color = col[1], ink = 0.035, inkColor = ink(col[1]) })
 	end
 
-	-- tunic, hung at the waist
-	local torso = group("torso", CF(0, 1.2, 0))
-	add(torso, lathe({ { 0.92, 0.86 }, { 1.0, 0.9 }, { 1.3, 0.84 }, { 1.7, 0.74 }, { 2.05, 0.62 }, { 2.25, 0.42 }, { 2.32, 0 } }, 0.82, 20), { color = pal.tunic, ink = 0.045 })
-	for i = 0, 1 do add(torso, Sculpt.shape():blob(CF(0, 1.45 + i * 0.32, -0.69 + i * 0.07), 0.08, 0.08, 0.05, 10), { color = BLACK, ink = 0 }) end
+	-- the body: black and boxy, hung at the waist
+	local torso = group("torso", CF(0, 1.1, 0))
+	add(torso, lathe(TORSO, TORSO_D, 32, TZ, BOXY), { color = BLACK, ink = 0.04 })
+	--[[ The collar: a jester's, lying over the shoulders, its hem cut in points: a notch under the chin, a long point
+	either side of it, up over each arm, and the same again behind. Built as a plain tube, then wrapped onto the body. ]]
+	local HEM = { { 0, 0.72 }, { 30, 1 }, { 82.5, 0.62 }, { 142.5, 0.95 }, { 180, 0.7 } } -- degrees from the front, length
+	local TOP, LONG = 2.52, 1.0
+	local rings = {}
+	for i = 0, 10 do rings[i + 1] = { cf = CF(0, TOP - LONG * i / 10, TZ) * A(math.pi / 2, 0, 0), rx = 1, ry = 1 } end
+	add(torso, Sculpt.shape():loft(rings, 48):warp(function(p)
+		local x, z = p.X, p.Z - TZ
+		if x * x + z * z < 0.01 then return p end -- the cap centres, inside the body
+		local a = math.atan2(z, x)
+		local k = lerpKeys(HEM, math.deg(math.acos(math.clamp(-math.sin(a), -1, 1))))
+		local y = TOP - (TOP - p.Y) * k
+		local r = (lerpKeys(TORSO, y) + 0.05) * boxy(a, BOXY)
+		return V(math.cos(a) * r, y, math.sin(a) * r * TORSO_D + TZ)
+	end), { color = collar, ink = 0.035, inkColor = ink(collar) })
+	for _, y in { 1.42, 1.13 } do -- two buttons on the bare black belly, in the collar's colour
+		add(torso, Sculpt.shape():blob(CF(0, y, TZ - lerpKeys(TORSO, y) * TORSO_D), 0.125, 0.085, 0.06, 14), { color = collar, ink = 0 })
+	end
 
-	-- arms: long striped noodle sleeves and black clawed hands. Limp, as in the umbrella panel (act2_00656): each
-	-- sleeve slumps off the shoulder and hangs in a soft C down the bell of the tunic, the hand curling in at the hem.
-	-- Two pieces, hinged at the shoulder and the elbow, so the lower half can flop behind the upper.
-	local SLEEVE = { V(0.6, 2.02, 0), V(1.2, 2.0, 0), V(1.3, 1.2, -0.05), V(1.1, 1.05, -0.18) } -- a cubic Bezier, right arm
+	--[[ Arms: fat striped noodles, one colour each. They leave the shoulder sideways and loop round so the claws come
+	back in front of the body. Two pieces, a ball joint at the elbow, so the lower half can flop behind the upper. ]]
+	local SLEEVE = { V(0.55, 2.2, 0.08), V(1.75, 2.5, 0.05), V(2.05, 1.6, -0.3), V(1.3, 1.55, -0.62) } -- a cubic Bezier, right arm
 	for s = -1, 1, 2 do
+		local col = s == m and pal.side or pal.back
 		local function at(t)
 			local u = 1 - t
 			local q = SLEEVE[1] * u ^ 3 + SLEEVE[2] * (3 * u * u * t) + SLEEVE[3] * (3 * u * t * t) + SLEEVE[4] * t ^ 3
@@ -141,41 +205,44 @@ local function impParts(pal)
 			for i = i0, i1 do
 				table.insert(p, at(i / 24))
 				local past = i0 > 0 and 12 - i or i1 < 24 and i - 12 or 0 -- rings beyond the elbow close into a ball inside the other piece
-				table.insert(r, (0.2 - i / 24 * 0.045) * math.sqrt(1 - (math.max(past, 0) * 0.3) ^ 2))
-				table.insert(c, pal.sleeve[math.floor(i / 4) % 2 + 1])
+				table.insert(r, 0.235 * math.sqrt(1 - (math.max(past, 0) * 0.3) ^ 2))
+				table.insert(c, col[math.floor(i / 3) % 2 + 1])
 			end
-			return Sculpt.shape():tube(p, r, 12, 1, c)
+			return Sculpt.shape():tube(p, r, 16, 1, c)
 		end
 		local L = s < 0 and "L" or "R"
-		add(group("arm" .. L, CF(at(0)), "torso"), piece(0, 15), { color = pal.sleeve[1], ink = 0.04 })
+		add(group("arm" .. L, CF(at(0)), "torso"), piece(0, 15), { color = col[1], ink = 0.035, inkColor = ink(col[1]) })
 		local arm = group("fore" .. L, CF(at(0.5)), "arm" .. L)
-		add(arm, piece(9, 24), { color = pal.sleeve[1], ink = 0.04 })
-		local wrist = at(1)
-		local hand = Sculpt.shape():blob(CF(wrist + V(s * 0.08, -0.2, -0.02)) * A(0, 0, s * 0.3), 0.27, 0.22, 0.25, 12)
-		for c = -1.5, 1.5 do -- four hooked claws
-			local cp, cr = curve(7, function(t)
-				return wrist + V(s * 0.1 + c * 0.11, -0.32 - t * 0.42, -0.06 - math.sin(t * 2.4) * 0.2), 0.085 * (1 - t) + 0.006
+		add(arm, piece(9, 24), { color = col[1], ink = 0.035, inkColor = ink(col[1]) })
+		-- the hand: a black palm turned up, four thick hooked claws curling up out of it
+		local palm = at(1) + V(-s * 0.16, -0.02, -0.04)
+		local hand = Sculpt.shape():blob(CF(palm) * A(0, math.pi / 2, 0), 0.2, 0.17, 0.26, 14)
+		for c = -1.5, 1.5 do
+			local cp, cr = curve(9, function(t)
+				return palm + V(c * (0.13 + 0.09 * t) - s * 0.1 * t ^ 2, 0.04 + t * 0.44, -0.04 - math.sin(t * math.pi * 0.75) * 0.17), t == 1 and 0 or 0.078 * (1 - t ^ 1.3)
 			end)
-			hand:merge(Sculpt.shape():tube(cp, cr, 6))
+			hand:merge(Sculpt.shape():tube(cp, cr, 8))
 		end
-		add(arm, hand, { color = BLACK, ink = 0.035 })
+		add(arm, hand, { color = BLACK, ink = 0.03 })
 	end
 
-	-- legs: short and black, in curled elf shoes, hung at the hips
+	-- legs: black, planted wide, in curl-toed elf slippers with a jagged ankle cuff
 	for s = -1, 1, 2 do
-		local leg = group(s < 0 and "legL" or "legR", CF(s * 0.34, 1.05, 0))
-		local p, r = curve(4, function(t) return V(s * 0.34, 1.05 - t * 0.78, 0), 0.15 end)
-		add(leg, Sculpt.shape():tube(p, r, 10), { color = BLACK, ink = 0.04 })
-		local sp, sr = curve(18, function(t)
-			local x = s * 0.36
-			if t < 0.55 then local u = t / 0.55 return V(x, 0.2 + u * 0.02, 0.22 - u * 0.75), (0.21 - u * 0.05) * math.sqrt(1 - math.max(0, 1 - u / 0.28) ^ 2) end -- a round heel
-			local u = (t - 0.55) / 0.45
-			local a = u * math.pi * 1.25
-			return V(x, 0.22 + (1 - math.cos(a)) * 0.22, -0.53 - math.sin(a) * 0.22), 0.16 * (1 - u) + 0.03
-		end)
-		add(leg, Sculpt.shape():tube(sp, sr, 12, 0.85), { color = pal.shoe, ink = 0.04 })
+		local leg = group(s < 0 and "legL" or "legR", CF(s * 0.5, 1.05, 0.05))
+		local p, r = spline({ { s * 0.48, 1.12, 0.06, 0.27 }, { s * 0.66, 0.78, -0.02, 0.2 }, { s * 0.76, 0.3, 0.04, 0.17 } }, 10)
+		add(leg, Sculpt.shape():tube(p, r, 14), { color = BLACK, ink = 0.04 })
+		local foot = CF(s * 0.76, 0, 0.04) * A(0, -s * 0.35, 0) -- toes turned out
+		local ctrl = { { 0, 0.2, 0.36, 0 }, { 0, 0.19, 0.24, 0.2 }, { 0, 0.2, 0.02, 0.29 }, { 0, 0.18, -0.3, 0.24 }, { 0, 0.17, -0.58, 0.15 }, { 0, 0.27, -0.82, 0.105 }, { 0, 0.46, -0.86, 0.085 }, { 0, 0.55, -0.7, 0.07 }, { 0, 0.46, -0.6, 0 } }
+		for _, c in ctrl do local q = foot * V(c[1], c[2], c[3]) c[1], c[2], c[3] = q.X, q.Y, q.Z end
+		local sp, sr = spline(ctrl, 40)
+		add(leg, Sculpt.shape():tube(sp, sr, 16, 0.72), { color = shoe, ink = 0.035, inkColor = ink(shoe) })
+		local cuff = {}
+		for i, h in { { 0.3, 0.2 }, { 0.38, 0.22 }, { 0.46, 0.27 }, { 0.54, 0.32 } } do
+			cuff[i] = { cf = foot * CF(0, h[1], 0) * A(math.pi / 2, 0, 0), rx = h[2], ry = h[2], prof = i == 4 and function(a) return 1 + 0.16 * math.cos(a * 6) end or nil }
+		end
+		add(leg, Sculpt.shape():loft(cuff, 36), { color = shoe, ink = 0.03, inkColor = ink(shoe) })
 	end
-	return groups, V(2.6, 4.9, 2.2)
+	return groups, V(3.4, 5, 2.4)
 end
 
 ------------------------------------------------------------------ assembly
@@ -210,20 +277,15 @@ local function assemble(kind, groups, size)
 end
 
 local templates = {}
---[[ A new copy of an underling: kind ("imp"), variant (any number; picks its colours). Root sits at the feet. ]]
+--[[ A new copy of an underling: kind ("imp"), variant (any whole number from 1; picks which drawn imp it copies, 1 is
+the red one on the couch). Root sits at the feet. ]]
 function U.new(kind, variant)
-	variant = variant or 1
+	variant = ((variant or 1) - 1) % #U.IMPS + 1
 	local key = kind .. ":" .. variant
 	if not templates[key] then
-		local rng = Random.new(variant * 7919)
-		local cols = U.IMP_COLOURS
-		local function pick() return cols[rng:NextInteger(1, #cols)] end
-		local pal = { cap = { pick(), pick(), pick() }, sleeve = pick(), tunic = U.IMP_TUNICS[rng:NextInteger(1, #U.IMP_TUNICS)], shoe = rng:NextNumber() < 0.75 and rgb("2FBF3A") or rgb("2A5AE0") }
-		if variant == 1 then -- the one on the cover: John's living room, page 2394
-			-- cap[1] is the point on -X, which is the imp's left and the viewer's right: purple; green on the viewer's left
-			pal = { cap = { cols[3], cols[2], cols[1] }, sleeve = cols[3], tunic = U.IMP_TUNICS[1], shoe = rgb("2FBF3A") }
-		end
+		local pal = U.IMPS[variant]
 		templates[key] = assemble(kind, KINDS[kind](pal))
+		templates[key]:SetAttribute("Flip", pal.flip)
 	end
 	local copy = templates[key]:Clone()
 	U.animate(copy)
@@ -263,7 +325,7 @@ local function rigOf(model)
 			end
 		end
 	until not moved
-	r = { kind = model.Name, order = order, phase = math.random() * 6, speed = 0, springs = {}, seed = math.random() * 100 }
+	r = { kind = model.Name, order = order, phase = math.random() * 6, speed = 0, springs = {}, seed = math.random() * 100, flip = model:GetAttribute("Flip") or 1 }
 	rigs[model] = r
 	model.Destroying:Once(function() rigs[model] = nil end)
 	return r
@@ -290,7 +352,7 @@ end
 local function ease(x) x = math.clamp(x, 0, 1) return 1 - (1 - x) ^ 3 end
 
 --[[ IMP: small, quick and silly. Idle: a bouncy breath, the head cocked and glancing about. Walk: a skipping
-waddle on its stubby legs, rocking side to side, the sleeves trailing. Attack: both claws thrown up overhead, then
+waddle on its stubby legs, rocking side to side, the sleeves trailing. Attack: rears back with both claws up and out, then
 a lunging double swipe down. Hurt: a jolt backwards, head snapped back, sleeves flung. Death: knocked up off its
 feet and onto its back, limbs splayed (the grist burst is the caller's). ]]
 local function impPose(r, dt, t)
@@ -317,19 +379,19 @@ local function impPose(r, dt, t)
 		local up, w = 0, 1
 		if k < W then
 			local e = ease(k / W)
-			up, lean, fwd, headX = 2.7 * e, lean + 0.28 * e, 0.25 * e, headX + 0.2 * e
+			up, lean, fwd, headX = 1.05 * e, lean + 0.28 * e, 0.25 * e, headX + 0.2 * e
 		elseif k < W + 0.13 then
 			local e = (k - W) / 0.13
-			up, lean, fwd, headX = 2.7 - 2.2 * e, 0.28 - 0.78 * e, 0.25 - 0.95 * e, 0.2 - 0.45 * e
+			up, lean, fwd, headX = 1.05 - 1.35 * e, 0.28 - 0.78 * e, 0.25 - 0.95 * e, 0.2 - 0.45 * e
 			lift += math.sin(e * math.pi) * 0.25
 		elseif k < W + 0.5 then
 			w = 1 - ease((k - W - 0.13) / 0.37)
-			up, lean, fwd, headX = 0.5 * w, lean - 0.5 * w, -0.7 * w, headX - 0.25 * w
+			up, lean, fwd, headX = -0.3 * w, lean - 0.5 * w, -0.7 * w, headX - 0.25 * w
 		else
 			r.atkT, w = nil, 0
 		end
 		arm.L, arm.R = arm.L * (1 - w) + up, arm.R * (1 - w) + up
-		armOut += 0.35 * math.min(up / 2.7, 1)
+		armOut += 0.65 * math.clamp(up / 1.05, 0, 1) -- thrown up and out in front, wide of the face; the swipe brings them down and in
 	end
 	-- hurt: a quick jolt backwards that eases off
 	if r.hurtT then
@@ -374,6 +436,8 @@ local function impPose(r, dt, t)
 	P.cap1 = A(spring(r, "c1x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c1z", hz * 0.4 + droop, dt, 70, 4) - hz)
 	P.cap3 = A(spring(r, "c3x", hx * 0.4, dt, 70, 4) - hx, 0, spring(r, "c3z", hz * 0.4 - droop, dt, 70, 4) - hz)
 	P.cap2 = A(spring(r, "c2x", hx * 0.4 + droop, dt, 60, 3.5) - hx, 0, spring(r, "c2z", hz * 0.4, dt, 60, 3.5) - hz)
+	-- the big swoop: heavier, so slower and with less give; it droops towards the side it hangs over
+	P.cap4 = A(spring(r, "c4x", hx * 0.7, dt, 55, 4.5) - hx, 0, spring(r, "c4z", hz * 0.7 - r.flip * droop * 0.5, dt, 55, 4.5) - hz)
 	return body, P
 end
 local POSES = { imp = impPose }
