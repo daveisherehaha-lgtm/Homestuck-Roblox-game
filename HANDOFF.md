@@ -715,3 +715,45 @@ at the same quality. Both are built and are waiting for the owner's approval.
   his wings span about 25 (`RADIUS` 2). Hits on wings would miss, which is probably right; ask the owner before changing any.
 - The server's Jack and lich blink; they have no vanish or appear effect yet. Jack's Red Miles (02893 to 02895) are not built; they belong
   to his fight.
+
+## Update, 21 December 2026 (handover): lich and Jack Noir approved, wiring in is next (newest: overrides the above)
+
+The owner APPROVED the lich and Jack Noir on 21 December 2026. All five new models are now approved: imp, ogre, basilisk, lich, Jack Noir.
+
+### Where the work stopped
+- The job in hand: put all five into real fights. Only the existing code was read. NO wiring code has been written, and the game still
+  shows the old enemies.
+- Nothing is half-edited. `Homestuck.rbxlx` was rebuilt with the finished models. `main` is ahead of GitHub and NOT pushed: ask the owner first.
+
+### What the existing code does (read, not changed)
+- `src/server/Enemies.luau`: `builders.*` make the old part-built bodies; `buildBoss` makes Jack as an R15 humanoid. AI, hits and hitboxes
+  (`RADIUS`) use the server's root part, not the visible body.
+- `src/client/FX.luau` already has every event needed: `H.telegraph` (windup, `d.dur`), `H.hit` (flinch), `H.death`, `H.blink`. The first
+  three call `Creatures.windup / flinch / die`, which match `U.attack / U.hurt / U.die` in `Underlings.luau`.
+- `H.telegraph` sends any model with an `UpperTorso` (Jack today) to the humanoid poses instead of `Creatures`.
+
+### Suggested plan (not tried yet)
+1. Keep the server's rigs, AI, health, damage and hitboxes. On each client, `Creatures.luau` hides the old parts of an imp, ogre, basilisk,
+   lich or Jack, makes a `U.new(kind, variant)` body and moves its `Root` to the server root's feet every frame.
+2. Send `Creatures.windup / flinch / die` to the new body, and route Jack there too.
+3. Build every kind and variant at session load (see "For wiring in" in the section above).
+4. Test each kind in a real fight, then Jack's boss fight, then 2 players (Test tab, Server & Clients).
+
+### Watch out for
+- `U.new` puts the root at the FEET; the server's root is mid-body.
+- The server deletes a dead enemy after 0.5 s (bosses 1.6 s), sooner than the new death moves finish. Let the client keep the body a bit longer.
+- Prime enemies are scaled up (1.4, ogre 1.12) and outlined in gold. Hit flashes, that outline and `FX.luau`'s hiding of nearby enemies during
+  close-ups act on the server's model, so the new body must get them too.
+- Health bars float 2.5 studs above the old root and need raising. Every client must pick the same variant for the same enemy.
+- `Training.luau`, `Adventure.luau`, the lobby dummies and the F4 panel spawn enemies too: check them.
+- Old enemies show their grist type by colour; most new ones don't. Ask the owner whether that matters.
+- Bro, Snowman and the Black King keep their old bodies for now.
+
+### After that
+Next pair of enemies, two at a time (giclops, titachnid, acheron, carapacians, denizens: find each in the comic first), then the brief's
+bosses, XP, Infinite mode, achievements and profiles (order in "PvE overhaul begun" above).
+
+### Tools
+On the owner's PC, the Studio test scripts are in `backups/studio-test-tools-2026-12-21/` (not in git): `studio.js` talks to Studio, `off.luau`
+stops the game scripts in the test copy, `studio2.luau` mutes and makes the photo booth, `reload.js` hot-loads the models, `show.js` poses them.
+Edit `src/client/Underlings.luau` directly from now on; the old generator for it is not needed.
