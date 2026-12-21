@@ -678,3 +678,40 @@ enemy (lich) comes after that.
 - The model is about 10 studs long and 5 tall, but the server's basilisk is a 2 stud box with `RADIUS` 2. Hits on the tail would
   miss, so ask the owner before changing the hitbox (balance rule).
 - The spit starts 1 stud above the hitbox's middle; it should look like it leaves the mouth (about 3 up and 4 forward).
+
+## Update, 21 December 2026 (latest): basilisk approved, lich and Jack Noir built (newest: overrides the above)
+
+The owner APPROVED the basilisk on 21 December 2026 and asked for the lich and a remade Jack Noir together, two at a time from now on,
+at the same quality. Both are built and are waiting for the owner's approval.
+
+### The lich (`U.new("lich", variant)` in `src/client/Underlings.luau`)
+- Panel (homestuck.com): `act-4/01763.gif`, two caulk liches full length in the tomb (page 3663); `01764_1.gif`, `01764_2.gif` close up.
+- `U.LICHES`: 1 = beak, tuft and long tail; 2 = bare skull with only top teeth, and ragged wings.
+- Motion (`lichPose`): hangs there with its hands dangling and its head cocked; creeps on high steps; throws its arms up and lifts
+  off its toes, then flings them forward; cringes behind its hands; dies by dropping in a heap.
+
+### Jack Noir (`U.new("jacknoir")`)
+- The brief wants ONE canon version. This is the kids' Jack from putting on the Queen's ring (act 4) until Bec's powers reach him:
+  crow's wings, harlequin's cap and rags burnt black, tentacles, one arm, scarred eye. No dog's ears or snout, no green fire.
+- Panels: `act-4/01951_1.gif` and `act-5-act-2/02882.gif` (face, collar, spade), `02884.gif` and `02893.gif` (full length), `02891.gif`,
+  `02892.gif`. Panels from about page 4830 on (`02930`, `03083`) show him WITH Bec's powers: don't mix them in.
+- The white shine on his face and cap in 02882 is left off (most panels don't have it), except on the ribs of the cap's band.
+- Motion (`jackPose`): hovers on slow wingbeats; tips over and flies when he moves; sword back over the shoulder with the wings up, then
+  one big cut; drops out of the air and falls on his face.
+
+### Shared change
+- `Sculpt.build`: `facing` now only changes the lighting; the outline still follows the shape, so flat-lit parts can have one.
+
+### Checked in Studio (test copy, client, muted, photo booth)
+- Both beside their panels; front, side and back; idle, move, attack, hurt and death in stills and on video, both liches.
+- 12 imps, 4 ogres, 4 basilisks, 4 liches and Jack walking, owner's PC: 57 fps (cap 60). The older ones look the same.
+- No errors in the console from the finished version.
+- Not checked: phones or slower PCs, anything over the network, a real fight. Nothing in the game uses these models yet.
+
+### For wiring in
+- Build every model BEFORE a fight starts (`U.new` each kind and variant once at session load): the first copy of each takes long
+  enough that an attack can be over before it appears. Later copies are instant clones.
+- Sizes against the server's hitboxes: the lich is about 10 studs tall (`RADIUS` 1.5); Jack is about 11 tall with the cap, hovers 0.9 up, and
+  his wings span about 25 (`RADIUS` 2). Hits on wings would miss, which is probably right; ask the owner before changing any.
+- The server's Jack and lich blink; they have no vanish or appear effect yet. Jack's Red Miles (02893 to 02895) are not built; they belong
+  to his fight.

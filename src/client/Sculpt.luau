@@ -204,8 +204,8 @@ function Sculpt.build(list)
 		local shape, opts = item[1], item[2] or {}
 		local base = opts.color or Color3.new(1, 1, 1)
 		local N = normals(shape)
-		if opts.facing then for i in N do N[i] = opts.facing end end
-		table.insert(body, { shape = shape, N = N, inflate = 0, color = base })
+		local lit = opts.facing and table.create(#N, opts.facing) or N -- only the lighting: the outline still follows the shape
+		table.insert(body, { shape = shape, N = lit, inflate = 0, color = base })
 		local thick = opts.ink or 0.06
 		if thick > 0 then
 			local inkCol = opts.inkColor
