@@ -1058,3 +1058,30 @@ More invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
 ### Next (from the brief)
 Look at the crew in Studio and fix what's off, then Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
 
+## 2026-12-21: Spades Slick and Clubs Deuce re-sculpted from the panels
+
+The first crew sculpt was one shared body with size knobs. The owner rejected it: the proportions were off, the four were hard to recognise, and it was below the Jack Noir, imp, ogre, basilisk and lich standard. **The rule from now on:** each character gets their own sculpt, measured from canon panels and built in pairs, with each one checked against its panel in Studio before the next pair starts.
+
+### What's in (`client/Underlings.luau`)
+- **Spades Slick** (`spadesParts`) is built on Jack Noir's own parts, because canon draws him as Jack's other self: Jack's almond head, his body, his stick arms (both of them) and his legs and slippers.
+  - The coat is Jack's body let down to just above the knees, so the legs are about a quarter of his height as in int-1 01190.
+  - Lapels, notch and button line in white.
+  - Two narrow scowling eyes and a flat mouth.
+  - A fedora with a brim about 45% of his height across, tipped forward, its lit side white.
+  - A white crescent down the lit edge of the head and the coat.
+  - A knife in his right hand.
+- **Clubs Deuce** (`clubsParts`) is measured from int-1 01177 and 01192.
+  - A gumdrop of a body, about 70% as wide as he is tall, with no head apart from it.
+  - Two dot eyes, the lapel V and the collar.
+  - A small fedora whose brim is about 80% of his body's width.
+  - Stubby arms with small fists, very short legs and slippers.
+- **Shared helpers:** `shine`, `fedora` (with a `lit` option), `limb` (Jack-style jointed limb), `fist` and `slipper`.
+- **Hearts Boxcars and Diamonds Droog** still use the old shared `crewParts`. They are the next pair.
+
+### Checked in Studio (muted)
+- Both built on a plain stage next to Jack Noir and were compared with panels 3056, 3090, 3077 and 3092. The comparison sheet is `references/midnight-crew/compare-spades-clubs.png` (gitignored).
+- On Aradia's hive, `dev invade spades` and `dev invade clubs` gave both their new bodies. Their feet sit on the floor, they stand at the right scale from the player's camera, and there were no script errors.
+
+### NOT checked
+- The attack, flinch and death poses on the new bodies. The pose code is unchanged and the joint names are the same.
+- Two players; phones.
