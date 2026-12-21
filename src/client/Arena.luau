@@ -38,6 +38,9 @@ local LOOK = {
 	jakeisland = { 0.1, 2.4, 13, "8AA080", "A0B890", { 0.16, 0.8, 0.15, "C8E8FF", "5A9AD8" }, { "F4FFF0", 0.2, 0.1 } }, -- jungle noon
 	roxyhouse = { 0.2, 2.2, 17.4, "B0AA98", "C8C0A8", { 0.22, 1.2, 0.2, "FFEBA0", "C8A050" }, { "FFF0C8", -0.1, 0.1 } }, -- grey city, yellow sky
 	dirkapt = { 0.2, 2.3, 14, "80A8B0", "90C0C8", { 0.14, 0.7, 0.1, "40D0E0", "0A6A80" }, { "F0FFFF", 0.12, 0.1 } }, -- teal sky over the sea
+	locah = { 1, 2.4, 0, "8A8A92", "9A9AA2", { 0.22, 1.2, 0, "4A4A52", "101014" }, { "F2F2F6", -0.55, 0.15 } }, -- grey, as the panels are
+	lomax = { 1, 2.6, 0, "6A8A72", "7A9A82", { 0.12, 1.4, 0, "2A1A4A", "0A0614" }, { "F0FFF4", 0.15, 0.14 } }, -- green under purple
+	lotak = { 1, 2.6, 0, "6A9A82", "7AAA92", { 0.12, 1.4, 0.2, "1E5A34", "0A1A10" }, { "F0FFF4", 0.1, 0.16 } }, -- the storm's green
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -403,6 +406,110 @@ function BUILD.dirkapt() -- the block on its girders, standing alone in the sea,
 		e.Transparency = 0.2
 	end
 	flock(18, hex("F4F6F8"), hex("C8CDD4"), 40, 160) -- seagulls
+end
+
+-- Bolts across a storm, one every few seconds, gone in a blink (LOMAX, LOTAK).
+local function lightning(colors, every)
+	local nextT = 0
+	table.insert(steps, function(t)
+		if t < nextT then return end
+		nextT = t + every * (0.5 + math.random())
+		local pos = V(math.random(-500, 500), 380, math.random(-600, -150))
+		local col = colors[math.random(1, #colors)]
+		for _ = 1, 8 do
+			local nxt = pos + V(math.random(-30, 30), -math.random(30, 50), math.random(-20, 20))
+			Debris:AddItem(P(V(2.5, 2.5, (nxt - pos).Magnitude), CFrame.lookAt((pos + nxt) / 2, nxt), col, "Neon", NEON), 0.18)
+			pos = nxt
+		end
+	end)
+end
+
+function BUILD.locah() -- crypts and helium: a grey night, white trees, obelisks, the bones of giants (act6_05543)
+	local rock = hex("3A3A40")
+	common(rock, hex("5A5A60"), { checks = 14, homeless = true })
+	sky("2A2A30", "3A3A42", "202026")
+	for i = 1, 12 do EL(V(rng:NextNumber(120, 200), rng:NextNumber(40, 80), 130), polar(i, 12, rng:NextNumber(230, 300), -24, 0.2), hex("4A4A52"):Lerp(rock, i % 3 * 0.3), "Slate") end
+	for i = 1, 4 do -- flat-topped mesas
+		CY(60, rng:NextNumber(120, 180), polar(i + 0.5, 4, rng:NextNumber(330, 420), -20, 0.3) * CF(0, 30, 0), hex("6A6A72"), "Slate")
+	end
+	for i = 1, 22 do -- the white trees
+		local at, h = polar(i, 22, rng:NextNumber(135, 220), 0, 0.15), rng:NextNumber(24, 40)
+		P(V(3, h, 3), at * CF(0, h / 2, 0), PAPER)
+		for k = 1, 7 do
+			local len, lean = rng:NextNumber(10, 18), rng:NextNumber(0.4, 0.9)
+			local b = at * CF(0, h, 0) * A(0, k * 0.9, lean)
+			P(V(0.8, len, 0.8), b * CF(0, len / 2, 0), PAPER)
+			P(V(0.4, len * 0.6, 0.4), b * CF(0, len, 0) * A(0, 0, 0.6) * CF(0, len * 0.3, 0), PAPER)
+		end
+	end
+	for i = 1, 8 do -- obelisks
+		local at, h = polar(i + 0.3, 8, rng:NextNumber(160, 260), 0, 0.2), rng:NextNumber(50, 90)
+		P(V(7, h, 7), at * CF(0, h / 2, 0), hex("8A8A90"), "Slate")
+		P(V(5, 5, 5), at * CF(0, h + 1, 0) * A(math.pi / 4, 0, math.pi / 4), hex("8A8A90"), "Slate")
+	end
+	local bone = hex("2E5670")
+	for i = 1, 3 do -- skeletons of huge things, looming in the dark
+		local at, s = polar(i * 2 + 0.5, 6, rng:NextNumber(260, 340), 0, 0.2) * A(0, math.pi / 2, 0), rng:NextNumber(5, 7)
+		for k = 0, 8 do
+			local sp = at * CF(0, 9 * s, (k - 4) * 2.6 * s)
+			BA(1.6 * s, sp, bone)
+			for side = -1, 1, 2 do
+				for j = 0, 3 do
+					local a = j / 3 * 1.4
+					P(V(0.7 * s, 2.2 * s, 0.7 * s), sp * CF(side * math.sin(a) * 4 * s, -(1 - math.cos(a)) * 5 * s, 0) * A(0, 0, side * a), bone)
+				end
+			end
+		end
+		P(V(5 * s, 4 * s, 9 * s), at * CF(0, 12 * s, -16 * s) * A(-0.4, 0, 0), bone) -- the skull
+		for _, z in { -6, 6 } do for side = -1, 1, 2 do P(V(1.4 * s, 10 * s, 1.4 * s), at * CF(side * 4 * s, 4.5 * s, z * s), bone) end end
+	end
+end
+
+function BUILD.lomax() -- mounds and xenon: terraced green hills under purple-black cloud, red stones, lightning (act6_05656)
+	common(hex("1A2A14"), hex("1E4A1A"), { checks = 14, homeless = true })
+	sky("1A0A30", "2A1450", "0A0614")
+	for i = 1, 18 do -- the mounds, terraced like fields
+		local at, w, n = polar(i, 18, rng:NextNumber(150, 330), -30, 0.25), rng:NextNumber(120, 220), rng:NextInteger(6, 10)
+		for k = 0, n - 1 do CY(7, w * (1 - k / (n + 1)), at * CF(0, k * 7, 0), hex(k % 2 == 0 and "2A6E24" or "1E5A1E"), "Grass") end
+	end
+	for i = 1, 6 do -- stone circles on the near slopes
+		local at = polar(i + 0.5, 6, rng:NextNumber(140, 190), 0, 0.2)
+		for k = 0, 4 do
+			local a = k / 5 * math.pi * 2
+			local c = at * CF(math.cos(a) * 14, 0, math.sin(a) * 14) * A(0, -a, 0)
+			for x = -1, 1, 2 do P(V(3.4, 12, 3), c * CF(x * 3.4, 6, 0), hex("8E1E16"), "Rock") end
+			P(V(11, 2.6, 3.4), c * CF(0, 13.3, 0), hex("8E1E16"), "Rock")
+		end
+	end
+	for i = 1, 12 do -- the purple-black cloud
+		local e = EL(V(rng:NextNumber(300, 520), 50, rng:NextNumber(160, 260)), polar(i, 12, rng:NextNumber(380, 560), rng:NextNumber(170, 260), 0.3), hex(i % 2 == 0 and "2A1450" or "160A2C"))
+		e.Transparency = 0.1
+	end
+	lightning({ hex("E8E0FF"), hex("B8C8FF") }, 4)
+end
+
+function BUILD.lotak() -- tombs and krypton: spires to every horizon under green and orange lightning (act6_05634)
+	common(hex("101C1C"), hex("1E2A2A"), { checks = 14, homeless = true, gate = 170 })
+	sky("1E8A40", "D8601A", "0E3A1E", "2AC860")
+	for i = 1, 90 do
+		local at = polar(i, 90, rng:NextNumber(140, 520), -40, 0.05)
+		local w = rng:NextNumber(18, 40)
+		local h = at.Position.Magnitude * 0.22 + rng:NextNumber(10, 50) -- kept under the cloud line, so the storm shows above them
+		local c = hex("2A4A4C"):Lerp(hex("16282A"), rng:NextNumber(0, 1))
+		P(V(w, h, w), at * CF(0, h / 2, 0), c, "Slate")
+		for k = 1, 3 do P(V(w * (1 - k * 0.24), w * 0.8, w * (1 - k * 0.24)), at * CF(0, h + (k - 0.5) * w * 0.8, 0), c:Lerp(hex("2A4448"), 0.5), "Slate") end
+		if at.Position.Magnitude < 300 then -- lit windows, facing the fight
+			for y = 20, h - 10, 16 do
+				if rng:NextNumber() < 0.35 then P(V(w * 0.5, 2, 0.5), at * CF(0, y, -w / 2 - 0.3), hex("3CFF8A"), "Neon", NEON) end
+			end
+		end
+	end
+	for i = 1, 24 do -- the storm: banks of green cloud, torn with orange
+		local sz = rng:NextNumber(260, 400)
+		local col = (rng:NextNumber() < 0.6 and hex("1A6A30") or hex("8A3A10")):Lerp(hex("000000"), rng:NextNumber(0.15, 0.6))
+		EL(V(sz * 1.6, sz, sz), polar(i, 24, rng:NextNumber(640, 720), rng:NextNumber(280, 440), 0.1), col, "Neon").Transparency = 0.2
+	end
+	lightning({ hex("B8FFF0"), hex("8AFFC8"), hex("FFD8A0") }, 2.5)
 end
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves

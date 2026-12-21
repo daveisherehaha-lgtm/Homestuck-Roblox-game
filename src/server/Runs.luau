@@ -505,6 +505,11 @@ function Runs.devSkip(pl) -- Studio-only testing shortcut: jump to the final flo
 	end
 end
 
+function Runs.devNext(pl) -- Studio-only: straight to the next floor of the route, to look at it
+	local run = Runs.get(pl)
+	if run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) end
+end
+
 function Runs.devInvade(pl) -- Studio-only: the first invasion, now, on this floor
 	local run = Runs.get(pl)
 	if not run or run.fid == "battlefield" then return end

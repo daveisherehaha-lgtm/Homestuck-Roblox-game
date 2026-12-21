@@ -914,3 +914,32 @@ The alpha kids' rooms and the troll hives, more invasions, Lil Cal, Squarewave a
 
 ### Next (from the brief)
 The alpha Lands (LOCAH, LOMAX, LORAS, LOTAK) to slot into these routes, the troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+
+## Update, 21 December 2026 (afternoon): three of the alpha Lands (newest: overrides the above)
+### What's in
+- **Three new Land floors**, each built from Act 6 panels:
+  - **`locah` (Land of Crypts and Helium, Jane's)**: a grey world at night, bare white trees, obelisks, crypt doors in mounds of stone, and the bones of huge things lying in the dark; the landmark is a whole skeleton with a hanging jaw (act6_05543-05545). Mechanic: `lowgrav`, the existing low gravity, since the land is full of helium. Enemies: imps, two liches, an ogre.
+  - **`lomax` (Land of Mounds and Xenon, Jake's)**: green mounds stepped in terraces under purple-black cloud, rings of red standing stones (a henge on the far side) and lightning (act6_05656-05658, 06204-06205). Mechanic: `rain`, the existing one: six red stones hold xenon lamps, and standing near one gives +15% damage. Enemies: imps, an ogre, a lich, a basilisk.
+  - **`lotak` (Land of Tombs and Krypton, Dirk's)**: a forest of black-green spires with lit windows, silhouetted against a storm of green and orange cloud, with lightning (act6_05634-05635). Mechanic: `gust`, the existing one. Enemies: imps, two ogres, a lich.
+- **Routes**: Jane's House → LOCAH → Prospit → Battlefield. Jake's Island → LOMAX → Prospit → Battlefield. Dirk's Apartment → LOTAK → Derse → Battlefield.
+- **Roxy's Land of Rays and Sharks isn't built**, and her route is unchanged (Roxy's House → Derse → Battlefield). I searched the comic's alt text from page 4400 to the end and it never shows the land, so there's nothing canon to build it from.
+- **New Arena helper**: `lightning(colours, every)` draws a forked bolt across the sky every few seconds.
+- **New Studio-only dev command**: `Request:InvokeServer("dev", "next")` jumps to the next floor of the route (`Runs.devNext`). It sits next to `dev boss` and does nothing outside Studio.
+- Panels used are in `references/alpha-lands/` (gitignored).
+
+### Checked in Studio (muted test copy, Play solo)
+- Jane's route: janehouse, then `dev next` showed "FLOOR 2/4, Land of Crypts and Helium". Screenshotted from the landing and up close. Low gravity was on (the `HS_LowGrav` force was on the character).
+- Jake's route: jakeisland (2nd try), then LOMAX, FLOOR 2/4. Screenshotted.
+- Dirk's route: dirkapt → LOTAK → Derse on the final build. Screenshotted.
+- Fixes after the first look:
+  - All three Lands were nearly black, so I raised exposure and ambient.
+  - LOTAK's spires filled the whole sky, so their height now scales with distance, with neon storm clouds behind them. I tuned the cloud colours live, and the same values are in the code.
+  - The skeleton was too dark to see, so the bones are a lighter blue now.
+- The server builds all three Lands without errors, and LOMAX registers its 6 xenon lamps. No script errors in the console.
+### NOT checked
+- The LOCAH bone-colour change is only a hex value; I didn't screenshot it after the final build. I also didn't screenshot LOTAK after the final build; its values are the ones I tuned live.
+- The xenon damage buff in play; fighting through a whole Land; two players; phones; the lightning and weather in motion (still frames only).
+- Guardian Strife (an existing event) can spawn Bro on any floor, including the alpha Lands. I didn't change it.
+
+### Next (from the brief)
+The troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.

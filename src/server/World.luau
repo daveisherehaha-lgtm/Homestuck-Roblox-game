@@ -1036,6 +1036,135 @@ local function dirkRoof(o, p)
 	for i = 1, 4 do crow(ac * CFrame.new(-5 + i * 2.5, 7.4, 6) * CFrame.Angles(0, i, 0), 1, p, true) end
 end
 
+--[[ The alpha kids' Lands (act 6). Land of Crypts and Helium, Jane's (act6_05543-05545): a grey world at night, white bare
+trees, obelisks, a winding pale path, and the skeletons of huge things lying in the dark. ]]
+local LOCAH = { ground = "5A5A60", stone = "8A8A90", tree = "F4F4F6", bone = "2E5670" }
+local function whiteTree(cf, h, rng, p) -- bare, white, branching all the way out
+	K.cyl(h, 1.8, cf * CFrame.new(0, h / 2, 0), B.hex(LOCAH.tree), nil, p, SOLID)
+	local function branch(at, len, depth)
+		if depth == 0 then return end
+		for i = 1, 3 do
+			local c = at * CFrame.Angles(0, i * 2.1 + rng:NextNumber(-0.4, 0.4), rng:NextNumber(0.35, 0.8))
+			K.part(V(0.25 * depth, len, 0.25 * depth), c * CFrame.new(0, len / 2, 0), LOCAH.tree, nil, p)
+			branch(c * CFrame.new(0, len, 0), len * 0.62, depth - 1)
+		end
+	end
+	branch(cf * CFrame.new(0, h, 0), h * 0.42, 3)
+end
+local function obelisk(cf, h, p)
+	K.part(V(3, h, 3), cf * CFrame.new(0, h / 2, 0), LOCAH.stone, "Slate", p, SOLID)
+	K.part(V(2.1, 2.1, 2.1), cf * CFrame.new(0, h + 0.4, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LOCAH.stone, "Slate", p)
+end
+local function ribs(cf, n, s, p) -- a stretch of some huge thing's backbone and ribs, half sunk in the dust
+	local c = B.hex(LOCAH.bone)
+	for i = 0, n - 1 do
+		local at = cf * CFrame.new(0, 0, (i - n / 2) * 2.4 * s)
+		K.ball(1.4 * s, at * CFrame.new(0, 5 * s, 0), c, nil, p)
+		for side = -1, 1, 2 do
+			for k = 0, 4 do -- one rib, curving down from the spine
+				local a = k / 4 * 1.5
+				K.part(V(0.6 * s, 1.7 * s, 0.6 * s), at * CFrame.new(side * math.sin(a) * 4 * s, (5 - (1 - math.cos(a)) * 4.6) * s, 0) * CFrame.Angles(0, 0, side * a), c, nil, p)
+			end
+		end
+	end
+end
+function props.crypts(cf, rng, p)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local pick = rng:NextNumber()
+	if pick < 0.45 then
+		whiteTree(g, rng:NextNumber(10, 15), rng, p)
+	elseif pick < 0.7 then
+		obelisk(g, rng:NextNumber(16, 30), p)
+	elseif pick < 0.85 then -- a crypt's door in a mound of grey stone
+		B.ellipsoid(V(16, 9, 14), B.hex("6A6A70"), g, p).Material = Enum.Material.Slate
+		block(V(7, 7, 6), g * CFrame.new(0, 3.5, 5), LOCAH.stone, p, "Slate")
+		block(V(3.6, 5, 0.4), g * CFrame.new(0, 2.5, 8.05), "141418", p)
+	else
+		ribs(g, rng:NextInteger(3, 5), rng:NextNumber(0.7, 1), p)
+	end
+end
+local function locahSkeleton(o, p) -- the big one: a skull, a long neck and back, ribs, legs, lying across the far side (act6_05543)
+	local c, base = B.hex(LOCAH.bone), CFrame.new(o + V(-10, 0, -96)) * CFrame.Angles(0, 0.25, 0)
+	ribs(base, 7, 2.2, p)
+	for i = 1, 10 do K.ball(3.2 - i * 0.12, base * CFrame.new(0, 11 + i * 1.6, -18 - i * 3.2), c, nil, p) end -- the neck
+	local skull = base * CFrame.new(0, 27, -52) * CFrame.Angles(-0.3, 0, 0)
+	K.part(V(8, 7, 14), skull, c, nil, p)
+	K.part(V(6, 3, 10), skull * CFrame.new(0, -4, -3) * CFrame.Angles(0.3, 0, 0), c, nil, p) -- the jaw, hanging open
+	for s = -1, 1, 2 do block(V(2, 2.4, 0.3), skull * CFrame.new(s * 2.4, 1.2, -7.1), "0A0A0E", p) end
+	for _, z in { -10, 10 } do
+		for s = -1, 1, 2 do K.part(V(2.4, 14, 2.4), base * CFrame.new(s * 7, 6, z) * CFrame.Angles(0, 0, s * 0.25), c, nil, p, SOLID) end
+	end
+	for i = 1, 8 do K.ball(2.4 - i * 0.2, base * CFrame.new(0, 10 - i * 1.1, 18 + i * 3.4), c, nil, p) end -- the tail
+	obelisk(CFrame.new(o + V(42, 0, -100)), 46, p)
+end
+
+--[[ Land of Mounds and Xenon, Jake's (act6_05656-05658, 06205): green mounds stepped in terraces under purple-black cloud,
+and rings of red standing stones. Xenon burns blue-white in the stones; standing by one sharpens you (the "rain" lights). ]]
+local LOMAX = { grass = "1E5A1E", terrace = "2A6E24", stone = "8E1E16", xenon = "C8E0FF" }
+local function terraces(cf, w, steps, p, solid)
+	for i = 0, steps - 1 do
+		local k = 1 - i / steps
+		local c = cyl(1.6, w * k, cf * CFrame.new(0, 0.8 + i * 1.6, 0), i % 2 == 0 and LOMAX.terrace or LOMAX.grass, p, "Grass")
+		c.CanCollide = solid and i < 2
+	end
+end
+local function trilithon(cf, s, p) -- two red uprights and a lintel (act6_06205)
+	for x = -1, 1, 2 do block(V(2.6, 9, 2.2) * s, cf * CFrame.new(x * 2.6 * s, 4.5 * s, 0), LOMAX.stone, p, "Rock") end
+	block(V(8.4, 2, 2.6) * s, cf * CFrame.new(0, 10 * s, 0), LOMAX.stone, p, "Rock").CanCollide = false
+end
+function props.mounds(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
+	local rel = cf.Position - out.center
+	if rel.Magnitude > 80 then
+		if rng:NextNumber() < 0.55 then terraces(g, rng:NextNumber(18, 28), rng:NextInteger(3, 5), p, true)
+		else trilithon(g, rng:NextNumber(1, 1.3), p) end
+	else -- a red stone with xenon burning in it
+		block(V(3, 5, 2.4), g * CFrame.new(0, 2.5, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.1, 0.1)), LOMAX.stone, p, "Rock")
+		neon(K.ball(2, g * CFrame.new(0, 5.8, 0), B.hex(LOMAX.xenon), nil, p), 20)
+		table.insert(out.lights, cf.Position + V(0, 1, 0))
+	end
+end
+local function henge(o, p) -- the stone circle on the far side, a stepped mound rising behind it
+	local c = CFrame.new(o + V(0, 0, -96))
+	terraces(c * CFrame.new(0, 0, -14), 60, 7, p, true)
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		trilithon(c * CFrame.new(math.cos(a) * 20, 0, math.sin(a) * 12 + 8) * CFrame.Angles(0, -a + math.pi / 2, 0), 1.4, p)
+	end
+	neon(K.ball(4, c * CFrame.new(0, 3, 8), B.hex(LOMAX.xenon), nil, p), 40)
+end
+
+--[[ Land of Tombs and Krypton, Dirk's (act6_05634-05635): a forest of black-green spires, every one a tomb with windows,
+under a sky of green and orange lightning. The wind howls through the gaps (gusts). ]]
+local LOTAK = { spire = "1A2E30", edge = "2A4448", window = "3CFF8A", slab = "22302E" }
+local function spire(cf, w, h, p, lit)
+	block(V(w, h, w), cf * CFrame.new(0, h / 2, 0), LOTAK.spire, p, "Slate")
+	for i = 1, 3 do -- the point, in shrinking steps
+		block(V(w * (1 - i * 0.24), w * 0.7, w * (1 - i * 0.24)), cf * CFrame.new(0, h + (i - 0.5) * w * 0.7, 0), LOTAK.edge, p, "Slate").CanCollide = false
+	end
+	if lit then
+		for y = 6, h - 4, 7 do
+			if (y // 7) % 2 == 0 then K.part(V(w * 0.6, 1.2, 0.3), cf * CFrame.new(0, y, -w / 2 - 0.1), LOTAK.window, "Neon", p, { CastShadow = false }) end
+		end
+	end
+end
+function props.tombs(cf, rng, p, out)
+	local g = cf * CFrame.Angles(0, rng:NextInteger(0, 3) * math.pi / 2 + rng:NextNumber(-0.2, 0.2), 0)
+	local rel = cf.Position - out.center
+	if rel.Magnitude > 80 then
+		spire(CFrame.lookAt(cf.Position, out.center), rng:NextNumber(9, 14), rng:NextNumber(28, 50), p, true)
+	else -- a sarcophagus with krypton glowing in its seams
+		block(V(5, 2.6, 10), g * CFrame.new(0, 1.3, 0), LOTAK.slab, p, "Slate")
+		block(V(5.6, 0.8, 10.6), g * CFrame.new(0, 2.9, 0), LOTAK.edge, p, "Slate")
+		K.part(V(5.7, 0.2, 10.7), g * CFrame.new(0, 2.45, 0), LOTAK.window, "Neon", p, { CastShadow = false })
+	end
+end
+local function lotakSpires(o, p)
+	local c = CFrame.new(o + V(0, 0, -100)) * CFrame.Angles(0, math.pi, 0) -- windows face the fight
+	spire(c, 22, 90, p, true)
+	for s = -1, 1, 2 do spire(c * CFrame.new(s * 26, 0, 6), 14, 58, p, true) end
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -1090,6 +1219,9 @@ local landmarks = {
 	jake = jakeHouse,
 	roxy = roxyHouse,
 	dirk = dirkRoof,
+	crypts = locahSkeleton,
+	mounds = henge,
+	tombs = lotakSpires,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,

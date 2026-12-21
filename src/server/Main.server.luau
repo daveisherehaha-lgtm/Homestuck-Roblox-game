@@ -37,6 +37,7 @@ local devCommands = game:GetService("RunService"):IsStudio() and {
 	end,
 	prime = Runs.devPrime,
 	boss = Runs.devSkip,
+	next = Runs.devNext,
 	invade = Runs.devInvade,
 	ult = Combat.devFill,
 }

@@ -109,6 +109,16 @@ C.floors = {
 	-- Dirk's apartment: Dave's block, generations on, on its girders in the sea that covers the world (act6_04840-04841).
 	dirkapt = { name = "Dirk's Apartment", ground = "8C8274", accent = "F2A400", mat = "Concrete", fog = "40C8D8", fogEnd = 520,
 		ambient = "80A8B0", props = "dirk", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Garnet" } },
+	-- The alpha Lands (act 6). Roxy's, the Land of Rays and Sharks, is never shown in the comic, so it isn't built.
+	-- Crypts and Helium: grey, night, white trees, giant skeletons; the helium makes everything float (act6_05543).
+	locah = { name = "Land of Crypts and Helium", ground = "5A5A60", accent = "00D5F2", mat = "Slate", fog = "3A3A40", fogEnd = 360,
+		ambient = "707078", props = "crypts", mechanic = "lowgrav", enemies = { imp = 4, lich = 2, ogre = 1 }, grist = { "Shale", "Marble", "Quartz" } },
+	-- Mounds and Xenon: green terraced mounds, red standing stones, xenon lamps that sharpen you (act6_05656, 06205).
+	lomax = { name = "Land of Mounds and Xenon", ground = "1E4A1A", accent = "C8E0FF", mat = "Grass", fog = "120A20", fogEnd = 360,
+		ambient = "405A48", props = "mounds", mechanic = "rain", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Uranium", "Garnet", "Build" } },
+	-- Tombs and Krypton: a forest of black-green spires under green and orange lightning; gusts howl through (act6_05634).
+	lotak = { name = "Land of Tombs and Krypton", ground = "1E2A2A", accent = "3CFF8A", mat = "Slate", fog = "0E1E14", fogEnd = 340,
+		ambient = "3A5A48", props = "tombs", mechanic = "gust", enemies = { imp = 4, ogre = 2, lich = 1 }, grist = { "Tar", "Uranium", "Garnet" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
@@ -121,11 +131,11 @@ C.routes = {
 	rose = { kid = "rose", chance = 0.7, anyone = 0.35, floors = { "rosehouse", "lolar", "derse", "battlefield" } },
 	dave = { kid = "dave", chance = 0.7, anyone = 0.35, floors = { "daveapt", "lohac", "derse", "battlefield" } },
 	jade = { kid = "jade", chance = 0.7, anyone = 0.35, floors = { "jadehouse", "lofaf", "prospit", "battlefield" } },
-	-- The alpha kids go home, then to the moon they dream on. Their own Lands aren't built yet.
-	jane = { kid = "jane", chance = 0.7, anyone = 0.35, floors = { "janehouse", "prospit", "battlefield" } },
-	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "prospit", "battlefield" } },
+	-- The alpha kids: home, their Land, the moon they dream on. Roxy's Land is never shown in the comic, so she goes straight to Derse.
+	jane = { kid = "jane", chance = 0.7, anyone = 0.35, floors = { "janehouse", "locah", "prospit", "battlefield" } },
+	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "lomax", "prospit", "battlefield" } },
 	roxy = { kid = "roxy", chance = 0.7, anyone = 0.35, floors = { "roxyhouse", "derse", "battlefield" } },
-	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "derse", "battlefield" } },
+	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "lotak", "derse", "battlefield" } },
 }
 
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,
