@@ -1076,7 +1076,7 @@ The first crew sculpt was one shared body with size knobs. The owner rejected it
   - A small fedora whose brim is about 80% of his body's width.
   - Stubby arms with small fists, very short legs and slippers.
 - **Shared helpers:** `shine`, `fedora` (with a `lit` option), `limb` (Jack-style jointed limb), `fist` and `slipper`.
-- **Hearts Boxcars and Diamonds Droog** still use the old shared `crewParts`. They are the next pair.
+- **Hearts Boxcars and Diamonds Droog** were done the same way next (see below). The old shared `crewParts` is gone.
 
 ### Checked in Studio (muted)
 - Both built on a plain stage next to Jack Noir and were compared with panels 3056, 3090, 3077 and 3092. The comparison sheet is `references/midnight-crew/compare-spades-clubs.png` (gitignored).
@@ -1085,3 +1085,41 @@ The first crew sculpt was one shared body with size knobs. The owner rejected it
 ### NOT checked
 - The attack, flinch and death poses on the new bodies. The pose code is unchanged and the joint names are the same.
 - Two players; phones.
+
+## 2026-12-21: Hearts Boxcars and Diamonds Droog, the rest of the crew
+
+### What's in (`client/Underlings.luau`)
+- **Hearts Boxcars** (`heartsParts`) is measured from int-1 01216, 01217, 01222 and 01315.
+  - One great bell of a body with his head as its top. It is 11.8 studs tall, and 38% of his height across at the widest.
+  - A small fedora, two scowling eyes and a frown.
+  - A coat collar split at the front, a line down the middle and six white buttons.
+  - The broadest white crescent of the four, the full length of his lit side.
+  - His left arm stays inside the coat. The right comes out at the chest, as in 01222, and lets a double-bitted axe hang.
+  - Short legs and slippers.
+- **Diamonds Droog** (`diamondsParts`) is measured from int-1 01198, 01205 and 01315.
+  - Tall and slim (10.3 studs): a narrow egg of a head set into sloping shoulders.
+  - Narrow eyes, and the thick flat white bar under them that the panels draw.
+  - The jacket V running from the neck to the point of a solid white tie, a line down the middle, and three little white heart buttons (as drawn).
+  - The crescent down his lit side, a tipped fedora, arms inside the coat, and long thin legs.
+- **New helpers:**
+  - `patch` draws solid white shapes on a body: the tie and the buttons.
+  - `chalkLine` draws tapered white lines.
+  - `dense` adds more rings to a body, so painted crescents curve smoothly instead of in steps. It now applies to all four bodies and Spades' head.
+- **Clean-up:** the old shared `crewParts`, `CREW_D`, `SUIT` and `EGG` were deleted. `U.CREW` now just lists one look each.
+
+### Checked in Studio (muted)
+- All four were built on a plain stage and compared detail by detail against panels 3215, 3116 and 3105. The comparison sheet is `references/midnight-crew/compare-midnight-crew.png`, and the Studio shot is `studio-midnight-crew.jpg` (both gitignored).
+- What the comparison changed:
+  - Hearts' axe now hangs from an arm outside the coat, with its blades upright.
+  - Droog's tie is solid, his jacket shows one V, and his buttons are hearts.
+  - Hearts' crescent is broader.
+  - Every crescent is smoothed.
+- On Aradia's hive, `dev invade` for all four gave each its new body, standing on the floor at the right scale, and there were no script errors.
+- Build times are about 2 s each on first use, against Jack Noir's 4.5 s and the basilisk's 2.9 s. They are built one at a time in the background, as before.
+
+### NOT checked
+- The attack, flinch and death poses on the new bodies. The pose code is unchanged, and the joint names match.
+- Two players; phones.
+
+### Next (from the brief)
+Lil Cal (413 saved defeats, validated on the server, with a special reveal), then Squarewave and Sawtooth, then the rest of the roster. Each sculpt is built from its own panels, two at a time, and compared side by side.
