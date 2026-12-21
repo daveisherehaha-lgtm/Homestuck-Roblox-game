@@ -11,7 +11,7 @@ The owner wrote this handover with the previous Claude (Opus 5.5) on 2026-12-21.
 
 ## The repo
 
-- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game, branch `main`. Everything is pushed; the latest commit is `a55bc29`.
+- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game, branch `main`. Everything is pushed; see `git log` for the latest commit.
 - **On this PC:** `C:\Users\davei\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
@@ -33,14 +33,14 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 - rare invasions;
 - the Midnight Crew as invaders on the troll routes;
 - the sculpt quality reset: all four of the crew rebuilt to the standard;
-- the sculpt skill.
+- the sculpt skill;
+- the live check of all four crew members in Play.
 
 **Next, in order:**
-1. A live check of the crew in Play: `dev invade` on a troll floor, to watch spawn, scale, attack and death in a real fight. This has not been done yet.
-2. **Lil Cal:** a rare encounter. The hidden unlock needs 413 saved defeats, checked on the server, then a special reveal.
-3. **Squarewave and Sawtooth.**
-4. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, Snowman, the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
-5. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
+1. **Lil Cal:** a rare encounter. The hidden unlock needs 413 saved defeats, checked on the server, then a special reveal.
+2. **Squarewave and Sawtooth.**
+3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, Snowman, the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
+4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
 
 ## How the owner likes to work
 

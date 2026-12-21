@@ -1195,3 +1195,30 @@ A thin blob whose thin side lies along its own axis renders inside out: `Sculpt`
 ### NOT checked
 - A real invasion in Play (`dev invade` on a troll floor), so the server spawn and scale weren't seen in a live fight.
 - Two players; phones.
+
+## 2026-12-21: the Midnight Crew checked in live fights; blink landing fixed
+
+### What's in
+- **Blink fix** (`server/Enemies.luau`, `bossThink`): a boss that blinks behind you now lands with his feet level with yours. Before, his middle was put at your middle's height, so taller bosses sank into the floor for a moment after each blink (Droog 1.6 studs). It is shared code, so it covers Spades, Droog, Jack Noir, Bro and Snowman. Damage, cooldowns and blink timing are unchanged.
+
+### Checked in Studio (muted, Play solo, real sessions on Vriska's hive and the Land of Maps and Treasure)
+- `dev invade` for all four: each spawned on the floor in his sculpted body, with his boss bar.
+- Each walked in, wound up behind the red circle and hit. Hits at depth 5: Spades 38, Clubs 24, Hearts 52, Droog 41.
+- Seen in screenshots: Spades' and Hearts' wind-ups, and all four death poses. Droog's and Hearts' raised arms were also measured (9.6 of 10.3 studs, 11.4 of 11.8).
+- Beating each one (dropped to 1 health, last hit by a normal attack) gave his DISCOVERY toast and counted as a kill.
+- Blink, before and after the fix: Droog's worst sink went from 1.61 studs to 0.01. After the fix, alone on the floor, Spades was 0.01 and Jack Noir 0.06.
+- No script errors from the game.
+
+### NOT checked
+- Fighting one down from full health; the random invasion roll (they were spawned with `dev invade`).
+- Bro's and Snowman's blinks after the fix.
+- Clubs' wind-up in a still; the flinch pose up close.
+- Two players; phones.
+
+### Testing notes
+- Go through the main menu (Return) before taking screenshots, and make sure Studio isn't minimized: the 3D view renders black when it is.
+- Don't `Destroy()` enemies from a test script. Companions keep hitting them, and the client logs `Creatures:88 attempt to index nil`. Anchor them out of the way instead.
+- Spawn one invader at a time. Several blink to the same spot and shove each other.
+
+### Next (from the brief)
+Lil Cal, then Squarewave and Sawtooth, then the rest of the roster.
