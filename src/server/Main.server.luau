@@ -185,7 +185,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return true
 	elseif cmd == "dev" then
 		local fn = devCommands and devCommands[a]
-		if fn then fn(pl) end
+		if fn then fn(pl, b) end
 		return fn ~= nil
 	elseif cmd == "buy" then
 		return Data.buy(pl, a, b)

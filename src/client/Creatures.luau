@@ -13,6 +13,7 @@ and the sculpted body rides on its root, inside the model, so hit flashes, the p
 reach it too. Until a kind's body is built (about 3 s each, all of them in the background from the start), or if
 building fails (a published game without "Allow Mesh / Image APIs"), the old body simply stays. ]]
 local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS }
+for kind, looks in U.CREW do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
 
 local function keyOf(model)

@@ -510,11 +510,15 @@ function Runs.devNext(pl) -- Studio-only: straight to the next floor of the rout
 	if run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) end
 end
 
-function Runs.devInvade(pl) -- Studio-only: the first invasion, now, on this floor
+function Runs.devInvade(pl, id) -- Studio-only: an invasion (the first, or the one with this id), now, on this floor
 	local run = Runs.get(pl)
 	if not run or run.fid == "battlefield" then return end
-	run.invaded = true
-	invade(run, run.floorIdx, Content.invasions[1])
+	for _, inv in Content.invasions do
+		if inv.id == (id or Content.invasions[1].id) then
+			run.invaded = true
+			invade(run, run.floorIdx, inv)
+		end
+	end
 end
 
 function Runs.devPrime(pl) -- Studio-only: a Prime right now

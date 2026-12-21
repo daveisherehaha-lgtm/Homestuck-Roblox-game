@@ -1028,3 +1028,33 @@ The troll Lands, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest
 ### Next (from the brief)
 More invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
 
+## 2026-12-21: the Midnight Crew invade the troll routes
+
+### What's in
+- **Four new invaders**, the Midnight Crew. They were the Dersite agents in the trolls' session: Clubs Deuce watches Sollux at page 4411, Hearts Boxcars at 4450, and Diamonds Droog turns up at 4482.
+  - **Spades Slick:** Jack's size, sneer, knife. HP 2400.
+  - **Clubs Deuce:** tiny, mostly head and hat, unarmed. HP 1300. His canon cane isn't used because it's crude.
+  - **Hearts Boxcars:** big and wide, with an axe (page 6442 has him with one). Slow, heavy hits. HP 3200.
+  - **Diamonds Droog:** tall and thin, fast. HP 2200. His cigarette is left out because Roblox restricts tobacco.
+- **Their look:** a black carapace head with a white shine, a black suit with white lapels, and a fedora with a white band, as drawn in the Intermission (int-1 01155, 01177, 01298) and act 5 (02510, 02549, 02581). Panels are in `references/midnight-crew/` (gitignored).
+- **Where they appear:** only on the troll hives and troll Lands (22 floors). Each member has a 1.5% chance per floor, so about 6% that a troll floor gets one of them. The usual one-invasion-per-session cap applies, and each member is saved as a separate discovery.
+- **Code:**
+  - Client: `crewParts(pal)` and `crewPose` in `client/Underlings.luau`, one sculpt with height, width and head-size parameters, and the four kinds in Creatures' LOOKS.
+  - Server: `Content.enemies` spades, clubs, hearts and diamonds (boss type, with a title card). Plain black stand-ins in `Enemies` BOSS show until the sculpt is built.
+  - The stats are new numbers set between Bro's and Jack Noir's. Nothing existing was rebalanced.
+- **Studio:** `dev invade <id>` now takes an invasion id, e.g. `req:InvokeServer("dev", "invade", "hearts")`.
+
+### Checked in Studio (muted, Play solo)
+- All four sculpts build on the client without errors (7.0, 5.1, 7.7 and 8.3 studs tall).
+- On Vriska's hive, `dev invade` spawned each of the four, and each got its sculpted body.
+- Killing them gave the DISCOVERY toast for the tracked invader. The dev command replaces the tracked invader each time, so only Droog's showed when I spawned all four at once. Real play only ever has one.
+- The crew's floor list is exactly the 22 troll hive and Land floors. No script errors.
+
+### NOT checked
+- **What they look like.** Studio was minimized, so the viewport rendered black and I couldn't screenshot them. The shapes, colours, hat, lapels and weapons are unseen. Look at them before trusting this.
+- The walk, attack, flinch and death poses in motion.
+- Fighting one at its real (invasion) health; two players; phones.
+
+### Next (from the brief)
+Look at the crew in Studio and fix what's off, then Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+

@@ -57,6 +57,15 @@ C.enemies = {
 		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
 	snowman = { name = "Snowman", hp = 2200, dmg = 20, speed = 22, range = 9, windup = 0.5, cd = 1.6, blink = 6, eightball = true,
 		grist = 0, boss = true, title = "SNOWMAN", sub = "The Felt's eight ball. Last into the pocket.", hip = 0 },
+	-- The Midnight Crew, the trolls' session's Dersite agents: invaders only (Content.invasions).
+	spades = { name = "Spades Slick", hp = 2400, dmg = 22, speed = 26, range = 8, windup = 0.4, cd = 1.3, blink = 4,
+		grist = 500, boss = true, title = "SPADES SLICK", sub = "Leader of the Midnight Crew. Does his own dirty work.", hip = 0 },
+	clubs = { name = "Clubs Deuce", hp = 1300, dmg = 14, speed = 22, range = 6, windup = 0.35, cd = 1.1,
+		grist = 250, boss = true, title = "CLUBS DEUCE", sub = "The Midnight Crew's littlest. He's trying his best.", hip = 0 },
+	hearts = { name = "Hearts Boxcars", hp = 3200, dmg = 30, speed = 16, range = 10, aoe = 10, windup = 0.9, cd = 2.4,
+		grist = 500, boss = true, title = "HEARTS BOXCARS", sub = "The Midnight Crew's muscle. Brought his axe.", hip = 0 },
+	diamonds = { name = "Diamonds Droog", hp = 2200, dmg = 24, speed = 28, range = 8, windup = 0.35, cd = 1.2, blink = 3,
+		grist = 450, boss = true, title = "DIAMONDS DROOG", sub = "The Midnight Crew's second. Cold, calm, well dressed.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -224,11 +233,26 @@ C.routes = {
 the floors it can happen on and what the party must have done first. Seen and beaten counts are kept in each
 profile's Discoveries, so the first meeting is announced once. chance is rolled per floor; hp is a share of a boss's
 usual health (an invader is a detour, not the session's boss, so beating it doesn't end the run). ]]
+local TROLL_FLOORS = {} -- every troll's hive and Land
+for _, t in { "karkat", "aradia", "tavros", "sollux", "nepeta", "kanaya", "terezi", "vriska", "equius", "gamzee", "eridan", "feferi" } do
+	for _, f in C.routes[t].floors do
+		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" then TROLL_FLOORS[f] = true end
+	end
+end
 C.invasions = {
 	{ id = "jacknoir", enemy = "jacknoir", chance = 0.04, hp = 0.45,
 		floors = { johnhouse = true, rosehouse = true, daveapt = true, jadehouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
 		need = { clears = "battlefield" }, -- someone in the party has finished a session
 		toast = "JACK NOIR is loose on this floor. He doesn't care whose session it is." },
+	-- The Midnight Crew were the Dersite agents in the trolls' session (act 5 act 1, pages 4407-4482), so they only turn up there.
+	{ id = "spades", enemy = "spades", chance = 0.015, hp = 0.45, floors = TROLL_FLOORS,
+		toast = "SPADES SLICK is on this floor. The Midnight Crew's leader does his own dirty work." },
+	{ id = "clubs", enemy = "clubs", chance = 0.015, hp = 0.45, floors = TROLL_FLOORS,
+		toast = "CLUBS DEUCE has wandered onto this floor. He looks lost. Don't let that fool you." },
+	{ id = "hearts", enemy = "hearts", chance = 0.015, hp = 0.45, floors = TROLL_FLOORS,
+		toast = "HEARTS BOXCARS is here, and he brought his axe." },
+	{ id = "diamonds", enemy = "diamonds", chance = 0.015, hp = 0.45, floors = TROLL_FLOORS,
+		toast = "DIAMONDS DROOG has arrived. He already looks bored of you." },
 }
 
 C.objectives = {

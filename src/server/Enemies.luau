@@ -16,7 +16,8 @@ local function now() return os.clock() end
 -- Roblox's stock R15 walk/idle animations (the ones the default Animate script uses).
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
-local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4 }
+local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -101,6 +102,11 @@ local BOSS = {
 	jacknoir = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.3 },
 	bro = { skin = "F2D6BE", torso = "1C1C1C", legs = "2E2E2E", scale = 1.1 },
 	snowman = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 }, -- the Felt's eight ball (server/Story)
+	-- the Midnight Crew: plain black stand-ins, under the sculpted suits and hats (client/Underlings)
+	spades = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.25 },
+	clubs = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 0.85 },
+	hearts = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
+	diamonds = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
