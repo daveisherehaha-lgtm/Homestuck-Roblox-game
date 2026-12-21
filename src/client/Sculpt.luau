@@ -135,29 +135,33 @@ local function normals(s)
 	return N
 end
 
-local function make(s, N, inflate, flip, colored)
+-- One mesh from many layers: { shape, normals, inflate, flip, color }. A flipped layer is all its own colour (ink).
+local function make(layers)
 	local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
-	local P = {}
-	for i, p in s.P do
-		local q = p + N[i] * (inflate or 0)
-		P[i] = q
-		lo, hi = lo:Min(q), hi:Max(q)
+	for _, l in layers do
+		l.P = {}
+		for i, p in l.shape.P do
+			local q = p + l.N[i] * l.inflate
+			l.P[i] = q
+			lo, hi = lo:Min(q), hi:Max(q)
+		end
 	end
 	local centre = (lo + hi) / 2
 	local em = AssetService:CreateEditableMesh()
 	assert(em, "Sculpt: no EditableMesh (client mesh budget spent, or Mesh / Image APIs off)")
-	local vid, nid, cid = {}, {}, {}
-	for i, p in P do
-		vid[i] = em:AddVertex(p - centre)
-		nid[i] = em:AddNormal(flip and -N[i] or N[i])
-	end
-	for _, t in s.T do
-		local a, b, c = t[1], t[2], t[3]
-		if flip then b, c = c, b end
-		local f = em:AddTriangle(vid[a], vid[b], vid[c])
-		em:SetFaceNormals(f, { nid[a], nid[b], nid[c] })
-		if colored then
-			local col = t.c or colored
+	local cid = {}
+	for _, l in layers do
+		local vid, nid = {}, {}
+		for i, p in l.P do
+			vid[i] = em:AddVertex(p - centre)
+			nid[i] = em:AddNormal(l.flip and -l.N[i] or l.N[i])
+		end
+		for _, t in l.shape.T do
+			local a, b, c = t[1], t[2], t[3]
+			if l.flip then b, c = c, b end
+			local f = em:AddTriangle(vid[a], vid[b], vid[c])
+			em:SetFaceNormals(f, { nid[a], nid[b], nid[c] })
+			local col = not l.flip and t.c or l.color
 			local key = col:ToHex()
 			cid[key] = cid[key] or em:AddColor(col, 1)
 			em:SetFaceColors(f, { cid[key], cid[key], cid[key] })
@@ -181,34 +185,42 @@ local function part(em)
 	return AssetService:CreateMeshPartAsync(Content.fromObject(em)) -- shortcut: keeps the editable copy when conversion fails
 end
 
---[[ Build the shape: returns { body = MeshPart, ink = MeshPart or nil, offset, inkOffset } where offset is the
-mesh's centre in the shape's own space (place a part at frame * CFrame.new(offset)).
-opts: color (base colour for unpainted triangles), material, ink (outline thickness, 0 = none), inkColor,
+--[[ Build a list of { shape, opts } that move together into one mesh, plus one for all their outlines. (One pair for the
+lot, not a pair each: a crowd of creatures made of hundreds of little parts halves the frame rate.)
+Returns { body = MeshPart, ink = MeshPart or nil, offset, inkOffset } where offset is the mesh's centre in the shapes'
+own space (place a part at frame * CFrame.new(offset)).
+opts: color (base colour for unpainted triangles), ink (outline thickness, 0 = none), inkColor,
 facing (one normal for the whole surface, so it is lit evenly and reads as flat paper: eyes, teeth). ]]
-function Shape:build(opts)
-	opts = opts or {}
-	local base = opts.color or Color3.new(1, 1, 1)
-	local N = normals(self)
-	if opts.facing then for i in N do N[i] = opts.facing end end
-	local em, centre = make(self, N, 0, false, base)
-	local body = part(em)
-	body.Color = Color3.new(1, 1, 1) -- the colours live on the faces
-	body.Material = opts.material or Enum.Material.SmoothPlastic
-	local out = { body = body, offset = centre }
-	local thick = opts.ink or 0.06
-	if thick > 0 then
-		local inkCol = opts.inkColor
-		if not inkCol then -- the comic's rule: black outlined in grey, colours in a darker shade of themselves
-			local lum = base.R * 0.3 + base.G * 0.59 + base.B * 0.11
-			inkCol = lum < 0.12 and Color3.fromRGB(70, 70, 76) or darker(base, 0.55)
+function Sculpt.build(list)
+	local body, ink = {}, {}
+	for _, item in list do
+		local shape, opts = item[1], item[2] or {}
+		local base = opts.color or Color3.new(1, 1, 1)
+		local N = normals(shape)
+		if opts.facing then for i in N do N[i] = opts.facing end end
+		table.insert(body, { shape = shape, N = N, inflate = 0, color = base })
+		local thick = opts.ink or 0.06
+		if thick > 0 then
+			local inkCol = opts.inkColor
+			if not inkCol then -- the comic's rule: black outlined in grey, colours in a darker shade of themselves
+				local lum = base.R * 0.3 + base.G * 0.59 + base.B * 0.11
+				inkCol = lum < 0.12 and Color3.fromRGB(70, 70, 76) or darker(base, 0.55)
+			end
+			table.insert(ink, { shape = shape, N = N, inflate = thick, flip = true, color = inkCol })
 		end
-		local em2, c2 = make(self, N, thick, true)
-		local ink = part(em2)
-		ink.Color, ink.Material, ink.CastShadow = inkCol, Enum.Material.SmoothPlastic, false
-		out.ink, out.inkOffset = ink, c2
 	end
-	for _, p in { out.body, out.ink } do
+	local out = {}
+	local function finish(layers)
+		local em, centre = make(layers)
+		local p = part(em)
+		p.Color, p.Material = Color3.new(1, 1, 1), Enum.Material.SmoothPlastic -- the colours live on the faces
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = true, false, false, false, true
+		return p, centre
+	end
+	out.body, out.offset = finish(body)
+	if #ink > 0 then
+		out.ink, out.inkOffset = finish(ink)
+		out.ink.CastShadow = false
 	end
 	return out
 end

@@ -616,3 +616,34 @@ Still waiting for the owner's approval; still NO other enemy until then.
 - Variants 1-3 side by side with their own panels; all six together; variant 1 from four sides; walk, windup, swipe recovery,
   hurt and death as stills. The imp's own code logged no errors. Builds in about 2.8 s (first copy only).
 - Not checked: performance with many imps, anything over the network, the imp in a real fight (nothing is wired in yet).
+
+## Update, 21 December 2026 (night): imp approved, ogre built (newest: overrides the above)
+
+The owner APPROVED the imp on 21 December 2026 ("I LOVE THE IMP") and asked for the ogre next. The "no other enemy until then" rule
+is lifted. The ogre below is built and is waiting for the owner's approval; the next enemy comes after that.
+
+### The ogre (`U.new("ogre", variant)` in `src/client/Underlings.luau`)
+- Panels, all under homestuck.com's story panels: `act-3/01081.gif` (crude ogres full length), `act-4/01583.gif` (lime ogre full
+  length), `act-2/00658_2.gif` (a boot), `act-2/00641_3.gif` (jagged hem), plus the local act2_00663_2 (faces) and act2_00561_3 (cap, bells).
+- `U.OGRES`: 1 = John's crude ogre (black, white tusks, purple vest, green boots), 2 = Rose's lime ogre (pale grey, black tusks and
+  eyes, two-pink vest, pink boots). Three-point cap with bells, handlebar tusks, tiny eyes, huge two-colour sleeves, big fists.
+- Motion (`ogrePose`): heavy breathing, stomping walk, both fists hauled overhead and slammed into the ground in front, a slight
+  flinch, and a death where it totters and falls flat on its back.
+- About 12.6 studs tall, close to the part-built ogre in the game now (about 11.8). No balance numbers were touched.
+
+### Shared changes
+- `Sculpt.build(list)` replaces `Shape:build(opts)`: everything on one joint is fused into one mesh plus one outline mesh.
+  An ogre went from 91 parts to 22 and an imp from 46 to 24. It also lets one mesh hold every colour.
+- `eye` and `drape` helpers are shared by the imp and the ogre.
+
+### Checked in Studio (test copy, client, muted, photo booth)
+- Both ogres beside their panels; the crude ogre from front, side and back; walk, windup, slam, hurt and death on video.
+- Imps 1 and 3 photographed again after the shared changes: same look.
+- 12 imps and 4 ogres all walking, owner's PC: 33 fps before fusing, 60 fps after (60 is the cap; worst frame 28 ms).
+- No errors in the console.
+- Not checked: phones or slower PCs, anything over the network, a real fight. Nothing in the game uses these models yet.
+- First build of a kind takes about 3 s, so wiring in should build them while the session loads.
+
+### Next
+1. The owner's approval of the ogre. 2. The next canon enemy (basilisk, then lich), same method: panels first, compare side by side.
+3. Wire the approved ones in.

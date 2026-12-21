@@ -11,7 +11,14 @@
   cap with one huge striped swoop, a little curl, a side point that flicks out and a spike behind (no bells: those are
   the ogres'); a pointed jester's collar with two buttons under it on the bare belly; fat noodle sleeves, one colour
   each; black claws; curl-toed slippers with a jagged cuff. Coloured parts are outlined in a darker shade of
-  themselves, black parts in grey. ]]
+  themselves, black parts in grey.
+
+  OGRE (act3_01081 has two of John's full length on the roof, act2_00663_2 their faces, act2_00658_2 a boot; act4_01583
+  is Rose's): a hunched gorilla of a thing, twice a kid's height and more. The head is small and slung low, out in front
+  of the shoulders: pinprick eyes in a knot of wrinkles, a jaw that juts past the face, stub fangs, tusks as long as the
+  head is wide. A cap of three plain points, each with a bell; a pointed collar; a short vest with a jagged hem, two
+  buttons, and the bare belly hanging out under it; ball shoulders, each in the other arm's colour, over sagging
+  sleeves; fists as big as the head; stump legs in fat curled boots. ]]
 
 local Sculpt = require(script.Parent.Sculpt)
 
@@ -66,6 +73,37 @@ local function frontZ(profile, squash, x, y)
 	return -squash * math.sqrt(math.max(0, lerpKeys(profile, y) ^ 2 - x * x))
 end
 
+-- A slanted leaf of an eye laid on a face: from x0 (nose) to x1, y0 to y1, tall high; s = which side.
+local function eye(face, s, x0, x1, y0, y1, tall, deep)
+	local rings = {}
+	for i = 0, 16 do
+		local t = i / 16
+		local x, mid = s * (x0 + (x1 - x0) * t), y0 + (y1 - y0) * t
+		local h = tall * math.sin(math.pi * t ^ 1.35)
+		local lo, hi = face(x, mid - h * 1.15), face(x, mid + h * 0.55)
+		if h < tall * 0.04 then
+			rings[i + 1] = { cf = CF(face(x, mid)), rx = 0, ry = 0 }
+		else
+			local up = (hi - lo).Unit
+			rings[i + 1] = { cf = CFrame.fromMatrix((lo + hi) / 2, up, up:Cross(V(1, 0, 0)).Unit), rx = (hi - lo).Magnitude / 2, ry = deep }
+		end
+	end
+	return Sculpt.shape():loft(rings, 8)
+end
+--[[ Cloth lying on a body made by lathe(profile, squash, _, zAt, k), with a hem cut in points. hem: { { degrees from the
+front, share of long }, ... }. Built as a plain tube, then wrapped onto the body, out studs clear of it. ]]
+local function drape(profile, squash, zAt, k, hem, top, long, out, n, rows)
+	local rings = {}
+	for i = 0, rows do rings[i + 1] = { cf = CF(0, top - long * i / rows, 0) * A(math.pi / 2, 0, 0), rx = 1, ry = 1 } end
+	return Sculpt.shape():loft(rings, n):warp(function(p)
+		if p.X * p.X + p.Z * p.Z < 0.01 then return V(0, p.Y, zAt(p.Y)) end -- the cap centres, inside the body
+		local a = math.atan2(p.Z, p.X)
+		local y = top - (top - p.Y) * lerpKeys(hem, math.deg(math.acos(math.clamp(-math.sin(a), -1, 1))))
+		local r = (lerpKeys(profile, y) + out) * boxy(a, k)
+		return V(math.cos(a) * r, y, math.sin(a) * r * squash + zAt(y))
+	end)
+end
+
 ------------------------------------------------------------------ IMP
 --[[ Six imps standing in John's living room (act2_00494), colours taken off the panel: { base, stripe } for each cap
 point. The rest of the outfit follows from the cap, as drawn: the collar and buttons match the big swoop, the sleeve on
@@ -109,20 +147,7 @@ local function impParts(pal)
 	local function face(x, y) return V(x, y, frontZ(HEAD, HEAD_D, x, y) + HZ) end
 	-- eyes: slanted white leaves, pointed at both ends, low and thin at the nose, high and fat outside
 	for s = -1, 1, 2 do
-		local rings = {}
-		for i = 0, 16 do
-			local t = i / 16
-			local x, mid = s * (0.12 + 0.74 * t), 2.6 + 0.27 * t
-			local h = 0.1 * math.sin(math.pi * t ^ 1.35)
-			local lo, hi = face(x, mid - h * 1.15), face(x, mid + h * 0.55)
-			if h < 0.004 then
-				rings[i + 1] = { cf = CF(face(x, mid)), rx = 0, ry = 0 }
-			else
-				local up = (hi - lo).Unit
-				rings[i + 1] = { cf = CFrame.fromMatrix((lo + hi) / 2, up, up:Cross(V(1, 0, 0)).Unit), rx = (hi - lo).Magnitude / 2, ry = 0.035 }
-			end
-		end
-		add(head, Sculpt.shape():loft(rings, 8), { color = WHITE, ink = 0, facing = PAPER })
+		add(head, eye(face, s, 0.12, 0.86, 2.6, 2.87, 0.1, 0.035), { color = WHITE, ink = 0, facing = PAPER })
 	end
 	-- the grin: a wide row of fangs hanging down, a smaller row coming up between them, curling up at the corners
 	local teeth = Sculpt.shape()
@@ -172,20 +197,9 @@ local function impParts(pal)
 	local torso = group("torso", CF(0, 1.1, 0))
 	add(torso, lathe(TORSO, TORSO_D, 32, TZ, BOXY), { color = BLACK, ink = 0.04 })
 	--[[ The collar: a jester's, lying over the shoulders, its hem cut in points: a notch under the chin, a long point
-	either side of it, up over each arm, and the same again behind. Built as a plain tube, then wrapped onto the body. ]]
+	either side of it, up over each arm, and the same again behind. ]]
 	local HEM = { { 0, 0.72 }, { 30, 1 }, { 82.5, 0.62 }, { 142.5, 0.95 }, { 180, 0.7 } } -- degrees from the front, length
-	local TOP, LONG = 2.52, 1.0
-	local rings = {}
-	for i = 0, 10 do rings[i + 1] = { cf = CF(0, TOP - LONG * i / 10, TZ) * A(math.pi / 2, 0, 0), rx = 1, ry = 1 } end
-	add(torso, Sculpt.shape():loft(rings, 48):warp(function(p)
-		local x, z = p.X, p.Z - TZ
-		if x * x + z * z < 0.01 then return p end -- the cap centres, inside the body
-		local a = math.atan2(z, x)
-		local k = lerpKeys(HEM, math.deg(math.acos(math.clamp(-math.sin(a), -1, 1))))
-		local y = TOP - (TOP - p.Y) * k
-		local r = (lerpKeys(TORSO, y) + 0.05) * boxy(a, BOXY)
-		return V(math.cos(a) * r, y, math.sin(a) * r * TORSO_D + TZ)
-	end), { color = collar, ink = 0.035, inkColor = ink(collar) })
+	add(torso, drape(TORSO, TORSO_D, function() return TZ end, BOXY, HEM, 2.52, 1.0, 0.05, 48, 10), { color = collar, ink = 0.035, inkColor = ink(collar) })
 	for _, y in { 1.42, 1.13 } do -- two buttons on the bare black belly, in the collar's colour
 		add(torso, Sculpt.shape():blob(CF(0, y, TZ - lerpKeys(TORSO, y) * TORSO_D), 0.125, 0.085, 0.06, 14), { color = collar, ink = 0 })
 	end
@@ -245,8 +259,166 @@ local function impParts(pal)
 	return groups, V(3.4, 5, 2.4)
 end
 
+------------------------------------------------------------------ OGRE
+--[[ The two ogres the comic draws whole: John's crude ogre, and the lime ogre from Rose's land with everything inverted
+(grey hide, black tusks). left/right are the viewer's. ]]
+U.OGRES = {
+	{ skin = BLACK, bone = WHITE, line = rgb("6A6A70"), left = rgb("FFB400"), mid = rgb("CF23E8"), right = rgb("F40C0C"), collar = rgb("F40C0C"),
+		vest = rgb("CF23E8"), sleeveL = rgb("37BB28"), sleeveR = rgb("FFB400"), puffL = rgb("FFB400"), puffR = rgb("37BB28"), boot = rgb("37BB28") },
+	{ skin = rgb("DADADA"), bone = BLACK, line = rgb("8E8E94"), left = rgb("FFB400"), mid = rgb("CF23E8"), right = rgb("F40C0C"), collar = rgb("F40C0C"),
+		vest = rgb("FF2AD0"), vest2 = rgb("FF62E2"), sleeveL = rgb("37BB28"), sleeveR = rgb("FFB400"), puffL = rgb("FF2AD0"), puffR = rgb("FF2AD0"), boot = rgb("FF62E2") },
+}
+local BELL = rgb("F0DC00")
+
+local OZ, OHEAD_D = -2.3, 0.9 -- the head hangs well out in front of the chest
+local OHEAD = { { 6.55, 0 }, { 6.58, 0.5 }, { 6.7, 0.92 }, { 6.95, 1.24 }, { 7.3, 1.42 }, { 7.7, 1.5 }, { 8.2, 1.56 }, { 8.6, 1.6 }, { 8.75, 1.45 }, { 8.8, 0 } }
+local OBODY_D, OBOXY = 0.8, 2.3
+local OBODY = { { 2.55, 0 }, { 2.58, 0.7 }, { 2.72, 1.3 }, { 3.05, 1.85 }, { 3.6, 2.32 }, { 4.2, 2.6 }, { 4.9, 2.68 }, { 5.8, 2.6 }, { 6.8, 2.5 }, { 7.6, 2.35 }, { 8.2, 2.05 }, { 8.7, 1.5 }, { 8.95, 0.8 }, { 9.0, 0 } }
+local function hunch(y) return 0.35 - 0.11 * math.max(0, y - 4) end -- the spine leans forward from the belly up
+
+local function ogreParts(pal)
+	local groups = {}
+	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
+	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
+	local function coloured(c) return { color = c, ink = 0.08, inkColor = Sculpt.darker(c, 0.7) } end
+	local hide = { color = pal.skin, ink = 0.08, inkColor = pal.line }
+	local bone = { color = pal.bone, ink = 0, facing = PAPER }
+
+	-- the body, tipped forward ring by ring
+	local torso = group("torso", CF(0, 3.3, 0.35))
+	local rings = {}
+	for _, h in OBODY do
+		table.insert(rings, { cf = CF(0, h[1], hunch(h[1])) * A(math.pi / 2, 0, 0), rx = h[2], ry = h[2] * OBODY_D, prof = function(a) return boxy(a, OBOXY) end })
+	end
+	add(torso, Sculpt.shape():loft(rings, 40), hide)
+	local fp, fr = curve(24, function(t) -- the belly hangs over the legs: black on black, so its fold is a drawn line
+		local a = (t - 0.5) * 2.5
+		local y = 2.95 + 0.75 * math.abs(a / 1.25) ^ 2.4
+		local r = (lerpKeys(OBODY, y) + 0.02) * boxy(a - math.pi / 2, OBOXY)
+		return V(math.sin(a) * r, y, hunch(y) - math.cos(a) * r * OBODY_D), 0.045 * math.sin(math.pi * (0.06 + 0.88 * t))
+	end)
+	add(torso, Sculpt.shape():tube(fp, fr, 6), { color = pal.line, ink = 0 })
+	-- the vest: stops halfway down the belly in a ragged row of points
+	local VEST = { { 0, 1 }, { 20, 0.87 }, { 42, 1 }, { 66, 0.86 }, { 92, 1 }, { 118, 0.86 }, { 146, 1 }, { 180, 0.86 } }
+	local vest = drape(OBODY, OBODY_D, hunch, OBOXY, VEST, 8.75, 4.25, 0.07, 96, 16)
+	if pal.vest2 then -- the lime ogre's is panelled in two pinks
+		vest:paint(function(c)
+			local a = math.deg(math.atan2(c.X, -(c.Z - hunch(c.Y)) / OBODY_D))
+			return math.floor((a + 371.25) / 22.5) % 2 == 0 and pal.vest or pal.vest2
+		end)
+	end
+	add(torso, vest, coloured(pal.vest))
+	local COLLAR = { { 0, 0.8 }, { 24, 1 }, { 58, 0.66 }, { 100, 0.86 }, { 140, 0.66 }, { 180, 0.9 } }
+	add(torso, drape(OBODY, OBODY_D, hunch, OBOXY, COLLAR, 9.05, 3.45, 0.17, 72, 14), coloured(pal.collar))
+	for _, y in { 5.65, 5.02 } do
+		add(torso, Sculpt.shape():blob(CF(0, y, hunch(y) - (lerpKeys(OBODY, y) + 0.1) * OBODY_D), 0.23, 0.2, 0.12, 14), { color = BELL, ink = 0.04, inkColor = Sculpt.darker(BELL, 0.75) })
+	end
+
+	-- the head
+	local head = group("head", CF(0, 7.6, -1.3), "torso")
+	add(head, lathe(OHEAD, OHEAD_D, 36, OZ), hide)
+	local function face(x, y) return V(x, y, frontZ(OHEAD, OHEAD_D, x, y) + OZ) end
+	-- the jaw: a bigger bowl under the mouth, so its lip sticks out past the face; its outline draws the mouth
+	local jaw = {}
+	for _, h in OHEAD do
+		if h[1] < 7.3 then table.insert(jaw, { h[1] - 0.06, h[2] > 0 and h[2] + 0.13 or 0 }) end
+	end
+	for _, h in { { 7.26, 1.56 }, { 7.38, 1.53 }, { 7.43, 1.42 }, { 7.44, 0 } } do table.insert(jaw, h) end
+	add(head, lathe(jaw, OHEAD_D, 36, OZ - 0.08), hide)
+	for s = -1, 1, 2 do
+		add(head, eye(face, s, 0.17, 0.52, 7.78, 7.95, 0.075, 0.035), bone)
+		-- the tusks: out of the corners of the mouth, drooping, then hooking up to a point past the eyes
+		local z = face(0.75, 7.45).Z
+		local p, r = spline({ { s * 0.62, 7.46, z + 0.12, 0.2 }, { s * 1.15, 7.42, z - 0.05, 0.3 }, { s * 1.75, 7.06, z, 0.35 }, { s * 2.35, 6.82, z + 0.12, 0.36 }, { s * 2.82, 7.06, z + 0.2, 0.29 }, { s * 2.96, 7.6, z + 0.2, 0.18 }, { s * 2.84, 8.25, z + 0.15, 0 } }, 30)
+		add(head, Sculpt.shape():tube(p, r, 14), { color = pal.bone, ink = 0 })
+		-- the scowl: a brow line over each eye, and wrinkles pinched in between
+		for _, w in { { 0.1, 7.92, 0.2, 8.12, 0.62, 8.2 }, { 0.05, 7.84, 0.07, 7.98, 0.06, 8.12 }, { 0.6, 7.66, 0.85, 7.72, 1.08, 7.64 } } do
+			local wp, wr = curve(8, function(t)
+				local u = 1 - t
+				return face(s * (w[1] * u * u + 2 * w[3] * u * t + w[5] * t * t), w[2] * u * u + 2 * w[4] * u * t + w[6] * t * t), 0.03 * math.sin(math.pi * (0.1 + 0.8 * t))
+			end)
+			add(head, Sculpt.shape():tube(wp, wr, 6), { color = pal.line, ink = 0 })
+		end
+	end
+	-- stub fangs standing up out of the jaw, not quite even
+	local fangs = Sculpt.shape()
+	for i, f in { { -0.46, 0.19 }, { -0.24, 0.27 }, { 0.01, 0.22 }, { 0.25, 0.29 }, { 0.47, 0.2 } } do
+		local a, b = face(f[1], 7.38) - V(0, 0, 0.07), face(f[1], 7.42 + f[2]) - V(0, 0, 0.05)
+		fangs:loft({ { cf = CFrame.lookAt(a, b), rx = 0.1, ry = 0.04 }, { cf = CF(b), rx = 0, ry = 0 } }, 4)
+	end
+	add(head, fangs, bone)
+
+	-- the cap: a puffy brim and three plain points
+	local brim = {}
+	for i = 0, 8 do
+		local puff = 1.6 + 0.16 * math.sin(math.pi * i / 8)
+		brim[i + 1] = { cf = CF(0, 8.42 + i * 0.075, OZ) * A(math.pi / 2, 0, 0), rx = puff, ry = puff * OHEAD_D }
+	end
+	add(head, Sculpt.shape():loft(brim, 48):paint(function(c)
+		local a = math.deg(math.atan2(c.X, -(c.Z - OZ) / OHEAD_D)) -- 0 dead front, + towards the viewer's left; 30 is a ring edge
+		return a > 30 and pal.left or a < -30 and pal.right or pal.mid
+	end), coloured(pal.mid))
+	add(head, lathe({ { 8.95, 1.5 }, { 9.1, 1.3 }, { 9.16, 0 } }, OHEAD_D, 28, OZ), { color = pal.mid, ink = 0 })
+	-- { x, y, z, radius } from the brim to the tip; the last one is where the bell hangs
+	for _, pt in {
+		{ "capL", pal.left, { { 0.92, 8.8, 0, 0.86 }, { 1.25, 9.45, 0, 0.78 }, { 1.85, 9.95, 0, 0.58 }, { 2.5, 10.25, 0, 0.38 }, { 2.88, 10.75, 0, 0.17 } }, V(2.94, 11.02, 0) },
+		{ "capM", pal.mid, { { 0.05, 8.8, -0.12, 1.1 }, { -0.05, 9.8, -0.1, 0.9 }, { -0.02, 10.8, -0.08, 0.82 }, { 0.32, 11.6, -0.06, 0.66 }, { 1.0, 11.95, -0.05, 0.42 }, { 1.62, 11.8, -0.05, 0.18 } }, V(1.88, 11.68, -0.05) },
+		{ "capR", pal.right, { { -0.92, 8.8, 0, 0.88 }, { -1.35, 9.6, 0, 0.9 }, { -1.7, 10.45, 0, 0.76 }, { -1.55, 11.25, 0, 0.48 }, { -1.2, 11.95, 0, 0.17 } }, V(-1.1, 12.25, 0) },
+	} do
+		local at = V(0, 0, OZ)
+		for _, c in pt[3] do c[3] += OZ end
+		local p, r = spline(pt[3], 24)
+		local g = group(pt[1], CF(p[1]), "head")
+		add(g, Sculpt.shape():tube(p, r, 20, 0.85), coloured(pt[2]))
+		local b = pt[4] + at
+		add(g, Sculpt.shape():blob(CF(b), 0.4, 0.4, 0.4, 18), { color = BELL, ink = 0.05, inkColor = Sculpt.darker(BELL, 0.75) })
+		for q = -1, 1, 2 do -- the slot across the bell, drawn as a cross
+			local bp, br = curve(8, function(t) local a = (t - 0.5) * 1.7 return b + (A(0, 0, q * 0.8) * V(math.sin(a), 0, -math.cos(a))) * 0.405, 0.03 end)
+			add(g, Sculpt.shape():tube(bp, br, 6), { color = Sculpt.darker(BELL, 0.65), ink = 0 })
+		end
+	end
+
+	--[[ Arms: a ball at the shoulder, then one long bag of a sleeve that sags to its fattest at the elbow and comes round
+	to the front, and the fist, which turns at the wrist. ]]
+	for s = -1, 1, 2 do
+		local L = s < 0 and "L" or "R"
+		local sleeve, puff = s > 0 and pal.sleeveL or pal.sleeveR, s > 0 and pal.puffL or pal.puffR
+		add(torso, Sculpt.shape():blob(CF(s * 2.6, 8.05, 0.05), 1.3, 1.22, 1.3, 24), coloured(puff))
+		local arm = group("arm" .. L, CF(s * 2.75, 7.9, 0), "torso")
+		local p, r = spline({ { s * 2.8, 8.1, 0.1, 0.7 }, { s * 3.3, 7.4, 0.15, 1.08 }, { s * 3.65, 6.3, 0.1, 1.32 }, { s * 3.6, 5.3, -0.45, 1.42 }, { s * 3.2, 4.8, -1.35, 1.22 }, { s * 2.85, 4.8, -2.05, 0.92 }, { s * 2.8, 4.8, -2.2, 0 } }, 36)
+		add(arm, Sculpt.shape():tube(p, r, 24), coloured(sleeve))
+		local fist = group("fist" .. L, CF(s * 2.85, 4.8, -1.8), "arm" .. L)
+		-- the fist: a slab of a hand, four fingers folded over the front, the thumb across them
+		local at = CF(s * 2.55, 4.8, -2.75) * A(0, s * 0.35, 0)
+		add(fist, Sculpt.shape():blob(at * CF(0, 0, 0.1), 1.02, 1.12, 0.95, 24), hide)
+		for i = 0, 3 do
+			add(fist, Sculpt.shape():blob(at * CF(-s * 0.08, 0.78 - i * 0.5, -0.62) * A(0, 0, s * 0.08 * (i - 1.5)), 0.8 - 0.06 * math.abs(i - 1.2), 0.31, 0.5, 16), hide)
+		end
+		add(fist, Sculpt.shape():blob(at * CF(-s * 0.72, 0.42, -0.72) * A(0.2, 0, s * 0.9), 0.55, 0.3, 0.42, 16), hide)
+	end
+
+	-- legs: stumps, in boots with a rolled cuff and a fat toe curling back on itself
+	for s = -1, 1, 2 do
+		local leg = group(s < 0 and "legL" or "legR", CF(s * 1.55, 3.4, 0.35))
+		local p, r = spline({ { s * 1.45, 3.9, 0.4, 0.95 }, { s * 1.7, 2.8, 0.35, 0.9 }, { s * 1.8, 1.5, 0.3, 0.84 } }, 10)
+		add(leg, Sculpt.shape():tube(p, r, 20), hide)
+		local foot = CF(s * 1.8, 0.1, 0.3) * A(0, -s * 0.2, 0)
+		local ctrl = { { 0, 0.9, 1.25, 0 }, { 0, 0.86, 1.0, 0.68 }, { 0, 0.92, 0.2, 1.0 }, { 0, 0.86, -0.8, 0.92 }, { 0, 0.82, -1.7, 0.84 }, { 0, 1.08, -2.4, 0.64 }, { 0, 1.55, -2.55, 0.5 }, { 0, 1.82, -2.25, 0.36 }, { 0, 1.7, -1.95, 0 } }
+		for _, c in ctrl do local q = foot * V(c[1], c[2], c[3]) c[1], c[2], c[3] = q.X, q.Y, q.Z end
+		p, r = spline(ctrl, 40)
+		add(leg, Sculpt.shape():tube(p, r, 22, 0.9), coloured(pal.boot))
+		local cuff = {}
+		for i = 0, 8 do
+			local puff = 0.98 + 0.26 * math.sin(math.pi * i / 8)
+			cuff[i + 1] = { cf = foot * CF(0, 1.45 + i * 0.08, 0) * A(math.pi / 2, 0, 0), rx = puff, ry = puff }
+		end
+		add(leg, Sculpt.shape():loft(cuff, 28), coloured(pal.boot))
+	end
+	return groups, V(8.6, 12.6, 6)
+end
+
 ------------------------------------------------------------------ assembly
-local KINDS = { imp = impParts }
+local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES } }
 
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
@@ -257,19 +429,17 @@ local function assemble(kind, groups, size)
 	root.Parent = model
 	model.PrimaryPart = root
 	for _, g in groups do
-		for _, sh in g.shapes do
-			local built = sh[1]:build(sh[2])
-			for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset } } do
-				local mp, off = pair[1], pair[2]
-				if mp then
-					mp.Anchored, mp.Name = false, g.name
-					local m = Instance.new("Motor6D")
-					m.Name, m.Part0, m.Part1 = g.name, root, mp
-					m.C0, m.C1 = g.joint, CF(g.joint.Position - off)
-					if g.parent then m:SetAttribute("Chain", g.parent) end
-					m.Parent = mp
-					mp.Parent = model
-				end
+		local built = Sculpt.build(g.shapes)
+		for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset } } do
+			local mp, off = pair[1], pair[2]
+			if mp then
+				mp.Anchored, mp.Name = false, g.name
+				local m = Instance.new("Motor6D")
+				m.Name, m.Part0, m.Part1 = g.name, root, mp
+				m.C0, m.C1 = g.joint, CF(g.joint.Position - off)
+				if g.parent then m:SetAttribute("Chain", g.parent) end
+				m.Parent = mp
+				mp.Parent = model
 			end
 		end
 	end
@@ -277,15 +447,16 @@ local function assemble(kind, groups, size)
 end
 
 local templates = {}
---[[ A new copy of an underling: kind ("imp"), variant (any whole number from 1; picks which drawn imp it copies, 1 is
-the red one on the couch). Root sits at the feet. ]]
+--[[ A new copy of an underling: kind ("imp", "ogre"), variant (any whole number from 1; picks which drawn one it
+copies: imp 1 is the red one on the couch, ogre 1 is John's crude ogre). Root sits at the feet. ]]
 function U.new(kind, variant)
-	variant = ((variant or 1) - 1) % #U.IMPS + 1
+	local k = KINDS[kind]
+	variant = ((variant or 1) - 1) % #k.looks + 1
 	local key = kind .. ":" .. variant
 	if not templates[key] then
-		local pal = U.IMPS[variant]
-		templates[key] = assemble(kind, KINDS[kind](pal))
-		templates[key]:SetAttribute("Flip", pal.flip)
+		local pal = k.looks[variant]
+		templates[key] = assemble(kind, k.parts(pal))
+		templates[key]:SetAttribute("Flip", pal.flip or 1)
 	end
 	local copy = templates[key]:Clone()
 	U.animate(copy)
@@ -295,7 +466,7 @@ end
 ------------------------------------------------------------------ motion
 --[[ Every copy is posed each frame by its kind's pose function, through its Motor6Ds. Move the Root (CFrame it; it
 is anchored) and the walk follows its speed. U.attack / U.hurt / U.die play those moves once.
-Forearms and cap points hang on springs: they follow their parent late and overshoot, which is what makes the
+Forearms, fists and cap points hang on springs: they follow their parent late and overshoot, which is what makes the
 noodle sleeves and the cap's points look limp rather than stiff. ]]
 local RunService = game:GetService("RunService")
 local rigs = {} -- forgotten when the copy is destroyed
@@ -440,7 +611,91 @@ local function impPose(r, dt, t)
 	P.cap4 = A(spring(r, "c4x", hx * 0.7, dt, 55, 4.5) - hx, 0, spring(r, "c4z", hz * 0.7 - r.flip * droop * 0.5, dt, 55, 4.5) - hz)
 	return body, P
 end
-local POSES = { imp = impPose }
+--[[ OGRE: enormous and slow; everything it does has weight. Its feet stay planted: the body tips at the hips, not the
+heels. Idle: heaving breaths, fists hanging. Walk: a stomp, all its weight dropping onto each boot. Attack: hauls both
+fists overhead for the windup, slams them into the ground, and is stuck bent over them for a moment. Hurt: barely
+notices; the head jerks. Death: totters, then goes over backwards like a felled tree, and bounces once. ]]
+local function ogrePose(r, dt, t)
+	local P = {}
+	local go = math.min(r.speed / 8, 1)
+	r.phase += dt * (1.2 + r.speed * 0.5)
+	local s, c, idle = math.sin(r.phase), math.cos(r.phase), 1 - go
+	local breath = math.sin(t * 1.5 + r.seed)
+
+	-- each step lifts slowly and drops hard
+	local lift = (math.abs(c) ^ 0.6) * 0.35 * go
+	local lean, twist, rock = -0.1 * go + breath * 0.025 * idle, s * 0.12 * go, s * 0.1 * go + math.sin(t * 0.6 + r.seed) * 0.02 * idle
+	local arm = { L = -s * 0.4 * go + breath * 0.05 * idle, R = s * 0.4 * go + breath * 0.05 * idle }
+	local armOut = 0.05 * go + (breath * 0.5 + 0.5) * 0.05 * idle
+	local leg = { L = s * 0.5 * go, R = -s * 0.5 * go }
+	local headX, headY, headZ = -breath * 0.03 * idle + 0.06 * go, math.sin(t * 0.4 + r.seed) * 0.22 * idle, -rock * 0.6
+	local body = CF(0, lift, 0)
+
+	if r.atkT then
+		local k, W = t - r.atkT, r.atkW
+		local up, w, bend, dip = 0, 1, 0, 0
+		if k < W then
+			local e = ease(k / W)
+			up, bend = 1.9 * e, 0.22 * e
+			headX = 0.12 * e
+		elseif k < W + 0.14 then
+			local e = ((k - W) / 0.14) ^ 2
+			up, bend, dip = 1.9 - 1.26 * e, 0.22 - 1.17 * e, -0.7 * e -- the fists land on the ground a good stride in front
+			headX = 0.12 + 0.6 * e -- eyes up at whatever it's hitting
+		elseif k < W + 1 then
+			w = 1 - ease((k - W - 0.45) / 0.55)
+			up, bend, dip, headX = 0.64 * w, -0.95 * w, -0.7 * w, 0.72 * w
+		else
+			r.atkT, w = nil, 0
+		end
+		lean, twist, rock = lean * (1 - w) + bend, twist * (1 - w), rock * (1 - w)
+		arm.L, arm.R = arm.L * (1 - w) + up, arm.R * (1 - w) + up
+		armOut -= 0.1 * math.max(up - 0.64, 0)
+		body = CF(0, lift * (1 - w), 0)
+		lift = dip -- the hips sink into the slam while the boots stay down
+	else
+		lift = 0
+	end
+	if r.hurtT then
+		local k = (t - r.hurtT) / 0.35
+		if k < 1 then
+			local h = k < 0.15 and k / 0.15 or (1 - (k - 0.15) / 0.85) ^ 2
+			lean, headX, headY, armOut = lean + 0.13 * h, headX + 0.28 * h, headY + 0.3 * h, armOut + 0.12 * h
+		else
+			r.hurtT = nil
+		end
+	end
+	if r.dieT then
+		local k = t - r.dieT
+		local sway = math.sin(math.min(k / 0.5, 1) * math.pi) * (1 - math.min(k / 0.5, 1) * 0.3)
+		local f = math.clamp((k - 0.4) / 0.65, 0, 1) ^ 2.2 -- slow to go, then all at once
+		local b = math.clamp((k - 1.05) / 0.35, 0, 1)
+		local fall = 1.52 * f - 0.09 * math.sin(b * math.pi)
+		body = CF(0, 1.02 * f, 1.2) * A(fall, 0, 0) * CF(0, 0, -1.2) -- over its own heels
+		lean, twist, rock = -0.18 * sway, 0, 0.08 * sway
+		arm.L, arm.R, armOut = 0.7 * sway + 0.1 * f, 0.5 * sway + 0.25 * f, 0.5 * f + 0.2 * sway
+		leg.L, leg.R = 0.22 * f, 0.08 * f
+		headX, headY, headZ, lift = 0.25 * f - 0.2 * sway, 0.35 * f, 0, 0
+	end
+
+	P.torso = CF(0, lift, 0) * A(lean, twist, rock)
+	P.head = A(headX, headY, headZ)
+	for _, L in { "L", "R" } do
+		local side = L == "L" and -1 or 1
+		P["leg" .. L] = A(leg[L], 0, 0)
+		P["arm" .. L] = A(arm[L], 0, side * armOut)
+		-- the fist drags a little behind the arm: heavy, not floppy
+		local wx = arm[L] + lean
+		P["fist" .. L] = A(math.clamp(spring(r, "fx" .. L, wx, dt, 160, 16) - wx, -0.5, 0.5), 0, 0)
+	end
+	-- the cap's points bend with the bells' weight and swing back
+	local hx, hz = lean + headX + (r.dieT and 0 or body.Position.Y * 0.4), rock + headZ
+	for i, n in { "capL", "capM", "capR" } do
+		P[n] = A(spring(r, n .. "x", hx * 0.5, dt, 50 + i * 6, 3.5) - hx, 0, spring(r, n .. "z", hz * 0.5, dt, 50 + i * 6, 3.5) - hz)
+	end
+	return body, P
+end
+local POSES = { imp = impPose, ogre = ogrePose }
 
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)
