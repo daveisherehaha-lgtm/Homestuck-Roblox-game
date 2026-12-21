@@ -550,3 +550,37 @@ any other is made, 4 models/rigs/animations, 5 encounters, 6 PvE progression, 7 
 - Python and ffmpeg are not installed; Node is.
 - Phase 6 (every character's own combat kit: `src/client/Kits*.luau`) is done and committed. Horuss's ultimate steam was cut
   twice but not re-checked by eye after the second cut.
+
+## Update, 21 December 2026: the benchmark imp moves (newest: overrides the above)
+
+Step 1 of "Not done / next" above is done. Step 2 (owner approval) is next: still NO other enemy until the owner says yes.
+
+### Changed in `src/client/Underlings.luau`
+- Sleeves: now limp, as in the umbrella panel (act2_00656). Each is a cubic Bezier that slumps off the shoulder and hangs in a
+  soft C down the tunic, in two pieces: `armL/R` (shoulder) and `foreL/R` (elbow, with the hand), stripes keyed per ring so
+  the pieces agree.
+- Cap: each point is its own joint (`cap1-3`, riding on `head`). Variant 1's colours were mirrored against the close-up
+  (act2_00636_2); now green is on the viewer's left, red in the middle, purple on the right, and the band's thirds follow
+  the same layout (red across the front).
+- Joints form a chain: a Motor6D with a `Chain` attribute rides on the joint it names (head on torso, fore on arm, caps on head).
+- Motion, at the bottom of the file: every copy from `U.new` animates itself on `PreRender`. Move the Root (it is anchored;
+  CFrame it) and the walk follows its speed. `U.attack(model, windup)`, `U.hurt(model)`, `U.die(model)` play once.
+  - Idle: bouncy breath, head cocked and glancing about. Walk: skipping waddle, rocking, sleeves swinging.
+  - Attack: rears back with both claws up for `windup` seconds, then a lunging double swipe down, then recovers.
+  - Hurt: jolt back, head snapped back, sleeves flung. Death: knocked up, lands on its back on its head, limbs splayed, stays.
+  - Forearms and cap points hang on damped springs, so they lag and wobble (that is what makes them read as floppy).
+  - Pose functions are per kind (`POSES`), so the next creature gets its own motion, not the imp's.
+
+### Checked in Studio (test copy, client, muted, photo booth)
+- Front, side and back views; walking in a circle at 8 studs/s; attack, hurt and death, each from a couple of angles. No errors.
+  The death pose first sank the head into the floor; fixed and re-checked.
+- Not checked: more than one imp at once, performance with many, other colour variants after the band change, anything
+  over the network (nothing is wired in yet).
+
+### Testing notes from this session
+- The Roblox Studio MCP tools did not load in this Claude session. Talking to `%LOCALAPPDATA%\Roblox\mcp.bat` directly over
+  stdio JSON-RPC works (a ~40-line Node client: initialize, then `tools/call` with `execute_luau` / `screen_capture`).
+- The main menu writes the camera on RenderStepped and wins over `BindToRenderStep`, so the booth was moved to the camera
+  instead: a floor and wall placed 8-11 studs in front of `CurrentCamera.CFrame`, the imp turned to show each side.
+- Hot reload: set a new ModuleScript's `Source` (beside `Sculpt` in PlayerScripts.Client) from execute_luau and require it.
+- Python is installed now (no Pillow). Node is installed.
