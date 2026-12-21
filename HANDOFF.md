@@ -880,3 +880,37 @@ Same pattern as John's route. Reference panels are in `references/rosehouse/`, `
 
 ### Next (from the brief)
 The alpha kids' rooms and the troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.
+
+## Update, 21 December 2026 (small hours): the alpha kids' homes (newest: overrides the above)
+### What's in
+- **Four new home floors**, each built from Act 6 panels:
+  - **`janehouse` (Jane's House)**: John's house generations earlier, in autumn (act6_04129). Khaki lawns, orange trees, picket fences, the car, the tyre swing, the mailbox, the neighbours' houses and the street. There's no plank off the balcony: this is before entry. Enemies: imps and an ogre.
+  - **`jakeisland` (Jake's Island)**: jungle over brown earth, vines and pumpkin patches, and Grandma's house of cracked grey stone with a gabled tower and vines down the front (act6_04216, 04240). Out in the lagoon: the frog temple with its frog on top, ball-topped columns in the water, lily pads, pink lotuses. The volcano glows behind (act6_04242). Enemies: imps, an ogre, a basilisk.
+  - **`roxyhouse` (Roxy's House)**: the carapacians' white city built around the Lalonde house, under a yellow sky in wavy bands (act6_04849-04850). Blocks of floors on stilts, canals, hooded carapacians standing about (static scenery, not enemies), domes copied from the observatory. Enemies: imps and two liches.
+  - **`dirkapt` (Dirk's Apartment)**: Dave's block generations on, on its girders in the sea that covers the world (act6_04840-04841). Teal sky, seagulls perched and flying, a big AC unit by the radio tower, the girders rusting towards the water. Enemies: imps, an ogre, a basilisk.
+- **Routes** (3 floors; the alpha Lands aren't built yet):
+  - Jane's House → Prospit → Battlefield; Jake's Island → Prospit → Battlefield.
+  - Roxy's House → Derse → Battlefield; Dirk's Apartment → Derse → Battlefield.
+- Jack Noir can't invade these floors: he isn't in the alpha session.
+- **Shared code**:
+  - World: `house(o, p, autumn)`; `lalondeHouse` (Rose's house without Jaspers' tomb); `roofBase` (stair hut, radio tower, parapet); `roofProps(gull)` builds both Dave's and Dirk's props; `crow(..., gull)`.
+  - Arena: `girderColumn(bottom, rust)` and `flock(n, body, wing, rMin, rMax)` are shared by Dave's, Dirk's and the Training rooftop.
+- Comic panels used are in `references/alpha/` (gitignored).
+
+### Checked in Studio (muted test copy, Play solo)
+- All four routes came up when I played their kid: Jane on the 2nd try, Jake on the 1st and 3rd, Roxy and Dirk on the 1st. The other tries were normal shuffles.
+- I took a screenshot of every floor from the landing, and of Jake's lagoon and Dirk's column from outside.
+- Fixes made after the first look:
+  - Trees hid Jake's lagoon, so I cleared the gap.
+  - Roxy's sky was plain Roblox blue, so I added yellow and cream bands and warmed the colour grade.
+- Dirk's run skipped to its end showed "FLOOR 3/3, The Battlefield, Defeat The Black King", so the 3-floor routes work.
+- Dave's roof re-checked after the refactor: crows, alchemiter, tower and toilet are all there.
+- No script errors.
+### NOT checked
+- Rose's House after the `lalondeHouse` split. The server built it without errors, but I didn't screenshot it.
+- Fighting through a whole alpha route; two players; phones; the leaf, pollen and spray weather in motion.
+- `anyone` is still 35% with eight routes now. With no route kid in the party, about a third of sessions become a random kid's route.
+- Testing gotcha: building a floor from an Edit-mode script leaves a second `World` folder in the place. Delete it before playing, or the client looks in the wrong folder and the horizon never builds.
+
+### Next (from the brief)
+The alpha Lands (LOCAH, LOMAX, LORAS, LOTAK) to slot into these routes, the troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest of the roster.

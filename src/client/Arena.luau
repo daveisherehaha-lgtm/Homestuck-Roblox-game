@@ -34,6 +34,10 @@ local LOOK = {
 	rosehouse = { 0.7, 2.2, 23.5, "6E7690", "7A84A4", { 0.24, 1.6, 0, "6A5058", "1A0C0C" }, { "F4EEF0", -0.05, 0.12 } }, -- storm, fire under it
 	daveapt = { 0.45, 2, 1, "8A5040", "A05A44", { 0.18, 2, 0.2, "B03A14", "1A0402" }, { "FFF0E8", 0.1, 0.16 } }, -- LOHAC's glow from below
 	jadehouse = { 0.1, 2.6, 13.5, "A0B0A8", "B8C8C0", { 0.12, 0.6, 0.2, "BFE6FF", "6AA0D8" }, { "FFFFFF", 0.18, 0.08 } }, -- the one bright noon
+	janehouse = { 0.15, 2.4, 15, "B0A890", "C8BEA0", { 0.14, 0.8, 0.1, "E8DCC0", "A08860" }, { "FFF4E8", 0.1, 0.08 } }, -- an autumn afternoon
+	jakeisland = { 0.1, 2.4, 13, "8AA080", "A0B890", { 0.16, 0.8, 0.15, "C8E8FF", "5A9AD8" }, { "F4FFF0", 0.2, 0.1 } }, -- jungle noon
+	roxyhouse = { 0.2, 2.2, 17.4, "B0AA98", "C8C0A8", { 0.22, 1.2, 0.2, "FFEBA0", "C8A050" }, { "FFF0C8", -0.1, 0.1 } }, -- grey city, yellow sky
+	dirkapt = { 0.2, 2.3, 14, "80A8B0", "90C0C8", { 0.14, 0.7, 0.1, "40D0E0", "0A6A80" }, { "F0FFFF", 0.12, 0.1 } }, -- teal sky over the sea
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
 }
@@ -161,6 +165,62 @@ local function common(rock, ground, opts)
 	end
 end
 
+-- Dave's block and Dirk's (the same building, generations apart): the top floors, tan, with their windows, then the beams
+-- and girders all the way down to whatever the world has become below. rust: the colour the steel turns near the water.
+local function girderColumn(bottom, rust)
+	P(V(228, 34, 228), CF(0, -19, 0), hex("B89A78"), "Concrete")
+	for i = 1, 24 do
+		local at = polar(i, 24, 0, 0)
+		local dir = at.LookVector * -1
+		local reach = 114.6 / math.max(math.abs(dir.X), math.abs(dir.Z))
+		P(V(5, 6, 0.4), CFrame.lookAt(dir * reach + V(0, -14, 0), dir * 2 * reach + V(0, -14, 0)), hex("4A5A6A"), "Glass")
+	end
+	local levels = math.ceil((-40 - bottom) / 38)
+	for lvl = 0, levels - 1 do
+		local y = -40 - lvl * 38
+		local steel = rust and hex("3A3A40"):Lerp(rust, (lvl / math.max(levels - 1, 1)) ^ 1.5) or hex("3A3A40")
+		for _, x in { -84, -28, 28, 84 } do
+			for _, z in { -84, -28, 28, 84 } do P(V(5, 38.2, 5), CF(x, y - 15, z), steel, "Metal") end
+		end
+		for _, k in { -84, -28, 28, 84 } do
+			P(V(172, 3.4, 3.4), CF(0, y, k), steel, "Metal")
+			P(V(3.4, 3.4, 172), CF(k, y, 0), steel, "Metal")
+		end
+		for s = -1, 1, 2 do -- crossed braces on the outer faces
+			for b = -1, 1 do
+				local len = math.sqrt(56 ^ 2 + 38 ^ 2)
+				P(V(2.4, len, 2.4), CF(b * 56, y - 19, s * 84) * A(0, 0, (b + lvl) % 2 == 0 and 0.97 or -0.97), steel, "Metal")
+				P(V(2.4, len, 2.4), CF(s * 84, y - 19, b * 56) * A((b + lvl) % 2 == 0 and 0.97 or -0.97, 0, 0), steel, "Metal")
+			end
+		end
+	end
+end
+
+-- Birds wheeling over a roof, wings beating, banking into their turns: Dave's crows, Dirk's gulls.
+local function flock(n, body, wing, rMin, rMax)
+	local list = {}
+	for i = 1, n do
+		local s = rng:NextNumber(0.8, 1.5)
+		local q = { r = rng:NextNumber(rMin, rMax), y = rng:NextNumber(20, 72), w = rng:NextNumber(0.12, 0.3) * (i % 2 == 0 and 1 or -1), a = rng:NextNumber(0, 6.3), s = s }
+		q.body = EL(V(1, 0.9, 2.3) * s, CF(), body)
+		q.head = BA(0.7 * s, CF(), body, nil, NEON)
+		q.l = P(V(2.8, 0.1, 1.1) * s, CF(), wing, nil, NEON)
+		q.rw = P(V(2.8, 0.1, 1.1) * s, CF(), wing, nil, NEON)
+		list[i] = q
+	end
+	table.insert(steps, function(t)
+		for _, q in list do
+			local a, dirn = q.a + t * q.w, math.sign(q.w)
+			local pos = C * V(math.cos(a) * q.r, q.y + math.sin(t * 0.7 + q.a) * 4, math.sin(a) * q.r)
+			local cf = CFrame.lookAt(pos, pos + V(-math.sin(a), 0, math.cos(a)) * dirn) * A(0, 0, -0.35 * dirn)
+			local flap = math.sin(t * 9 + q.a) * 0.6
+			q.body.CFrame, q.head.CFrame = cf, cf * CF(0, 0.25 * q.s, -1.2 * q.s)
+			q.l.CFrame = cf * A(0, 0, flap) * CF(-1.4 * q.s, 0, 0)
+			q.rw.CFrame = cf * A(0, 0, -flap) * CF(1.4 * q.s, 0, 0)
+		end
+	end)
+end
+
 ------------------------------------------------------------------ the lands
 local BUILD = {}
 
@@ -210,32 +270,7 @@ function BUILD.daveapt() -- the roof on its column of beams and girders, the sea
 	sky("2A0A06", "3A0C04", "140404")
 	P(V(4000, 4, 4000), CF(0, -330, 0), hex("FF4A12"), "Neon", NEON) -- the lava
 	for i = 1, 8 do GL(polar(i, 8, 700, -200, 0.3), 900, hex("FF5A1A"), 0.5) end
-	-- the top floors of the block, tan, with their windows, then the girders all the way down
-	P(V(228, 34, 228), CF(0, -19, 0), hex("B89A78"), "Concrete")
-	for i = 1, 24 do
-		local at = polar(i, 24, 0, 0)
-		local dir = at.LookVector * -1
-		local reach = 114.6 / math.max(math.abs(dir.X), math.abs(dir.Z))
-		P(V(5, 6, 0.4), CFrame.lookAt(dir * reach + V(0, -14, 0), dir * 2 * reach + V(0, -14, 0)), hex("4A5A6A"), "Glass")
-	end
-	local steel = hex("3A3A40")
-	for _, x in { -84, -28, 28, 84 } do
-		for _, z in { -84, -28, 28, 84 } do P(V(5, 300, 5), CF(x, -186, z), steel, "Metal") end
-	end
-	for lvl = 0, 7 do
-		local y = -40 - lvl * 38
-		for _, k in { -84, -28, 28, 84 } do
-			P(V(172, 3.4, 3.4), CF(0, y, k), steel, "Metal")
-			P(V(3.4, 3.4, 172), CF(k, y, 0), steel, "Metal")
-		end
-		for s = -1, 1, 2 do -- crossed braces on the outer faces
-			for b = -1, 1 do
-				local len = math.sqrt(56 ^ 2 + 38 ^ 2)
-				P(V(2.4, len, 2.4), CF(b * 56, y - 19, s * 84) * A(0, 0, (b + lvl) % 2 == 0 and 0.97 or -0.97), steel, "Metal")
-				P(V(2.4, len, 2.4), CF(s * 84, y - 19, b * 56) * A((b + lvl) % 2 == 0 and 0.97 or -0.97, 0, 0), steel, "Metal")
-			end
-		end
-	end
+	girderColumn(-330)
 	for i = 1, 6 do -- LOHAC's clockwork standing up out of the lava
 		local at = polar(i, 6, rng:NextNumber(320, 520), -330, 0.4)
 		local h = rng:NextNumber(160, 300)
@@ -270,6 +305,104 @@ function BUILD.jadehouse() -- the island at noon: green hills to the sea, the vo
 		m.WorldPivot, m.Parent = at, F
 		bob(m, 4, 0.08)
 	end
+end
+
+function BUILD.janehouse() -- the neighbourhood in autumn: khaki lawns, white houses, the trees going orange (act6_04129)
+	common(hex("6E5A3A"), hex("A89A62"), { plain = true, homeless = true, bare = true, checks = 6 })
+	sky("C8D8E8", "E8DCC0", "B8C8DC")
+	P(V(3000, 2, 3000), CF(0, -1.3, 0), hex("A89A62"), "Grass") -- the lawns carry on past the lot
+	P(V(3000, 0.4, 30), CF(0, -0.1, 150), hex("6A6A70"), "Asphalt") -- the street the mailbox stands by
+	for s = -1, 1, 2 do P(V(3000, 0.5, 5), CF(0, 0, 150 + s * 17.5), hex("C8C8CC"), "Concrete") end
+	for i = 1, 12 do -- the neighbours' houses, white with grey roofs
+		local at = polar(i, 12, rng:NextNumber(190, 260), 0, 0.12)
+		if math.abs(at.Position.Z - 150) < 30 then at *= CF(0, 0, -40) end
+		local w, d, h = rng:NextNumber(26, 36), rng:NextNumber(20, 26), rng:NextNumber(16, 22)
+		P(V(w, h, d), at * CF(0, h / 2, 0), hex("F2F2F4"), "SmoothPlastic")
+		for s = -1, 1, 2 do P(V(w + 2, 1, d * 0.62), at * CF(0, h + d * 0.2, s * d * 0.24) * A(s * 0.62, 0, 0), hex("6F6F78"), "Slate") end
+		for k = -1, 1, 2 do P(V(3.4, 4.4, 0.4), at * CF(k * w / 4, h * 0.6, -d / 2), hex("36C2F2"), "Glass") end
+	end
+	for i = 1, 28 do -- their trees, bare branches and the last orange leaves
+		local at = polar(i, 28, rng:NextNumber(135, 300), 0, 0.2)
+		local h = rng:NextNumber(20, 32)
+		P(V(2.4, h, 2.4), at * CF(0, h / 2, 0), hex("B8783E"), "Wood")
+		for k = 1, 6 do BA(rng:NextNumber(4, 8), at * CF(rng:NextNumber(-6, 6), h + rng:NextNumber(-4, 3), rng:NextNumber(-6, 6)), hex(({ "E8862A", "D8502A", "F2B23A" })[k % 3 + 1]), "Grass") end
+	end
+end
+
+function BUILD.jakeisland() -- the jungle all round, the frog temple out in its lagoon, the volcano behind (act6_04242, 04245)
+	common(hex("4A3420"), hex("5A4426"), { plain = true, homeless = true, bare = true, checks = 6, gate = 200 })
+	P(V(4000, 2, 4000), CF(0, -24, 0), hex("1E7AF0"), nil, { Transparency = 0.05 }) -- the sea
+	CY(24, 700, CF(0, -13, 0), hex("4A3A22"), "Ground") -- the island's jungle floor
+	for i = 1, 110 do -- the jungle, thick on every side but the lagoon's
+		local at = polar(i, 110, rng:NextNumber(128, 330), 0, 0.05)
+		local ang = math.atan2(at.Position.Z, at.Position.X)
+		if math.abs(ang - 0.15) < 0.3 then continue end -- open towards the lagoon
+		local h = rng:NextNumber(34, 70)
+		P(V(4, h, 4), at * CF(0, h / 2, 0) * A(rng:NextNumber(-0.06, 0.06), 0, rng:NextNumber(-0.06, 0.06)), hex("3A2A1A"), "Wood")
+		for k = 1, 4 do BA(rng:NextNumber(16, 28), at * CF(rng:NextNumber(-9, 9), h + rng:NextNumber(-4, 5), rng:NextNumber(-9, 9)), hex(({ "1F5A1A", "2E7A22", "3C8A26" })[k % 3 + 1]), "Grass") end
+	end
+	-- the frog temple in the lagoon: a green stone tower with the frog on top, columns standing in the water, lily pads
+	local t = CF(430, -24, 70) * A(0, -math.pi / 2 - 0.15, 0)
+	for k, s in { { 56, 40 }, { 46, 34 }, { 36, 30 } } do
+		P(V(s[1], s[2], s[1]), t * CF(0, s[2] / 2 + (k - 1) * 37, 0), hex("4A7A5A"):Lerp(hex("2E5A40"), k / 4), "Slate")
+	end
+	P(V(8, 14, 0.5), t * CF(0, 8, 28.3), hex("101814"))
+	K.frog(C * t * CF(0, 104, 0), 10, hex("3E7A4A"), F, false)
+	for i = 1, 10 do
+		local at = t * CF(math.sin(i * 0.63) * rng:NextNumber(60, 110), 0, -math.cos(i * 0.63) * rng:NextNumber(60, 110))
+		local h = rng:NextNumber(30, 46)
+		CY(h, 6, at * CF(0, h / 2, 0), hex("4E6A56"), "Slate")
+		BA(9, at * CF(0, h + 3, 0), hex("4E6A56"), "Slate")
+	end
+	for i = 1, 24 do
+		local at = t * CF(rng:NextNumber(-140, 140), 0.6, rng:NextNumber(-20, 140))
+		CY(0.4, rng:NextNumber(8, 18), at, hex("4AB82A"))
+		if i % 5 == 0 then BA(4, at * CF(0, 1.4, 0), hex("FF4AD8"), "Neon", NEON) end
+	end
+	-- the volcano, its crater glowing (act6_04242)
+	local v = CF(-300, -24, -470)
+	for i = 0, 23 do CY(9, 300 * (1 - i / 34), v * CF(0, 4.5 + i * 8.6, 0), hex("C08A3A"):Lerp(hex("8A5A2A"), (i % 4) / 6), "Sand") end
+	CY(3, 96, v * CF(0, 208, 0), hex("FF3A1A"), "Neon", NEON)
+	GL(v * CF(0, 220, 0), 200, hex("FF5A1A"), 0.5)
+end
+
+function BUILD.roxyhouse() -- the carapacians' city, all white blocks on stilts, to every horizon, under a yellow sky (act6_04849)
+	common(hex("8A8A90"), hex("C4C4C8"), { plain = true, homeless = true, bare = true, checks = 6, gate = 190 })
+	sky("FFE9A0", "FFF2C0", "F2D880", "FFFFFF")
+	P(V(3000, 2, 3000), CF(0, -1.3, 0), hex("B8B8BC"), "Concrete")
+	for i = 1, 8 do P(V(14, 0.4, rng:NextNumber(200, 600)), polar(i, 8, rng:NextNumber(170, 320), 0, 0.3) * A(0, math.pi / 2, 0), hex("1E5AF0"), "Glass") end -- canals
+	for i = 1, 110 do
+		local at = polar(i, 110, rng:NextNumber(135, 620), 0, 0.05) * A(0, rng:NextNumber(-0.2, 0.2), 0)
+		local w, d = rng:NextNumber(24, 60), rng:NextNumber(20, 44)
+		local h = rng:NextNumber(18, 50) + at.Position.Magnitude * rng:NextNumber(0, 0.18)
+		local lift = rng:NextNumber() < 0.4 and rng:NextNumber(10, 24) or 0
+		if lift > 0 then for x = -1, 1, 2 do for z = -1, 1, 2 do P(V(2, lift, 2), at * CF(x * w * 0.38, lift / 2, z * d * 0.38), hex("8A8C94"), "Metal") end end end
+		P(V(w, h, d), at * CF(0, lift + h / 2, 0), hex("E8E8EA"):Lerp(hex("C8C8CC"), rng:NextNumber(0, 1)), "Concrete")
+		if at.Position.Magnitude < 330 then -- floor lines on the near ones
+			for y = 6, h - 2, 6 do P(V(w + 0.3, 0.5, d + 0.3), at * CF(0, lift + y, 0), hex("B8B8BE")) end
+		end
+	end
+	for i = 1, 16 do -- the sky in wavy bands of yellow and cream (act6_04850)
+		local e = EL(V(rng:NextNumber(500, 800), 40, rng:NextNumber(140, 220)), polar(i, 16, rng:NextNumber(420, 600), rng:NextNumber(150, 330), 0.2), hex(i % 2 == 0 and "FFE47A" or "FFF4C8"))
+		e.Transparency = 0.05
+	end
+	for i = 1, 4 do -- the observatory domes they copied from the house
+		local at = polar(i, 4, rng:NextNumber(240, 420), 0, 0.5)
+		CY(40, 30, at * CF(0, 20, 0), hex("E8E8EA"), "Concrete")
+		BA(30, at * CF(0, 40, 0), hex("F2F2F4"))
+	end
+end
+
+function BUILD.dirkapt() -- the block on its girders, standing alone in the sea, gulls round the tower (act6_04840)
+	common(hex("3A3A40"), hex("8C8274"), { plain = true, homeless = true, bare = true, checks = 8, gate = 160 })
+	sky("2AC8D8", "1AA8C0", "48D8E8")
+	P(V(4000, 4, 4000), CF(0, -200, 0), hex("0A4AF0")) -- the sea
+	girderColumn(-200, hex("A0522D"))
+	for i = 1, 9 do -- the sky in bands of teal
+		local e = EL(V(rng:NextNumber(400, 700), 30, rng:NextNumber(120, 200)), polar(i, 9, rng:NextNumber(500, 700), rng:NextNumber(160, 320), 0.3), hex(i % 2 == 0 and "1AA8C0" or "5ADCE8"))
+		e.Transparency = 0.2
+	end
+	flock(18, hex("F4F6F8"), hex("C8CDD4"), 40, 160) -- seagulls
 end
 
 function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
@@ -595,28 +728,7 @@ function BUILD.rooftop() -- [S] Dave: Strife: a sun wound into a spiral over Hou
 	spin.WorldPivot, spin.Parent = sun, F
 	turn(spin, -0.05)
 	GL(CF(0, 120, -600), 900, hex("FF7A2A"), 0.6)
-	-- crows wheeling over the roof, wings beating, banking into their turns
-	local flock, crow = {}, hex("141216")
-	for i = 1, 16 do
-		local s = rng:NextNumber(0.8, 1.5)
-		local q = { r = rng:NextNumber(36, 120), y = rng:NextNumber(20, 72), w = rng:NextNumber(0.12, 0.3) * (i % 2 == 0 and 1 or -1), a = rng:NextNumber(0, 6.3), s = s }
-		q.body = EL(V(1, 0.9, 2.3) * s, CF(), crow)
-		q.head = BA(0.7 * s, CF(), crow, nil, NEON)
-		q.l = P(V(2.8, 0.1, 1.1) * s, CF(), crow, nil, NEON)
-		q.rw = P(V(2.8, 0.1, 1.1) * s, CF(), crow, nil, NEON)
-		flock[i] = q
-	end
-	table.insert(steps, function(t)
-		for _, q in flock do
-			local a, dirn = q.a + t * q.w, math.sign(q.w)
-			local pos = C * V(math.cos(a) * q.r, q.y + math.sin(t * 0.7 + q.a) * 4, math.sin(a) * q.r)
-			local cf = CFrame.lookAt(pos, pos + V(-math.sin(a), 0, math.cos(a)) * dirn) * A(0, 0, -0.35 * dirn)
-			local flap = math.sin(t * 9 + q.a) * 0.6
-			q.body.CFrame, q.head.CFrame = cf, cf * CF(0, 0.25 * q.s, -1.2 * q.s)
-			q.l.CFrame = cf * A(0, 0, flap) * CF(-1.4 * q.s, 0, 0)
-			q.rw.CFrame = cf * A(0, 0, -flap) * CF(1.4 * q.s, 0, 0)
-		end
-	end)
+	flock(16, hex("141216"), hex("141216"), 36, 120) -- crows wheeling over the roof
 end
 
 function BUILD.lobby() -- the board the menu shows, and you standing on it

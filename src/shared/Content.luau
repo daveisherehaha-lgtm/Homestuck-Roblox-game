@@ -97,6 +97,18 @@ C.floors = {
 	-- Jade's island before entry: green hills, the volcano, the frog temple's ruins, Grandpa's tower (act 3, pages 2842-2845).
 	jadehouse = { name = "Jade's Island", ground = "7EC42A", accent = "4AC925", mat = "Grass", fog = "BFE6FF", fogEnd = 700,
 		ambient = "C0D8B0", props = "jade", mechanic = "none", enemies = { imp = 4, basilisk = 2 }, grist = { "Build", "Chalk" } },
+	-- The alpha kids' homes (act 6). Jane's is John's house generations earlier, in autumn (act6_04129).
+	janehouse = { name = "Jane's House", ground = "A89A62", accent = "00D5F2", mat = "Grass", fog = "E8DCC0", fogEnd = 600,
+		ambient = "B0A890", props = "jane", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Cobalt" } },
+	-- Jake's island: jungle, vines, pumpkins and Grandma's stone house (act6_04216-04233); the frog temple out in the lagoon.
+	jakeisland = { name = "Jake's Island", ground = "5A4426", accent = "1F9B1F", mat = "Ground", fog = "BFE6FF", fogEnd = 650,
+		ambient = "8AA080", props = "jake", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Uranium" } },
+	-- Roxy's world: the carapacians' white city built around the Lalonde house, under a yellow sky (act6_04849-04850).
+	roxyhouse = { name = "Roxy's House", ground = "C4C4C8", accent = "FF6FF2", mat = "Concrete", fog = "F2E6B8", fogEnd = 520,
+		ambient = "B0AA98", props = "roxy", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Build", "Mercury" } },
+	-- Dirk's apartment: Dave's block, generations on, on its girders in the sea that covers the world (act6_04840-04841).
+	dirkapt = { name = "Dirk's Apartment", ground = "8C8274", accent = "F2A400", mat = "Concrete", fog = "40C8D8", fogEnd = 520,
+		ambient = "80A8B0", props = "dirk", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Garnet" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
@@ -109,6 +121,11 @@ C.routes = {
 	rose = { kid = "rose", chance = 0.7, anyone = 0.35, floors = { "rosehouse", "lolar", "derse", "battlefield" } },
 	dave = { kid = "dave", chance = 0.7, anyone = 0.35, floors = { "daveapt", "lohac", "derse", "battlefield" } },
 	jade = { kid = "jade", chance = 0.7, anyone = 0.35, floors = { "jadehouse", "lofaf", "prospit", "battlefield" } },
+	-- The alpha kids go home, then to the moon they dream on. Their own Lands aren't built yet.
+	jane = { kid = "jane", chance = 0.7, anyone = 0.35, floors = { "janehouse", "prospit", "battlefield" } },
+	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "prospit", "battlefield" } },
+	roxy = { kid = "roxy", chance = 0.7, anyone = 0.35, floors = { "roxyhouse", "derse", "battlefield" } },
+	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "derse", "battlefield" } },
 }
 
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,

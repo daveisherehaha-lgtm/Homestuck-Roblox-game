@@ -545,7 +545,7 @@ local function wing(base, w, d, h, r, p)
 	block(V(w + 2.6, 0.5, 0.7), base * CFrame.new(0, h + r + 0.55, 0), "5A5A62", p, "Slate") -- ridge cap
 end
 
-local function house(o, p)
+local function house(o, p, autumn) -- autumn: Jane's yard before entry (act6_04129): the same house, orange leaves, no plank
 	local base = CFrame.new(o + V(0, 0, -93))
 	-- left wing: ridge across, gables to the sides; the chimney climbs its back
 	wing(base * CFrame.new(-17, 0, 0), 26, 24, 20, 8, p)
@@ -576,8 +576,10 @@ local function house(o, p)
 	block(V(16.4, 0.4, 0.5), deck * CFrame.new(0, 3.7, 4.3), HOUSE.trim, p)
 	block(V(0.5, 0.4, 9), deck * CFrame.new(-8, 3.7, 0), HOUSE.trim, p)
 	block(V(3.4, 6.8, 0.6), base * CFrame.new(-3, 13.8, front + 0.1), "E4E4EA", p) -- the door out to it
-	local plank = deck * CFrame.new(8, 0.25, 4) * CFrame.Angles(0, -0.9, 0) -- off the front corner, out over the yard (page 2165)
-	block(V(30, 0.5, 2.6), plank * CFrame.new(15, 0, 0), "B8B8BE", p, "WoodPlanks")
+	if not autumn then
+		local plank = deck * CFrame.new(8, 0.25, 4) * CFrame.Angles(0, -0.9, 0) -- off the front corner, out over the yard (page 2165)
+		block(V(30, 0.5, 2.6), plank * CFrame.new(15, 0, 0), "B8B8BE", p, "WoodPlanks")
+	end
 	-- driveway and the car (it tumbles off the edge on page 2190; here it's still parked)
 	block(V(12, 0.3, 46), CFrame.new(o + V(38, 0.15, -52)), "A8A8B0", p, "Concrete")
 	local car = CFrame.new(o + V(38, 0, -44)) * CFrame.Angles(0, math.pi, 0) -- clear of the 70-stud ring enemies spawn on
@@ -599,7 +601,7 @@ local function house(o, p)
 	for i, b in { { 0.9, 0.4, 9 }, { -0.8, 1.6, 8 }, { 0.6, 2.9, 7 }, { -0.5, 4.2, 9 }, { 0.3, 5.3, 6 } } do
 		local c = t * CFrame.new(0, 13 + (i % 2), 0) * CFrame.Angles(0, b[2], b[1])
 		cyl(b[3], 0.9, c * CFrame.new(0, b[3] / 2, 0), "B8783E", p, "Wood").CanCollide = false
-		K.ball(1.7, c * CFrame.new(0, b[3], 0), B.hex("4BC94B"), nil, p)
+		K.ball(1.7, c * CFrame.new(0, b[3], 0), B.hex(autumn and (i % 2 == 0 and "E8862A" or "D8502A") or "4BC94B"), nil, p)
 	end
 	local bough = t * CFrame.new(5.6, 16.3, 0)
 	cyl(6, 1, t * CFrame.new(2.8, 16.3, 0) * CFrame.Angles(0, 0, math.pi / 2), "B8783E", p, "Wood").CanCollide = false
@@ -656,7 +658,7 @@ function props.rose(cf, rng, p, out)
 		o.Reflectance, o.CanCollide, o.Transparency = 0.3, false, 0.2
 	end
 end
-local function roseHouse(o, p)
+local function lalondeHouse(o, p)
 	-- the house: white boxes stacked off-true on grey stilts, long dark ribbon windows, the observatory's dome to one side (act4_01588)
 	local base = CFrame.new(o + V(-6, 0, -96))
 	local function box(size, at, windows)
@@ -688,6 +690,9 @@ local function roseHouse(o, p)
 	K.ball(13, obs * CFrame.new(0, 30, 0), B.hex("F2F2F4"), "SmoothPlastic", p)
 	block(V(2.4, 7, 13.4), obs * CFrame.new(0, 32, 0), ROSE.dark, p, "Metal") -- the slit
 	neon(block(V(2, 1.6, 0.4), obs * CFrame.new(0, 17, 8.1), ROSE.lit, p), 12)
+end
+local function roseHouse(o, p)
+	lalondeHouse(o, p)
 	-- Jaspers' mausoleum at the tree line: stone, columns, the cat angel over the door (pages 2299, 2313)
 	local t = CFrame.new(o + TOMB) * CFrame.Angles(0, math.rad(35), 0)
 	block(V(14, 0.8, 16), t * CFrame.new(0, 0.4, 1), ROSE.stone, p, "Slate")
@@ -710,13 +715,14 @@ end
 --[[ Dave's apartment roof after entry (act 4, pages 3545 and 3718): the top of the block on a column of beams and girders,
 the Land of Heat and Clockwork's lava far below. Crows, smuppets and swords everywhere; the radio tower; the alchemiter. ]]
 local DAVE = { roof = "8C8274", wall = "B89A78", parapet = "A8977E", metal = "6A6E74", ink = "141216" }
-local function crow(cf, s, p) -- perched, looking along -Z (act4_01436)
-	local c = B.hex(DAVE.ink)
+local function crow(cf, s, p, gull) -- perched, looking along -Z (act4_01436); gull: one of Dirk's seagulls instead (act6_04840)
+	local c = B.hex(gull and "F4F6F8" or DAVE.ink)
 	B.ellipsoid(V(1.1, 1.1, 2) * s, c, cf * CFrame.new(0, 1 * s, 0) * CFrame.Angles(0.3, 0, 0), p)
 	K.ball(0.8 * s, cf * CFrame.new(0, 1.9 * s, -0.8 * s), c, nil, p)
-	K.part(V(0.25, 0.25, 0.6) * s, cf * CFrame.new(0, 1.85 * s, -1.4 * s), DAVE.ink, nil, p)
-	K.part(V(0.5, 0.2, 1.4) * s, cf * CFrame.new(0, 0.9 * s, 1.4 * s) * CFrame.Angles(0.5, 0, 0), DAVE.ink, nil, p) -- tail
-	for x = -1, 1, 2 do K.part(V(0.1, 0.6, 0.1) * s, cf * CFrame.new(x * 0.25 * s, 0.3 * s, 0), DAVE.ink, nil, p) end
+	K.part(V(0.25, 0.25, 0.6) * s, cf * CFrame.new(0, 1.85 * s, -1.4 * s), gull and "F2C21E" or DAVE.ink, nil, p)
+	K.part(V(0.5, 0.2, 1.4) * s, cf * CFrame.new(0, 0.9 * s, 1.4 * s) * CFrame.Angles(0.5, 0, 0), gull and "9AA0A8" or DAVE.ink, nil, p) -- tail
+	if gull then for x = -1, 1, 2 do K.part(V(0.2, 0.7, 1.7) * s, cf * CFrame.new(x * 0.58 * s, 1.15 * s, 0.1 * s) * CFrame.Angles(0.3, 0, 0), "9AA0A8", nil, p) end end -- grey wings
+	for x = -1, 1, 2 do K.part(V(0.1, 0.6, 0.1) * s, cf * CFrame.new(x * 0.25 * s, 0.3 * s, 0), gull and "F2C21E" or DAVE.ink, nil, p) end
 end
 local SMUPPET = { "F2C21E", "FF8A1E", "3CC8E8", "8ADB3A", "E84A8A", "F2E8D8" }
 local function smuppet(cf, rng, p) -- one of Bro's puppets: a soft body, a round head, button eyes
@@ -730,7 +736,8 @@ local function sword(cf, len, p) -- stuck in the roof where it landed
 	K.part(V(1.6, 0.3, 0.4), cf * CFrame.new(0, len - 0.5, 0), "2A2A2E", "Metal", p)
 	K.part(V(0.4, 1.6, 0.4), cf * CFrame.new(0, len + 0.3, 0), "1A1A1E", "Fabric", p)
 end
-function props.dave(cf, rng, p, out)
+local function roofProps(gull) return function(cf, rng, p, out) -- Dave's roof and Dirk's: the same block, crows or gulls
+	local crow = function(c, s, q) return crow(c, s, q, gull) end
 	local rel = cf.Position - out.center
 	if rel.Z < -70 and math.abs(rel.X) < 40 then return end -- the stair hut and the alchemiter
 	if rel.Magnitude > 80 then -- roof plant along the edge: an AC unit, a vent stack, crows on everything
@@ -751,21 +758,14 @@ function props.dave(cf, rng, p, out)
 		for i = 1, rng:NextInteger(1, 2) do sword(cf * CFrame.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4)) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 3), rng:NextNumber(-0.4, 0.4)), rng:NextNumber(4, 6), p) end
 		crow(cf * CFrame.new(rng:NextNumber(4, 6), 0, rng:NextNumber(-2, 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1, p)
 	end
-end
-local function daveRoof(o, p)
+end end
+props.dave, props.dirk = roofProps(false), roofProps(true)
+local function roofBase(o, p) -- what Dave's and Dirk's roofs share: the stair hut, the radio tower, the parapet
 	local base = CFrame.new(o + V(0, 0, -92))
 	-- the stair hut with its door (act4_01645, the box on the corner)
 	block(V(16, 12, 12), base * CFrame.new(-18, 6, -4), DAVE.wall, p, "Concrete").CanCollide = true
 	block(V(17, 0.8, 13), base * CFrame.new(-18, 12.4, -4), DAVE.parapet, p, "Concrete")
 	block(V(3.6, 7, 0.4), base * CFrame.new(-16, 3.5, 2.1), "5A4A3A", p, "Metal")
-	-- the alchemiter: a white machine with the round pad, its scanner arm on a pole (act4_01737)
-	local a = base * CFrame.new(10, 0, 2)
-	block(V(16, 2.4, 14), a * CFrame.new(0, 1.2, 0), "F2F2F4", p).CanCollide = true
-	cyl(1.2, 12, a * CFrame.new(-1, 3, 0), "FAFAFC", p)
-	K.spirograph(a * CFrame.new(-1, 3.65, 0) * CFrame.Angles(math.pi / 2, 0, 0), 3.4, 2.2, 7, 0.18, B.hex("9A9AA6"), 0.2, p)
-	cyl(16, 0.8, a * CFrame.new(6.5, 10, -5), "C8CACE", p, "Metal")
-	block(V(2.6, 3.4, 3.4), a * CFrame.new(5, 16, -5) * CFrame.Angles(0, 0.6, 0), "F2F2F4", p)
-	neon(block(V(1.4, 1.4, 0.3), a * CFrame.new(4, 15, -6.6), "A6FF45", p))
 	-- the radio tower behind it all, red light on top
 	local t = base * CFrame.new(-4, 0, -14)
 	local H = 90
@@ -781,16 +781,28 @@ local function daveRoof(o, p)
 		block(V(0.4, 0.4, 6 * k + 0.6), t * CFrame.new(3 * k, y, 0), "2A2A30", p, "Metal")
 	end
 	neon(K.ball(2, t * CFrame.new(0, H + 1, 0), B.hex("FF2A1A"), nil, p), 30)
+	-- the parapet that runs round the roof, low enough to fight over
+	for _, s in { { V(230, 3, 2), V(0, 1.5, 114) }, { V(230, 3, 2), V(0, 1.5, -114) }, { V(2, 3, 230), V(114, 1.5, 0) }, { V(2, 3, 230), V(-114, 1.5, 0) } } do
+		block(s[1], CFrame.new(o + s[2]), DAVE.parapet, p, "Concrete")
+	end
+	return base
+end
+local function daveRoof(o, p)
+	local base = roofBase(o, p)
+	-- the alchemiter: a white machine with the round pad, its scanner arm on a pole (act4_01737)
+	local a = base * CFrame.new(10, 0, 2)
+	block(V(16, 2.4, 14), a * CFrame.new(0, 1.2, 0), "F2F2F4", p).CanCollide = true
+	cyl(1.2, 12, a * CFrame.new(-1, 3, 0), "FAFAFC", p)
+	K.spirograph(a * CFrame.new(-1, 3.65, 0) * CFrame.Angles(math.pi / 2, 0, 0), 3.4, 2.2, 7, 0.18, B.hex("9A9AA6"), 0.2, p)
+	cyl(16, 0.8, a * CFrame.new(6.5, 10, -5), "C8CACE", p, "Metal")
+	block(V(2.6, 3.4, 3.4), a * CFrame.new(5, 16, -5) * CFrame.Angles(0, 0.6, 0), "F2F2F4", p)
+	neon(block(V(1.4, 1.4, 0.3), a * CFrame.new(4, 15, -6.6), "A6FF45", p))
 	-- the toilet Jade dropped through the roof (page 3336)
 	local w = base * CFrame.new(28, 0, 14) * CFrame.Angles(0, 0.5, 0)
 	block(V(3.6, 0.8, 3.6), w * CFrame.new(0, 0.4, 0), "F2F2F4", p)
 	cyl(2, 2.6, w * CFrame.new(0, 1.8, 0.4), "FAFAFC", p)
 	block(V(3, 3.6, 1.2), w * CFrame.new(0, 3, -1.4), "FAFAFC", p)
 	block(V(3.2, 0.4, 3), w * CFrame.new(0, 3, 0.3), "EDEDF0", p)
-	-- the parapet that runs round the roof, low enough to fight over
-	for _, s in { { V(230, 3, 2), V(0, 1.5, 114) }, { V(230, 3, 2), V(0, 1.5, -114) }, { V(2, 3, 230), V(114, 1.5, 0) }, { V(2, 3, 230), V(-114, 1.5, 0) } } do
-		block(s[1], CFrame.new(o + s[2]), DAVE.parapet, p, "Concrete")
-	end
 end
 
 --[[ Jade's island before entry (act 3, pages 2701, 2842-2845; act 5, pages 4889-4898): green hills rolling down to the sea,
@@ -845,6 +857,185 @@ local function jadeTower(o, p)
 	block(V(1.6, 1.6, 7), base * CFrame.new(5.6, y + h - 8, 0), JADE.band, p) -- the little platform on the spire
 end
 
+--[[ Jane's yard before entry (act 6, page 6100, act6_04129): John's house, generations earlier, in autumn. Khaki grass,
+the white picket fence, the trees turning, leaves raked into heaps. ]]
+local AUTUMN = { "E8862A", "D8502A", "F2B23A", "B8642A" }
+local function autumnTree(cf, rng, p)
+	local h = rng:NextNumber(13, 19)
+	cyl(h, 2.2, cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.06, 0.06)), "B8783E", p, "Wood")
+	for i = 1, 5 do
+		local c = cf * CFrame.new(0, h - 3 + (i % 2), 0) * CFrame.Angles(0, i * 1.3 + rng:NextNumber(0, 0.5), rng:NextNumber(0.5, 0.95))
+		local len = rng:NextNumber(5, 8)
+		cyl(len, 0.8, c * CFrame.new(0, len / 2, 0), "B8783E", p, "Wood").CanCollide = false
+		for k = 1, 3 do K.ball(rng:NextNumber(1.2, 2), c * CFrame.new(rng:NextNumber(-1, 1), len - k * 1.4, rng:NextNumber(-1, 1)), B.hex(AUTUMN[rng:NextInteger(1, #AUTUMN)]), nil, p) end
+	end
+end
+function props.jane(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -62 and math.abs(rel.X) < 50 then return end -- the house stands here
+	if rel.Magnitude > 80 then -- the edge of the lot: a run of picket fence, a tree going orange behind it
+		local g = CFrame.lookAt(cf.Position, out.center)
+		for i = -5, 5 do
+			block(V(0.9, 4.2, 0.3), g * CFrame.new(i * 1.5, 2.1, 0), "F4F4F6", p, "Wood")
+			block(V(0.64, 0.64, 0.3), g * CFrame.new(i * 1.5, 4.2, 0) * CFrame.Angles(0, 0, math.pi / 4), "F4F4F6", p, "Wood")
+		end
+		for _, y in { 1.2, 3.2 } do block(V(16.5, 0.5, 0.25), g * CFrame.new(0, y, 0.28), "E4E4EA", p, "Wood") end
+		if rng:NextNumber() < 0.7 then autumnTree(g * CFrame.new(rng:NextNumber(-5, 5), 0, 5), rng, p) end
+	else -- leaves raked into a heap, and the ones the wind got
+		for i = 1, rng:NextInteger(4, 7) do
+			B.ellipsoid(V(rng:NextNumber(3, 6), rng:NextNumber(0.8, 1.8), rng:NextNumber(3, 6)), B.hex(AUTUMN[rng:NextInteger(1, #AUTUMN)]),
+				cf * CFrame.new(rng:NextNumber(-2.5, 2.5), 0.2, rng:NextNumber(-2.5, 2.5)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), p)
+		end
+	end
+end
+
+--[[ Jake's island (act 6, pages 6119-6136): deep jungle over brown earth, green vines looping through everything,
+pumpkins in the undergrowth, and Grandma's house of cracked grey stone with the jungle growing over it. ]]
+local JAKE = { vine = "2E9A2A", leaf = { "1F5A1A", "2E7A22", "3C8A26" }, trunk = "4A3420", stone = "A2A2A8", dark = "2A2A30" }
+local function pumpkin(cf, d, rng, p) -- orange mostly, now and then a yellow one (act6_04221)
+	local c = B.hex(rng:NextNumber() < 0.75 and "F08A1A" or "F2D22A")
+	local at = cf * CFrame.new(0, d * 0.34, 0) * CFrame.Angles(0, rng:NextNumber(0, 3), 0)
+	B.ellipsoid(V(d, d * 0.7, d), c, at, p)
+	for i = 0, 3 do B.ellipsoid(V(d * 0.22, d * 0.72, d * 1.03), c:Lerp(B.hex("8A3A0A"), 0.3), at * CFrame.Angles(0, i * math.pi / 4, 0), p) end -- the ribs
+	K.cyl(d * 0.3, d * 0.14, at * CFrame.new(0, d * 0.42, 0) * CFrame.Angles(0, 0, 0.3), B.hex("2E6A1E"), nil, p)
+end
+local function vine(cf, len, rng, p) -- a vine looping over the ground
+	local pos, a = cf.Position + V(0, 0.15, 0), rng:NextNumber(0, 6.3)
+	for _ = 1, 9 do
+		a += rng:NextNumber(-0.9, 0.9)
+		local nxt = pos + V(math.cos(a), 0, math.sin(a)) * len / 9
+		K.part(V(0.7, 0.3, len / 9 + 0.5), CFrame.lookAt((pos + nxt) / 2, nxt), JAKE.vine, "Grass", p)
+		pos = nxt
+	end
+end
+local function jungleTree(cf, rng, p)
+	local h, d = rng:NextNumber(22, 34), rng:NextNumber(3.4, 5)
+	local lean = CFrame.Angles(rng:NextNumber(-0.08, 0.08), 0, rng:NextNumber(-0.08, 0.08))
+	K.cyl(h, d, cf * lean * CFrame.new(0, h / 2, 0), B.hex(JAKE.trunk), "Wood", p, SOLID)
+	local top = cf * lean * CFrame.new(0, h, 0)
+	for i = 1, 5 do
+		K.ball(rng:NextNumber(9, 15), top * CFrame.new(rng:NextNumber(-6, 6), rng:NextNumber(-2, 3), rng:NextNumber(-6, 6)), B.hex(JAKE.leaf[rng:NextInteger(1, 3)]), "Grass", p)
+	end
+	for i = 1, rng:NextInteger(1, 3) do -- vines hanging out of the crown
+		local l = rng:NextNumber(8, 16)
+		K.cyl(l, 0.4, top * CFrame.new(rng:NextNumber(-6, 6), -l / 2 - 2, rng:NextNumber(-6, 6)), B.hex(JAKE.vine), "Grass", p)
+	end
+end
+function props.jake(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -64 and math.abs(rel.X) < 56 then return end -- the house stands here
+	if rel.Magnitude > 80 then
+		jungleTree(cf, rng, p)
+		if rng:NextNumber() < 0.5 then jungleTree(cf * CFrame.new(rng:NextNumber(5, 8), 0, rng:NextNumber(-4, 4)), rng, p) end
+	else -- a patch of pumpkins in the vines
+		for i = 1, rng:NextInteger(2, 3) do vine(cf * CFrame.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3)), rng:NextNumber(12, 18), rng, p) end
+		for i = 1, rng:NextInteger(2, 5) do pumpkin(cf * CFrame.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5)), rng:NextNumber(2.2, 4.2), rng, p) end
+	end
+end
+local function jakeHouse(o, p)
+	-- Grandma's house: long walls of grey stone, cracked all over, narrow arched windows, a gabled tower, vines down the front (act6_04216, 04240)
+	local rng, base = Random.new(612), CFrame.new(o + V(0, 0, -98))
+	local function arch(cf, w, h) -- a dark opening with a round top
+		block(V(w, h, 0.5), cf, JAKE.dark, p)
+		K.cyl(0.5, w, cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(math.pi / 2, 0, 0), B.hex(JAKE.dark), nil, p)
+	end
+	local function wall(size, at)
+		local b = block(size, at * CFrame.new(0, size.Y / 2, 0), JAKE.stone, p, "Slate")
+		b.CanCollide = true
+		block(V(size.X + 1, 1.4, size.Z + 1), at * CFrame.new(0, size.Y + 0.7, 0), "7A7A82", p, "Slate")
+		for i = 1, math.floor(size.X / 9) do -- cracks across the front
+			K.part(V(0.3, rng:NextNumber(4, size.Y * 0.6), 0.2), at * CFrame.new(rng:NextNumber(-size.X / 2 + 2, size.X / 2 - 2), rng:NextNumber(4, size.Y - 4), size.Z / 2 + 0.1) * CFrame.Angles(0, 0, rng:NextNumber(-0.6, 0.6)), JAKE.dark, nil, p)
+		end
+		return b
+	end
+	wall(V(60, 24, 26), base)
+	wall(V(24, 16, 22), base * CFrame.new(40, 0, 4))
+	for row = 0, 1 do
+		for x = -26, 26, 7.5 do
+			if math.abs(x) > 4 then arch(base * CFrame.new(x, 7 + row * 9, 13.1), 2, 4.6) end
+		end
+	end
+	for x = 32, 48, 8 do arch(base * CFrame.new(x, 8, 15.1), 2, 4.6) end
+	arch(base * CFrame.new(0, 5, 13.1), 6, 9) -- the door Jake comes out of
+	-- the tower, gabled (act6_04240)
+	local tw = base * CFrame.new(-22, 0, 4)
+	wall(V(14, 42, 14), tw)
+	for half = -1, 1, 2 do
+		wedge(V(14, 8, 7), tw * CFrame.new(0, 46.4, half * 3.5) * CFrame.Angles(0, half == -1 and 0 or math.pi, 0), JAKE.stone, p)
+	end
+	arch(tw * CFrame.new(0, 30, 7.1), 2.4, 6)
+	-- broken stone along the top, and the jungle coming down over it
+	for i = 1, 6 do
+		block(V(rng:NextNumber(3, 6), rng:NextNumber(2, 4), rng:NextNumber(3, 6)), base * CFrame.new(rng:NextNumber(-28, 28), 26.4, rng:NextNumber(-10, 10)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 3), rng:NextNumber(-0.3, 0.3)), "8A8A92", p, "Slate")
+	end
+	for i = 1, 12 do
+		local l = rng:NextNumber(6, 18)
+		K.part(V(rng:NextNumber(0.8, 1.6), l, 0.3), base * CFrame.new(rng:NextNumber(-29, 29), 25 - l / 2, 13.3), JAKE.vine, "Grass", p)
+	end
+	for i = 1, 5 do K.ball(rng:NextNumber(5, 9), base * CFrame.new(rng:NextNumber(-28, 28), 25.5, rng:NextNumber(-12, 12)), B.hex(JAKE.leaf[rng:NextInteger(1, 3)]), "Grass", p) end
+end
+
+--[[ Roxy's world (act 6, pages 6752-6754, act6_04849-04850): the carapacians' city, built up over centuries in the image of
+the Lalonde house that still stands in the middle of it. White blocks of floors on stilts, blue water, a yellow sky. ]]
+local ROXY = { wall = "E8E8EA", line = "BDBDC2", stilt = "8A8C94", water = "1E5AF0", cloak = "8E8E96" }
+local function slabs(cf, w, d, h, p, solid) -- one of their buildings: floor on floor, a line between each
+	block(V(w, h, d), cf * CFrame.new(0, h / 2, 0), ROXY.wall, p, "Concrete").CanCollide = solid
+	for y = 2.6, h - 1, 2.6 do K.part(V(w + 0.2, 0.25, d + 0.2), cf * CFrame.new(0, y, 0), ROXY.line, nil, p) end
+	block(V(w + 0.8, 0.6, d + 0.8), cf * CFrame.new(0, h + 0.3, 0), "D4D4D8", p, "Concrete").CanCollide = solid
+end
+local function carapacian(cf, p) -- one of the city's people, hooded in grey (act6_04850)
+	B.ellipsoid(V(1.8, 3.6, 1.5), B.hex(ROXY.cloak), cf * CFrame.new(0, 1.8, 0), p)
+	K.ball(1.5, cf * CFrame.new(0, 3.8, 0), B.hex(ROXY.cloak), "Fabric", p)
+	K.ball(1, cf * CFrame.new(0, 3.7, -0.4), B.hex("F2F2F4"), nil, p)
+end
+function props.roxy(cf, rng, p, out)
+	local rel = cf.Position - out.center
+	if rel.Z < -64 and math.abs(rel.X) < 54 then return end -- the house stands here
+	local g = CFrame.lookAt(cf.Position, out.center)
+	if rel.Magnitude > 80 then
+		local w, d = rng:NextNumber(14, 22), rng:NextNumber(12, 18)
+		if rng:NextNumber() < 0.5 then
+			slabs(g, w, d, rng:NextInteger(5, 11) * 2.6, p, true)
+		else -- up on stilts, the way the house is
+			local lift = rng:NextNumber(8, 13)
+			for x = -1, 1, 2 do for z = -1, 1, 2 do cyl(lift, 1.2, g * CFrame.new(x * (w / 2 - 1.5), lift / 2, z * (d / 2 - 1.5)), ROXY.stilt, p, "Metal") end end
+			slabs(g * CFrame.new(0, lift, 0), w, d, rng:NextInteger(3, 6) * 2.6, p, false)
+		end
+		if rng:NextNumber() < 0.6 then carapacian(g * CFrame.new(rng:NextNumber(-6, 6), 0, -d / 2 - 2), p) end
+	elseif rng:NextNumber() < 0.6 then -- the water that runs between the blocks
+		local pool = block(V(rng:NextNumber(8, 14), 0.2, rng:NextNumber(18, 28)), g * CFrame.new(0, 0.1, 0), ROXY.water, p, "Glass")
+		pool.CanCollide, pool.Reflectance = false, 0.2
+	else -- a low wall to duck behind
+		block(V(rng:NextNumber(8, 12), 3, 2.6), g * CFrame.new(0, 1.5, 0), ROXY.wall, p, "Concrete")
+		K.part(V(12.2, 0.25, 2.8), g * CFrame.new(0, 2.6, 0), ROXY.line, nil, p)
+	end
+end
+local function roxyHouse(o, p)
+	lalondeHouse(o, p)
+	-- the city closes in behind it
+	local rng = Random.new(6754)
+	for i = 0, 6 do
+		local x = -100 + i * 33
+		slabs(CFrame.new(o + V(x, 0, -112 - rng:NextNumber(0, 2))), rng:NextNumber(20, 28), 6, rng:NextInteger(8, 18) * 2.6, p, true)
+	end
+end
+
+--[[ Dirk's apartment (act 6, page 6752, act6_04840-04841): the same block as Dave's, generations on, on its column of
+girders in the sea that covers everything. Seagulls instead of crows; one big AC unit by the radio tower. ]]
+local function dirkRoof(o, p)
+	local base = roofBase(o, p)
+	local ac = base * CFrame.new(10, 0, -10)
+	block(V(15, 7, 15), ac * CFrame.new(0, 3.5, 0), "B8B8BC", p, "Metal").CanCollide = true
+	for x = -1, 1, 2 do
+		for z = -1, 1, 2 do
+			cyl(0.4, 5.6, ac * CFrame.new(x * 3.6, 7.2, z * 3.6), "4A4C52", p, "Metal")
+			K.part(V(0.3, 0.3, 5), ac * CFrame.new(x * 3.6, 7.45, z * 3.6) * CFrame.Angles(0, x * z * 0.6, 0), "8A8C92", "Metal", p)
+		end
+	end
+	for i = -3, 3 do block(V(0.25, 5.6, 0.3), ac * CFrame.new(i * 2, 3.5, 7.6), "8A8C92", p, "Metal") end
+	for i = 1, 4 do crow(ac * CFrame.new(-5 + i * 2.5, 7.4, 6) * CFrame.Angles(0, i, 0), 1, p, true) end
+end
+
 function props.battlefield(cf, rng, p)
 	local white = rng:NextNumber() < 0.5
 	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
@@ -895,6 +1086,10 @@ local landmarks = {
 	rose = roseHouse,
 	dave = daveRoof,
 	jade = jadeTower,
+	jane = function(o, p) house(o, p, true) end,
+	jake = jakeHouse,
+	roxy = roxyHouse,
+	dirk = dirkRoof,
 	battlefield = function(o, p)
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,
