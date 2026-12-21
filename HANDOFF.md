@@ -1158,3 +1158,40 @@ The owner rejected the crew models as below the standard of Jack Noir and the im
 ### Lesson
 A thin blob whose thin side lies along its own axis renders inside out: `Sculpt`'s normals face away from the axis. Lay a disc's axis along the surface instead, as Clubs' eyes do.
 
+
+## 2026-12-21: Spades Slick and Hearts Boxcars to the standard; the sculpt skill
+
+### What's in
+- **`.claude/skills/supaburb-sculpt/`**: a project skill, so every collaborator's Claude Code loads it after a pull. It holds:
+  - the method from `SCULPT_STANDARD.md`: panels, measuring, the design pass, the build rules, the comparison loop;
+  - a table of the helper toolkit;
+  - the known gotchas;
+  - the Studio stage snippet;
+  - two panel tools: `scripts/sheet.ps1` (which now takes jpgs) and `scripts/zoom.ps1`.
+- **Spades Slick** was rebuilt to the standard. He keeps Jack's body, as canon draws him. Added:
+  - relief collar and notched lapels;
+  - Jack's zigzag-tooth sneer (panel 01188);
+  - his own snap-brim hat, tipped down at the front;
+  - his left hand open;
+  - oval feet.
+- **Hearts Boxcars** was rebuilt to the standard:
+  - two masses: a dome of a head sat on a bell coat that flares to the hem, measured off panel 01216 (hem about twice the head's width);
+  - the collar's two flaps as slabs;
+  - six real buttons;
+  - his own small hat;
+  - a slab where the axe arm comes out of the coat;
+  - oval feet.
+- **Removed**, now that nothing uses them: the crew's old look helpers `dense`, `shine`, `fedora`, `slipper` and `patch`. Every crew member now has a hat of his own.
+- **Not changed:**
+  - Jack, imp, ogre, basilisk, lich and `Sculpt.luau`.
+  - Gameplay numbers, and each model's root size.
+
+### Checked in Studio (muted, Edit stage)
+- All four of the crew stood next to Jack and the imp, seen front and close up.
+- Spades and Hearts were compared with panels 01190 and 01216. Sheet: `references/midnight-crew/spades-hearts-vs-panels.png` (gitignored).
+- All six models build; the console showed no errors.
+- The attack and death poses were driven on all four in Edit with `U.attack` and `U.die`. The wind-up raises the knife, axe and crowbar, and the death pose falls back. Shots: `crew-all-four-reset.jpg` and `crew-death-pose.jpg`.
+
+### NOT checked
+- A real invasion in Play (`dev invade` on a troll floor), so the server spawn and scale weren't seen in a live fight.
+- Two players; phones.
