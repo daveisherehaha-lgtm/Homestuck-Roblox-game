@@ -66,6 +66,49 @@ f.OnInvoke = function(cmd, a, b)
 		return table.concat(out, "\n")
 	end
 	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
+	if cmd == "file" then -- a: id. How far a file is, and what is in it
+		local R = require(game.ReplicatedStorage.Shared.Research)
+		return ("%d%% %s track=%s title=%s owned=%s"):format(R.percent(p, a), game.HttpService:JSONEncode(p.Files[a] or {}), tostring(p.Track), tostring(p.Title), tostring(p.Owned[a .. "_O"]))
+	elseif cmd == "clearfloor" then -- the objective is met now, by the game's own clock. a: count this many kills first
+		local run = Runs.get(pl) if not run then return "no run" end
+		run.kills = math.max(run.kills, a or 0) run.target = 0
+		local t = os.clock() repeat task.wait(0.05) until run.gateOpen or os.clock() - t > 3
+		return ("%s open=%s kills=%d"):format(run.fid, tostring(run.gateOpen), run.kills)
+	elseif cmd == "gate" then Runs.enterGate(pl) return "gate"
+	elseif cmd == "feats" then -- which feats have been noticed since this was last asked
+		local Q = require(S.Research)
+		if not _G.Feats then
+			local real = Q.count
+			Q.count = function(who, stat, n) _G.Feats[stat] = (stat == "streak" and math.max(_G.Feats[stat] or 0, n)) or (_G.Feats[stat] or 0) + (n or 1) return real(who, stat, n) end
+			Combat.onFeat = Q.count
+		end
+		local old = _G.Feats or {} _G.Feats = {}
+		return game.HttpService:JSONEncode(old)
+	elseif cmd == "furnish" then -- every floor that has something for a file, b times each: does it all find somewhere to stand, and how long does that take
+		local R, Q, W = require(game.ReplicatedStorage.Shared.Research), require(S.Research), require(S.World)
+		local ids, out, files, clears, worst, n = {}, {}, p.Files, p.Clears, 0, 0
+		for id in require(game.ReplicatedStorage.Shared.Content).floors do table.insert(ids, id) end
+		table.sort(ids)
+		p.Files, p.Clears = {}, {}
+		for _, id in ids do
+			local homes, pages = R.at(id)
+			local want = math.min(#homes, 1) + math.min(#homes, 2) + math.min(#pages, 2)
+			if want == 0 or (a and a ~= id) then continue end
+			for k = 1, b or 3 do
+				local O = Vector3.new(20000, 0, 0)
+				local run = { id = "furnish", players = { [pl] = true }, origin = O, fid = id, floorIdx = 2, obj = "slay", floor = W.buildFloor(id, O, Random.new(k)) }
+				local t = os.clock() Q.furnish(run) worst = math.max(worst, os.clock() - t)
+				local got = 0
+				for _, m in run.floor.model:GetChildren() do if m.Name == "Echo" or m.Name:find("^Item_") or m.Name:find("^Page_") then got += 1 end end
+				n += 1
+				if got ~= want then table.insert(out, ("%s #%d: %d of %d"):format(id, k, got, want)) end
+				Q.over(run) run.floor.model:Destroy() task.wait()
+			end
+		end
+		p.Files, p.Clears = files, clears
+		pl:SetAttribute("FileNote", nil)
+		return ("%d floors, slowest %.1f ms, missing: %s"):format(n, worst * 1000, #out == 0 and "none" or table.concat(out, "; "))
+	end
 	if cmd == "hpf" then for e in Combat.enemies do if e.id == a then e.hum.Health = e.hum.MaxHealth * b end end return end
 	if cmd == "state" then local o = {} for e in Combat.enemies do if e.def.boss then table.insert(o, ("%s hp%.2f busy=%s phase=%s stun%.1f at %.0f,%.0f"):format(e.id, e.hum.Health / e.hum.MaxHealth, tostring(e.busy), tostring(e.phase), math.max(0, e.stunUntil - os.clock()), e.root.Position.X, e.root.Position.Z)) end end return table.concat(o, "; ") end
 	if cmd == "last" then for e in Combat.enemies do if e.id == a then e[b] = -1e3 end end return end

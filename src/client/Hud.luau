@@ -264,6 +264,7 @@ return function(UI, gui, overlay)
 	S.border(P.paper, 3).Parent = bossBack
 	bossFill.BackgroundColor3, bossLag.BackgroundColor3 = P.blood, P.gold
 	for i = 1, 3 do new("Frame", { Size = UDim2.new(0, 3, 1, 0), Position = UDim2.fromScale(i / 4, 0), BackgroundColor3 = P.void, BorderSizePixel = 0, ZIndex = 3, Parent = bossBack }) end
+	Hud.bossBar = bossF -- Files' slip steps aside for it
 	local bossToken = 0
 	function Hud.boss(model, title, mate) -- mate: a second one, measured on the same bar
 		local hums, full = {}, 0

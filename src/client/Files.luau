@@ -27,11 +27,18 @@ local Files = {}
 local function firstName(id) return Characters.list[id].name:match("^%S+"):upper() end
 local function ink(c) c = hex(c) return S.onColor(c) == C.ink and c:Lerp(C.ink, 0.45) or c end -- readable on paper
 
-local gui = new("ScreenGui", { Name = "Files", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 8, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
+local gui = new("ScreenGui", { Name = "Files", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
+local behind = new("TextButton", { Name = "Behind", Text = "", AutoButtonColor = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.void, BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false, Parent = gui }) -- over the main menu
+behind.Activated:Connect(function() UI.close() end)
 local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "CHARACTER FILES", C.sylladex, function() UI.close() end)
 window.Name, body.Name = "File", "Body"
 Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
 UI.adopt("files", window)
+local hsMenu
+window:GetPropertyChangedSignal("Visible"):Connect(function()
+	hsMenu = hsMenu or me.PlayerGui:FindFirstChild("HSMenu")
+	behind.Visible = window.Visible and hsMenu ~= nil and hsMenu.Enabled
+end)
 
 ------------------------------------------------------------------ left: everybody's file, and what was found of theirs
 local sel = "john"
@@ -46,21 +53,23 @@ for i, id in Characters.order do
 		back = new("Frame", { Size = U(1, -8, 0, 6), Position = U(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
 	tiles[id].fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = tiles[id].back })
 end
-local view = new("ViewportFrame", { Size = O(300, 206), Position = O(14, 328), BackgroundColor3 = P.dusk, BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
+local view = new("ViewportFrame", { Size = O(300, 206), Position = O(14, 328), BackgroundColor3 = P.dream:Lerp(P.dusk, 0.45), BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
 	LightDirection = Vector3.new(-0.5, -1, 0.8), Parent = body }, { S.border() })
 view.CurrentCamera = new("Camera", { FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero), Parent = view })
 local viewName = text({ Text = "", Size = U(1, -16, 0, 18), Position = U(0, 8, 1, -24), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 12, TextColor3 = P.paper, ZIndex = 2, Parent = view })
-local viewLost = text({ Text = "?", Size = UDim2.fromScale(1, 0.9), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 110, TextColor3 = P.dream, ZIndex = 2, Parent = view })
+local viewLost = text({ Text = "?", Size = UDim2.fromScale(1, 0.9), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 110, TextColor3 = P.dusk, ZIndex = 2, Parent = view })
 local thing
 local tally = text({ Text = "", Size = O(300, 20), Position = O(14, 542), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = body })
 
 ------------------------------------------------------------------ right: the file
 local X, WIDE = 330, W - 330 - 16
-local name = text({ Name = "Who", Text = "", Size = O(WIDE - 330, 36), Position = O(X, 8), FontFace = S.COMIC, TextSize = 32, Parent = body })
-local under = text({ Text = "", Size = O(WIDE - 330, 16), Position = O(X, 44), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
+local name = text({ Name = "Who", Text = "", Size = O(WIDE - 174, 36), Position = O(X, 8), FontFace = S.COMIC, TextSize = 32, Parent = body })
+local under = text({ Text = "", Size = O(WIDE - 174, 16), Position = O(X, 44), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
 local msg = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 560), FontFace = S.BOLD, TextSize = 12, Parent = body })
+local pays = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 560), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = body })
+local EXTRA = { [75] = " AND SOMETHING IN CONFIDENCE", [100] = ", A TITLE, A GOLD PLINTH AND THEIR EMOTE" }
 local function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and C.health or C.danger end
-local follow = S.button({ Name = "Follow", Text = "", Size = O(158, 36), Position = O(W - 16 - 324, 12) }, function()
+local follow = S.button({ Name = "Follow", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
 	local p = UI.profile
 	if p then tell(UI.request("track", p.Track ~= sel and sel)) end
 end)
@@ -90,6 +99,9 @@ for i, d in R.pieces do
 		worth = text({ Text = d.worth .. "%", Size = O(50, 18), Position = U(1, -60, 0, 7), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = f }),
 		body = text({ Text = "", Size = U(1, -52, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(38, 26), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
 end
+local whisper = new("Frame", { Name = "Whisper", Size = U(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = P.void, BorderSizePixel = 0, Visible = false, LayoutOrder = 20, Parent = list },
+	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 8) }), text({ Text = "BETWEEN YOU AND THEM", Size = U(1, -20, 0, 18), Position = O(10, 7), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = P.cyan }) })
+local whispered = text({ Text = "", Size = U(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 27), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = whisper })
 -- the conversation, under its row while there is one to be had
 local talk = new("Frame", { Name = "Talk", Size = U(1, -14, 0, 82), BackgroundColor3 = C.pester, BorderSizePixel = 0, Visible = false, LayoutOrder = 11, Parent = list }, { S.border() })
 local asks = text({ Text = "", Size = U(1, -24, 0, 34), Position = O(12, 5), FontFace = S.BOLD, TextSize = SZ.body, TextWrapped = true, Parent = talk })
@@ -164,6 +176,11 @@ local function paint()
 		r.body.Text = has and known(id, d.id) or hint(p, id, d.id)
 		r.body.TextColor3 = has and (d.id == "talk" and ink(c.color) or C.ink) or C.dim
 	end
+	whisper.Visible, whispered.Text = pct >= 75, R.quirk(id, f.secret)
+	pays.Text = ""
+	for _, step in R.STEPS do
+		if step.at > pct then pays.Text = string.format("AT %d%%: %d GRIST%s", step.at, step.grist, EXTRA[step.at] or "") break end
+	end
 	local ask = R.has(p, id, "item") and not R.has(p, id, "talk")
 	talk.Visible = ask
 	if ask then
@@ -199,8 +216,9 @@ local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), Position = U(0
 local slipT = text({ Text = "", Size = U(1, -16, 1, 0), Position = O(8, 0), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 11, TextColor3 = P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = slip })
 local function note()
 	local s = me:GetAttribute("FileNote")
-	slip.Visible, slipT.Text = s ~= nil, s or ""
+	slip.Visible, slipT.Text = s ~= nil and not UI.bossBar.Visible, s or "" -- a boss's name hangs in the same place
 end
+UI.bossBar:GetPropertyChangedSignal("Visible"):Connect(note)
 me:GetAttributeChangedSignal("FileNote"):Connect(note)
 note()
 
@@ -212,7 +230,7 @@ local function echo(mark)
 	local function place() if mark.Parent then Dolls.put(d, mark.CFrame, workspace) end end
 	place()
 	Dolls.silhouette(d, true, P.void, P.cyan)
-	local tag = new("BillboardGui", { Name = "EchoTag", Size = O(230, 34), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90, LightInfluence = 0, Adornee = mark, Parent = gui },
+	local tag = new("BillboardGui", { Name = "EchoTag", Size = O(230, 34), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90, LightInfluence = 0, ResetOnSpawn = false, Adornee = mark, Parent = me.PlayerGui },
 		{ text({ Name = "T", Text = "", Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, TextColor3 = P.cyan }) })
 	new("UIStroke", { Color = P.void, Thickness = 2.5, Parent = tag.T })
 	local function count() tag.T.Text = mark:GetAttribute("Settled") and Characters.list[id].name:upper() or string.format("%s'S ECHO %d/%d", firstName(id), mark:GetAttribute("Near") or 0, R.ECHO_KILLS) end

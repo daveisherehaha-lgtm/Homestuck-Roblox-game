@@ -1,6 +1,6 @@
 --[[ The thing of theirs that each character file asks you to find (shared/Research, `item`), as a few blocks, balls, cylinders and wedges.
 Shared so the floor (server/Research) and the file on screen (client/Files) show the same one. About two studs across, middle at the origin.
-A piece: { shape, size x y z, place x y z, colour, turn x y z in degrees, material }. ]]
+A piece: { shape, size x y z, place x y z, colour, turn x y z in degrees, material, tilt as seen from the front }. ]]
 
 local M = {}
 local SHAPE = { b = "Block", s = "Ball", c = "Cylinder", w = "Wedge" }
@@ -13,7 +13,8 @@ local T = {
 	jade = { { "s", 1.1, 1.1, 1.1, -0.45, 0.4, 0, "F07AB0" }, { "s", 1.1, 1.1, 1.1, 0.5, 0.1, 0, "5AC8E8" }, { "c", 1.2, 0.24, 0.24, -0.5, -0.6, 0, "F07AB0", 0, 0, 80 }, { "c", 1.2, 0.24, 0.24, 0.6, -0.8, 0, "5AC8E8", 0, 0, 100 }, { "c", 1.3, 0.24, 0.24, 0, -0.5, 0, "F07AB0", 0, 0, 40 }, { "c", 1.3, 0.24, 0.24, 0.1, -0.6, 0.1, "5AC8E8", 0, 0, 140 } },
 	jane = { { "s", 0.8, 0.8, 0.8, -0.35, 0, 0, INK }, { "s", 0.8, 0.8, 0.8, 0.35, 0, 0, INK }, { "w", 0.4, 0.5, 1, -1, 0.1, 0, INK, 0, 90, 0 }, { "w", 0.4, 0.5, 1, 1, 0.1, 0, INK, 0, -90, 0 } },
 	roxy = { { "b", 1.7, 1.7, 1.7, 0, 0, 0, "4AC925", 20, 35, 0 } },
-	dirk = { { "w", 0.1, 0.9, 1, -0.55, 0, 0, INK, 0, 90, 180 }, { "w", 0.1, 0.9, 1, 0.55, 0, 0, INK, 0, -90, 180 }, { "b", 2.2, 0.14, 0.16, 0, 0.45, 0, "F2A400" }, { "b", 0.1, 0.12, 1.1, -1.1, 0.42, 0.5, INK }, { "b", 0.1, 0.12, 1.1, 1.1, 0.42, 0.5, INK }, { "s", 0.16, 0.16, 0.16, 0.6, 0.15, -0.08, "E81414", 0, 0, 0, "Neon" } },
+	dirk = { { "w", 0.12, 0.85, 1.15, -0.72, 0.1, 0, INK, 0, 90, 180, nil, -14 }, { "w", 0.12, 0.85, 1.15, 0.72, 0.1, 0, INK, 0, -90, 180, nil, 14 }, { "b", 0.5, 0.12, 0.14, 0, 0.32, 0, INK }, { "b", 0.1, 0.12, 1.1, -1.2, 0.6, 0.55, INK }, { "b", 0.1, 0.12, 1.1, 1.2, 0.6, 0.55, INK },
+		{ "b", 0.07, 0.34, 0.04, 0.55, 0.22, -0.07, PAPER, 0, 0, -35 }, { "b", 0.07, 0.34, 0.04, -0.4, 0.22, -0.07, PAPER, 0, 0, -35 } },
 	jake = { { "s", 1.7, 1.7, 1.7, 0, 0.3, 0, PAPER }, { "b", 1, 0.6, 0.9, 0, -0.65, -0.2, PAPER }, { "s", 0.5, 0.5, 0.5, -0.36, 0.2, -0.68, "4AC925", 0, 0, 0, "Neon" }, { "s", 0.5, 0.5, 0.5, 0.36, 0.2, -0.68, "4AC925", 0, 0, 0, "Neon" }, { "b", 0.8, 0.08, 0.1, 0, -0.65, -0.68, INK } },
 	aradia = { { "c", 1.2, 0.3, 0.3, 0, -0.7, 0, "5A3A22", 0, 0, 90 }, { "c", 0.16, 1.5, 1.5, 0, 0.4, 0, "7A5230", 0, 90, 0 }, { "c", 0.18, 1.1, 1.1, 0, 0.4, -0.02, "A10000", 0, 90, 0 }, { "c", 0.2, 0.6, 0.6, 0, 0.4, -0.04, INK, 0, 90, 0 } },
 	vriska = { { "s", 1.8, 1.8, 1.8, 0, 0, 0, INK }, { "c", 0.2, 0.9, 0.9, 0, 0.1, -0.84, PAPER, 0, 90, 0 }, { "s", 0.32, 0.32, 0.32, 0, 0.24, -0.9, INK }, { "s", 0.36, 0.36, 0.36, 0, -0.04, -0.9, INK }, { "b", 0.08, 1.1, 0.1, 0.45, 0.5, -0.55, "005682", 30, 0, 25, "Neon" } },
@@ -39,7 +40,7 @@ local T = {
 	horuss = { { "c", 0.4, 1.5, 1.5, 0, 0, 0, "B08D3A", 0, 90, 0, "Metal" }, { "b", 2, 0.4, 0.36, 0, 0, 0, "B08D3A", 0, 0, 0, "Metal" }, { "b", 2, 0.4, 0.36, 0, 0, 0, "B08D3A", 0, 0, 60, "Metal" }, { "b", 2, 0.4, 0.36, 0, 0, 0, "B08D3A", 0, 0, 120, "Metal" }, { "c", 0.44, 0.6, 0.6, 0, 0, 0, INK, 0, 90, 0 } },
 	cronus = { { "b", 1.5, 1.5, 0.12, 0, 0, 0, "6A006A", 0, 0, 5 }, { "c", 0.14, 1.1, 1.1, 0, 0, -0.04, PAPER, 0, 90, 0 }, { "c", 0.16, 0.95, 0.95, 0, 0, -0.05, "6A006A", 0, 90, 0 }, { "c", 0.18, 0.7, 0.7, 0, 0, -0.06, GOLD, 0, 90, 0 }, { "c", 0.2, 0.55, 0.55, 0, 0, -0.07, "6A006A", 0, 90, 0 } },
 	meenah = { { "b", 1.5, 0.9, 1, 0, -0.2, 0, "F2C020", 0, 20, 8, "Metal" }, { "w", 0.9, 0.6, 1, -0.1, 0.5, 0, "FFD84D", 0, 110, 0, "Metal" }, { "b", 0.5, 0.5, 0.5, 0.7, -0.4, -0.4, "FFD84D", 30, 20, 45, "Metal" } },
-	bro = { { "s", 1.4, 1.4, 1.4, 0, -0.35, 0, "E03A3A" }, { "s", 0.95, 0.95, 0.95, 0, 0.6, -0.1, "E03A3A" }, { "c", 0.8, 0.3, 0.3, 0, 0.5, -0.8, "E03A3A", 0, 90, 0 }, { "s", 0.36, 0.36, 0.36, 0, 0.5, -1.2, "E03A3A" }, { "s", 0.24, 0.24, 0.24, -0.2, 0.8, -0.48, PAPER }, { "s", 0.24, 0.24, 0.24, 0.2, 0.8, -0.48, PAPER } },
+	bro = { { "b", 0.34, 2.1, 0.1, 0, 0.55, 0, "C8CCD8", 0, 0, -35, "Metal" }, { "b", 0.06, 2.1, 0.12, 0.1, 0.62, 0, PAPER, 0, 0, -35 }, { "b", 0.9, 0.18, 0.3, -0.62, -0.32, 0, "3A3A44", 0, 0, -35 }, { "b", 0.24, 0.8, 0.24, -0.9, -0.72, 0, "8A2A2A", 0, 0, -35 } },
 	mom = { { "c", 0.2, 1.3, 1.3, 0, -0.95, 0, "8A8A96", 0, 0, 90, "Metal" }, { "b", 0.8, 1.2, 0.6, 0, -0.3, 0, "B8B8C4", 0, 0, 0, "Metal" }, { "s", 0.5, 0.5, 0.5, 0, 0.5, 0, "B8B8C4", 0, 0, 0, "Metal" }, { "w", 0.4, 0.8, 0.3, 0, 1, 0.12, "9A9AA8", 0, 0, 0, "Metal" }, { "w", 0.4, 0.8, 0.3, 0, 1, -0.12, "9A9AA8", 0, 180, 0, "Metal" }, { "c", 1.9, 0.1, 0.1, 0.6, -0.05, -0.2, "8A8A96", 0, 0, 90, "Metal" }, { "b", 0.4, 0.7, 0.2, 0, 0.1, -0.3, PAPER } },
 	grandpa = { { "b", 1.5, 1.8, 0.2, 0, 0, 0.3, "6A3E1E", 0, 0, 0, "Wood" }, { "s", 1, 1, 1, 0, 0, -0.1, "A87848" }, { "b", 0.5, 0.45, 0.7, 0, -0.15, -0.6, "C89868" }, { "c", 0.9, 0.12, 0.12, -0.6, 0.7, 0, PAPER, 0, 0, 125 }, { "c", 0.9, 0.12, 0.12, 0.6, 0.7, 0, PAPER, 0, 0, 55 }, { "s", 0.16, 0.16, 0.16, -0.26, 0.2, -0.52, INK }, { "s", 0.16, 0.16, 0.16, 0.26, 0.2, -0.52, INK } },
 	dad = { { "c", 1.5, 0.9, 0.9, 0, -0.2, 0, PAPER, 0, 0, 90 }, { "c", 0.5, 0.92, 0.92, 0, -0.2, 0, "BD2438", 0, 0, 90 }, { "c", 0.3, 0.6, 0.6, 0, 0.7, 0, "2A4AA0", 0, 0, 90 }, { "s", 0.5, 0.5, 0.5, 0, 1, 0, "FFFFFF" } },
@@ -54,13 +55,14 @@ function M.build(id, cf, parent, scale) -- one model; nothing in it can be touch
 		local p = Instance.new("Part")
 		p.Shape = Enum.PartType[SHAPE[d[1]]]
 		p.Size = Vector3.new(d[2], d[3], d[4]) * k
-		p.CFrame = cf * CFrame.new(d[5] * k, d[6] * k, d[7] * k) * CFrame.Angles(math.rad(d[9] or 0), math.rad(d[10] or 0), math.rad(d[11] or 0))
+		p.CFrame = cf * CFrame.new(d[5] * k, d[6] * k, d[7] * k) * CFrame.Angles(0, 0, math.rad(d[13] or 0)) * CFrame.Angles(math.rad(d[9] or 0), math.rad(d[10] or 0), math.rad(d[11] or 0))
 		p.Color, p.Material = Color3.fromHex(d[8]), Enum.Material[d[12] or "SmoothPlastic"]
 		if d[12] == "Glass" then p.Transparency = 0.45 end
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 		p.Parent = m
 	end
+	m.WorldPivot = cf -- or it would turn about whichever part came first
 	m.Parent = parent
 	return m
 end

@@ -271,6 +271,10 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if page == "off" or page == "intro" or page == "leaving" or SettingsUI.listening then return end
 	local k = i.KeyCode
 	if page ~= "home" then
+		if UI.menuOpen then -- a character file is open over the menu
+			if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then UI.close() end
+			return
+		end
 		if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then go("home") end
 		return
 	end

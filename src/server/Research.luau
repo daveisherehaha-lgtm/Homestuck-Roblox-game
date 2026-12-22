@@ -82,8 +82,10 @@ end
 local function milestones(pl, p, id) -- pays for how far the file has come; each step once
 	local pct, f = R.percent(p, id), file(p, id)
 	local paid = f.paid or 0
+	local new = false
 	for _, step in R.STEPS do
 		if pct < step.at or paid >= step.at then continue end
+		new = true
 		f.paid = step.at
 		Data.addGrist(pl, step.grist)
 		if step.at == 100 then
@@ -95,8 +97,8 @@ local function milestones(pl, p, id) -- pays for how far the file has come; each
 			Data.toast(pl, string.format("%s'S FILE: %d%% REPAIRED · +%d GRIST", first(id), step.at, step.grist), "40DDE2")
 			if step.at == 75 then task.delay(3, say, pl, { line(id, R.files[id].secret) }) end
 		end
-		task.spawn(Data.save, pl)
 	end
+	if new then task.spawn(Data.save, pl) end
 	if not R.lock(p, id, "O") and not f.told and R.NEED[R.group(id)] and not p.Owned[id .. "_O"] then
 		f.told = true
 		Data.toast(pl, first(id) .. " CAN BE ALCHEMIZED NOW", "A6FF45")

@@ -248,7 +248,7 @@ R.files = {
 		secret = "fine. you did good. i'd put you in my army. you'd even get a hat",
 		trial = floor("kills", 22, "Beat 22 foes on one floor"), master = floor("kills", 30, "As Meenah: beat 30 foes on one floor") },
 	-- 2347, 2360, 2494
-	bro = { title = "NOT EVEN BREATHING HARD", item = { "A SMUPPET", "Very soft and very well made. He owns the company. You should put it down now." },
+	bro = { title = "NOT EVEN BREATHING HARD", item = { "A CHEAP SWORD", "It was in the refrigerator with all the others. He keeps the good one on the roof." },
 		page = "The roof is where he teaches. He leaves a note, he waits, and he is already behind you. He never says that the boy did well, but the notes keep coming.",
 		ask = { "...", "He teaches on the roof", "He teaches at a school", "He doesn't teach" }, good = "*nods, once*",
 		secret = "*leaves a note where you'll find it. it says: roof. now. it's the nicest one he's written*",

@@ -78,7 +78,7 @@ end
 
 ------------------------------------------------------------------ combat HUD
 local Hud = require(script.Parent.Hud)(UI, gui, overlay)
-UI.refreshAbilities, UI.cooldown, UI.setAspect, UI.boss = Hud.refresh, Hud.cooldown, Hud.aspect, Hud.boss
+UI.refreshAbilities, UI.cooldown, UI.setAspect, UI.boss, UI.bossBar = Hud.refresh, Hud.cooldown, Hud.aspect, Hud.boss, Hud.bossBar
 Settings.onChange(function() rescale() Hud.refresh() end)
 ------------------------------------------------------------------ session objective
 local obj = new("Frame", { Size = UDim2.fromOffset(540, 74), Position = UDim2.new(0.5, -270, 0, 14), BackgroundColor3 = S.P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = gui }, { S.border(S.P.paper, 2) })

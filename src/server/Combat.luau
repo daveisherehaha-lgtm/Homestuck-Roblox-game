@@ -338,11 +338,12 @@ function Combat.damagePlayer(player, amount)
 		Data.toast(player, "SECOND DAWN: not yet.", "F2A400")
 		return
 	end
+	local before = hum.Health
 	hum:TakeDamage(amount)
 	markCombat(player)
 	if Combat.onHurt then Combat.onHurt(player, amount, hum) end -- set by Pester
 	if feat then
-		feat(player, "hurt", amount)
+		if hum.Health < before then feat(player, "hurt", amount) end -- not while a spawn shield is up
 		if st.blocking then feat(player, "block", 1) end
 	end
 	player:SetAttribute("HitT", workspace:GetServerTimeNow())
