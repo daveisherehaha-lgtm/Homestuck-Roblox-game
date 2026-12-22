@@ -1014,6 +1014,7 @@ no painted light; clothing in relief. Spades Slick is Jack's
 size, with a sneer and a knife; Clubs Deuce is tiny, mostly head and hat; Hearts Boxcars is a big wide brute with an axe
 (act6 02442 has him with it); Diamonds Droog is tall and thin. Each is sculpted on his own, below; one look apiece. ]]
 U.CREW = { spades = { {} }, clubs = { {} }, hearts = { {} }, diamonds = { {} } }
+local CREW = { moves = { "wait", "lost", "aim", "rest" } } -- for U.play; crewPose has them
 
 --[[ A limb, Jack's way: a smooth tube through ctrl cut at the middle into an upper and a lower half that bend on a ball.
 Names the halves up/down, the lower riding on the upper. Returns the points, so a hand or a shoe can hang off the end. ]]
@@ -2289,7 +2290,7 @@ function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.cloc
 -- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
+	local who = r.kind == "bro" and Bro or U.CREW[r.kind] and CREW or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -2772,6 +2773,26 @@ local function crewPose(r, dt, t)
 	local shin = { L = math.min(0, s) * 0.9 * go, R = math.min(0, -s) * 0.9 * go }
 	if r.kind == "diamonds" then arm.L, fore.L, side.L = 0, 0, 0 end -- his left hand stays in his pocket
 	local back = 0
+	if r.act then -- "wait": Slick, hunched, the knife drawn back, hanging on for the line. "lost": Deuce looking everywhere for it. "aim": Droog, one arm out, level
+		local k = t - r.actT
+		r.hold = math.clamp((r.hold or 0) + (r.act ~= "rest" and k < 6 and dt or -dt) / 0.18, 0, 1)
+		local w = ease(r.hold)
+		local last = r.act ~= "rest" and r.act or r.acted
+		r.acted = last
+		local function to(a, b) return a + (b - a) * w end
+		if last == "wait" then
+			lean, headX, headY = to(lean, -0.3), to(headX, 0.18 + math.sin(t * 2.6) * 0.05), headY * (1 - w)
+			arm.R, fore.R, side.R, arm.L = to(arm.R, -0.95), to(fore.R, 0.5), to(side.R, -0.45), to(arm.L, 0.35)
+		elseif last == "lost" then
+			lift += math.abs(math.sin(t * 13)) * 0.16 * w
+			headY, roll = to(headY, math.sin(t * 10) * 0.8), roll + math.sin(t * 13) * 0.09 * w
+			arm.L, arm.R, side.L, side.R = to(arm.L, 2.3 + math.sin(t * 17) * 0.35), to(arm.R, 2.3 - math.sin(t * 17) * 0.35), to(side.L, 0.5), to(side.R, -0.5)
+		elseif last == "aim" then
+			lean, headX, headY = to(lean, 0.05), to(headX, -0.05), headY * (1 - w)
+			arm.R, fore.R, side.R = to(arm.R, 1.5), to(fore.R, 0.05), to(side.R, 0)
+		end
+		if r.act == "rest" and r.hold == 0 then r.act = nil end
+	end
 	if r.atkT then
 		local k, W = t - r.atkT, r.atkW
 		local a, f, l, w = 0, 0, 0, 1

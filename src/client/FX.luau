@@ -1407,6 +1407,298 @@ function H.hurlend(d) -- whatever she hasn't thrown falls where it was
 	end
 end
 
+------------------------------------------------------------------ the Midnight Crew (server/Enemies wit, bombs, heartbeat, holes)
+local function feet(root) -- where a boss's feet are
+	local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+	return root.Position - V(0, root.Size.Y / 2 + (hum and hum.HipHeight or 2), 0)
+end
+local function disc(at, radius, color, clear, high) -- a flat round on the floor
+	return fxPart({ Shape = Enum.PartType.Cylinder, Size = V(high or 0.1, radius * 2, radius * 2), Color = color, Material = "SmoothPlastic", Transparency = clear or 0,
+		CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2) })
+end
+-- Something made of a few plain parts that goes about as one: list of { size, place, colour, shape }. Returns a mover and what clears it away.
+local function prop(list, k)
+	local parts = {}
+	for i, q in list do parts[i] = fxPart({ Size = q[1] * k, Color = q[3], Material = q[5] or "SmoothPlastic", Shape = q[4] or Enum.PartType.Block }) end
+	return function(cf) for i, q in list do parts[i].CFrame = cf * (CFrame.new(q[2].Position * k) * q[2].Rotation) end end,
+		function() for _, p in parts do p:Destroy() end end, parts
+end
+-- A round that keeps under a boss's feet until it is told to stop, or he goes. rounds[model] = { floor part, stop }
+local rounds = {}
+local function unround(model) if rounds[model] then rounds[model].stop() end end
+local function round(model, radius, color, clear)
+	unround(model)
+	local root = rootOf(model)
+	if not root then return nil end
+	local p, conn = disc(feet(root), radius, color, clear), nil
+	local R = { part = p }
+	function R.stop()
+		conn:Disconnect()
+		p:Destroy()
+		if rounds[model] == R then rounds[model] = nil end
+	end
+	conn = RunService.PreRender:Connect(function()
+		if not model.Parent or not root.Parent then R.stop() return end
+		p.CFrame = CFrame.new(feet(root) + V(0, 0.08, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	end)
+	rounds[model] = R
+	return R
+end
+
+function H.wit(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	if d.first then
+		Creatures.play(d.model, "wait")
+		round(d.model, d.radius, "D8D4E0", 0.68)
+	end
+	shout(root, 8, d.first and "WAIT FOR IT..." or "...WAIT FOR IT...", "E8E4F0", 2.6, 0.7)
+	FX.sound("ui", 0.4)
+end
+function H.witcue(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	local R = rounds[d.model] or round(d.model, d.radius, "D8D4E0", 0.68)
+	R.part.Color, R.part.Transparency = B.hex("C01018"), 0.45
+	shout(root, 8.5, "HATE TO CUT AND RUN!", "FF3030", 3.6, d.dur + 0.5)
+	Creatures.play(d.model, "rest")
+	Creatures.windup(d.model, d.dur)
+	Strife.sound("snap", 0.5, 1.4)
+	task.delay(d.dur, function()
+		if rounds[d.model] ~= R then return end -- he lost his place
+		unround(d.model)
+		local at = root.Position + V(0, 1, 0)
+		local blade = disc(at, 2, "FFFFFF", 0.1, 0.12) -- one flat slice, at neck height
+		tween(blade, 0.1, { Size = V(0.12, d.radius * 2, d.radius * 2) })
+		task.delay(0.1, tween, blade, 0.16, { Transparency = 1, Size = V(0.02, d.radius * 2.1, d.radius * 2.1) })
+		Debris:AddItem(blade, 0.3)
+		local a0 = math.random() * math.pi
+		for i = 0, 2 do
+			local out = V(math.cos(a0 + i * 1.05), 0, math.sin(a0 + i * 1.05)) * d.radius
+			Ink.cut(at - out + V(0, i * 0.5, 0), at + out + V(0, 1 - i * 0.5, 0), 1.7)
+		end
+		FX.sound("slam", 0.5)
+		Strife.sound("snap", 0.6, 0.7)
+		shake(0.4, 0.2)
+	end)
+end
+function H.witoff(d)
+	unround(d.model)
+	Creatures.play(d.model, "rest")
+	local root = rootOf(d.model)
+	if root then shout(root, 8, "DANG IT. NOT YET.", "BEBEC4", 2.6, 1) end
+end
+
+-- His bombs (01192): three sticks taped together and a clock on them.
+local STICK, TIN, FACE, HAND = "8E8E96", "3A3A40", "F0F0F0", "111111"
+local ROD, FLAT = Enum.PartType.Cylinder, CFrame.Angles(0, math.pi / 2, 0)
+local BOMB = {
+	{ V(1.9, 0.5, 0.5), CFrame.new(0, 0.25, 0.24), STICK, ROD }, { V(1.9, 0.5, 0.5), CFrame.new(0, 0.25, -0.24), STICK, ROD }, { V(1.9, 0.5, 0.5), CFrame.new(0, 0.64, 0), STICK, ROD },
+	{ V(0.3, 1.05, 1.08), CFrame.new(0, 0.42, 0), TIN },
+	{ V(0.26, 1.1, 1.1), CFrame.new(0, 0.62, -0.62) * FLAT, TIN, ROD }, { V(0.3, 0.9, 0.9), CFrame.new(0, 0.62, -0.64) * FLAT, FACE, ROD },
+	{ V(0.07, 0.4, 0.06), CFrame.new(0, 0.76, -0.8), HAND }, { V(0.3, 0.07, 0.06), CFrame.new(0.12, 0.62, -0.8), HAND },
+}
+local function boom(at, radius)
+	if not Ink.hit(at + V(0, 2, 0), radius * 0.75) then flash(at, "FFB347", radius) end
+	local r = disc(at + V(0, 0.1, 0), 1, "FF9A3C", 0.25)
+	tween(r, 0.22, { Size = V(0.1, radius * 2, radius * 2), Transparency = 1 })
+	Debris:AddItem(r, 0.25)
+	for i = 1, 3 do
+		local a = i * 2.1 + math.random()
+		Ink.smoke(at + V(math.cos(a) * radius * 0.3, 1.5 + i * 0.7, math.sin(a) * radius * 0.3), radius * 0.3)
+	end
+	Ink.dust(at, 5, 1.2, radius * 0.6)
+	FX.sound("slam", 0.7)
+	shake(0.4, 0.22)
+end
+function H.bombs(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.windup(d.model, d.dur)
+	shout(root, 5.5, "I BROUGHT BOMBS!", "FFE600", 2.4, 1.1)
+	FX.sound("ui", 0.5)
+end
+function H.bomb(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	local move, clear, parts = prop(BOMB, 1)
+	local from, t0, conn, ticks = root.Position + V(0, 2, 0), os.clock(), nil, 0
+	Creatures.windup(d.model, 0.12)
+	if not Ink.ring(d.to, d.radius, d.fly + d.fuse) then H.zone({ pos = d.to + V(0, 2.8, 0), radius = d.radius, color = "FF7A1A", dur = d.fly + d.fuse }) end
+	local spin = math.random() * 6
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0
+		if t >= d.fly + d.fuse then conn:Disconnect() clear() boom(d.to, d.radius) return end
+		local k = math.min(t / d.fly, 1)
+		local left = d.fly + d.fuse - t
+		local beat = k == 1 and math.floor(t / (left > 0.6 and 0.22 or 0.1)) or 0
+		if beat ~= ticks then
+			ticks = beat
+			parts[6].Color = B.hex(beat % 2 == 0 and FACE or "FF2A2A")
+			if beat % 2 == 0 then Strife.sound("tick", 0.25, 1.3) end
+		end
+		local hop = k == 1 and math.abs(math.sin(t * 24)) * 0.12 or 0
+		move(CFrame.new(from:Lerp(d.to, k) + V(0, math.sin(k * math.pi) * 9 + hop, 0)) * CFrame.Angles(k < 1 and k * 9 or 0, spin, 0))
+	end)
+end
+function H.hatbomb(d) -- under his hat (01258)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "lost")
+	shout(root, 5.8, "WHERE'D THE LAST ONE GO?", "FFE600", 2.8, d.dur * 0.55)
+	local R = round(d.model, d.radius, "C01018", 0.7)
+	local body = Creatures.body(d.model)
+	local head = body and body:FindFirstChild("head", true) or root
+	local k = head.Size.Y / 3.2
+	local move, clear, parts = prop({ { V(1.7, 0.55, 1.1), CFrame.new(), "A8A494" }, { V(0.16, 0.6, 1.16), CFrame.new(-0.35, 0, 0), TIN }, { V(0.16, 0.6, 1.16), CFrame.new(0.35, 0, 0), TIN },
+		{ V(0.24, 0.24, 0.24), CFrame.new(0, 0.05, -0.6), "FF2A2A", Enum.PartType.Ball, "Neon" } }, k)
+	local t0, said, conn = os.clock(), false, nil
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0
+		if rounds[d.model] ~= R or not head.Parent or t > d.dur + 0.4 then conn:Disconnect() clear() return end
+		if t > d.dur * 0.6 and not said then said = true shout(root, 5.8, "OH.", "FF3030", 3, d.dur * 0.4) end
+		local on = math.floor(t / (t > d.dur * 0.6 and 0.08 or 0.2)) % 2 == 0
+		parts[4].Color = B.hex(on and "FF2A2A" or "400000")
+		R.part.Transparency = on and 0.6 or 0.78
+		move(head.CFrame * CFrame.new(0, head.Size.Y * 0.16, 0))
+	end)
+end
+function H.hatgone(d)
+	unround(d.model)
+	Creatures.play(d.model, "rest")
+	local root = rootOf(d.model)
+	if not root then return end
+	boom(feet(root), d.radius)
+	Creatures.flinch(d.model, 2)
+	shout(root, 5.8, "FOUND IT", "FFE600", 2.4, 1.6)
+end
+
+-- A beat of his heart going out along the floor: a ring of blocks that travels.
+local BLOCKS = 26
+local missed = {} -- model -> how often he has been stopped; a beat that was wound up before the last of them doesn't come
+local function pulse(at, speed, reach, color)
+	local dur = reach / speed
+	for i = 1, BLOCKS do
+		local cf = CFrame.new(at) * CFrame.Angles(0, i / BLOCKS * math.pi * 2, 0)
+		local function wide(r) return 2 * math.pi * r / BLOCKS * 1.04 end
+		local p = fxPart({ Size = V(0.4, 1, 1.5), Color = color, Material = "SmoothPlastic", CFrame = cf * CFrame.new(0, 0.3, -1) })
+		tween(p, dur, { Size = V(wide(reach), 0.8, 1.5), CFrame = cf * CFrame.new(0, 0.3, -reach) }, Enum.EasingStyle.Linear)
+		task.delay(dur, tween, p, 0.12, { Transparency = 1 })
+		Debris:AddItem(p, dur + 0.15)
+	end
+end
+function H.beat(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	local then_ = missed[d.model]
+	Creatures.windup(d.model, d.dur)
+	if not Ink.ring(d.pos, 6, d.dur) then H.zone({ pos = d.pos + V(0, 2.8, 0), radius = 6, color = "BD2438", dur = d.dur }) end
+	task.delay(d.dur, function()
+		if missed[d.model] ~= then_ or not root.Parent then return end
+		for i, c in { "D81E34", "8E1022" } do
+			task.delay((i - 1) * d.gap, function()
+				pulse(d.pos, d.speed, d.reach, c)
+				shout(root, 9 + i * 1.2, i == 1 and "LUB" or "DUB", "FF3A50", 2.6, 0.5)
+				FX.sound("slam", i == 1 and 0.6 or 0.4)
+				Strife.sound("bass", 0.5, i == 1 and 0.9 or 0.75)
+			end)
+		end
+		Ink.dust(d.pos, 6, 1.4, 5)
+		shake(0.45, 0.25)
+	end)
+end
+function H.beatoff(d)
+	missed[d.model] = (missed[d.model] or 0) + 1
+	task.delay(3, function() if not d.model.Parent then missed[d.model] = nil end end)
+	local root = rootOf(d.model)
+	if root then shout(root, 9, "SKIPPED A BEAT", "BEBEC4", 2.6, 1) end
+end
+
+-- Droog's holes: a black hole, a pale rim so it shows on a dark floor, and two cracks. shots[model] = what clears them.
+local GUN = { -- held out level: 01232_1
+	{ V(0.32, 0.5, 2), CFrame.new(0, 0, -0.6), "1C1C22" }, { V(0.16, 0.16, 1.6), CFrame.new(0, 0.08, -2.3), "3A3A42" }, { V(0.26, 1.1, 0.42), CFrame.new(0, -0.7, -0.9) * CFrame.Angles(0.25, 0, 0), "2A2A32" },
+	{ V(0.24, 0.42, 1.1), CFrame.new(0, -0.12, 0.9), "2A2A32" }, { V(0.2, 0.2, 0.2), CFrame.new(0, 0.34, -1.3), "3A3A42" },
+}
+local shots = {}
+function H.holes(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	if shots[d.model] then shots[d.model]() end
+	Creatures.play(d.model, "aim")
+	shout(root, 8, "FIND A CLEAN SPOT", "E8E4F0", 3.6, 1.6)
+	if not Ink.ring(d.pos, d.radius, d.warn) then H.zone({ pos = d.pos + V(0, 2.8, 0), radius = d.radius, color = "BD2438", dur = d.warn }) end
+	local parts, at, conn, over = {}, {}, nil, false
+	local body = Creatures.body(d.model)
+	local fore = body and body:FindFirstChild("foreR", true)
+	local k = body and body:GetExtentsSize().Y / 11 or 1
+	local move, clear = prop(GUN, k)
+	local function muzzle()
+		local flat = V(d.pos.X, root.Position.Y, d.pos.Z)
+		local hand = fore and (fore.CFrame * CFrame.new(0, -fore.Size.Y * 0.4, 0)).Position or root.Position + V(0, 1, 0)
+		return CFrame.lookAt(hand, V(flat.X, hand.Y, flat.Z))
+	end
+	local function stop()
+		if over then return end
+		over = true
+		conn:Disconnect()
+		clear()
+		for _, p in parts do tween(p, 0.4, { Transparency = 1 }) Debris:AddItem(p, 0.42) end
+		if shots[d.model] == stop then shots[d.model] = nil end
+	end
+	shots[d.model] = stop
+	conn = RunService.PreRender:Connect(function()
+		if not d.model.Parent or not root.Parent then stop() return end
+		move(muzzle())
+	end)
+	for _, c in d.clean do -- the clean places, in the green of everything here that is good for you
+		local p = disc(c + V(0, 0.05, 0), 0.5, "9BFF3C", 0.5)
+		tween(p, 0.3, { Size = V(0.1, d.clear * 2, d.clear * 2) })
+		table.insert(parts, p)
+	end
+	task.spawn(function()
+		local n = 46
+		for i = 1, n do -- spread evenly, like seeds in a flower, and none where it is clean
+			if over then return end
+			local r, a = math.sqrt((i - 0.4) / n) * (d.radius - 0.8), i * 2.39996
+			local p = d.pos + V(math.cos(a) * r, 0, math.sin(a) * r)
+			local free = true
+			for _, c in d.clean do if (c - p).Magnitude < d.clear + 0.9 then free = false end end
+			if free then
+				local big = 0.65 + (i % 3) * 0.14
+				table.insert(at, p)
+				table.insert(parts, disc(p + V(0, 0.05, 0), big * 1.3, "D8D4DC", 0.1))
+				table.insert(parts, disc(p + V(0, 0.09, 0), big, "08080A"))
+				table.insert(parts, fxPart({ Size = V(big * 4.2, 0.08, 0.13), Color = "D8D4DC", Material = "SmoothPlastic", Transparency = 0.1, CFrame = CFrame.new(p + V(0, 0.06, 0)) * CFrame.Angles(0, i * 1.7, 0) }))
+			end
+			if i % 3 == 0 then task.wait(d.warn * 0.5 / (n / 3)) end
+		end
+	end)
+	task.delay(d.warn, function()
+		local t0, i = os.clock(), 0
+		while not over and os.clock() - t0 < d.dur do
+			i += 1
+			local to = at[math.random(math.max(#at, 1))] or d.pos
+			local cf = muzzle()
+			local from = (cf * CFrame.new(0, 0.08 * k, -3.2 * k)).Position
+			local ln = to - from
+			local p = fxPart({ Size = V(0.14, 0.14, ln.Magnitude), Color = "FFF2B0", Material = "Neon", CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -ln.Magnitude / 2) })
+			Debris:AddItem(p, 0.05)
+			if i % 2 == 1 then Ink.hit(from, 1.6 * k) end
+			if i % 3 == 0 then Ink.dust(to, 2, 0.6, 1.2) end
+			Strife.sound("shot", 0.3, 1.2)
+			if i % 4 == 0 then shake(0.15, 0.1) end
+			task.wait(0.06)
+		end
+		Creatures.play(d.model, "rest")
+		task.wait(0.4)
+		stop()
+	end)
+end
+function H.holesoff(d)
+	if shots[d.model] then shots[d.model]() end
+	Creatures.play(d.model, "rest")
+end
+
 ------------------------------------------------------------------ the Black King's board, Jack's ring (server/Enemies)
 function H.phase(d) -- the fight turns
 	if (player:GetAttribute("Run") or player:GetAttribute("Zone")) ~= d.run then return end

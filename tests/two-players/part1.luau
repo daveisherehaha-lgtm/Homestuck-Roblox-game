@@ -110,7 +110,42 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 		king.hum.Health = king.hum.MaxHealth * 0.49
 		check("at half health the fight turns, and neither can be hurt while it does", until_(5, function() return king.phase end) and Combat.state(a).iframe > os.clock() + 1 and Combat.state(b).iframe > os.clock() + 1)
 		task.wait(2.6)
-		if king ~= r.boss then king.alive = false Combat.enemies[king] = nil king.model:Destroy() end
+		if king ~= r.boss then king.alive = false Combat.enemies[king] = nil king.model:Destroy() else king.stunUntil = os.clock() + 60 end
+		-- the Midnight Crew with two to fight: who Deuce throws at, who Droog's clean spot saves, who Slick's slice reaches
+		for x in Combat.enemies do if x.runId == r.id and x ~= r.boss then x.alive = false Combat.enemies[x] = nil x.model:Destroy() end end
+		local seen, real = {}, Combat.fx
+		Combat.fx = function(kind, d) seen[kind] = seen[kind] or {} table.insert(seen[kind], d) return real(kind, d) end
+		local function crew(id, last)
+			ah.Health, bh.Health = ah.MaxHealth, bh.MaxHealth
+			local e = require(S.Enemies).spawn(id, CFrame.new(r.origin + Vector3.new(20, 6, 30)), r.id, { quiet = true, floor = r.origin })
+			e[last], e.stunUntil = -1e3, 0
+			return e
+		end
+		local function gone(e) if e.root.Parent then e.alive = false Combat.enemies[e] = nil e.model:Destroy() end end
+		go(a, r.origin + Vector3.new(0, 4, 47.5)) go(b, r.origin + Vector3.new(40, 4, 47.5))
+		local e = crew("clubs", "lastBombs")
+		until_(5, function() return seen.bomb and #seen.bomb >= 2 end)
+		local n = { 0, 0 } for _, d in seen.bomb or {} do n[(d.to - Combat.rootOf(a).Position).Magnitude < 12 and 1 or 2] += 1 end
+		check("Deuce throws at both of them", n[1] > 0 and n[2] > 0, n[1] .. "/" .. n[2])
+		gone(e) task.wait(2)
+		go(a, r.origin + Vector3.new(18, 4, 47.5)) go(b, r.origin + Vector3.new(22, 4, 47.5))
+		e = crew("diamonds", "lastHoles")
+		until_(5, function() return seen.holes end)
+		if seen.holes then
+			local d = seen.holes[1]
+			go(a, d.clean[1] + Vector3.new(0, 3, 0))
+			local out = false for _, c in d.clean do if (c - Combat.rootOf(b).Position).Magnitude < d.clear + 4 then out = true end end
+			if out then go(b, d.pos + Vector3.new(0, 3, 0)) end
+			until_(4, function() return bh.Health < bh.MaxHealth end) task.wait(0.8)
+			check("the clean spot saves the one in it, not the other", ah.Health == ah.MaxHealth and bh.Health < bh.MaxHealth, math.floor(ah.Health) .. "/" .. math.floor(bh.Health))
+		else check("Droog marks the floor", false) end
+		gone(e) task.wait(0.5)
+		go(a, r.origin + Vector3.new(18, 4, 34)) go(b, r.origin + Vector3.new(24, 4, 34))
+		e = crew("spades", "lastWit")
+		until_(6, function() return ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth end)
+		check("Slick's slice reaches both", seen.witcue and ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth, math.floor(ah.Health) .. "/" .. math.floor(bh.Health))
+		gone(e)
+		Combat.fx = real
 		local wa, wb = pa.Clears.battlefield or 0, pb.Clears.battlefield or 0
 		r.boss.hum.Health = 1 Combat.damageEnemy(r.boss, 10, a) task.wait(1.5)
 		check("the win counts for both", (pa.Clears.battlefield or 0) == wa + 1 and (pb.Clears.battlefield or 0) == wb + 1)

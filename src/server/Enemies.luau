@@ -1063,6 +1063,190 @@ local function miles(e)
 	end)
 end
 
+------------------------------------------------------------------ the Midnight Crew (shared/Content has the pages)
+local function solid(e) -- what is really there: not the enemies, not the players
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Exclude
+	local out = { e.model.Parent }
+	for _, pl in Players:GetPlayers() do if pl.Character then table.insert(out, pl.Character) end end
+	rays.FilterDescendantsInstances = out
+	return rays
+end
+local function footing(e) return e.root.Position - V(0, e.root.Size.Y / 2 + e.hum.HipHeight, 0) end
+
+--[[ Spades Slick waits for it. Once, twice or three times, so you can't count it, and he keeps close to you while he does; then the line, and one slice at
+everybody round him. Dodge on the line. Stun him before he gets it out and he has lost his place. ]]
+local function wit(e)
+	local Q = e.def.wit
+	e.busy = true
+	task.spawn(function()
+		local ok = true
+		e.hum.WalkSpeed = Q.speed
+		for i = 1, math.random(1, Q.most) do
+			Combat.fx("wit", { model = e.model, radius = Q.radius, first = i == 1 })
+			local t0 = now()
+			while ok and now() - t0 < Q.beat do
+				ok = e.alive and e.root.Parent and e.stunUntil <= now()
+				local r = ok and targetPlayer(e)
+				if r and (r.Position - e.root.Position).Magnitude > 6 then e.hum:MoveTo(r.Position) elseif ok then halt(e) end
+				RunService.Heartbeat:Wait()
+			end
+			if not ok then break end
+		end
+		if not e.root.Parent then return end
+		e.hum.WalkSpeed = e.def.speed
+		if ok then
+			halt(e)
+			Combat.fx("witcue", { model = e.model, radius = Q.radius, dur = Q.cue })
+			ok = held(e, Q.cue, true)
+		end
+		if ok then
+			for _, pl in Combat.playersNear(e.root.Position, Q.radius) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+			held(e, Q.rest)
+		else
+			Combat.fx("witoff", { model = e.model })
+		end
+		e.busy, e.lastWit, e.lastBlink, e.nextAttack = false, now(), now(), now() + 0.4
+	end)
+end
+
+--[[ Clubs Deuce throws his bombs about and then can't find the last one. It is under his hat. He runs at you to ask, and it goes off: on him, whoever else is there.
+Get away from him, or stun him so that he has to stay where he is. ]]
+local function bombs(e)
+	local Q = e.def.bombs
+	e.busy = true
+	halt(e)
+	Combat.fx("bombs", { model = e.model, dur = Q.wait })
+	local rays = solid(e)
+	task.spawn(function()
+		local ok = held(e, Q.wait, true)
+		for i = 1, Q.n do
+			if not ok then break end
+			local who = {}
+			for _, r in party(e) do table.insert(who, r) end
+			local r = who[(i - 1) % math.max(#who, 1) + 1]
+			if not r then break end
+			local a = math.random() * math.pi * 2
+			local floor = workspace:Raycast(r.Position + V(math.cos(a), 0, math.sin(a)) * (i == 1 and 0 or 6), V(0, -30, 0), rays)
+			local to = floor and floor.Position or r.Position - V(0, 3, 0)
+			faceTo(e, to)
+			Combat.fx("bomb", { model = e.model, to = to, radius = Q.radius, fly = Q.fly, fuse = Q.fuse })
+			task.delay(Q.fly + Q.fuse, function() -- lit: nothing that happens to him puts it out
+				for _, pl in Combat.playersNear(to + V(0, 3, 0), Q.radius) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+			end)
+			ok = held(e, Q.gap, true)
+		end
+		if ok then
+			Combat.fx("hatbomb", { model = e.model, radius = Q.hatRadius, dur = Q.hat })
+			local t0 = now()
+			e.hum.WalkSpeed = Q.hatSpeed
+			while e.alive and e.root.Parent and now() - t0 < Q.hat do
+				local r = e.stunUntil <= now() and targetPlayer(e)
+				if r and (r.Position - e.root.Position).Magnitude > 4 then e.hum:MoveTo(r.Position) else halt(e) end
+				RunService.Heartbeat:Wait()
+			end
+			if not e.root.Parent then return end
+			e.hum.WalkSpeed = e.def.speed
+			halt(e)
+			if e.alive then
+				Combat.fx("hatgone", { model = e.model, radius = Q.hatRadius })
+				for _, pl in Combat.playersNear(e.root.Position, Q.hatRadius) do Combat.damagePlayer(pl, e.def.dmg * Q.hatDmg * e.dmgScale) end
+				e.stunUntil = math.max(e.stunUntil, now() + Q.daze)
+				Combat.damageEnemy(e, e.hum.MaxHealth * Q.share)
+			end
+		end
+		if not e.root.Parent then return end
+		e.busy, e.lastBombs, e.nextAttack = false, now(), now() + 0.8
+	end)
+end
+
+--[[ Hearts Boxcars' heart. The axe comes down and the floor beats: two rings, so close together that one jump clears both. Off the ground, or a long way off. ]]
+local RIDGE = 1 -- half as wide as a ring is
+local SEEN = 0.17 -- seconds a ring takes to show on a player's screen and their jump to show here, on top of the line's own
+local function heartbeat(e)
+	local Q = e.def.beat
+	e.busy = true
+	halt(e)
+	task.spawn(function()
+		for i = 1, Q.n do
+			local dur = i == 1 and Q.wait or Q.rest
+			local _, near = next(party(e))
+			if near then faceTo(e, near.Position) end
+			local mid = footing(e)
+			Combat.fx("beat", { model = e.model, pos = mid, dur = dur, gap = Q.gap, speed = Q.speed, reach = Q.reach })
+			if not held(e, dur, true) then
+				if e.root.Parent then Combat.fx("beatoff", { model = e.model }) end
+				break
+			end
+			task.spawn(function() -- on its way whatever happens to him
+				local t0, hurt = now(), {}
+				while now() - t0 < Q.reach / Q.speed + Q.gap + 0.4 do
+					for pl, r in party(e) do
+						local late = SEEN + math.clamp(pl:GetNetworkPing(), 0, 0.25) -- the ring as they see it, or nobody could jump it by eye
+						if hurt[pl] or r.Position.Y - mid.Y > 4.2 then continue end
+						local d = ((r.Position - mid) * V(1, 0, 1)).Magnitude
+						for k = 0, 1 do
+							local at = (now() - t0 - late - k * Q.gap) * Q.speed
+							if at > 0 and at < Q.reach and math.abs(d - at) < RIDGE then
+								hurt[pl] = true
+								Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale)
+								break
+							end
+						end
+					end
+					RunService.Heartbeat:Wait()
+				end
+			end)
+		end
+		if not e.root.Parent then return end
+		e.busy, e.lastBeat, e.nextAttack = false, now(), now() + 1
+	end)
+end
+
+--[[ Diamonds Droog shoots where the bullet holes already are. They come up all over the floor round you, but for a few clean places: stand in one. ]]
+local function holes(e, target)
+	local Q = e.def.holes
+	e.busy = true
+	halt(e)
+	local rays = solid(e)
+	local floor = workspace:Raycast(target.Position, V(0, -30, 0), rays)
+	local mid = floor and floor.Position or target.Position - V(0, 3, 0)
+	local clean, turn0 = {}, math.random() * math.pi * 2
+	for try = 0, 23 do -- where somebody can stand, and can walk to
+		if #clean >= Q.n then break end
+		local a = turn0 + try * 2.4
+		local at = mid + V(math.cos(a), 0, math.sin(a)) * (#clean == 0 and 8 or 9 + math.random() * 8)
+		local under = workspace:Raycast(at + V(0, 5, 0), V(0, -8, 0), rays)
+		if not under or math.abs(under.Position.Y - mid.Y) > 1 or workspace:Raycast(mid + V(0, 2, 0), at - mid, rays) then continue end
+		local far = true
+		for _, c in clean do if (c - at).Magnitude < Q.clear * 2 + 3 then far = false end end
+		if far then table.insert(clean, V(at.X, mid.Y, at.Z)) end
+	end
+	if #clean == 0 then clean[1] = mid end
+	faceTo(e, mid)
+	Combat.fx("holes", { model = e.model, pos = mid, radius = Q.radius, clean = clean, clear = Q.clear, warn = Q.warn, dur = Q.dur })
+	task.spawn(function()
+		local ok, hurt = held(e, Q.warn, true), {}
+		local t0 = now()
+		while ok and now() - t0 < Q.dur do
+			for pl, r in party(e) do
+				if (hurt[pl] or 0) > now() or ((r.Position - mid) * V(1, 0, 1)).Magnitude > Q.radius then continue end
+				local safe = false
+				for _, c in clean do if ((r.Position - c) * V(1, 0, 1)).Magnitude < Q.clear + 0.6 then safe = true end end
+				if not safe then
+					hurt[pl] = now() + Q.cd
+					Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale)
+				end
+			end
+			RunService.Heartbeat:Wait()
+			ok = e.alive and e.root.Parent and e.stunUntil <= now()
+		end
+		if not e.root.Parent then return end
+		if not ok then Combat.fx("holesoff", { model = e.model }) end
+		e.busy, e.lastHoles, e.lastBlink, e.nextAttack = false, now(), now(), now() + 0.9
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -1113,6 +1297,10 @@ local function bossThink(e, target)
 	if def.fires and target and not e.attacking and t - (e.lastFires or e.born) > def.fires.every and (target.Position - e.root.Position).Magnitude < 60 then kindle(e, target) return end
 	if def.rush and target and not e.attacking and t - (e.lastRush or e.born) > def.rush.every and (target.Position - e.root.Position).Magnitude < 50 then rush(e, target) return end
 	if def.hurl and target and not e.attacking and t - (e.lastHurl or e.born) > def.hurl.every and (target.Position - e.root.Position).Magnitude < 60 then hurl(e) return end
+	if def.wit and target and not e.attacking and t - (e.lastWit or e.born) > def.wit.every and (target.Position - e.root.Position).Magnitude < 40 then wit(e) return end
+	if def.bombs and target and not e.attacking and t - (e.lastBombs or e.born) > def.bombs.every and (target.Position - e.root.Position).Magnitude < 60 then bombs(e) return end
+	if def.beat and target and not e.attacking and t - (e.lastBeat or e.born) > def.beat.every and (target.Position - e.root.Position).Magnitude < 34 then heartbeat(e) return end
+	if def.holes and target and not e.attacking and t - (e.lastHoles or e.born) > def.holes.every and (target.Position - e.root.Position).Magnitude < 60 then holes(e, target) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })

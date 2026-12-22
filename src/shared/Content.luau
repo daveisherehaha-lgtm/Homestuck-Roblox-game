@@ -69,14 +69,27 @@ C.enemies = {
 		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
 	snowman = { name = "Snowman", hp = 2200, dmg = 20, speed = 22, range = 9, windup = 0.5, cd = 1.6, blink = 6, eightball = true,
 		grist = 0, boss = true, title = "SNOWMAN", sub = "The Felt's eight ball. Last into the pocket.", hip = 0 },
-	-- The Midnight Crew, the trolls' session's Dersite agents: invaders only (Content.invasions).
+	-- The Midnight Crew, the trolls' session's Dersite agents: invaders only (Content.invasions). Each has one trick of his own out of the intermission
+	-- (server/Enemies wit, bombs, heartbeat, holes). `every`: seconds between; `dmg`: times his damage.
+	--   Slick is after the right one-liner, "wait for it... wait for it..." (3193-3195), and then it is one slice for everybody (wit: how many times he
+	--   may put it off, how long each is, seconds from the line to the slice, how far it reaches, how fast he follows you meanwhile, how long he stands there after).
+	--   Deuce: bombs out of the battledrobe (3092), and one under his hat (3158) that he forgets (bombs: how many, seconds before the first, between them, in the
+	--   air and on the floor, their reach; then the hat: seconds, reach, times his damage, how fast he runs about, its share of his health, seconds dazed).
+	--   Boxcars: "Your heart is what you're beating" (3121): two rings along the floor with each blow of the axe, jumped together (beat: how many blows,
+	--   seconds before the first and between, seconds between the two rings, their speed and reach).
+	--   Droog: "Predestined bullet holes are convenient. Gives you something to aim for." (3132). The holes come first, and he shoots where they are (holes:
+	--   seconds of warning and of shooting, how wide, how many clean places and how big, seconds between hits on the same person).
 	spades = { name = "Spades Slick", hp = 2400, dmg = 22, speed = 26, range = 8, windup = 0.4, cd = 1.3, blink = 4,
+		wit = { every = 9, most = 3, beat = 0.75, cue = 0.45, radius = 14, speed = 20, dmg = 1.4, rest = 1.1 },
 		grist = 500, boss = true, title = "SPADES SLICK", sub = "Leader of the Midnight Crew. Does his own dirty work.", hip = 0 },
 	clubs = { name = "Clubs Deuce", hp = 1300, dmg = 14, speed = 22, range = 6, windup = 0.35, cd = 1.1,
+		bombs = { every = 9, n = 3, wait = 0.5, gap = 0.4, fly = 0.6, fuse = 1.1, radius = 8, dmg = 1.2, hat = 2.4, hatRadius = 11, hatDmg = 1.7, hatSpeed = 15, share = 0.06, daze = 2.5 },
 		grist = 250, boss = true, title = "CLUBS DEUCE", sub = "The Midnight Crew's littlest. He's trying his best.", hip = 0 },
 	hearts = { name = "Hearts Boxcars", hp = 3200, dmg = 30, speed = 16, range = 10, aoe = 10, windup = 0.9, cd = 2.4,
+		beat = { every = 10, n = 3, wait = 1, rest = 1.25, gap = 0.18, speed = 30, reach = 42, dmg = 0.7 },
 		grist = 500, boss = true, title = "HEARTS BOXCARS", sub = "The Midnight Crew's muscle. Brought his axe.", hip = 0 },
 	diamonds = { name = "Diamonds Droog", hp = 2200, dmg = 24, speed = 28, range = 8, windup = 0.35, cd = 1.2, blink = 3,
+		holes = { every = 10, warn = 1.8, dur = 1.3, radius = 24, n = 3, clear = 4, dmg = 0.5, cd = 0.45 },
 		grist = 450, boss = true, title = "DIAMONDS DROOG", sub = "The Midnight Crew's second. Cold, calm, well dressed.", hip = 0 },
 	-- Bro's puppet: barely walks, but every time you look away he is behind you (act 2, pages 2464-2499).
 	lilcal = { name = "Lil Cal", hp = 1100, dmg = 18, speed = 9, range = 7, windup = 0.5, cd = 1.5, blink = 2.6,

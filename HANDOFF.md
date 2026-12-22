@@ -1731,7 +1731,7 @@ Bro, Mom, Grandpa and Dad have their own light and heavy attacks, built the same
 - **Not checked:** the stun fix measured on bosses, the limit of two traps, the other three from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.
 - **Worth knowing:** Dad's cake straight after his haymaker misses, because the haymaker throws foes out of range. Cake first, then the punches, is the way to play him.
 
-## Update, 22 December 2026 (night): the two session bosses, and ability bursts back (newest: overrides the sections above)
+## Update, 22 December 2026 (night): the two session bosses, and ability bursts back
 
 The Black King and Jack Noir, the two a session ends with, had little to them: the King hit, called imps and dropped meteors, Jack hit and blinked. Now each has moves of his own and a turn partway through. Their health and their old attacks are unchanged; everything below is on top. (The comic pages are in the comments.)
 
@@ -1751,3 +1751,18 @@ The Black King and Jack Noir, the two a session ends with, had little to them: t
   two players, both parts: the board hits only the one on that colour, then the other; neither can be hurt while the fight turns; the win counts for both. No script errors. The board and turn checks are in `tests/two-players/part1.luau` from now on.
 - **Not checked:** three or four players, phones, controller, slower computers, sound by ear, and how hard they feel to a real player: the numbers may want tuning.
 - **Still plain:** the Midnight Crew, Bro, Lil Cal and Snowman. They are next, then PvBots.
+
+## Update, 22 December 2026 (late night): the Midnight Crew's fights (newest: overrides the sections above)
+
+Spades Slick, Clubs Deuce, Hearts Boxcars and Diamonds Droog each have one trick of their own, out of the intermission, on top of the attacks they had. Their health, old attacks and blinks are unchanged. They still turn up only as rare invaders on the trolls' floors.
+
+- **Where it is:** numbers in `shared/Content.luau` (the comment over `spades` explains every field and gives the comic pages), the moves in `server/Enemies.luau` ("the Midnight Crew"), the look in `client/FX.luau`, three new poses in `crewPose` in `client/Underlings.luau`. Damage below is before the invader's own scaling.
+- **Spades Slick**, every 9 s: "WAIT FOR IT...", once, twice or three times, .75 s each, keeping close to you. Then "HATE TO CUT AND RUN!" and .45 s later one slice for 31 to everyone within 14 studs. Dodge on the line, or be out of the circle. A stun before it lands makes him lose his place. He stands still for 1.1 s afterwards.
+- **Clubs Deuce**, every 9 s: three bombs, shared out among the players, 17 each within 8 studs, going off .4 s apart and 1.7 s after each is thrown. The fourth is under his own hat: he runs at you looking for it, and 2.4 s later it goes off for 24 to everyone within 11 studs, takes 6% of his health and leaves him dazed for 2.5 s. Stun him and he can't follow you, but it still goes off.
+- **Hearts Boxcars**, every 10 s: three blows of the axe, each sending two rings along the floor .18 s apart, 42 studs out, 21 a blow. One jump clears both. A stun during a swing stops it and the ones after it.
+- **Diamonds Droog**, every 10 s: bullet holes come up in the floor within 24 studs of you, all but up to three clean places in green. 1.8 s later he shoots at the holes for 1.3 s: 12 a hit, at most every .45 s. Stand on a clean place or leave the circle. A stun stops it.
+- **Worth knowing, for anything that travels along the floor:** the server is ahead of what a player sees, so a jump timed by eye was counted as a hit. The rings are judged by where the player sees them (`SEEN` in `server/Enemies.luau`, plus their ping). Jumps made with the ring 4.5 to 10 studs away cleared all three blows; at 3 studs one of three was hit.
+- **Checked in Studio (muted):** each trick standing still (it hits), and got out of: dodging Slick's slice, running from Deuce, jumping the rings, walking to a clean place; a stun during each; each of them removed mid-move, with nothing left on the floor; all four watched on video; Slick as a real invader on Karkat's floor;
+  two players, both parts, with three new checks in `tests/two-players/part1.luau`: Deuce throws at both, a clean place saves the one standing in it and not the other, Slick's slice reaches both. No script errors.
+- **Not checked:** the other three as real invaders on a troll floor, three or four players, a slow connection, phones, controller, slower computers, sound by ear, and how hard they feel to a real player.
+- **Still plain:** Bro, Lil Cal and Snowman. They are next, then PvBots.
