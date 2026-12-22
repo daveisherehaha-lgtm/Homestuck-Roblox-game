@@ -60,6 +60,7 @@ Read these before you change anything:
   - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `Condesce` sculpts the Condesce, on the same helpers.
   - `English` sculpts Lord English, on the same helpers. He is an exhibit only (`Exhibits.arrived`), not an enemy.
+  - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).

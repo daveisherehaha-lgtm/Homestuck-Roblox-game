@@ -19,6 +19,7 @@ local Adventure = require(script.Parent.Adventure)
 local Story = require(script.Parent.Story)
 local Training = require(script.Parent.Training)
 local Gallery = require(script.Parent.Gallery)
+local Denizens = require(script.Parent.Denizens)
 local Exiles = require(script.Parent.Exiles)
 
 World.setupLighting()
@@ -29,6 +30,7 @@ Adventure.build()
 Adventure.spawnImps()
 Story.build()
 Gallery.build()
+Denizens.build()
 Exiles.build()
 
 Training.build() -- the practice dummies moved up to the rooftop
@@ -230,6 +232,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Pvp.unwatch(pl)
 		Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
 		Dreams.wake(pl, true)
+		Denizens.leave(pl, true) -- before the two places his doors are in: it hands back where you came in
 		Adventure.leave(pl, true)
 		Training.leave(pl, true)
 		Gallery.leave(pl, true)

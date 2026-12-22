@@ -1564,7 +1564,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Seen, not changed:** an invader can land up to about 142 studs from a player still at the spawn, and bosses only notice you within 140. It stands there until you move.
 - **Not checked:** two players, phones, the plain stand-in body, and her turning up by her own odds (she was called in with the Studio command).
 
-## Update, 22 December 2026 (evening): Lord English is on his plinth (newest: overrides the sections above)
+## Update, 22 December 2026 (evening): Lord English is on his plinth
 
 - **Lord English** is sculpted in `client/English.luau` from 08050, 08051 and 08076_3 (measurements in its header). Kind `english`, 69,970 triangles with ink,
   against Jack Noir's 68,998.
@@ -1578,3 +1578,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** on the stage beside Jack, Snowman and the Black King; front, three-quarter, back and face; idle, wind-up, roar and the kneel. In the hall: the plinth
   empty at depth 1 and him on it at depth 8 (the test copy's "Grant everything" was set to give 8); walking in through the fireplace; his card; flashes off; the sheet coming back when you leave. 60 fps in his room. No script errors.
 - **Not checked:** two players, phones, reaching depth 8 by playing, his walk, and the hurt pose. The small tear on the left hip of his trousers in 08050 isn't modelled.
+
+## Update, 22 December 2026 (night): two Denizens, in their own chambers (newest: overrides the sections above)
+
+- **Only two Denizens are ever drawn in the comic: Typheus and Yaldabaoth.** Echidna, Cetus, Hephaestus, Abraxas, Hemera and Nyx are only talked about, so they have no bodies here. Don't invent any.
+- **Sculpted** in `client/Denizens.luau` from the full-length paintings on pages 8986 (07083) and 7897 (05994), and 08058, 08059 and 08075_1. They are the comic's size, about 100 studs tall.
+  About 69,000 triangles with ink for Typheus and 55,400 for Yaldabaoth, against Jack Noir's 68,998. The line each body lies along is in `shared/Denizens.luau`, used by the sculpt and by the invisible balls that make him solid.
+- **Typheus** is at the bottom of the old pipe on the Land of Wind and Shade ("Climb in"), once the errand about its imps is done.
+- **Yaldabaoth** is behind a new door with a keyhole, on the left in Lord English's room behind the Trophy Hall fireplace. It opens for a save at the last depth (`Exhibits.arrived`).
+- **What you can do:** walk up and "Listen". He bends down, his face gets louder, and a card says what you make of it. Only John understands Typheus. No fight, no reward, no numbers changed.
+- **How it works:** `server/Denizens.luau` builds both chambers and moves players in and out (attribute `Denizen`; `Safe` is the chamber while you are in it, and what it was is handed back). `Zone` is cleared while you are inside,
+  or the imps at the pipe would keep chasing. `client/Lairs.luau` builds the body when you arrive (about 2.5 seconds) and removes it when you leave. They are not in the start-up build queue.
+- **Checked in Studio (muted, solo):** both doors locked and open; both chambers; idle, "Listen", the card as John and as Rose; static holding still with "Glitches and flashes" off; walking into Typheus; falling, dying and the gate button inside his chamber; both ways back. 57 to 58 fps with Typheus. No script errors.
+- **Not checked:** two players in one chamber, phones, reaching either door by playing (the errand and the depth were set by a test hook), and falling or dying in Yaldabaoth's chamber (same code). There is a gap under Typheus's neck that you can walk through into his coil; it matches his shape.
