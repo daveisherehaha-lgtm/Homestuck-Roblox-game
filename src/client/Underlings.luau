@@ -2171,9 +2171,9 @@ local Felt = require(script.Parent.Felt)({ Sculpt = Sculpt, lathe = lathe, skin 
 	link = link, smooth = smooth, boxy = boxy, lerpKeys = lerpKeys, box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
 U.FELT, U.clock, U.rock, U.oven, U.ovendoor, U.desert, U.moons, U.flame = Felt.looks, Felt.clock, Felt.rock, Felt.oven, Felt.ovendoor, Felt.desert, Felt.moons, Felt.flame
 U.ball, U.pin, U.leaf = Felt.ball, Felt.pin, Felt.leaf
--- THE WAYWARD VAGABOND and THE PEREGRINE MENDICANT: client/Exiles, the same way. Nobody's enemies.
+-- The Exiles: client/Exiles, the same way. Nobody's enemies.
 local Exiles = require(script.Parent.Exiles)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, plate = plate, spline = spline, link = link, boxy = boxy, lerpKeys = lerpKeys,
-	box = Robots.box, disc = Robots.disc, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
+	box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, smooth = smooth, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
 U.EXILES = Exiles.looks
 
 ------------------------------------------------------------------ assembly

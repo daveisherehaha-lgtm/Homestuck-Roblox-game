@@ -11,7 +11,19 @@ THE PEREGRINE MENDICANT (00892 and 01128_2 full length, 00894, 01039_2 and 01116
 cap. Signature shapes: a round hood that runs back into a horn and hangs; two black eyes with a line under each, in a white face behind a
 window of cloth; a tall narrow cloak in long upright folds; a mail carrier's cap with a gold bird. Breaks: the horn, the cap's peak, the sword
 through her wraps, the parcel. Asymmetry: the parcel in one arm, the sword on the other side, the cap a little off straight. Attitude: she has
-walked a long way with this and is going to deliver it. ]]
+walked a long way with this and is going to deliver it.
+
+THE AIMLESS RENEGADE (01105 full length, 01110 with the gavel, 01363_4 the face, 01363_6 hands up). 1040 tall. Signature shapes: a helmet of
+hazard tape with one point swept up behind and one hooked down over the brow; the black slit and the narrow white eye; a barrel wound in yellow
+bands with the black of him showing between them. Breaks: the two points, thick black arms, the gavel. Asymmetry: the tape over one shoulder,
+the gavel up on the other side. Attitude: feet apart, chest out, ready to give you a warning. The words on the tape are the comic's. The rifle he is
+drawn with is left out: he holds the gavel he made.
+
+THE WINDSWEPT QUESTANT (01621 full length, 01609_2 sitting, 01978 the face, 01975_2 from behind; 180 of its pixels to a stud). 1330 tall, the
+tallest of them. Signature shapes: a wide hood that comes to a point on her chest, a long white oval with two closed-looking eyes and nothing
+else in it, a cowl off the shoulders, a narrow waist. Breaks: long jointed arms, the corners of the hood, the crown. Asymmetry: the hem cut on
+the slant, the crown on one hand. Attitude: she used to be a queen, and does not mention it. The crown is the one she gives away in 01621, made
+out of mailboxes. ]]
 
 return function(T)
 	local Sculpt, V, CF, A, TAU = T.Sculpt, Vector3.new, CFrame.new, CFrame.Angles, math.pi * 2
@@ -20,7 +32,7 @@ return function(T)
 	-- Written as the panels have them, and k takes each to where the lobby's light gives the panel's colour back (judged there, not on a grey stage).
 	local function rgb(h, k) local c = Color3.fromHex(h) k = k or 0.8 return Color3.new(math.min(c.R * k, 1), math.min(c.G * k, 1), math.min(c.B * k, 1)) end
 	local BLACK, GREY, BONE = Color3.fromHex("0B0B0D"), Color3.fromHex("46464C"), rgb("E7E7E7", 0.95)
-	local E = { looks = { vagabond = { {} }, mendicant = { {} } }, moves = { "hello", "cheer" }, parts = {}, pose = {} }
+	local E = { looks = { vagabond = { {} }, mendicant = { {} }, renegade = { {} }, questant = { {} } }, moves = { "hello", "cheer" }, parts = {}, pose = {} }
 
 	local function groupsOf()
 		local groups = {}
@@ -95,6 +107,21 @@ return function(T)
 		for i, q in p do list[i] = at(q.X, q.Y, out) end
 		return wire(list, w)
 	end
+	-- A band of cloth or tape round a body, mid(a) high at a degrees and half as wide again either side of that.
+	local function strip(at, mid, a0, a1, half, out, n)
+		local rings = {}
+		for i = 0, n do
+			local a = a0 + (a1 - a0) * i / n
+			local y = mid(a)
+			local p = at(a, y)
+			local o = (at(a, y, 1) - p).Unit
+			local go = (at(a - 2, mid(a - 2)) - at(a + 2, mid(a + 2))).Unit
+			local up = o:Cross(go).Unit
+			if up.Y < 0 then up = -up end
+			rings[i + 1] = { cf = CF(p), pts = { p + up * half - o * 0.05, p + up * half + o * out, p - up * half + o * out, p - up * half - o * 0.05 } }
+		end
+		return Sculpt.shape():loft(rings, 4)
+	end
 	local function hemmed(keys) -- a hem's height from { degrees, y }, -180 to 180
 		return function(a) return lerpKeys(keys, (a + 180) % 360 - 180) end
 	end
@@ -136,6 +163,11 @@ return function(T)
 		A = { { { 0, 0 }, { 0.32, 1 }, { 0.64, 0 } }, { { 0.12, 0.38 }, { 0.52, 0.38 } } },
 		Y = { { { 0, 1 }, { 0.3, 0.5 }, { 0.6, 1 } }, { { 0.3, 0.5 }, { 0.3, 0 } } },
 		O = { { { 0.3, 0 }, { 0.04, 0.25 }, { 0.04, 0.75 }, { 0.3, 1 }, { 0.56, 0.75 }, { 0.56, 0.25 }, { 0.3, 0 } } },
+		C = { { { 0.56, 0.84 }, { 0.3, 1 }, { 0.04, 0.72 }, { 0.04, 0.28 }, { 0.3, 0 }, { 0.58, 0.14 } } },
+		U = { { { 0, 1 }, { 0.04, 0.25 }, { 0.28, 0 }, { 0.52, 0.25 }, { 0.56, 1 } } },
+		T = { { { 0, 0.98 }, { 0.6, 1 } }, { { 0.3, 0.98 }, { 0.3, 0 } } },
+		I = { { { 0.3, 0 }, { 0.3, 1 } } },
+		N = { { { 0, 0 }, { 0.02, 1 }, { 0.54, 0 }, { 0.56, 1 } } },
 		R = { { { 0, 0 }, { 0.02, 1 }, { 0.44, 0.92 }, { 0.46, 0.6 }, { 0.04, 0.46 }, { 0.54, 0 } } },
 	}
 
@@ -159,22 +191,8 @@ return function(T)
 
 		-- the sash: over his right shoulder and down to his left hip; the label is wound round it
 		local function mid(a) return 2.88 + 0.86 * math.cos(math.rad(a - 78)) end
-		local function strip(a0, a1, half, out, n)
-			local rings = {}
-			for i = 0, n do
-				local a = a0 + (a1 - a0) * i / n
-				local y = mid(a)
-				local p = at(a, y)
-				local o = (at(a, y, 1) - p).Unit
-				local go = (at(a - 2, mid(a - 2)) - at(a + 2, mid(a + 2))).Unit
-				local up = o:Cross(go).Unit
-				if up.Y < 0 then up = -up end
-				rings[i + 1] = { cf = CF(p), pts = { p + up * half - o * 0.05, p + up * half + o * out, p - up * half + o * out, p - up * half - o * 0.05 } }
-			end
-			return Sculpt.shape():loft(rings, 4)
-		end
-		add(torso, strip(-180, 178, 0.13, 0.05, 72), { color = BLACK, ink = 0.02, inkColor = GREY, crease = 50 })
-		add(torso, strip(26, -56, 0.235, 0.085, 24), { color = rgb("C4C4C4", 0.9), ink = 0.022, inkColor = rgb("6E6E6E"), crease = 50, soft = 0.5 })
+		add(torso, strip(at, mid, -180, 178, 0.13, 0.05, 72), { color = BLACK, ink = 0.02, inkColor = GREY, crease = 50 })
+		add(torso, strip(at, mid, 26, -56, 0.235, 0.085, 24), { color = rgb("C4C4C4", 0.9), ink = 0.022, inkColor = rgb("6E6E6E"), crease = 50, soft = 0.5 })
 		local a = 17 -- degrees round, falling as the word runs to the reader's right
 		for i, c in { "M", "A", "Y", "O", "R" } do
 			local tall, wide = c == "R" and 0.32 or 0.25, 15.5
@@ -424,6 +442,213 @@ return function(T)
 		return groups, V(2, 7, 2.4)
 	end
 
+	------------------------------------------------------------------ THE AIMLESS RENEGADE
+	local TAPE, CREASE = rgb("FFE300", 0.78), rgb("E0B400", 0.7)
+	local function tape(w) return { color = TAPE, ink = w or 0.045, inkColor = rgb("5A4A00", 0.7), crease = 60, soft = 0.2 } end
+	local print, crease = { color = BLACK, ink = 0 }, { color = CREASE, ink = 0 }
+	-- A word laid on a surface: place(x, y) gives the point x studs to the reader's right of its middle and y above its line.
+	local function word(add, g, text, tall, w, place)
+		local step = tall * 0.78
+		for i = 1, #text do
+			local x0 = (i - 1 - #text / 2) * step
+			for _, stroke in LETTERS[text:sub(i, i)] do
+				local pts = {}
+				for k = 1, #stroke - 1 do
+					for u = 0, 2 do
+						local x, y = stroke[k][1] + (stroke[k + 1][1] - stroke[k][1]) * u / 2, stroke[k][2] + (stroke[k + 1][2] - stroke[k][2]) * u / 2
+						table.insert(pts, place(x0 + x * tall, (y - 0.5) * tall))
+					end
+				end
+				add(g, wire(pts, w, 5), print)
+			end
+		end
+	end
+
+	function E.parts.renegade()
+		local groups, group, add = groupsOf()
+		local tar = { color = BLACK, ink = 0.025, inkColor = GREY }
+		local torso = group("torso", CF(0, 1.7, 0))
+		local at, tube = wound({ { 1.3, 1.02, -1.0, 1.0 }, { 1.63, 1.06, -1.12, 1.13 }, { 2.6, 1.06, -1.14, 1.14 }, { 3.2, 1.02, -1.12, 1.05 }, { 3.7, 0.88, -1.06, 0.8 }, { 4.15, 0.6, -0.86, 0.45 } }, 2.5)
+		add(torso, tube(1.38, 4.1, -0.06, 14, BLACK), { color = BLACK, ink = 0.03, inkColor = GREY })
+		local function slope(y, k) return function(a) return y - k * math.cos(math.rad(a)) end end -- every turn of the tape climbs towards his back
+		for _, b in { { 1.72, 2.2, 0.1 }, { 2.42, 2.98, 0.14 }, { 3.24, 4.15, 0.12 } } do
+			add(torso, tube(slope(b[1], b[3]), slope(b[2], b[3]), 0, 5), tape())
+		end
+		for _, q in { { 2.62, 0.14 }, { 2.82, 0.14 }, { 3.48, 0.12 }, { 3.72, 0.12 }, { 1.95, 0.1 } } do
+			local pts = {}
+			for i = 0, 48 do pts[i + 1] = at(i * 7.5, slope(q[1], q[2])(i * 7.5), 0.008) end
+			add(torso, wire(pts, 0.014), crease)
+		end
+		-- one length of it over his left shoulder, front to back
+		local function mid(a) return 3.0 + 0.72 * math.cos(math.rad(a + 62)) end
+		add(torso, strip(at, mid, -180, 178, 0.21, 0.05, 72), tape(0.03))
+		local function round(y0, a0, r, out) return function(x, y) local a = a0 - math.deg(x / r) return at(a, y0(a) + y, out) end end
+		word(add, torso, "CAUTION", 0.25, 0.019, round(slope(1.95, 0.1), 22, 1.14, 0.03))
+		word(add, torso, "CAUTION", 0.25, 0.019, round(slope(1.95, 0.1), 150, 1.1, 0.03))
+		word(add, torso, "CAUTION", 0.25, 0.019, round(slope(1.95, 0.1), -105, 1.1, 0.03))
+		word(add, torso, "CAUTION", 0.24, 0.019, round(slope(2.68, 0.14), 62, 1.1, 0.03))
+		word(add, torso, "CAUTION", 0.24, 0.019, round(slope(2.72, 0.14), 176, 1.1, 0.03))
+		word(add, torso, "CAUTION", 0.23, 0.018, round(mid, -62, 1.05, 0.075))
+		word(add, torso, "CAUTION", 0.23, 0.018, round(mid, 40, 1.05, 0.075))
+
+		------------------------------------------------ the helmet
+		local head = group("head", CF(0, 3.95, -0.3), "torso")
+		local Z = -0.62 -- its middle
+		local function hood(a, t, out) -- t: 0 the brow, 1 the crown
+			local c, s = math.cos(math.rad(a)), math.sin(math.rad(a))
+			local r, up = math.cos(t * math.pi / 2) ^ 0.8, math.sin(t * math.pi / 2)
+			local brow = math.max(0, c) ^ 7 * (1 - t) ^ 3
+			local tail = math.max(0, -c) ^ 9 * math.exp(-((t - 0.4) / 0.18) ^ 2)
+			local side = math.clamp((-c + 0.1) / 0.35, 0, 1) * (1 - t) ^ 2 -- it comes down lower behind the eye
+			local e = out or 0
+			return V(s * (1.02 * r + e), 4.95 + 0.86 * up - 0.5 * brow - 0.48 * side + 0.78 * tail + e * up, Z - c * ((c > 0 and 1.16 or 0.98) * r + e) - 0.55 * brow + 1.15 * tail + 0.12 * up)
+		end
+		local rings = {}
+		rings[1] = { cf = CF(0, 4.7, Z), rx = 0, ry = 0 }
+		for i = 0, 14 do
+			local t, pts, y = i / 14, {}, 0
+			for j = 0, 63 do pts[j + 1] = hood(j / 64 * 360, math.min(t, 0.995)) y += pts[j + 1].Y / 64 end
+			rings[i + 2] = { cf = CF(0, y, Z), pts = pts }
+		end
+		add(head, Sculpt.shape():loft(rings, 64), tape(0.05))
+		local jawAt, jaw = wound({ { 3.78, 0.5, -1.0, 0.1 }, { 3.95, 0.8, -1.36, 0.3 }, { 4.2, 0.97, -1.66, 0.4 }, { 4.58, 1.0, -1.75, 0.38 } }, 2)
+		add(head, jaw(3.78, 4.58, 0, 8), tape(0.05))
+		add(head, Sculpt.shape():blob(CF(0, 4.74, Z), 0.94, 0.36, 1.05, 28), { color = BLACK, ink = 0 })
+		for _, q in { { 0.24, 0 }, { 0.48, 0.05 }, { 0.72, 0.05 } } do
+			local pts = {}
+			for i = 0, 60 do pts[i + 1] = hood(i * 6, q[1] + q[2] * math.sin(math.rad(i * 6)), 0.008) end
+			add(head, wire(pts, 0.014), crease)
+		end
+		for _, y in { 4.0, 4.32 } do
+			local pts = {}
+			for i = 0, 30 do local a = -105 + i * 7 pts[i + 1] = jawAt(a, y + 0.05 * math.sin(math.rad(a)), 0.008) end
+			add(head, wire(pts, 0.014), crease)
+		end
+		word(add, head, "CAUTION", 0.27, 0.021, function(x, y) return hood(58 - math.deg(x / 1.0), 0.26 + y * 0.72, 0.03) end)
+		word(add, head, "CAUTION", 0.27, 0.021, function(x, y) return hood(-62 - math.deg(x / 1.0), 0.26 + y * 0.72, 0.03) end)
+		word(add, head, "CAUTION", 0.2, 0.017, function(x, y) return jawAt(4 - math.deg(x / 1.05), 4.16 + y, 0.03) end)
+		for s = -1, 1, 2 do -- a narrow eye to each side of the brow's point
+			local p = V(s * 0.42, 4.73, -1.6)
+			local c = CFrame.lookAt(p, p + V(s * 0.5, 0, -1))
+			add(head, Sculpt.shape():blob(c * A(math.pi / 2, 0, 0), 0.17, 0.05, 0.062, 18), { color = rgb("FFFFFF", 0.95), ink = 0, facing = PAPER })
+		end
+
+		------------------------------------------------ arms, the gavel, legs
+		local wrist, dir = limb(group, add, "armR", "foreR", "torso", { { 0.72, 3.62, -0.05, 0.17 }, { 1.38, 3.1, -0.1, 0.17 }, { 1.52, 2.55, -0.55, 0.16 }, { 1.38, 2.85, -1.15, 0.14 } }, tar)
+		local h = group("handR", CF(wrist), "foreR")
+		hand(add, h, CFrame.lookAt(wrist, wrist + dir, V(1, 0.3, 0)), 1.5, 1, tar)
+		local rod = CFrame.lookAt(wrist + V(-0.05, 0.12, -0.24), wrist + V(-0.32, 1.5, -0.85)) -- -Z up the stick
+		add(h, wire({ rod * V(0, 0, 0.3), rod * V(0, 0, -1.3) }, 0.035, 8), { color = rgb("E4E4E4"), ink = 0.018, inkColor = rgb("5A5A5E") })
+		local top = rod * CF(0, 0, -1.42) * A(0, 0, 0.3) -- a tin with a cap on it, crosswise
+		local function barrel(x0, x1, r, col) add(h, disc(top * A(0, math.pi / 2, 0), r, x0, x1, 20), { color = col, ink = 0.022, inkColor = rgb("4A3C00"), crease = 45 }) end
+		barrel(-0.42, -0.14, 0.24, TAPE) barrel(-0.14, 0.14, 0.235, BLACK) barrel(0.14, 0.4, 0.24, TAPE) barrel(0.4, 0.52, 0.17, rgb("8A8A8E")) barrel(-0.52, -0.42, 0.1, rgb("8A8A8E"))
+		wrist, dir = limb(group, add, "armL", "foreL", "torso", { { -0.72, 3.62, -0.05, 0.17 }, { -1.5, 3.2, 0.12, 0.17 }, { -1.68, 2.6, -0.1, 0.16 }, { -1.2, 2.2, -0.62, 0.14 } }, tar) -- a fist on his hip
+		hand(add, group("handL", CF(wrist), "foreL"), CFrame.lookAt(wrist, wrist + dir, V(-0.4, 0.6, -0.5)), 1.4, 0.9, tar)
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local ankle = limb(group, add, "leg" .. L, "shin" .. L, nil, { { s * 0.52, 1.6, 0.0, 0.24 }, { s * 0.58, 1.1, 0, 0.19 }, { s * 0.62, 0.65, 0.02, 0.15 }, { s * 0.66, 0.18, 0.08, 0.13 } }, tar)
+			foot(add, group("foot" .. L, CF(ankle), "shin" .. L), ankle, -s * 0.3, 1.0, 0.22, 0.3, tar)
+		end
+		return groups, V(2.6, 6.1, 2.8)
+	end
+
+	------------------------------------------------------------------ THE WINDSWEPT QUESTANT
+	local LINEN, DUSK, HEMLINE = rgb("D4DAEE", 0.72), rgb("A8ACBC", 0.5), rgb("7E8290", 0.6)
+	function E.parts.questant()
+		local groups, group, add = groupsOf()
+		local shell = { color = rgb("F2F5FF", 0.76), ink = 0.022, inkColor = rgb("8C8C94"), soft = 0.3 }
+		local linen, ply = { color = LINEN, ink = 0.04, inkColor = rgb("6C6C76"), crease = 50, soft = 0.3 }, { color = HEMLINE, ink = 0 }
+		local torso = group("torso", CF(0, 3.2, 0))
+		local at, tube = wound({ { 1.7, 0.86, -0.62, 0.66 }, { 2.5, 0.8, -0.58, 0.64 }, { 3.2, 0.7, -0.48, 0.58 }, { 3.8, 0.52, -0.4, 0.42 }, { 4.35, 0.42, -0.36, 0.32 }, { 4.75, 0.54, -0.46, 0.34 }, { 5.1, 0.5, -0.42, 0.32 } }, 2.2)
+		local hem = function(a) return 2.22 - 0.42 * math.sin(math.rad(a + 18)) end -- down to a corner on her right
+		add(torso, tube(hem, 5.05, 0, 16), linen)
+		local edge = {}
+		for i = 0, 60 do edge[i + 1] = at(i * 6, hem(i * 6) + 0.02, 0.012) end
+		add(torso, wire(edge, 0.032, 6), ply)
+		for i, y in { 2.75, 3.3, 3.8, 4.15, 4.45 } do -- the turns of it
+			local pts = {}
+			for k = 0, 48 do local a = k * 7.5 pts[k + 1] = at(a, y - (0.3 - i * 0.04) * math.sin(math.rad(a + 18 + i * 9)), 0.008) end
+			add(torso, wire(pts, 0.02), ply)
+		end
+		-- the cowl, off both shoulders
+		local cowlAt, cowl = wound({ { 4.68, 0.62, -0.52, 0.42 }, { 4.8, 0.84, -0.62, 0.52 }, { 5.05, 0.94, -0.6, 0.54 }, { 5.28, 0.74, -0.5, 0.48 }, { 5.5, 0.42, -0.36, 0.36 } }, 2.1)
+		local low = function(a) return 4.68 + 0.14 * math.abs(math.sin(math.rad(a))) - 0.06 * math.cos(math.rad(a)) end
+		add(torso, cowl(low, 5.5, 0, 8), linen)
+		local lip = {}
+		for i = 0, 60 do lip[i + 1] = cowlAt(i * 6, low(i * 6) + 0.03, 0.012) end
+		add(torso, wire(lip, 0.03, 6), ply)
+		for s = -1, 1, 2 do
+			for _, q in { { { s * 4, 4.84 }, { s * 45, 4.94 }, { s * 90, 5.12 } }, { { s * 3, 4.98 }, { s * 42, 5.12 }, { s * 88, 5.3 } }, { { s * 170, 4.9 }, { s * 130, 4.98 }, { s * 92, 5.12 } } } do add(torso, along(cowlAt, q, 0.01, 0.02), ply) end
+		end
+
+		------------------------------------------------ her head, and the hood round it
+		local head = group("head", CF(0, 5.4, 0), "torso")
+		local FACE = T.smooth({ { 5.52, 0 }, { 5.521, 0.1 }, { 5.62, 0.26 }, { 5.9, 0.42 }, { 6.3, 0.52 }, { 6.7, 0.53 }, { 7.0, 0.43 }, { 7.16, 0.2 }, { 7.18, 0 } }, 3)
+		local FZ = -0.1
+		add(head, lathe(FACE, 0.98, 32, FZ), { color = rgb("F2F5FF", 0.76), ink = 0.02, inkColor = rgb("9C9CA4"), soft = 0.3 })
+		add(head, lathe({ { 5.1, 0 }, { 5.101, 0.17 }, { 5.7, 0.16 }, { 5.701, 0 } }, 1, 14, 0.02), shell)
+		local face = skin(FACE, 0.98, 2, FZ)
+		for s = -1, 1, 2 do -- lids down, or nearly
+			local p, o = face(s * 0.235, 6.36), outward(face, s * 0.235, 6.36)
+			local c = CFrame.lookAt(p, p + o) * A(0, 0, s * 0.1)
+			add(head, Sculpt.shape():blob(c * CF(0, 0, 0.0) * A(math.pi / 2, 0, 0), 0.165, 0.03, 0.036, 18), { color = BLACK, ink = 0 })
+		end
+		local KEYS = { -- { v, y, half width, front z, back z, half the opening in degrees }
+			{ 0, 7.56, 0.02, 0.0, 0.1, -9 }, { 0.14, 7.52, 0.72, -0.62, 0.72, -9 }, { 0.2, 7.42, 0.98, -0.84, 0.94, -6 }, { 0.25, 7.28, 1.0, -0.82, 0.94, 30 }, { 0.32, 7.05, 0.98, -0.8, 0.9, 46 },
+			{ 0.5, 6.5, 0.96, -0.74, 0.8, 50 }, { 0.68, 6.0, 0.84, -0.68, 0.66, 44 }, { 0.84, 5.55, 0.56, -0.62, 0.48, 30 }, { 1, 4.98, 0.24, -0.6, 0.4, 3 } }
+		local function key(v, n) local k = {} for i, q in KEYS do k[i] = { q[1], q[n] } end return lerpKeys(k, v) end
+		local function shroud(u, v)
+			local open = key(v, 6)
+			local a = math.rad(open + (360 - 2 * open) * u)
+			local z0, z1, e = key(v, 4), key(v, 5), boxy(a, 2.6)
+			return V(math.sin(a) * key(v, 3) * e, key(v, 2) - (v > 0.8 and (v - 0.8) * 1.2 * (math.cos(a) - 1) * -0.5 or 0), (z0 + z1) / 2 - math.cos(a) * (z1 - z0) / 2 * e)
+		end
+		add(head, T.sheet(48, 28, shroud, function(p) return V(0, math.min(p.Y, 7.0), 0.05) end, 0.07, LINEN, DUSK), linen)
+		local rim = {}
+		for i = 0, 24 do rim[i + 1] = shroud(0, 1 - i / 24 * 0.78) end
+		for i = 0, 24 do table.insert(rim, shroud(1, 0.22 + i / 24 * 0.78)) end
+		add(head, wire(rim, 0.045, 6), { color = LINEN, ink = 0.018, inkColor = rgb("6C6C76") })
+		for _, u in { 0.14, 0.3, 0.7, 0.86 } do
+			local pts = {}
+			for i = 0, 20 do local v = 0.24 + i / 20 * 0.66 local p = shroud(u + (u < 0.5 and 0.05 or -0.05) * math.sin(v * 3), v) pts[i + 1] = p + (p * V(1, 0, 1)).Unit * 0.04 end
+			add(head, wire(pts, 0.02), ply)
+		end
+
+		------------------------------------------------ long arms with a joint at every bend, and the crown
+		local function jointed(up, down, parent, ctrl, cuffs)
+			local p, d = limb(group, add, up, down, parent, ctrl, shell)
+			local low = groups[#groups]
+			for _, c in cuffs do add(low, Sculpt.shape():blob(CF(c[1], c[2], c[3]), c[4], c[4] * 0.8, c[4], 12), shell) end
+			return p, d
+		end
+		local wrist, dir = jointed("armL", "foreL", "torso", { { -0.7, 5.05, 0, 0.14 }, { -0.98, 4.3, 0.04, 0.12 }, { -1.02, 3.72, -0.2, 0.115 }, { -0.8, 3.72, -1.1, 0.09 } }, { { -1.02, 3.78, -0.12, 0.15 } })
+		local h = group("handL", CF(wrist), "foreL")
+		hand(add, h, CFrame.lookAt(wrist, wrist + dir, V(0, -1, 0)), 1.35, 0.12, shell)
+		local crown = CF(-0.72, 3.98, -1.42)
+		local bandP, bandR, bandC = {}, {}, {}
+		for i = 0, 48 do
+			local a = i / 48 * TAU
+			bandP[i + 1], bandR[i + 1], bandC[i + 1] = crown * V(math.cos(a) * 0.38, 0, math.sin(a) * 0.38), 0.085, i // 3 % 2 == 0 and rgb("E8380A", 0.85) or rgb("9A9A9C", 0.8)
+		end
+		add(h, Sculpt.shape():tube(bandP, bandR, 8, 1, bandC), { color = rgb("9A9A9C"), ink = 0.022, inkColor = rgb("3E3E42") })
+		for i = 0, 7 do -- eight blades of sheet metal, tall and short
+			local c = crown * A(0, i / 8 * TAU, 0) * CF(0, 0.02, -0.36)
+			local tall = i % 2 == 0 and 0.95 or 0.66
+			add(h, Sculpt.shape():loft({ { cf = c * A(math.pi / 2, 0, 0), rx = 0.17, ry = 0.025 }, { cf = c * CF(0, tall * 0.5, -0.06) * A(math.pi / 2, 0, 0), rx = 0.1, ry = 0.022 }, { cf = c * CF(0, tall, -0.14), rx = 0, ry = 0 } }, 6),
+				{ color = i % 2 == 0 and rgb("A8A8AA", 0.8) or rgb("808084", 0.8), ink = 0.02, inkColor = rgb("3E3E42"), crease = 40 })
+		end
+		wrist, dir = jointed("armR", "foreR", "torso", { { 0.7, 5.05, 0, 0.14 }, { 1.0, 4.3, 0.06, 0.12 }, { 1.12, 3.6, 0.0, 0.11 }, { 1.12, 2.75, -0.24, 0.085 } }, { { 1.1, 3.66, 0.02, 0.145 } })
+		hand(add, group("handR", CF(wrist), "foreR"), CFrame.lookAt(wrist, wrist + dir, V(1, 0, 0)), 1.35, 0.15, shell)
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local ankle = jointed("leg" .. L, "shin" .. L, nil, { { s * 0.34, 2.75, 0.02, 0.27 }, { s * 0.38, 1.9, -0.05, 0.21 }, { s * 0.38, 1.1, 0.02, 0.15 }, { s * 0.4, 0.28, 0.1, 0.085 } }, { { s * 0.4, 0.36, 0.09, 0.12 } })
+			local c = CF(ankle.X, 0, ankle.Z) * A(0, -s * 0.24, 0)
+			add(group("foot" .. L, CF(ankle), "shin" .. L), Sculpt.shape():loft({ { cf = c * CF(0, 0.16, 0.2), rx = 0.02, ry = 0.02 }, { cf = c * CF(0, 0.16, 0.06), rx = 0.13, ry = 0.16 }, { cf = c * CF(0, 0.13, -0.25), rx = 0.17, ry = 0.13 },
+				{ cf = c * CF(0, 0.07, -0.65), rx = 0.12, ry = 0.07 }, { cf = c * CF(0, 0.03, -0.95), rx = 0, ry = 0 } }, 12), shell)
+		end
+		return groups, V(2, 7.5, 2)
+	end
+
 	------------------------------------------------------------------ motion
 	local function gait(r, dt, t, reach, quick)
 		local go = math.clamp(r.speed / 9, 0, 1)
@@ -492,6 +717,50 @@ return function(T)
 			else r.act = nil end
 		end
 		q.horn = A(spring(r, "hornX", -q.nod * 0.9 - 0.12 * q.go * math.abs(q.s), dt, 45, 4), spring(r, "hornY", -q.look * 0.6, dt, 45, 4), 0)
+		return wear(r, t, q)
+	end
+
+	--[[ THE AIMLESS RENEGADE keeps watch: sharp turns of the head, side to side, chest going up and down. "hello": three raps of the gavel on nothing.
+	"cheer": hands up, at once, and they stay up a moment too long (01363_6). ]]
+	function E.pose.renegade(r, dt, t)
+		local q = gait(r, dt, t, 0.6, 0.85)
+		local idle = 1 - q.go
+		q.look = spring(r, "look", ({ 0.6, 0, -0.6, 0 })[math.floor(q.w / 1.7) % 4 + 1] * idle, dt, 120, 16)
+		q.arm.R, q.fore.R = 0.04 * q.breath, 0.03 * q.breath
+		if r.act == "hello" or r.act == "cheer" then
+			local k, long = t - r.actT, r.act == "hello" and 1.7 or 2.3
+			if k < long then
+				local e = ease(k / 0.18) * (1 - ease((k - long + 0.35) / 0.35))
+				q.look = 0
+				if r.act == "hello" then
+					local rap = math.max(0, math.sin(k * 14)) * (k < 1.35 and 1 or 0)
+					q.arm.R, q.fore.R, q.nod = (0.7 - 0.55 * rap) * e, (0.5 - 0.6 * rap) * e, -0.08 * rap * e
+				else
+					q.arm.L, q.arm.R, q.out.L, q.out.R, q.fore.L, q.fore.R = 2.6 * e, 2.1 * e, 0.3 * e, 0.3 * e, -0.5 * e, -0.9 * e
+					q.lift, q.nod = 0.25 * math.sin(math.clamp(k / 0.3, 0, 1) * math.pi), 0.14 * e
+				end
+			else r.act = nil end
+		end
+		return wear(r, t, q)
+	end
+
+	--[[ THE WINDSWEPT QUESTANT hardly moves: a long breath, a slow turn of the head. "hello": she inclines it. "cheer": the crown is offered. ]]
+	function E.pose.questant(r, dt, t)
+		local q = gait(r, dt, t, 0.42, 0.6)
+		local idle = 1 - q.go
+		local slow = math.sin(q.w * 0.5)
+		q.look, q.nod, q.twist = 0.26 * slow * idle, -0.05 + 0.02 * q.breath, 0.05 * slow * idle
+		q.arm.L, q.fore.L = 0.03 * slow, 0.02 * q.breath
+		if r.act == "hello" or r.act == "cheer" then
+			local k = t - r.actT
+			if k < 2.4 then
+				local e = ease(k / 0.6) * (1 - ease((k - 1.6) / 0.8))
+				q.look = 0
+				q.nod = -0.05 - 0.24 * e
+				q.lean = -0.05 * e
+				if r.act == "cheer" then q.arm.L, q.fore.L, q.nod = 0.35 * e, 0.12 * e, -0.05 - 0.1 * e end
+			else r.act = nil end
+		end
 		return wear(r, t, q)
 	end
 

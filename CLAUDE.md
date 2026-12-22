@@ -45,7 +45,7 @@ Read these before you change anything:
   - `Enemies`, `World` and `Avatar` are what their names say.
   - `Data` covers profiles and DataStore saving (one server at a time holds a save, by its `_lock`).
   - `CompanionsServer` runs the companions.
-  - `Exiles` is Can Town, the mail carrier and their errand in the lobby.
+  - `Exiles` is Can Town, the mail carrier and their errand, the court and the campfire in the lobby.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -56,7 +56,7 @@ Read these before you change anything:
   - `FX` covers effects, cinematic pages and combat sounds.
   - `Audio` and `Settings` are what their names say.
   - `Pester` draws the Pesterchum popup.
-  - `Exiles` sculpts the two Exiles (`Underlings` loads it, like `Felt` and `Robots`).
+  - `Exiles` sculpts the four Exiles (`Underlings` loads it, like `Felt` and `Robots`).
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).

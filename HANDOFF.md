@@ -1496,7 +1496,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 **Checked** in Studio with a stand-in store that has delays, copies as JSON and refuses what the real one refuses: 17 checks with two copies of the save code as two servers (hopping, a crashed server and it coming back, rejoining at once, leaving mid-load, failed loads and saves, crossing saves, old saves), then the real game with it: a session, kills, leaving and coming back, and stopping the game.
 **Not checked:** the real DataStore, which needs the published place with API access on.
 
-## Update, 22 December 2026: two of the Exiles live in the lobby (newest: overrides the sections above)
+## Update, 22 December 2026: two of the Exiles live in the lobby
 
 - **The Wayward Vagabond** and **the Peregrine Mendicant** are sculpted from the act 2 to 4 panels (`client/Exiles.luau`, built like `client/Felt.luau`
   and wired into `Underlings` and `Creatures`). They are nobody's enemies, so they have no numbers and no plinth in the Trophy Hall.
@@ -1507,4 +1507,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** both beside Jack and an imp; every pose; the whole errand through the real prompts, paid once; the
   salamanders' talk still works; the gate still takes you out of a conversation; about 58 fps in Can Town; no script errors.
 - **Not checked:** two players, phones, a real save, and the plain stand-in bodies used where sculpts can't be drawn.
-- **Still to do from this group:** the Aimless Renegade (yellow CAUTION tape, act 4) and the Windswept Questant.
+- The other two came next: see the section below.
+
+## Update, 22 December 2026 (morning): all four Exiles are in the lobby (newest: overrides the sections above)
+
+- **The Aimless Renegade** (CAUTION tape, act 4) and **the Windswept Questant** are sculpted in `client/Exiles.luau` next to the other two. Kinds
+  `renegade` and `questant`. Panels and measurements are in that file's header.
+- The Renegade is drawn with a rifle in the comic. It is left out on purpose, and he holds the gavel he made instead.
+- `server/Exiles.luau`: he holds court in the corner at (48, 0, -50), with a crate marked JUDGE, a jury of shells and tape on posts. She stands at a
+  campfire beside Can Town. Both only talk; no errand and nothing to pay out.
+- **Checked in Studio (muted, solo):** both on the stage beside an imp, the Vagabond and the Mendicant, from front, side and back; both gestures of each; talks through the real
+  prompts, down to a closing reply (not every branch); the gate afterwards; about 58 fps in the lobby with one 70 ms frame; no script errors.
+- **Changed after the last lobby look:** the Questant's cloth is a shade lighter, the court lamp dimmer, and the Renegade's raised hands go higher (that pose was seen on the stage only).
+- **Not checked:** two players, phones, and the plain stand-in bodies.
