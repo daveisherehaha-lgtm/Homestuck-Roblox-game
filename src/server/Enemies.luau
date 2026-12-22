@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -121,6 +121,8 @@ local BOSS = {
 	sawbuck = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
 	clover = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.05 },
 	die = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.9 },
+	fin = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
+	trace = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -574,6 +576,105 @@ local function jump(e, target)
 	end)
 end
 
+--[[ Fin sees your future go past him (client/FX H.future draws it: from you to where you'll be if you keep going), and is there to meet you. Three times, each
+a fresh look. Don't be where he saw you. Stunning him ends it. ]]
+local DASH = 0.42
+local function foresee(e, target)
+	local F = e.def.ahead
+	e.busy = true
+	task.spawn(function()
+		for _ = 1, F.n do
+			if not target.Parent or not e.alive or e.stunUntil > now() or (target.Position - e.root.Position).Magnitude > 80 then break end
+			halt(e)
+			local v = target.AssemblyLinearVelocity * V(1, 0, 1)
+			local spot = target.Position + (v.Magnitude > 60 and v.Unit * 60 or v) * F.lead
+			local th = target.Parent:FindFirstChildOfClass("Humanoid")
+			local feet = target.Position.Y - target.Size.Y / 2 - (th and th.HipHeight or 0)
+			Combat.fx("future", { model = e.model, who = target.Parent, to = V(spot.X, feet, spot.Z), radius = F.radius, dur = F.lead, dash = DASH })
+			local t0, off = now(), false
+			while now() - t0 < F.lead do
+				if not e.alive or e.stunUntil > now() then off = true break end
+				local to = V(spot.X, e.root.Position.Y, spot.Z)
+				local far = (to - e.root.Position).Magnitude
+				if now() - t0 < F.lead - DASH then
+					if far > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, to) end
+				elseif far > 1.5 then
+					e.hum.WalkSpeed = math.clamp(far / math.max(0.05, F.lead - (now() - t0)), 10, 130)
+					e.hum:MoveTo(to)
+				end
+				RunService.Heartbeat:Wait()
+			end
+			if off or not e.root.Parent then break end
+			e.hum.WalkSpeed = e.def.speed
+			halt(e)
+			Combat.fx("bite", { model = e.model, pos = V(e.root.Position.X, feet, e.root.Position.Z) })
+			for _, pl in Combat.playersNear(e.root.Position, F.radius) do Combat.damagePlayer(pl, e.def.dmg * F.dmg * e.dmgScale) end
+			task.wait(0.4)
+		end
+		if not e.root.Parent then return end
+		e.hum.WalkSpeed = e.def.speed
+		e.busy, e.lastAhead, e.nextAttack = false, now(), now() + 1.2
+	end)
+end
+
+--[[ Trace gets on your trail: the last few seconds of where you have been hang in the air behind you (client/FX H.past), and anything he does to that is done
+to you, wherever you are by now. Lead it away from him. Stunning him loses it. ]]
+local function follow(e, target)
+	local P = e.def.past
+	local pl = Players:GetPlayerFromCharacter(target.Parent)
+	if not pl then return end
+	e.busy = true
+	local path = {}
+	for s = P.keep, 0.25, -0.25 do -- it was there all along
+		local h = Combat.before(pl, s)
+		if h and (h.pos - target.Position).Magnitude < 60 and h.t > (path[#path] and path[#path].t or 0) then table.insert(path, { t = h.t, pos = h.pos }) end
+	end
+	local seed = {}
+	for i, q in path do seed[i] = { now() - q.t, q.pos } end
+	Combat.fx("past", { model = e.model, who = target.Parent, dur = P.dur, keep = P.keep, seed = seed })
+	local function nearest() -- the bit of it closest to him; the newest half second is still you
+		local best, bd
+		for _, q in path do
+			local d = ((q.pos - e.root.Position) * V(1, 0, 1)).Magnitude
+			if now() - q.t > 0.5 and (not bd or d < bd) then best, bd = q, d end
+		end
+		return best, bd
+	end
+	task.spawn(function()
+		local t0, blow = now(), now() + 0.6
+		while now() - t0 < P.dur and e.alive and e.stunUntil <= now() do
+			local r = Combat.rootOf(pl)
+			if r ~= target or not target.Parent or (target.Position - e.root.Position).Magnitude > 120 then break end
+			if #path == 0 or now() - path[#path].t > 0.1 then table.insert(path, { t = now(), pos = target.Position }) end
+			while path[1] and now() - path[1].t > P.keep do table.remove(path, 1) end
+			local q, d = nearest()
+			if q and d <= P.reach then
+				halt(e)
+				local flat = V(q.pos.X, e.root.Position.Y, q.pos.Z)
+				if (flat - e.root.Position).Magnitude > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, flat) end
+				if now() >= blow then
+					blow = now() + P.cd + 0.35
+					Combat.fx("swat", { model = e.model })
+					local at = now() + 0.35
+					while now() < at and e.stunUntil <= now() do RunService.Heartbeat:Wait() end
+					while path[1] and now() - path[1].t > P.keep do table.remove(path, 1) end
+					local hit, near = nearest()
+					if e.alive and e.root.Parent and e.stunUntil <= now() and hit and near <= P.reach + 1 and Combat.rootOf(pl) == target then
+						Combat.fx("felt", { pos = hit.pos, who = target.Parent })
+						Combat.damagePlayer(pl, e.def.dmg * P.dmg * e.dmgScale)
+					end
+				end
+			elseif q then
+				e.hum:MoveTo(q.pos)
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not e.root.Parent then return end
+		Combat.fx("pastend", { model = e.model })
+		e.busy, e.lastPast, e.nextAttack = false, now(), now() + 0.8
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -614,6 +715,8 @@ local function bossThink(e, target)
 	end
 	if def.riddle and target and not e.attacking and t - (e.lastRiddle or e.born) > def.riddle.every and (target.Position - e.root.Position).Magnitude < 45 then riddle(e) return end
 	if def.pins and target and not e.attacking and t - (e.lastPin or e.born) > def.pins.every and (target.Position - e.root.Position).Magnitude < 60 then jump(e, target) return end
+	if def.ahead and target and not e.attacking and t - (e.lastAhead or e.born) > def.ahead.every and (target.Position - e.root.Position).Magnitude < 50 then foresee(e, target) return end
+	if def.past and target and not e.attacking and t - (e.lastPast or e.born) > def.past.every and (target.Position - e.root.Position).Magnitude < 60 then follow(e, target) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })

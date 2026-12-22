@@ -1418,7 +1418,7 @@ Built on top of `a312e2c` on branch `phase1/black-king-and-crew`. Not pushed. Ba
 **Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves, with their entrances; a shot at Crowbar's open side (30 damage) and into his guard (none to him, 28 to the shooter); a stun dropping the guard; Karkat's heavy attack landing through it (83); Sawbuck's jump, with the player put back on the exact spot from 3 seconds before; two marks passed at once; his slam (45 at depth 5); both defeats and Discovery messages; God Tier Dave's Rewind; 60 fps after a jump; no script errors. Both stood next to Jack. Sheet: `references/felt/crowbar-sawbuck-sheet.jpg` (this PC only).
 **Not checked:** either fight from full health by hand (a test hook set health and dealt the final blows, and fired the test shots); how fair the numbers feel; real characters' own ranged attacks into the guard; the frame rate during a jump; two players, so what someone outside the jump sees; phones; the published place.
 
-## 2026-12-22 (the Felt): Clover and Die (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Clover and Die
 
 Built on top of Crowbar and Sawbuck, same branch. Not pushed. Backups of `src/`: `backups/src-2026-12-22-before-clover-die` and `backups/src-2026-12-22-clover-die-done`.
 
@@ -1430,3 +1430,15 @@ Built on top of Crowbar and Sawbuck, same branch. Not pushed. Backups of `src/`:
 
 **Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves; a 12-damage hit landing on Clover, four 28s missing, the fifth landing, the leaves back after 7 s; he keeps his distance and stands still to dance; one hit per ring (10); Die going, being out of reach, landing 3 studs behind the player, his ring (25) and daze; a stun stopping the pin; leaving the session while he was away; both defeats and Discovery messages; 60 fps in Clover's dance (worst frame 23 ms); no script errors. Sheet: `references/felt/clover-die-sheet.jpg` (this PC only).
 **Not checked:** either fight from full health by hand; how fair the numbers feel; the earlier Felt's tricks again after the `halt` fix; two players; phones; the published place.
+
+## 2026-12-22 (the Felt): Fin and Trace (newest: overrides the sections above)
+
+Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-clover-die-done`.
+
+- **Fin (#5)**: 2,200 health, 18 damage. About every 8 seconds he sees where you are going: an orange trail runs from you to where you will be in a second if you keep moving the same way, with a red ring there, and he is there to meet you. Three times in a row, each a fresh look. Change direction and he misses. A stun stops it.
+- **Trace (#3)**: 2,000 health, 16 damage. About every 10 seconds he gets on your trail for 6 seconds: the last 2.4 seconds of where you have been hang in the air in red, and a punch on any of it hurts you wherever you are now. Lead it away from him. A stun ends it.
+- **Where**: rare invaders in the troll hives, each alone, 2% each. Last in `Content.invasions`, so everyone else's odds are the same.
+- **Code**: `foresee` and `follow` in `server/Enemies.luau`; `rope` and the `future/bite/past/pastend/swat/felt` handlers in `client/FX.luau`. Sculpts in `client/Felt.luau`: Fin 45,024 triangles, Trace 46,572 (Jack is 68,998).
+
+**Checked in Studio** (muted, Play solo, as Karkat, in his hive): Fin arriving by himself; running straight or standing still gets all three bites (20 each), changing direction dodges all three, a stun stops it. Trace: a blow every 1.4 s or so if you stand still, a hit landing with the player 30 studs away, no more hits once the trail was led off, a stun ends it. Both beaten; leaving the session with both tricks running leaves nothing behind; 60 fps (worst frame 46 ms); no script errors. Itchy, Eggs and Crowbar stand still during their tricks since the `halt` fix. Sheet: `references/felt/fin-trace-sheet.jpg` (this PC only).
+**Not checked:** Trace arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place. Fin's brim was lifted a little and the trails dimmed after the fights: the brim was looked at again, the trails not yet.

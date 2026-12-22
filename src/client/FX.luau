@@ -1005,6 +1005,132 @@ function H.jig(d) -- the balls go round him, faster and faster (01324)
 	end)
 end
 
+------------------------------------------------------------------ Fin and Trace (server/Enemies foresee and follow)
+--[[ A trail, as the comic draws them (01203, 01230): a thick wavering rope of one colour with a darker edge. n: the most points it can have. Returns
+draw(points, t), which strings it along them, and clear(). ]]
+local function rope(n, color, edge)
+	local base = fxPart({ Size = V(0.1, 0.1, 0.1), Transparency = 1, CFrame = CFrame.new(0, 0, 0) })
+	local knots, runs = {}, {}
+	for i = 1, n do
+		knots[i] = Instance.new("Attachment")
+		knots[i].Parent = base
+	end
+	for i = 1, n - 1 do
+		runs[i] = {}
+		for k, c in { edge, color } do
+			local b = Instance.new("Beam")
+			b.Attachment0, b.Attachment1 = knots[i], knots[i + 1]
+			b.FaceCamera, b.Segments, b.LightEmission, b.LightInfluence, b.Brightness = true, 6, 0, 0, 0.6 -- any brighter and the bloom takes the edge off it
+			b.Color, b.Transparency, b.ZOffset, b.Enabled = ColorSequence.new(B.hex(c)), NumberSequence.new(k == 1 and 0.1 or 0.05), k == 1 and 0 or 0.12, false
+			b.Parent = base
+			runs[i][k] = b
+		end
+	end
+	local function draw(points, t)
+		local m = math.min(#points, n)
+		if points[1] then base.CFrame = CFrame.new(points[1]) end
+		for i = 1, m do
+			local on = points[math.min(i + 1, m)] - points[math.max(i - 1, 1)]
+			on = on.Magnitude > 0.05 and on.Unit or V(1, 0, 0)
+			knots[i].WorldCFrame = CFrame.fromMatrix(points[i] + V(0, 0.25 * math.sin(i * 1.7 + t * 2), 0), on, math.abs(on.Y) > 0.95 and V(1, 0, 0) or V(0, 1, 0))
+		end
+		local function wide(i) return (1.5 + 0.3 * math.sin(i * 2.3 + t * 1.5) + 0.2 * math.sin(i * 5.1)) * math.min(1, 0.25 + (i - 1) * 0.3) end
+		for i, pair in runs do
+			local on = i < m
+			for k, b in pair do
+				b.Enabled = on
+				if on then
+					local extra = k == 1 and 0.45 or 0
+					b.Width0, b.Width1 = wide(i) + extra, wide(i + 1) + extra
+					local c = (points[i + 1] - points[i]).Magnitude / 3
+					b.CurveSize0, b.CurveSize1 = c, c
+				end
+			end
+		end
+	end
+	return draw, function() base:Destroy() end
+end
+local pasts = {} -- model -> stop: whoever Trace is following
+function H.past(d)
+	local root, who = rootOf(d.model), d.who and rootOf(d.who)
+	if pasts[d.model] then pasts[d.model]() end
+	if not root or not who then return end
+	Creatures.play(d.model, "trace")
+	highlight(d.who, "E02020", d.dur)
+	shout(who, 4.6, "YOUR TRAIL!", "E02020", 2.4, 1.2)
+	FX.sound("ui", 0.5)
+	local t0, path = os.clock(), {}
+	for _, q in d.seed do table.insert(path, { t = t0 - q[1], pos = q[2] }) end
+	local draw, clear = rope(28, "D92A2A", "7E0000")
+	local conn
+	local function stop()
+		if pasts[d.model] ~= stop then return end
+		pasts[d.model] = nil
+		conn:Disconnect()
+		clear()
+	end
+	pasts[d.model] = stop
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock()
+		if t - t0 > d.dur + 0.5 or not root.Parent or not who.Parent then stop() return end
+		if #path == 0 or t - path[#path].t > 0.1 then table.insert(path, { t = t, pos = who.Position }) end
+		while path[1] and t - path[1].t > d.keep do table.remove(path, 1) end
+		local points = {}
+		for _, q in path do
+			local last = points[#points]
+			if not last or (last - q.pos).Magnitude > 0.9 then table.insert(points, q.pos) end
+		end
+		table.insert(points, who.Position)
+		while #points > 28 do table.remove(points, 1) end
+		draw(points, t)
+	end)
+end
+function H.pastend(d)
+	if pasts[d.model] then pasts[d.model]() end
+	Creatures.play(d.model, "rest")
+end
+function H.swat(d)
+	if rootOf(d.model) then Creatures.play(d.model, "swat") end
+end
+function H.felt(d) -- hit there and then, felt here and now
+	Ink.hit(d.pos, 3)
+	local r = d.who and rootOf(d.who)
+	if r then Ink.hit(r.Position, 3.4) end
+	FX.sound("slam", 0.6)
+	shake(0.35, 0.2)
+end
+function H.future(d)
+	local root, who = rootOf(d.model), d.who and rootOf(d.who)
+	if not root or not who then return end
+	Creatures.play(d.model, "scent")
+	task.delay(d.dur - d.dash, function() if d.model.Parent then Creatures.play(d.model, "lunge") end end)
+	H.telegraph({ kind = "circle", pos = d.to + V(0, 2.5, 0), radius = d.radius, dur = d.dur })
+	FX.sound("ui", 0.45)
+	local draw, clear = rope(14, "FF8A3C", "C24A00")
+	local t0, conn = os.clock(), nil
+	local to = d.to + V(0, 3, 0)
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock()
+		local k = (t - t0) / d.dur
+		if k >= 1 or not who.Parent then conn:Disconnect() clear() return end
+		local from, points = who.Position, {}
+		local far = (to - from).Magnitude
+		local n = math.clamp(math.ceil(far / 2), 2, 13)
+		local out = math.min(1, k / 0.25) -- it runs on ahead of you
+		for i = 0, n do
+			local u = i / n * out
+			points[i + 1] = from:Lerp(to, u) + V(0, 0.5 * math.sin(u * 7 + t * 3) * math.sin(u * math.pi), 0)
+		end
+		draw(points, t)
+	end)
+end
+function H.bite(d)
+	Ink.hit(d.pos + V(0, 3, 0), 4.5)
+	Ink.dust(d.pos + V(0, 1, 0), 4, 1, 4)
+	FX.sound("slam", 0.5)
+	shake(0.35, 0.2)
+end
+
 -- Die's pin, over whoever it is for: `where(k)` gives the place of its point, k going 0 to 1.
 local function pinOver(dur, size, where)
 	local parts, move = Ink.place("pin" .. math.random(4), where(0), size)

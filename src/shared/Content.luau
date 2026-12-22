@@ -102,6 +102,13 @@ C.enemies = {
 		grist = 300, boss = true, title = "CLOVER", sub = "The Felt's four. Too lucky for anything big to hit him.", hip = 0 },
 	die = { name = "Die", hp = 2400, dmg = 19, speed = 16, range = 9, windup = 0.6, cd = 1.6, pins = { every = 8, wait = 1.2, gone = 1.1, warn = 0.9, radius = 9, dmg = 1.3, daze = 1.8 },
 		grist = 350, boss = true, title = "DIE", sub = "The Felt's six. He has a doll, and a pin with your name on it.", hip = 0 },
+	-- Fin sees where you are going (ahead: seconds between, how many bites, how far ahead in seconds he looks, how far a bite reaches, times his damage).
+	-- Trace follows where you have been (past: seconds between, how long he is on your trail, how many seconds of it there are, how near him it has to
+	-- come, times his damage, seconds between blows). Both are server/Enemies foresee and follow.
+	fin = { name = "Fin", hp = 2200, dmg = 18, speed = 18, range = 9, windup = 0.55, cd = 1.6, ahead = { every = 8, n = 3, lead = 1, radius = 6, dmg = 1.1 },
+		grist = 320, boss = true, title = "FIN", sub = "The Felt's five. He has already seen where you're going.", hip = 0 },
+	trace = { name = "Trace", hp = 2000, dmg = 16, speed = 18, range = 8, windup = 0.5, cd = 1.5, past = { every = 10, dur = 6, keep = 2.4, reach = 4, dmg = 1, cd = 1 },
+		grist = 320, boss = true, title = "TRACE", sub = "The Felt's three. He knows everywhere you've been.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -315,6 +322,10 @@ C.invasions = {
 		toast = "CLOVER is dancing around on this floor. He knows a riddle about you." },
 	{ id = "die", enemy = "die", chance = 0.025, hp = 0.45, floors = HIVES,
 		toast = "DIE is on this floor. He has a doll of you, more or less." },
+	{ id = "fin", enemy = "fin", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "FIN is on this floor. He knew you would be here." },
+	{ id = "trace", enemy = "trace", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "TRACE is on this floor. He followed you in." },
 }
 
 C.objectives = {
