@@ -1863,3 +1863,25 @@ The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4
 **Our own guesses, for the owner to change:** the colours of rungs 2 to 9, 15 and 16 (the comic doesn't show them), the three records, and what the safe and the pig pay. One canon rung name, on John's ladder, is left out because Roblox would object to it.
 
 **Next:** Phase 3 (character research and unlock progression), when the owner says so.
+
+## In progress, 22 December 2026: character files, Phase 3 (newest: overrides the sections above)
+
+**Built so far: nothing.** This is the design, so whoever picks it up doesn't have to work it out again.
+
+The main menu's Character Database already shows anyone you don't own as a corrupted file. Research is what repairs it. Every character has a **file** of eight pieces (`shared/Research`), kept in `profile.Files[id]`, and one file can be **tracked** (`profile.Track`): the next session goes to that character's floors.
+
+| Piece | Worth | How |
+|---|---|---|
+| place | 10 | clear their home floor (old saves count, from `Clears`) |
+| item | 15 | find a thing of theirs on that floor |
+| echo | 15 | their echo stands there, as the database's black outline; fight beside it until it settles |
+| page | 10 | a page about them on their second floor (Beforus trolls: in the Dream Bubbles) |
+| talk | 15 | after the item, pester them from the file and give the answer that shows you were paying attention |
+| trial | 10 | a feat in their spirit, as anyone |
+| play | 10 | clear 3 floors as them |
+| master | 15 | a harder feat as them |
+
+- Homes: kids and trolls have their routes. Guardians are at their kid's house (Bro at Dave's, Mom at Rose's, Dad at John's, Grandpa at Jade's). Beforus trolls are in the session's Dream Bubble floor.
+- To buy: alpha kids 45%; trolls 50% and their echo; Beforus trolls 60% and the talk; guardians 75% and the feat they already had; God Tier 75% as well as the rung. Nobody loses what they own. The beta kids stay free.
+- Milestones at 25, 50, 75 and 100%: grist, a page of the dossier each, a secret message at 75, and a title and a gold plinth in the Trophy Hall at 100.
+- Second slice, after the 36: files for the crew, the Felt, the bosses and the creatures, on the Trophy Hall's own notes (`shared/Exhibits`).
