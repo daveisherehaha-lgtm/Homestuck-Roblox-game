@@ -61,6 +61,7 @@ Read these before you change anything:
   - `Condesce` sculpts the Condesce, on the same helpers.
   - `English` sculpts Lord English, on the same helpers. He is an exhibit only (`Exhibits.arrived`), not an enemy.
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
+  - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).

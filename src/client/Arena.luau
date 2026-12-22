@@ -12,6 +12,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local K = require(Shared.Sets)
 local MenuWorld = require(script.Parent.MenuWorld)
+local Moons = require(script.Parent.Moons)
 
 local Arena = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -26,8 +27,8 @@ local LOOK = {
 	lohac = { 0.45, 2, 1, "8A4438", "A8523C", { 0.24, 2.4, 0.2, "B03A14", "2A0604" }, { "FFF0E6", 0.14, 0.16 } },
 	lofaf = { 0.05, 1.7, 0.5, "5E78A0", "7090BC", { 0.17, 1.4, 0, "4FA0C8", "0C2440" }, { "F2FAFF", 0.1, 0.14 } },
 	lolar = { 0.15, 1.7, 23.5, "7A6A98", "8C7CB0", { 0.2, 1.8, 0, "B07CC0", "241A40" }, { "FFF4FA", 0.16, 0.1 } },
-	prospit = { 0.05, 1.9, 0.7, "A07C40", "B48C48", { 0.14, 1.6, 0.2, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
-	derse = { 0.6, 2.1, 23, "6A4A9C", "7652B4", { 0.17, 1.6, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
+	prospit = { 0.5, 1.9, 0.7, "C09A50", "D0A858", { 0.14, 1, 0, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
+	derse = { 0.28, 2, 23, "A080C8", "B090D8", { 0.14, 1, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
 	johnhouse = { 0.35, 2, 23, "5A6488", "66709C", { 0.22, 1.7, 0, "8C94B0", "12141E" }, { "F0F4FF", 0.06, 0.12 } }, -- LOWAS night over the fog
@@ -145,15 +146,17 @@ local function skaia(at, d, dim) -- the blue marble everything turns around
 	end
 	GL(CF(at), d * 2.3, Color3.fromRGB(110, 180, 255), 0.6)
 end
-local function moonOnChain(at, d, color, skylineColor)
-	BA(d, CF(at), color, "SmoothPlastic", NEON)
+local function moonOnChain(at, d, color, skylineColor, realm) -- a plain ball until client/Moons has the real thing ready
+	local stand = {}
+	stand[1] = BA(d, CF(at), color, "SmoothPlastic", NEON)
 	local moon = at + V(d * 0.75, d * 0.85, -20)
-	BA(d * 0.28, CF(moon), color, "SmoothPlastic", NEON)
+	stand[2] = BA(d * 0.28, CF(moon), color, "SmoothPlastic", NEON)
 	for i = 1, 9 do
-		P(V(d * 0.05, d * 0.02, d * 0.08), CFrame.lookAt(at:Lerp(moon, 0.42 + i * 0.05), moon) * A(0, 0, i % 2 * math.pi / 2), "96969F", "Metal", NEON)
+		stand[2 + i] = P(V(d * 0.05, d * 0.02, d * 0.08), CFrame.lookAt(at:Lerp(moon, 0.42 + i * 0.05), moon) * A(0, 0, i % 2 * math.pi / 2), "96969F", "Metal", NEON)
 	end
-	for i = 1, 8 do P(V(d * 0.06, d * (0.22 + i % 3 * 0.1), d * 0.06), CF(at) * A(0, i * 0.9, 0.6 - i * 0.14) * CF(0, d * 0.54, 0), skylineColor, nil, NEON) end
+	for i = 1, 8 do stand[11 + i] = P(V(d * 0.06, d * (0.22 + i % 3 * 0.1), d * 0.06), CF(at) * A(0, i * 0.9, 0.6 - i * 0.14) * CF(0, d * 0.54, 0), skylineColor, nil, NEON) end
 	GL(CF(at), d * 2.4, color, 0.65)
+	Moons.far(realm, C * at, d, F, stand)
 end
 
 -- Every land: a broken edge instead of a ruler-straight one, checks set into the ground, a gate in the sky, and somebody's house.
@@ -834,50 +837,59 @@ function BUILD.lolar() -- light and rain: white ruins on a shallow sea, and ever
 	for i = 1, 8 do GL(polar(i, 8, 430, rng:NextNumber(40, 190), 0.3), 350, hex(({ "E88AC8", "8A7CF0", "FFB88A", "62A8F0" })[i % 4 + 1]), 0.58) end
 end
 
-local function city(stone, windowColor, royal, n)
-	for ring = 1, 2 do
-		for i = 1, n do
-			local at = polar(i + ring * 0.5, n, 110 + ring * 66 + rng:NextNumber(-12, 12), -14, 0.08)
-			local d = rng:NextNumber(14, 26)
-			K.tower(C * at, rng:NextNumber(44, 84) + ring * 26, d, stone:Lerp(BLACK, ring * 0.12 + rng:NextNumber(0, 0.12)), windowColor, royal, F)
-			if i % 3 == 0 then P(V(5, 5, 70), polar(i + ring * 0.5 + 0.5, n, 110 + ring * 66, 34 + ring * 14) * A(0, math.pi / 2, 0), stone:Lerp(BLACK, 0.2), royal and "Metal" or "Slate") end -- bridges
-		end
-	end
+--[[ The two dream moons: the paved square is the top of a small ball with the kingdom's city standing out of it on every side, and the
+chain goes up to the planet overhead (client/Moons has the panels and the buildings). The plain ball shows until the city is up. ]]
+local function dreamMoon(realm, planetAt, r)
+	local tone, c, f = Moons.TONE[realm], C, F
+	P(V(233, 14, 233), CF(0, -7.4, 0), tone.shade, "Marble", NEON)
+	BA(840, CF(0, -426, 0), tone.deep, nil, NEON)
+	local mine = rng
+	task.spawn(function()
+		local ok, err = pcall(function()
+			Moons.city(realm, c, f, mine, function() return F == f and f.Parent ~= nil end)
+			if F == f then Moons.planet(realm, c * V(40, -30, -210), c * planetAt, r, 30, f) end
+		end)
+		if not ok and err ~= "left" then warn("[Arena]", realm, err) end
+	end)
 end
-function BUILD.prospit() -- the golden moon: domes, bells, and Skaia close enough to see the future in
-	local gold = hex("C89A34")
-	common(hex("7A5A20"), gold, { checks = 14, plain = true, homeless = true, gate = 138 })
-	sky("C07A1C", "A85418", "D8A030")
-	city(gold, hex("FFF6C8"), true, 15)
+function BUILD.prospit() -- the golden moon, close enough to Skaia to see the future in its clouds
+	common(hex("7A5A20"), hex("C89A34"), { checks = 14, plain = true, homeless = true, bare = true, gate = 138 })
+	sky("2A1402", "1C0C02", "341A04")
 	for i = -5, 4 do for j = -5, 4 do -- the floor is a board here too, inlaid gold on gold
-		if (i + j) % 2 == 0 then P(V(22.6, 0.2, 22.6), CF(i * 23 + 11.5, 0.02, j * 23 + 11.5), "E8C868", "Marble", NEON) end
+		if (i + j) % 2 == 0 then P(V(22.6, 0.2, 22.6), CF(i * 23 + 11.5, 0.02, j * 23 + 11.5), "E8AC24", nil, NEON) end
 	end end
-	skaia(V(60, 330, -640), 330)
-	for i = 1, 14 do P(V(7, 3, 13), CFrame.lookAt(V(170 + i * 12, 100 + i * 18, -190 - i * 10), V(400, 400, -400)) * A(0, 0, i % 2 * math.pi / 2), "8A6A28", "Metal", NEON) end
-	for i = 1, 7 do GL(polar(i, 7, 430, rng:NextNumber(20, 120), 0.3), 360, i % 2 == 0 and hex("FFC84A") or hex("E88A2A"), 0.56) end
+	local plain = BA(380, CF(-420, 250, -640), Color3.fromRGB(74, 120, 190), "Neon", NEON)
+	GL(CF(-420, 250, -640), 800, Color3.fromRGB(110, 180, 255), 0.6)
+	local c, f = C, F
+	task.spawn(function()
+		local at = V(-420, 250, -640)
+		local p = Moons.put("prospit", "skaia", c * CFrame.lookAt(at, V(0, 0, 0)), 1.9, f)
+		if p then p.Material = Enum.Material.Neon plain:Destroy() end
+	end)
+	dreamMoon("prospit", V(270, 330, -520), 150)
 end
-function BUILD.derse() -- the purple moon: needles, and the things past the edge that whisper to its dreamers
-	local violet = hex("3C2266")
-	common(hex("1C1034"), violet, { checks = 14, homeless = true, gate = 142 })
-	sky("5A1EA0", "38188C", "7A1E70")
-	city(violet, hex("C08AFF"), false, 15)
-	moonOnChain(V(-330, 220, -520), 110, hex("4A2A80"), hex("6A40A8"))
+function BUILD.derse() -- the purple moon: needles under a black sky, and the things past the edge that whisper to its dreamers
+	common(hex("1C1034"), hex("3C2266"), { checks = 14, plain = true, homeless = true, bare = true, gate = 142 })
+	sky("12041E", "0C0418", "180626")
+	for i = -5, 4 do for j = -5, 4 do -- violet checks, as in its halls (page 7465)
+		if (i + j) % 2 == 0 then P(V(22.6, 0.2, 22.6), CF(i * 23 + 11.5, 0.02, j * 23 + 11.5), "8450BC", nil, NEON) end
+	end end
+	dreamMoon("derse", V(270, 330, -520), 150)
 	for k = 1, 6 do -- the horrorterrors of the Furthest Ring, reaching
-		local base = polar(k + 0.3, 6, 330, -70, 0.2)
+		local base = polar(k + 0.3, 6, 400, -110, 0.2)
 		local seg = {}
-		for i = 1, 13 do seg[i] = BA(34 - i * 2.2, base, hex("120A20"):Lerp(hex("3A1E5C"), i / 18), "SmoothPlastic", NEON) end
-		local eye = BA(5, base, hex("E8D8FF"), "Neon", NEON)
+		for i = 1, 13 do seg[i] = BA(50 - i * 3, base, hex("1E1038"):Lerp(hex("5A2E90"), i / 13), "SmoothPlastic", NEON) end
+		local eye = BA(7, base, hex("E8D8FF"), "Neon", NEON)
 		local home, seed = C * base, k * 1.7
 		table.insert(steps, function(t)
 			local cf = home
 			for i, s in seg do
-				cf *= CF(0, 19 - i * 0.5, 0) * A(math.sin(t * 0.35 + seed + i * 0.42) * 0.13 + 0.02, 0, math.cos(t * 0.27 + seed + i * 0.5) * 0.13)
+				cf *= CF(0, 27 - i * 1.5, 0) * A(math.sin(t * 0.35 + seed + i * 0.42) * 0.13 + 0.02, 0, math.cos(t * 0.27 + seed + i * 0.5) * 0.13)
 				s.CFrame = cf
-				if i == 9 then eye.CFrame = cf * CF(0, 0, -9) end
+				if i == 9 then eye.CFrame = cf * CF(0, 0, -12) end
 			end
 		end)
 	end
-	for i = 1, 8 do GL(polar(i, 8, 430, rng:NextNumber(10, 190), 0.3), 370, i % 3 == 0 and hex("BD2438") or hex("6A2CC8"), 0.55) end
 end
 
 function BUILD.dreambubble() -- other people's memories, each in its own bubble
@@ -1007,8 +1019,8 @@ end
 
 function BUILD.lobby() -- the board the menu shows, and you standing on it
 	skaia(V(-260, 60, -620), 190)
-	moonOnChain(V(330, 170, -420), 80, hex("E7C94B"), hex("F4E0A0"))
-	moonOnChain(V(-470, -60, -300), 100, hex("603498"), hex("8A5CC8"))
+	moonOnChain(V(330, 170, -420), 80, hex("E7C94B"), hex("F4E0A0"), "prospit")
+	moonOnChain(V(-470, -60, -300), 100, hex("603498"), hex("8A5CC8"), "derse")
 	SP(CF(0, 34, -112), 30, 20, 10, 1.1, GREEN, 0.12, 0.1)
 	SP(CF(0, 34, -118), 17, 12, 7, 0.7, PAPER, 0.35, -0.2)
 	GL(CF(0, 34, -140), 170, GREEN, 0.8)

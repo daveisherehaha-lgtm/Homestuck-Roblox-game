@@ -962,7 +962,7 @@ The troll hives, more invasions, Lil Cal, Squarewave and Sawtooth, then the rest
 - **Shared code**:
   - World: `trollHive(cf, s, body, window, awning)`, `pod`, `gridWindow`, `hiveRing`, `bareTree`, `boulder`, `blocksLandmark`.
   - Arena: one `alternia(opts)` builder for all 12 horizons. It has the green moon and the pink moon, sky bands, a low horizon glow, and optional hills, sea, crags, forest, neighbour hives and lightning.
-- **Routes**: each troll goes hive → their dream moon → Battlefield. Aradia, Tavros, Sollux, Karkat, Nepeta and Kanaya go to Prospit (the first six signs). Terezi, Vriska, Equius, Gamzee, Eridan and Feferi go to Derse. The troll Lands aren't built yet.
+- **Routes**: each troll goes hive → their dream moon → Battlefield. Aradia, Tavros, Sollux, Karkat, Nepeta and Kanaya go to Prospit (the first six signs). Terezi, Vriska, Equius, Gamzee, Eridan and Feferi go to Derse. The troll Lands aren't built yet. (Both out of date: see the last section for the moons.)
 - Enemies are the usual imps, ogres, basilisks and liches. Damage and balance are unchanged.
 - Panels used are in `references/hives/` (gitignored).
 
@@ -1579,7 +1579,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   empty at depth 1 and him on it at depth 8 (the test copy's "Grant everything" was set to give 8); walking in through the fireplace; his card; flashes off; the sheet coming back when you leave. 60 fps in his room. No script errors.
 - **Not checked:** two players, phones, reaching depth 8 by playing, his walk, and the hurt pose. The small tear on the left hip of his trousers in 08050 isn't modelled.
 
-## Update, 22 December 2026 (night): two Denizens, in their own chambers (newest: overrides the sections above)
+## Update, 22 December 2026 (night): two Denizens, in their own chambers
 
 - **Only two Denizens are ever drawn in the comic: Typheus and Yaldabaoth.** Echidna, Cetus, Hephaestus, Abraxas, Hemera and Nyx are only talked about, so they have no bodies here. Don't invent any.
 - **Sculpted** in `client/Denizens.luau` from the full-length paintings on pages 8986 (07083) and 7897 (05994), and 08058, 08059 and 08075_1. They are the comic's size, about 100 studs tall.
@@ -1591,3 +1591,17 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   or the imps at the pipe would keep chasing. `client/Lairs.luau` builds the body when you arrive (about 2.5 seconds) and removes it when you leave. They are not in the start-up build queue.
 - **Checked in Studio (muted, solo):** both doors locked and open; both chambers; idle, "Listen", the card as John and as Rose; static holding still with "Glitches and flashes" off; walking into Typheus; falling, dying and the gate button inside his chamber; both ways back. 57 to 58 fps with Typheus. No script errors.
 - **Not checked:** two players in one chamber, phones, reaching either door by playing (the errand and the depth were set by a test hook), and falling or dying in Yaldabaoth's chamber (same code). There is a gap under Typheus's neck that you can walk through into his coil; it matches his shape.
+
+## Update, 22 December 2026 (late night): Prospit and Derse (newest: overrides the sections above)
+
+- **Both kingdoms are drawn from the comic** in `client/Moons.luau` (panels and what they show in its header): cathedral towers, the chain and the spiked planet, dream towers with the ball room, a small round moon with the
+  city standing out of it on every side. Prospit alone has domes, a colonnade and Skaia close by. Derse has violet checks, its crowned banners and the horrorterrors past the edge.
+- **How it works:** the server puts down plain solid stones (`K.moon` in `shared/Sets`, tag `MoonPiece`), and each player's own game dresses them with the mesh. Where meshes aren't allowed the plain stones stay.
+  The skyline is `Moons.city`, built by `Arena`; nothing in it collides. Each kind of building is one mesh, made once and cloned.
+- **Also used** on the lobby's and the main menu's horizon, in the two dream-bubble rooms, and for the towers in the Trophy Hall's Derse room.
+- **Route correction (canon):** page 4405 draws which moon each troll dreamed on. Terezi, Vriska and Gamzee now go to Prospit, and Nepeta and Aradia to Derse. Before, the first six signs went to Prospit and the last six to Derse, which was a guess.
+  Sollux dreamed on both and stays on Prospit. Aradia has no dream self left in that panel; Derse is from 5465.
+- **Balance unchanged:** same enemies, low gravity and floor size. Ring props that would have stood inside the cathedral doors are left out.
+- **Checked in Studio (muted, solo):** both floors in play at 58 to 59 fps, both horizons, both dream rooms, the Derse gallery room; the cathedral and a tower are solid; the edge holds you in; all three pylons on Derse; dying on Derse
+  and waking as the dream self; on to the Battlefield; switching floors while the city is half built; Vriska to Prospit, Nepeta and Aradia to Derse. No script errors.
+- **Not checked:** two players, phones and slower computers (about 490,000 to 580,000 triangles drawn on this PC, of which the city is about 85,000), pylons on Prospit, the plain stones on a device without meshes, and Terezi's and Gamzee's new routes.

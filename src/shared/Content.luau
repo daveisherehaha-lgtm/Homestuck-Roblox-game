@@ -151,10 +151,10 @@ C.floors = {
 	lolar = { name = "Land of Light and Rain", ground = "B8A8C4", accent = "FFC94D", mat = "Sand", fog = "1A1A24", fogEnd = 170,
 		ambient = "4A4A60", props = "light", mechanic = "rain", enemies = { imp = 4, lich = 2, basilisk = 1 },
 		grist = { "Amethyst", "Quartz", "Mercury" } },
-	prospit = { name = "Prospit", ground = "C49430", accent = "FFF2B0", mat = "Marble", fog = "FFE9A8", fogEnd = 500,
+	prospit = { name = "Prospit", ground = "D4840E", accent = "FFF2B0", mat = "SmoothPlastic", fog = "FFE9A8", fogEnd = 500,
 		ambient = "D8B860", props = "prospit", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 2 },
 		grist = { "Gold", "Amber", "Build" } },
-	derse = { name = "Derse", ground = "40266C", accent = "B07AFF", mat = "Slate", fog = "1E0F33", fogEnd = 340,
+	derse = { name = "Derse", ground = "5A2A94", accent = "B07AFF", mat = "SmoothPlastic", fog = "1E0F33", fogEnd = 340,
 		ambient = "6A4A9A", props = "derse", mechanic = "lowgrav", enemies = { imp = 3, ogre = 1, lich = 2 },
 		grist = { "Amethyst", "Tar", "Shale" } },
 	dreambubble = { name = "Dream Bubble", ground = "CDBCE8", accent = "FFFFFF", mat = "Marble", fog = "E8D8FF", fogEnd = 260,
@@ -279,18 +279,19 @@ C.routes = {
 	jake = { kid = "jake", chance = 0.7, anyone = 0.35, floors = { "jakeisland", "lomax", "prospit", "battlefield" } },
 	roxy = { kid = "roxy", chance = 0.7, anyone = 0.35, floors = { "roxyhouse", "derse", "battlefield" } },
 	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "lotak", "derse", "battlefield" } },
-	-- The trolls: hive, Land, then the moon their dreamself was on (the first six signs Prospit, the last six Derse).
+	-- The trolls: hive, Land, then the moon their dreamself was on (page 4405 draws all twelve: Tavros, Karkat, Kanaya, Terezi, Vriska and
+	-- Gamzee on Prospit; Nepeta, Equius, Eridan and Feferi on Derse; Sollux on both. Aradia had none left by then, and was raised from Derse's crypt, 5465).
 	-- Kanaya and Eridan have no Land: the comic never names or shows theirs.
-	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "loqam", "prospit", "battlefield" } },
+	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "loqam", "derse", "battlefield" } },
 	tavros = { kid = "tavros", chance = 0.7, anyone = 0.35, floors = { "tavroshive", "losaz", "prospit", "battlefield" } },
 	sollux = { kid = "sollux", chance = 0.7, anyone = 0.35, floors = { "solluxhive", "lobaf", "prospit", "battlefield" } },
 	karkat = { kid = "karkat", chance = 0.7, anyone = 0.35, floors = { "karkathive", "lopah", "prospit", "battlefield" } },
-	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "lolcat", "prospit", "battlefield" } },
+	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "lolcat", "derse", "battlefield" } },
 	kanaya = { kid = "kanaya", chance = 0.7, anyone = 0.35, floors = { "kanayahive", "prospit", "battlefield" } },
-	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "lotaf", "derse", "battlefield" } },
-	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "lomat", "derse", "battlefield" } },
+	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "lotaf", "prospit", "battlefield" } },
+	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "lomat", "prospit", "battlefield" } },
 	equius = { kid = "equius", chance = 0.7, anyone = 0.35, floors = { "equiushive", "locas", "derse", "battlefield" } },
-	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "lotam", "derse", "battlefield" } },
+	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "lotam", "prospit", "battlefield" } },
 	eridan = { kid = "eridan", chance = 0.7, anyone = 0.35, floors = { "eridanhive", "derse", "battlefield" } },
 	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "lodag", "derse", "battlefield" } },
 }

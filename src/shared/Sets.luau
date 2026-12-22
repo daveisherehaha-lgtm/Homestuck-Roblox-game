@@ -1,6 +1,7 @@
 --[[ Set pieces shared by the menu world, the arenas and the server's floors: chess pieces, Sburb spirographs, gears,
 floating islands, the house on its tower. Everything is placed in world space and parented where the caller says. ]]
 
+local CollectionService = game:GetService("CollectionService")
 local B = require(script.Parent.Builders)
 
 local K = {}
@@ -212,6 +213,24 @@ function K.tower(cf, h, d, color, glowing, royal, parent, solid) -- royal: Prosp
 		local w = V(d * 0.16, h * 0.1, d * 1.04)
 		part(royal and w or V(d * 0.16, h * 0.12, d * 1.03), cf * CF((i % 2 - 0.5) * d * 0.4, h * (i / 4 + 0.04), 0), glowing, "Neon", parent, NEON)
 	end
+end
+
+--[[ A building on Prospit or Derse ("spire" or "front"), h tall on a w by d foot, its front to -Z. This is only the plain solid stone, which
+is what fights touch; each player's own client/Moons gives it the comic's look (and leaves it as it is where meshes aren't allowed). ]]
+local STONE = { prospit = { B.hex("F0AA14"), B.hex("FFD23C") }, derse = { B.hex("7A1EC8"), B.hex("A83CEC") } }
+function K.moon(realm, piece, cf, w, h, d, parent, solid)
+	local m, c, props = Instance.new("Model"), STONE[realm], { CanCollide = solid == true, CastShadow = false }
+	m.Name = "MoonPiece"
+	part(V(w, h * 0.5, d), cf * CF(0, h * 0.25, 0), c[1], nil, m, props)
+	part(V(w * 0.55, h * 0.3, d * 0.55), cf * CF(0, h * 0.65, 0), c[2], nil, m, props)
+	part(V(w * 0.2, h * 0.2, d * 0.2), cf * CF(0, h * 0.9, 0), c[1], nil, m, props)
+	m.WorldPivot = cf
+	m:SetAttribute("Realm", realm)
+	m:SetAttribute("Piece", piece)
+	m:SetAttribute("H", h)
+	CollectionService:AddTag(m, "MoonPiece")
+	m.Parent = parent
+	return m
 end
 
 return K

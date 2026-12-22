@@ -76,16 +76,16 @@ local MEMORIES = {
 	{ id = "derse", title = "THE PURPLE MOON", color = "E0CCFF", rise = 2, at = V(-8, 2, -6),
 		text = "Derse. The dreamers here sleep in tall purple towers, and the walls are thin enough to hear what is singing on the other side of the sky.",
 		build = function(c)
-			K.tower(c * CF(4, 0, 8), 24, 7, hex("3C2266"), hex("C08AFF"), false, m, true)
-			K.tower(c * CF(-9, 0, 9), 15, 4.5, hex("341C5A"), hex("C08AFF"), false, m, true)
+			K.moon("derse", "dream", c * CF(4, 0, 8), 9, 36, 9, m, true)
+			K.moon("derse", "spire", c * CF(-9, 0, 9), 3.4, 17, 3.4, m, true)
 			solid(V(7, 1.4, 3.6), c * CF(-2, 0.7, -2), hex("5A3A94"), "Slate")
 			deco(V(2.4, 0.6, 3), c * CF(-4.4, 1.7, -2), hex("D0A8FF"), "Fabric")
 		end },
 	{ id = "prospit", title = "THE GOLDEN MOON", color = "FFF0C0", rise = 6, at = V(9, 2, -4),
 		text = "Prospit. Look into the clouds over Skaia long enough and they show you what is going to happen. Most people look away first.",
 		build = function(c)
-			K.tower(c * CF(-3, 0, 8), 22, 8, hex("D8AC40"), hex("FFF6C8"), true, m, true)
-			K.tower(c * CF(9, 0, 6), 13, 5, hex("C89A34"), hex("FFF6C8"), true, m, true)
+			K.moon("prospit", "dream", c * CF(-3, 0, 8), 9, 36, 9, m, true)
+			K.moon("prospit", "dome", c * CF(9, 0, 6), 7, 13, 7, m, true)
 			for i = 1, 3 do K.ball(5 - i, c * CF(-12 + i * 2, 16 + i * 3, 2), PAPER, "SmoothPlastic", m, { Transparency = 0.3 }) end
 		end },
 	{ id = "battlefield", title = "THE BATTLEFIELD", color = "D8E4F4", rise = -2, at = V(0, 2, -9), gap = 8,

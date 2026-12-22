@@ -16,6 +16,7 @@ local Companions = require(Shared.Companions)
 local Style = require(script.Parent.Style)
 local Settings = require(script.Parent.Settings)
 local Audio = require(script.Parent.Audio)
+local Moons = require(script.Parent.Moons)
 
 local V, CF, A, P = Vector3.new, CFrame.new, CFrame.Angles, Style.P
 local O = CF(0, 2400, 6000) -- far enough from the lobby that neither can see the other
@@ -120,14 +121,15 @@ local function buildSky()
 	end
 	glow(CF(-330, 70, 800), 560, Color3.fromRGB(110, 180, 255), 0.55)
 	for _, pl in { { V(330, 190, 620), P.gold, 92 }, { V(-640, -110, 480), Color3.fromRGB(96, 52, 160), 120 } } do -- Prospit and Derse, moons on chains
-		ball(pl[3], CF(pl[1]), pl[2], "SmoothPlastic", nil, NEON)
+		local plain = { ball(pl[3], CF(pl[1]), pl[2], "SmoothPlastic", nil, NEON) } -- until client/Moons has the real thing ready
 		local moon = pl[1] + V(pl[3] * 0.7, pl[3] * 0.9, -30)
-		ball(pl[3] * 0.26, CF(moon), pl[2], "SmoothPlastic", nil, NEON)
-		part(V(1.4, 1.4, (moon - pl[1]).Magnitude - pl[3] * 0.6), CFrame.lookAt(pl[1]:Lerp(moon, 0.6), moon), Color3.fromRGB(150, 150, 160), "Metal")
+		table.insert(plain, ball(pl[3] * 0.26, CF(moon), pl[2], "SmoothPlastic", nil, NEON))
+		table.insert(plain, part(V(1.4, 1.4, (moon - pl[1]).Magnitude - pl[3] * 0.6), CFrame.lookAt(pl[1]:Lerp(moon, 0.6), moon), Color3.fromRGB(150, 150, 160), "Metal"))
 		for i = 1, 7 do -- a skyline
 			local a = i * 0.9
-			part(V(6, pl[3] * (0.24 + i % 3 * 0.1), 6), CF(pl[1]) * A(0, a, 0.5 - i * 0.12) * CF(0, pl[3] * 0.55, 0), pl[2]:Lerp(WHITE, 0.15), "SmoothPlastic", nil, NEON)
+			table.insert(plain, part(V(6, pl[3] * (0.24 + i % 3 * 0.1), 6), CF(pl[1]) * A(0, a, 0.5 - i * 0.12) * CF(0, pl[3] * 0.55, 0), pl[2]:Lerp(WHITE, 0.15), "SmoothPlastic", nil, NEON))
 		end
+		Moons.far(pl[2] == P.gold and "prospit" or "derse", O * pl[1], pl[3], root, plain)
 		glow(CF(pl[1] + V(0, 0, 40)), pl[3] * 2.6, pl[2], 0.6)
 	end
 	local nebula = { { V(220, 60, 820), 700, P.dream, 0.5 }, { V(-120, -160, 840), 640, P.dusk:Lerp(P.dream, 0.4), 0.35 }, { V(520, -80, 700), 480, P.blood, 0.7 },

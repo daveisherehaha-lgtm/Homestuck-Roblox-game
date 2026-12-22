@@ -254,7 +254,7 @@ local function build()
 	deco(V(44, 0.08, 7), CF(O + V(-78, 0.08, 0)), "5A2E8E", "Fabric")
 	for _, s in { -1, 1 } do
 		deco(V(44, 0.1, 0.4), CF(O + V(-78, 0.09, s * 3.6)), "C9A6FF", "Neon", K.NEON)
-		for i, x in { -121, -117 } do K.tower(CF(O + V(x, 0, s * (20 + i * 7))), 26 - i * 6, 5, hex("3C2266"), hex("C08AFF"), false, m, true) end
+		for i, x in { -121, -117 } do K.moon("derse", "spire", CF(O + V(x, 0, s * (20 + i * 7))), 4.4, 26 - i * 6, 4.4, m, true) end
 	end
 	for _, p in { V(-112, 22, 8), V(-86, 20, -18), V(-98, 19, 20), V(-74, 19, 20), V(-64, 20, 0) } do lamp(p, "E8DCFF", 40, 1.3) end
 	lamp(V(-100, 13, -13), "FFE8F4", 26, 2.4) -- on the Condesce, who is black on black in that corner

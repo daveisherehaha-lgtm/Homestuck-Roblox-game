@@ -466,10 +466,10 @@ function props.light(cf, rng, p, out)
 	table.insert(out.lights, cf.Position + V(0, 1, 0))
 end
 function props.prospit(cf, rng, p)
-	K.tower(cf, rng:NextInteger(18, 32), 5.5, B.hex("D8AC40"), B.hex("FFF6C8"), true, p, true)
+	K.moon("prospit", "spire", cf, 5, rng:NextInteger(18, 32), 5, p, true)
 end
 function props.derse(cf, rng, p)
-	K.tower(cf, rng:NextInteger(20, 34), 6, B.hex("3C2266"), B.hex("C08AFF"), false, p, true)
+	K.moon("derse", "spire", cf, 5.6, rng:NextInteger(20, 34), 5.6, p, true)
 end
 function props.bubble(cf, rng, p)
 	local c = B.hex(({ "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0" })[rng:NextInteger(1, 4)])
@@ -1717,12 +1717,10 @@ local landmarks = {
 		block(V(52, 5, 8), CFrame.new(o + V(0, 35.5, -98)), "E6DEEA", p, "Marble")
 	end,
 	prospit = function(o, p)
-		K.tower(CFrame.new(o + V(0, 0, -98)), 58, 20, B.hex("D8AC40"), B.hex("FFF6C8"), true, p, true)
-		for s = -1, 1, 2 do K.tower(CFrame.new(o + V(s * 22, 0, -98)), 34, 11, B.hex("C89A34"), B.hex("FFF6C8"), true, p, true) end
+		K.moon("prospit", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 96, 18, p, true)
 	end,
 	derse = function(o, p)
-		K.tower(CFrame.new(o + V(0, 0, -98)), 66, 18, B.hex("3C2266"), B.hex("C08AFF"), false, p, true)
-		for s = -1, 1, 2 do K.tower(CFrame.new(o + V(s * 21, 0, -98)), 40, 10, B.hex("341C5A"), B.hex("C08AFF"), false, p, true) end
+		K.moon("derse", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 104, 18, p, true)
 	end,
 	bubble = function(o, p) K.piece("queen", 8, K.PAPER, CFrame.new(o + V(0, 0, -97)), p, true) end,
 	john = house,
@@ -1793,6 +1791,7 @@ function World.buildFloor(id, origin, rng)
 		local a = i / 16 * math.pi * 2 + rng:NextNumber(-0.08, 0.08)
 		local r = 96 + rng:NextNumber(-6, 6)
 		if i == 4 then a += 0.6 end -- this one would stand on the landing, inside the camera
+		if (id == "prospit" or id == "derse") and math.sin(a) < -0.6 and math.abs(math.cos(a) * r) < 32 then continue end -- the cathedral stands here
 		build(CFrame.new(origin + V(math.cos(a) * r, 0, math.sin(a) * r)), rng, m, out)
 	end
 	local slots = {}
