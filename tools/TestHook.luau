@@ -1,0 +1,149 @@
+local S = game.ServerScriptService:WaitForChild("Server")
+local Data, Combat, Enemies, Runs, Story = require(S.Data), require(S.Combat), require(S.Enemies), require(S.Runs), require(S.Story)
+local f = Instance.new("BindableFunction") f.Name = "TestHook" f.Parent = game.ServerStorage
+f.OnInvoke = function(cmd, a, b)
+	local pl = game.Players:GetPlayers()[1]
+	local p = Data.get(pl)
+	if cmd == "four" then -- a: mode. Me and stand-ins, through the game's own Pvp (its rematch starts a match for a given list)
+		local RS = game.ReplicatedStorage
+		local Net, Pvp, Duels = require(RS.Shared.Net), require(S.Pvp), require(RS.Shared.Duels)
+		local FX, State = Net.FX, Net.State
+		if typeof(FX) == "Instance" then
+			local function wrap(r) return { FireClient = function(_, to, k, ...) if typeof(to) == "Instance" and k ~= "strife" and k ~= "results" then r:FireClient(to, k, ...) end end, FireAllClients = function(_, ...) r:FireAllClients(...) end, OnServerEvent = r.OnServerEvent } end
+			Net.FX, Net.State = wrap(FX), wrap(State)
+		end
+		local out, list, size = {}, { pl }, Pvp.MODES[a].size
+		local function check(n, ok, d) table.insert(out, (ok and "ok   " or "FAIL ") .. a .. ": " .. n .. (d and "  [" .. tostring(d) .. "]" or "")) end
+		for i = 2, size do
+			local c = Instance.new("Model") c.Name = "Stand" .. i
+			local r = Instance.new("Part") r.Name, r.Size = "HumanoidRootPart", Vector3.new(2, 2, 1) r.Parent = c c.PrimaryPart = r
+			local hum = Instance.new("Humanoid") hum.RequiresNeck, hum.HipHeight = false, 2 hum.Parent = c c:SetAttribute("CharId", "dave")
+			c:PivotTo(CFrame.new(0, 10, 0)) c.Parent = workspace
+			local at = {}
+			list[i] = { Character = c, Parent = workspace, Name = c.Name, DisplayName = c.Name, UserId = -i, GetAttribute = function(_, k) return at[k] end, SetAttribute = function(_, k, v) at[k] = v end }
+		end
+		Pvp.offer({ mode = a, list = list, entries = {} })
+		for _, p in list do Pvp.rematch(p) end
+		local t = os.clock() local m repeat task.wait(0.1) m = Pvp.matches[pl:GetAttribute("Match") or ""] until m or os.clock() - t > 5
+		if not m then return "FAIL no match" end
+		task.wait(5)
+		local C, where, side = m.floor.model:GetAttribute("Center"), {}, {}
+		local near = 1e9
+		for i, p in list do
+			local at = p.Character.PrimaryPart.Position - C
+			local k = p:GetAttribute("Team") side[k] = side[k] or {} table.insert(side[k], p)
+			table.insert(where, ("%d:%.0f,%.1f,%.0f"):format(k, at.X, at.Y, at.Z))
+			for j = 1, i - 1 do if list[j]:GetAttribute("Team") ~= k then near = math.min(near, (list[j].Character.PrimaryPart.Position - C - at).Magnitude) end end
+		end
+		check("everyone lands on " .. m.land, near > 25, table.concat(where, "  "))
+		local function kill(p, by) local e = m.entries[p] e.hum.Health = 1 Combat.damageEnemy(e, 200, by) task.wait(0.4) end
+		local won = p.Stats.pvpwins or 0
+		if Pvp.MODES[a].teams < size then
+			local mine = side[pl:GetAttribute("Team")] local other = side[3 - pl:GetAttribute("Team")]
+			check("two on each side", #mine == 2 and #other == 2)
+			local mate = mine[1] == pl and mine[2] or mine[1]
+			local function swing(at) -- a real heavy attack at someone stood right in front of me
+				at.Character:PivotTo(pl.Character:GetPivot() * CFrame.new(0, 0, -4)) task.wait(0.2)
+				local h = at.Character.Humanoid.Health
+				Combat.state(pl).lastHeavy = 0
+				Combat.handleAction(pl, "heavy", pl.Character:GetPivot().LookVector) task.wait(1)
+				return h - at.Character.Humanoid.Health
+			end
+			local d1 = swing(mate) mate.Character:PivotTo(CFrame.new(C + Vector3.new(30, 3, 0)))
+			local d2 = swing(other[1])
+			check("a swing goes through a partner and hits a rival", d1 == 0 and d2 > 0, d1 .. "/" .. d2)
+			kill(other[1], pl) check("one down doesn't end it", not m.over)
+			kill(mate, other[2]) check("one each down doesn't either", not m.over)
+			kill(other[2], pl)
+		else
+			check("everyone for themself", #side == size)
+			for i = 2, size do check("still going", not m.over) kill(list[i], pl) end
+			check("places count down", m.place[list[2]] == size and m.place[list[size]] == 2)
+		end
+		check("it ends, and I won", m.over and (p.Stats.pvpwins or 0) == won + 1)
+		task.wait(5.5) check("I am home, the arena is gone", not pl:GetAttribute("Match") and next(Pvp.matches) == nil and pl.Character:GetPivot().Position.Z > -1000)
+		for i = 2, size do list[i].Character:Destroy() end
+		return table.concat(out, "\n")
+	end
+	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
+	if cmd == "hpf" then for e in Combat.enemies do if e.id == a then e.hum.Health = e.hum.MaxHealth * b end end return end
+	if cmd == "state" then local o = {} for e in Combat.enemies do if e.def.boss then table.insert(o, ("%s hp%.2f busy=%s phase=%s stun%.1f at %.0f,%.0f"):format(e.id, e.hum.Health / e.hum.MaxHealth, tostring(e.busy), tostring(e.phase), math.max(0, e.stunUntil - os.clock()), e.root.Position.X, e.root.Position.Z)) end end return table.concat(o, "; ") end
+	if cmd == "last" then for e in Combat.enemies do if e.id == a then e[b] = -1e3 end end return end
+	if cmd == "def" then local C = require(game.ReplicatedStorage.Shared.Content) for k, v in b do C.enemies[a.id][a.of][k] = v end return "def" end
+	if cmd == "scales" then local o = {} for e in Combat.enemies do if not e.dummy then table.insert(o, ("%s %.2f"):format(e.id, e.dmgScale)) end end return table.concat(o, ", ") end
+	if cmd == "log" then
+		if not _G.HitLog then
+			local real = Combat.damageEnemy
+			Combat.damageEnemy = function(e, amount, by, o)
+				local h = e.hum.Health
+				real(e, amount, by, o)
+				if h ~= e.hum.Health then table.insert(_G.HitLog, { os.clock(), e.id, amount, h - e.hum.Health, e.tag }) end
+			end
+		end
+		local old = _G.HitLog or {}
+		_G.HitLog = {}
+		local t0, out, sum = old[1] and old[1][1] or 0, {}, 0
+		for _, h in old do sum += h[3] table.insert(out, ("%.2f %s%s %g(%d)"):format(h[1] - t0, h[2], tostring(h[5] or ""), h[3], h[4])) end
+		return ("base sum %.1f over %.2fs: "):format(sum, old[1] and old[#old][1] - t0 or 0) .. table.concat(out, ", ")
+	elseif cmd == "at" then -- b = { x, z, hp, tag }, still and in front of the player
+		local r = pl.Character.HumanoidRootPart
+		local cf = CFrame.lookAlong(r.Position, r.CFrame.LookVector * Vector3.new(1, 0, 1)) * CFrame.new(b[1], 3, -b[2])
+		local e = Enemies.spawn(a, CFrame.lookAt(cf.Position, r.Position), pl:GetAttribute("Run") or "x", { quiet = true })
+		e.floor = Vector3.new(20000, 0, 0)
+		e.stunUntil, e.tag = os.clock() + 1e5, b[4]
+		if b[3] then e.hum.MaxHealth, e.hum.Health = b[3], b[3] end
+		return "ok"
+	elseif cmd == "wipe" then local n = 0 for e in Combat.enemies do if not e.dummy then e.alive = false Combat.enemies[e] = nil e.model:Destroy() n += 1 end end return "wiped " .. n
+	elseif cmd == "imps" then p.Adventure.impQuest = a Data.push(pl) return "imps " .. tostring(a)
+	elseif cmd == "depth" then p.Depth = a Data.push(pl) return "depth " .. a end
+	if cmd == "trophies" then -- a = beaten, seen or none, for everyone but the ids in b
+		local X = require(game.ReplicatedStorage.Shared.Exhibits)
+		p.Discoveries = {}
+		if a ~= "none" then for i, f in X.foes do p.Discoveries[f.id] = { seen = 1, beaten = (a == "beaten" or (a == "mixed" and i % 2 == 0)) and i or 0 } end end
+		for i, d in X.docs do local on = a == "beaten" or nil if d.set == "Cards" then p.Crew.cards = p.Crew.cards or {} p.Crew.cards[d.id] = on else p[d.set][d.id] = on end end
+		Data.push(pl) return "set " .. a
+	elseif cmd == "killin" then for e in Combat.enemies do if e.id == a and (b == "run") == (e.runId == pl:GetAttribute("Run")) and (b ~= "dummy") == (not e.dummy) then e.hum.Health = 1 Combat.damageEnemy(e, 10, pl) return "hit " .. a .. " of " .. tostring(e.runId) end end return "none"
+	elseif cmd == "exiles" then if a then p.Exiles = {} end return game.HttpService:JSONEncode(p.Exiles or {}) .. " grist=" .. p.Grist
+	elseif cmd == "store" then
+		local S = require(game.ServerStorage.FakeStore)
+		if a == "save" then Data.save(pl) elseif a == "back" then Data.release(pl) local free = S.data["u" .. pl.UserId]._lock == nil Data.load(pl) Data.push(pl) return "let go " .. tostring(free) end
+		local d = S.data["u" .. pl.UserId]
+		return game:GetService("HttpService"):JSONEncode({ writes = S.writes, lock = d and d._lock, d = d })
+	elseif cmd == "disc" then return game.HttpService:JSONEncode(p.Discoveries)
+	elseif cmd == "info" then return ("run=%s floor=%s kills=%d"):format(tostring(pl:GetAttribute("Run")), tostring(pl:GetAttribute("Floor")), p.Kills)
+	elseif cmd == "enemies" then
+		local t = {}
+		for e in Combat.enemies do if not e.dummy then table.insert(t, ("%s hp=%d/%d alive=%s y=%.1f"):format(e.id, e.hum.Health, e.hum.MaxHealth, tostring(e.alive), e.root.Position.Y)) end end
+		return table.concat(t, "; ")
+	elseif cmd == "kill" then
+		for e in Combat.enemies do if e.id == a then e.hum.Health = 1 e.mark = nil Combat.damageEnemy(e, 10, pl) return "hit " .. a end end
+		return "none"
+	elseif cmd == "force" then -- Dirk's route every time, and this invasion every time
+		local C = require(game.ReplicatedStorage.Shared.Content)
+		for k, r in C.routes do r.chance, r.anyone = k == (b or "dirk") and 1 or 0, k == (b or "dirk") and 1 or 0 end
+		for _, i in C.invasions do i.chance = i.id == a and 1 or 0 if i.id == a then i.need = nil end end
+		return "forced " .. a
+	elseif cmd == "invade" then Runs.devInvade(pl, a) return "invaded"
+	elseif cmd == "shoot" then for e in Combat.enemies do if e.id == a then local r = pl.Character.HumanoidRootPart local d = e.root.Position - r.Position Combat.projectile({ from = r.Position, dir = d.Unit, speed = 120, range = 90, radius = 1, color = Color3.new(0,1,1), dmg = b or 10, owner = pl }) return ("shot, hp %d guard=%s"):format(e.hum.Health, tostring(e.guardUntil and e.guardUntil > os.clock())) end end return "none"
+	elseif cmd == "guardnow" then for e in Combat.enemies do if e.id == a then e.lastGuard = b or -1e9 return "ok" end end
+	elseif cmd == "big" then for e in Combat.enemies do if e.id == a then local h = e.hum.Health Combat.damageEnemy(e, b or 28, pl) return ("%d -> %d leaves=%s"):format(h, e.hum.Health, tostring(e.leaves)) end end
+	elseif cmd == "pinnow" then for e in Combat.enemies do if e.id == a then e.lastPin = -1e9 e.lastRiddle = -1e9 e.lastMend = -1e9 e.lastFires = -1e9 e.lastRush = -1e9 e.lastAhead = -1e9 e.lastPast = -1e9 e.lastZip = -1e9 e.lastRing = -1e9 e.lastOven = -1e9 e.lastGuard = -1e9 return ("stun=%.1f busy=%s"):format(e.stunUntil - os.clock(), tostring(e.busy)) end end
+	elseif cmd == "where" then for e in Combat.enemies do if e.id == a then local p = e.root.Position return ("%.1f %.1f %.1f hp=%d stun=%.1f busy=%s imm=%s leaves=%s"):format(p.X, p.Y, p.Z, e.hum.Health, e.stunUntil - os.clock(), tostring(e.busy), tostring(e.dummyImmune), tostring(e.leaves)) end end return "gone"
+	elseif cmd == "me" then local r = pl.Character.HumanoidRootPart return ("%.1f %.1f %.1f hp=%d iframe=%.1f"):format(r.Position.X, r.Position.Y, r.Position.Z, r.Parent.Humanoid.Health, Combat.state(pl).iframe - os.clock())
+	elseif cmd == "clearunder" then
+		for e in Combat.enemies do if not e.def.boss and not e.dummy then e.root.Anchored = true e.root.CFrame += Vector3.new(0, 300, 0) end end
+	elseif cmd == "hurt" then local r, h = Combat.rootOf(pl) local before = h.Health Combat.damagePlayer(pl, a or 10) return ("%d -> %d"):format(before, h.Health)
+	elseif cmd == "ungod" then Combat.state(pl).iframe = 0
+	elseif cmd == "god" then Combat.state(pl).iframe = os.clock() + (a or 60)
+	elseif cmd == "stun" then for e in Combat.enemies do if e.id == a then e.stunUntil = os.clock() + (b or 60) end end
+	elseif cmd == "knock" then p.Crew.cards = { clubs = true, diamonds = true, hearts = true, spades = true } Story.knock(pl) return "knocked"
+	elseif cmd == "felt" then p.Crew.job = "eightball" p.Crew.outcome = nil Story.takeBall(pl) return "table" elseif cmd == "fight" then Story.fight(pl) return "fight" elseif cmd == "hp" then for e in Combat.enemies do if e.id == a then e.hum.Health = e.hum.MaxHealth * b return "set" end end return "none" elseif cmd == "guardian" then local r = pl.Character.HumanoidRootPart Enemies.spawn("bro", CFrame.lookAt(r.Position + Vector3.new(0, 4, -18), r.Position + Vector3.new(0, 4, 0)), pl:GetAttribute("Run") or "x", { grist = require(game.ReplicatedStorage.Shared.Content).grist[1] }) return "bro" elseif cmd == "leaver" then -- a player object that has already left: what does load do with it?
+		local gone = Instance.new("Folder") local before = Data.get(gone)
+		local ok, r = pcall(Data.load, setmetatable({}, { __index = { Parent = nil, UserId = 1, Name = "Gone" } }))
+		return tostring(ok) .. " " .. tostring(r)
+	elseif cmd == "spawn" then
+		local r = pl.Character.HumanoidRootPart
+		local e = Enemies.spawn(a, CFrame.lookAt(r.Position + Vector3.new(b or 0, 4, -14), r.Position), pl:GetAttribute("Run") or "x", { quiet = true })
+		e.stunUntil = os.clock() + 1e5 return "spawned"
+	end
+end

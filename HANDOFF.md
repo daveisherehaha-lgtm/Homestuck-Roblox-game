@@ -1812,7 +1812,7 @@ A mode of its own at the gates: rooms without an end, for 1 to 4. It runs on the
 - 3 or 4 players, phones, a controller, the sound by ear. Saving the best room (Studio doesn't save).
 - **Next:** PvP (Phase 2 C).
 
-## Update, 22 December 2026 (late night, second): PvP, Phase 2 C (newest: overrides the sections above)
+## Update, 22 December 2026 (late night, second): PvP, Phase 2 C
 
 The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4). This makes them fair, gives them places of their own, and helps people find each other. Sessions and PvBots play exactly as before: every change to damage only counts between players.
 
@@ -1839,3 +1839,18 @@ The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4
 - 2 v 2 and free for all with 3 or 4 real players (this PC hasn't the memory to open them), phones, a controller, the sound by ear, God Tier flight in a strife.
 - Two friends could still take turns losing for grist. Finding players on other servers needs the place published.
 - **Next:** the lobby and social places (Phase 2 D).
+
+## In progress, 22 December 2026: the lobby and social places, Phase 2 D (newest: overrides the sections above)
+
+**Built so far: nothing.** This is the design, so whoever picks it up doesn't have to work it out again.
+
+The plan asks for character selection, mode access, collection and inventory, social areas, Dream Bubbles, Gallery access and secrets. The lobby (`World.buildLobby`, `World.dressLobby`, `server/Exiles`, the sky in `client/Arena` `BUILD.lobby`) already has the first two and the Trophy Hall. What is missing:
+
+- **Collection and inventory** is only a menu page. Give it a place: John's magic chest (page 1905), white with yellow stars, opens the profile window on its INVENTORY tab.
+- **Dream Bubbles** can only be reached through a gate with a party. Add the horn pile (pages 3916, 4594): lie down on it and `Dreams.enter`. It honks.
+- **Social:** Dave's turntables do nothing. Make them play a beat everybody near them hears in time, with a dance floor. Any music must come from the libraries in `client/Audio`'s header, or be played note by note.
+- **A landmark:** the board is flat. An Echeladder to climb (pages 2305, 2781, 3791: sky-blue frame, coloured rungs with a name on each) that shows everyone's rung.
+- **Secrets:** there is one (the missing tile, Lil Cal). Add Dad's study (panel act-1/00071): the piano (page 1977), and the safe in the corner that opens for the right tune.
+- **Where:** the study and the chest stand on their own island south of the lounge (about z +108), reached by checkerboard steps from the gap between the lounge rug and the mail carrier (x about -16). The south sky is empty now, so it also gives you something to see when you turn round. The south rail needs a gap there, and `BUILD.lobby`'s loose tiles must keep clear of it. Nothing may hint at the missing tile at (-60, 60).
+- Positions now, in studs: Alchemiter (-46, -6), Cruxtruder (42, -8), goals (-30, -34), upgrades (30, -34), gates z -10, spawn (0, 20), turntables (-40, 36), Quest Bed (40, 36), lounge (0, 50), Can Town (24, 55), mail (-24, 56), court (48, -50), campfire (48, 54), Trophy Hall door (62, 14).
+- The panels are in `references/lobby`, tiled in `references/lobby-sheet.png` (on this PC only).

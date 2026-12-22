@@ -1,47 +1,42 @@
 # For the next Claude: everything you need to pick up SUPABURB
 
-The owner wrote this handover with the previous Claude (Opus 5.5) on 2026-12-21. Read this first, then the files it points to.
+The owner wrote this handover with Claude. Last brought up to date on 2026-12-22 (Opus 5.6). Read this first, then the files it points to.
 
 ## Paste this to start the new session
 
-> You're taking over SUPABURB, my Roblox Homestuck game. Clone or pull https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game (branch `main`).
-> Read `NEXT_CLAUDE.md`, then `CLAUDE.md`, then the newest sections at the bottom of `HANDOFF.md`, then `SCULPT_STANDARD.md`.
+> You're taking over SUPABURB, my Roblox Homestuck game. Clone or pull https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game (branch `phase1/black-king-and-crew`; on this PC it is already checked out).
+> Read `NEXT_CLAUDE.md`, then `CLAUDE.md`, then `PLAN.md` (what I want, in order), then the newest sections at the bottom of `HANDOFF.md`, then `SCULPT_STANDARD.md`.
 > Use the project skill `supaburb-sculpt` (in `.claude/skills/`) for every character or creature model.
 > Then tell me where things stand and what's next.
 
 ## The repo
 
-- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game, branch `main`. Everything is pushed; see `git log` for the latest commit.
+- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game. **The newest work is on the local branch `phase1/black-king-and-crew` and is NOT pushed or merged.** It is only on this PC. The owner said: do not merge, push or overwrite anything without approval. Committing each finished piece to this branch is fine.
 - **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
-  2. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
-  3. `README.md`: what's in the game.
-  4. `SCULPT_STANDARD.md`: the quality bar for models.
-  5. `.claude/skills/supaburb-sculpt/SKILL.md`: the method for making models. Claude Code loads it on its own from the repo.
-- **Not in git:** `references/` (comparison sheets, kept on this PC), `backups/`, and the built `*.rbxlx`. Run `build.ps1` after you pull.
+  2. `PLAN.md`: the owner's master plan, word for word. Its order is binding ("do not jump ahead").
+  3. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
+  4. `README.md`: what's in the game.
+  5. `SCULPT_STANDARD.md`: the quality bar for models.
+  6. `.claude/skills/supaburb-sculpt/SKILL.md`: the method for making models. Claude Code loads it on its own from the repo.
+- **Not in git:** `references/` (comparison sheets, panels and the comic's text index, kept on this PC), `backups/`, and the built `*.rbxlx`. Run `build.ps1` after you pull.
 
-## Where things stand (2026-12-21)
+## Where things stand (2026-12-22)
 
-The current brief is the owner's master plan, in order: Phase 1 (models and places) and Phase 2 A (combat), B (PvBots) and C (PvP) are done; next is D (lobby and social). **PvBots is a mode of its own** that runs on the session code (`shared/Bots`, `run.bots` in `server/Runs`). **Between players** the rules are in `shared/Duels`; after changing anyone's attacks, run `tests/pvp-damage.luau` and keep them level.
+| `PLAN.md` | State |
+|---|---|
+| Phase 1: models and places | Done. Every enemy is sculpted; Prospit, Derse, Alternia and the Veil are built |
+| Phase 2 A: combat | Done. All 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`); every boss has its own fight (`server/Enemies`) |
+| Phase 2 B: PvBots | Done. A mode of its own on the session code (`shared/Bots`, `run.bots` in `server/Runs`) |
+| Phase 2 C: PvP | Done. The rules between players are in `shared/Duels`. After changing anyone's attacks run `tests/pvp-damage.luau` and keep them level |
+| **Phase 2 D: lobby and social** | **In progress: the last section of `HANDOFF.md` has the design and what is built so far** |
+| Phases 3 to 10 | Not started. Next after the lobby is Phase 3, character research and unlocking |
 
-**Done:**
-- the five sculpted enemies in real fights (Jack Noir, imp, ogre, basilisk, lich);
-- the kids' routes (John, Rose, Dave, Jade);
-- the alpha kids' homes and three alpha Lands;
-- the 12 troll hives and ten troll Lands;
-- rare invasions;
-- the Midnight Crew as invaders on the troll routes;
-- the sculpt quality reset: all four of the crew rebuilt to the standard;
-- the sculpt skill;
-- the live check of all four crew members in Play;
-- Lil Cal, the Black King, Bro and Snowman (branch `phase1/black-king-and-crew`). No enemy is a block dummy any more.
-
-**Next, in order:**
-1. **Bro is approved and in the fights** (2026-12-22, newest section of `HANDOFF.md`): `client/HumanBroRevised.luau` is the standard for humans. Which human comes next is the owner's call.
-2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, see `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them. **Itchy and Cans**, the pair **Eggs and Biscuits**, **Crowbar**, **Sawbuck**, **Clover**, **Die**, **Fin**, **Trace**, **Doze**, **Stitch**, **Matchsticks** and **Quarters**, of the Felt are done too (`client/Felt.luau`, newest sections of `HANDOFF.md`): rare invaders in the troll hives. The owner has yet to look at them.
-3. **The rest of the roster:** (all four Exiles, Doc Scratch, the Condesce and Lord English are done: `client/Exiles`, `client/Scratch`, `client/Condesce`, `client/English`. Lord English only stands on his plinth so far: his fight is endgame work.) The two Denizens the comic draws, Typheus and Yaldabaoth, are done too (`client/Denizens`, in their own chambers); the others are never drawn, so leave them out. Prospit and Derse are done (`client/Moons`). Alternia (`client/Alternia`) and the Veil (`client/Veil`) are done too, so this list is finished. Phase 2 has begun: all 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`). The two session bosses have their own fights (`server/Enemies`, "the two a session ends with"). The Midnight Crew have theirs too (the same file, "the Midnight Crew"). So do Bro, Lil Cal and Snowman, so no boss is plain any more. PvBots is done too (newest section of `HANDOFF.md`). Next is PvP.
-4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
+Waiting on the owner, so don't start or ask again unless they bring it up:
+- which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
+- pushing or merging the branch, publishing, renaming;
+- a look at the robots and the Felt in play.
 
 ## How the owner likes to work
 
@@ -50,7 +45,7 @@ The current brief is the owner's master plan, in order: Phase 1 (models and plac
   - Give a short status line every so often. They will ask "are u still going".
 - **Speech:** they write casually with typos. Answer plainly and briefly.
 - **Mute every Studio test.** They watch videos while you work.
-- **Standing permissions they gave:** download comic panels, commit to `main`, push to GitHub, upload images to Roblox, and "anything else you need to do".
+- **Standing permissions they gave:** download comic panels and anything from official sources, commit finished pieces to the working branch, upload images to Roblox. Pushing and merging need a yes each time.
   - Publishing or renaming the Roblox experience stays theirs.
   - Never overwrite the Team Create place.
 - **Model quality is what they care about most.** They rejected models that:
@@ -70,21 +65,27 @@ The current brief is the owner's master plan, in order: Phase 1 (models and plac
 Every finished slice also goes into their vault at `C:\Users\Admin\Documents\SUPABURB Vault`:
 - Add one note in `wiki/sessions/<date>-<slug>.md` (Why, What changed, Checked and not checked, Next).
 - In the same transaction, update `wiki/index.md` and `wiki/log.md`, and refresh `wiki/hot.md`.
-- Copy `HANDOFF.md` over `SUPABURB Handoff.md` at the vault root.
+- Run `bash tools/vault-sync.sh`: it copies this file, `PLAN.md`, `CLAUDE.md` and `HANDOFF.md` to the vault's root. Those are copies: change the ones in the repo.
+- The owner wants this kept up **while** you work, not only at the end: save what you know and commit before you start anything big, in case you run out.
 
-To write it:
-- Use the `claude-obsidian` save workflow (a `claude-obsidian.transaction.v1` bundle).
-- `workflow apply` only runs inside WSL. On native Windows it says UNSUPPORTED_PLATFORM. Run inspect and apply both in WSL with `/mnt/c/...` paths:
-  `python3 /mnt/c/Users/Admin/Downloads/claude-obsidian-main/scripts/claude-obsidian.py workflow inspect|apply <bundle> --vault "/mnt/c/Users/Admin/Documents/SUPABURB Vault"`
-- Pass the inspect result's `approval_sha256` to `apply --approved-plan-sha256`.
+To write it: plain edits to the files work (that is how the latest notes were made): the new session note, one line at the top of the list in `index.md`, one entry in `log.md`, "Last Updated" in `hot.md`. Copy the shape of the newest note.
 
 ## Build and test cycle
 
-1. Build a test copy: `& ".\build.ps1" -Out "<scratch>\route-test.rbxlx"`. From an agent shell use PowerShell, because `powershell -File` is blocked.
-2. Close the open place in Studio, reopen the new build, and run the stage script from the skill. The script needs the Edit datamodel.
-3. Studio-MCP scripts get a fresh copy of each module. To check gameplay, drive the game through the remotes in `CLAUDE.md`, such as `Request:InvokeServer("dev", ...)`. Wait about 1.5s between calls.
-4. Mute everything.
-5. Two players: `& .\tests\two-players\run.ps1 -Part 1`, then 2 and 3 (strifes). Its header says how to start the players from the Studio MCP. It needs about 8 GB of free memory, so close other Studios first.
+The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` files from PowerShell with `& ".\tools\solo.ps1" name`, because `powershell -File` is blocked.
+
+1. **Alone:** `tools/solo.ps1 <name>` builds a muted copy with `ServerStorage.TestHook` in it and opens Studio. Then, through the Studio MCP: `list_roblox_studios`, `start_stop_play`, and `user_keyboard_input` on the Client (wait 4 s, Return, wait 5 s, Return, wait 3 s) to get past the intro and the menu.
+   - You wake up sitting: set `Humanoid.Sit = false`. For pictures, disable the ScreenGuis whose name has "Admin" in it.
+   - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
+   - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
+   - `screen_capture` takes `camera_position` and `look_at_position`.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1, 2 and 3, one after the other. It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
+4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
+5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
+
+**The comic:** `tools/comic/find.pl '(?i)words'` finds pages, `pages.pl from to` reads them, `panels.sh <folder> <pages>` downloads their panels; tile them with the sculpt skill's `sheet.ps1`.
+**Edits:** `tools/lib.pl` gives Perl scripts `sl`, `sp` and `rep($text, old, new)`, which stops unless the old text is there exactly once. There is no Python or Node on this PC.
 
 ## What the last session learned the hard way
 
@@ -92,3 +93,9 @@ To write it:
 - The pose loop runs in Edit mode too, so a head turned in a screenshot may just be idling.
 - `sheet.ps1` used to skip jpgs; the copy in the skill takes them.
 - **Panels:** `https://storage.homestuck.com/story/homestuck/media/images/panels/<act>/<file>.gif`. Zoom in before you trust a detail: Droog's buttons are hearts, and Clubs carries a hooked crowbar.
+- A dodge has to get you out of every follow-up as well. Test each move three ways: standing still, dodging, and stunned.
+- Don't push players about from the server; their own client owns their body.
+- A strife between players needs its own numbers (`shared/Duels`): abilities are tuned against crowds.
+- A measuring script has to clean up after itself. Leftover stand-ins in `Combat.enemies` stopped the next run's shots and looked like a bug in the game.
+- Never copy a page's words into the game: lines are written for it. Never invent characters or asset IDs, and leave out gore, cigarettes and brands.
+- Seen once and never explained: the server took over the player's body, its position was NaN for a moment, and flying didn't work for the rest of that run.

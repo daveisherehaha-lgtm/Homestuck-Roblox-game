@@ -5,6 +5,7 @@ Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
+- `PLAN.md`: the owner's master plan, word for word. Follow its order.
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
@@ -83,6 +84,7 @@ Read these before you change anything:
   - `CombatT` and `HitT` hold the last combat and last hit times.
   - `Companions` lists the equipped companions as "a,b".
   - The character carries `CharId`.
+- **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
   - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, and 3 for strifes): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
