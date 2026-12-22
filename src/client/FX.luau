@@ -406,6 +406,7 @@ Ink.add("moons", U.moons)
 for text, c in { ["1"] = { "F5DD00", "8A6A00" }, ["2"] = { "3F3FFF", "23239A" }, ["3"] = { "E8141E", "5E000A" }, ["5"] = { "FF6600", "8A3000" } } do Ink.add("ball" .. text, function() return U.ball(text, c[1], c[2]) end) end
 for i = 1, 4 do Ink.add("pin" .. i, function() return U.pin(i) end) end
 Ink.add("leaf", U.leaf)
+Ink.add("flame", U.flame)
 local function shot(d)
 	local at = CFrame.lookAt(d.from, d.from + d.dir)
 	local parts, move = Ink.place(d.look, at, 1)
@@ -1162,6 +1163,89 @@ function H.torn(d)
 	Creatures.flinch(d.model)
 	Ink.hit(d.pos, 2.2)
 end
+
+------------------------------------------------------------------ Matchsticks and Quarters
+-- His fires, burning on twos until he puts them out or he is beaten. blaze[model] = { spots, roar(i's place), stop }
+local blaze = {}
+function H.fires(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	if blaze[d.model] then blaze[d.model].stop() end
+	Creatures.play(d.model, "kindle")
+	shout(root, 7.5, "MIND THE FIRE!", "FF7A1A", 2.4, 1.2)
+	FX.sound("ui", 0.5)
+	local list, t0 = {}, os.clock()
+	for i, p in d.spots do
+		local parts, move = Ink.place("flame", CFrame.new(p), 0.01)
+		if parts then list[i] = { pos = p, parts = parts, move = move, seed = i * 1.7, roar = 0 } end
+	end
+	local B, last, out = { list = list }, -1, nil
+	local conn
+	function B.stop()
+		if conn then conn:Disconnect() conn = nil end
+		for _, f in list do Ink.clear(f.parts) end
+		if blaze[d.model] == B then blaze[d.model] = nil end
+	end
+	function B.douse() out = out or os.clock() end
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock()
+		if not d.model.Parent or t - t0 > 20 then B.stop() return end
+		local frame = math.floor(t * 12)
+		if frame == last then return end
+		last = frame
+		local grow = math.min((t - t0) / 0.5, 1) * (out and math.max(0, 1 - (t - out) / 0.35) or 1)
+		if out and grow <= 0 then B.stop() return end
+		for _, f in list do
+			local big = f.roar > t and 1.55 or 1
+			local lick = 1 + 0.16 * math.sin(frame * 2.1 + f.seed) + 0.08 * math.sin(frame * 3.7)
+			f.move(CFrame.new(f.pos) * CFrame.Angles(0, (frame // 2) * 1.3 + f.seed, 0), V(d.near * 1.05 * big, 2.3 * big * lick, d.near * 1.05 * big) * math.max(grow, 0.02))
+		end
+	end)
+	blaze[d.model] = B
+end
+function H.roar(d) -- this one next
+	local B = blaze[d.model]
+	for _, f in B and B.list or {} do if (f.pos - d.pos).Magnitude < 1 then f.roar = os.clock() + d.dur + 0.3 end end
+	Creatures.play(d.model, "kindle")
+	if not Ink.ring(d.pos, d.radius, d.dur) then H.zone({ pos = d.pos + V(0, 2.8, 0), radius = d.radius, color = "FF7A1A", dur = d.dur }) end
+	FX.sound("ui", 0.35)
+end
+function H.burst(d)
+	Creatures.play(d.model, "burst")
+	Ink.dust(d.pos, 5, 0.9, 5)
+	Ink.hit(d.pos + V(0, 5, 0), 4)
+	FX.sound("slam", 0.6)
+	shake(0.35, 0.2)
+end
+function H.firesout(d)
+	local B = blaze[d.model]
+	Creatures.play(d.model, d.tidy and "douse" or "rest")
+	if not B then return end
+	for _, f in B.list do Ink.smoke(f.pos + V(0, 1.5, 0), 2) end
+	B.douse()
+end
+function H.paw(d)
+	if not rootOf(d.model) then return end
+	Creatures.play(d.model, "paw")
+	local len = (d.to - d.from).Magnitude
+	local lane = fxPart({ Size = V(d.wide * 1.7, 0.1, 1), Color = "A81414", Material = "SmoothPlastic", Transparency = 0.45, CFrame = CFrame.lookAt(d.from, d.to) * CFrame.new(0, 0.1, -0.5) })
+	tween(lane, d.dur * 0.7, { Size = V(d.wide * 1.7, 0.1, len), CFrame = CFrame.lookAt(d.from, d.to) * CFrame.new(0, 0.1, -len / 2) })
+	FX.sound("ui", 0.5)
+	task.delay(d.dur, function()
+		tween(lane, d.run, { Transparency = 1 })
+		task.delay(d.run + 0.1, function() lane:Destroy() end)
+		local root = rootOf(d.model)
+		if not root then return end
+		Creatures.play(d.model, "rush")
+		FX.sound("slam", 0.4)
+		for _ = 1, math.max(1, math.floor(d.run / 0.14)) do
+			if not d.model.Parent then return end
+			Ink.dust(root.Position, 3, 0.8, 2.5)
+			task.wait(0.14)
+		end
+	end)
+end
+function H.rushend(d) Creatures.play(d.model, "rest") end
 
 -- Die's pin, over whoever it is for: `where(k)` gives the place of its point, k going 0 to 1.
 local function pinOver(dur, size, where)

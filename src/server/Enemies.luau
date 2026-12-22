@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8, matchsticks = 2.6, quarters = 3.6 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -126,6 +126,8 @@ local BOSS = {
 	doze = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.3 },
 	stitch = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.45 },
 	effigy = { skin = "E8E8EC", torso = "E8E8EC", legs = "E8E8EC", scale = 1.2 },
+	matchsticks = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.75 },
+	quarters = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.7 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -711,6 +713,111 @@ local function mend(e)
 	end)
 end
 
+--[[ Matchsticks goes into one fire and comes out of another. He sets them round you; the one he is coming out of roars first (client/FX H.roar), and they
+burn you if you stand in them. Get away from the one that is roaring. Stunning him puts them out. ]]
+local function kindle(e, target)
+	local Q = e.def.fires
+	e.busy = true
+	halt(e)
+	local _, feet = behind(e, target, 0)
+	local up = e.hum.HipHeight + e.root.Size.Y / 2
+	local spots, turn = { V(e.root.Position.X, e.root.Position.Y - up, e.root.Position.Z) }, math.random() * math.pi * 2
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Exclude
+	rays.FilterDescendantsInstances = { e.model.Parent, target.Parent }
+	for i = 1, Q.n do
+		local a = turn + i / Q.n * math.pi * 2
+		local at = V(target.Position.X + math.cos(a) * 7.5, feet, target.Position.Z + math.sin(a) * 7.5)
+		local floor = workspace:Raycast(at + V(0, 5, 0), V(0, -12, 0), rays)
+		if floor then table.insert(spots, floor.Position) end -- not out over the edge, and not under it
+	end
+	local out = false
+	Combat.fx("fires", { model = e.model, spots = spots, near = Q.near })
+	task.spawn(function() -- what they do to whoever stands in one
+		task.wait(Q.warn)
+		while not out and e.alive and e.root.Parent do
+			local hit = {}
+			for _, p in spots do
+				for _, pl in Combat.playersNear(p + V(0, 3, 0), Q.near) do
+					if not hit[pl] then hit[pl] = true Combat.damagePlayer(pl, e.def.dmg * Q.burn * e.dmgScale) end
+				end
+			end
+			task.wait(0.5)
+		end
+	end)
+	task.spawn(function()
+		local at = 1
+		local function wait4(secs)
+			local t0 = now()
+			while now() - t0 < secs do
+				if not e.alive or not e.root.Parent or e.stunUntil > now() then return false end
+				RunService.Heartbeat:Wait()
+			end
+			return true
+		end
+		if #spots > 1 and wait4(Q.warn) then
+			for _ = 1, Q.hops do
+				local best, near = nil, math.huge
+				for i, p in spots do
+					local d = i ~= at and target.Parent and (p - target.Position).Magnitude or math.huge
+					if d < near then best, near = i, d end
+				end
+				if not best or near > 90 then break end
+				Combat.fx("roar", { model = e.model, from = spots[at], pos = spots[best], radius = Q.radius, dur = Q.warn })
+				if not wait4(Q.warn) then break end
+				at = best
+				local p = spots[at] + V(0, up, 0)
+				local look = target.Parent and V(target.Position.X, p.Y, target.Position.Z) or p + e.root.CFrame.LookVector
+				e.model:PivotTo((look - p).Magnitude > 0.5 and CFrame.lookAt(p, look) or CFrame.new(p) * e.root.CFrame.Rotation)
+				halt(e)
+				Combat.fx("burst", { model = e.model, pos = spots[at], radius = Q.radius })
+				for _, pl in Combat.playersNear(p, Q.radius) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+				if not wait4(0.55) then break end
+			end
+		end
+		out = true
+		Combat.fx("firesout", { model = e.model, tidy = e.alive and e.stunUntil <= now() })
+		if not e.root.Parent then return end
+		e.busy, e.lastFires, e.nextAttack = false, now(), now() + 1.2
+	end)
+end
+
+--[[ Quarters puts his head down and runs at where you are standing (client/FX H.paw draws the way he'll go). He doesn't turn. Stunning him stops him. ]]
+local function rush(e, target)
+	local Q = e.def.rush
+	e.busy = true
+	halt(e)
+	local from = e.root.Position
+	local way = (target.Position - from) * V(1, 0, 1)
+	local len = math.min(way.Magnitude + Q.past, 70)
+	local dir = way.Magnitude > 0.5 and way.Unit or e.root.CFrame.LookVector
+	e.root.CFrame = CFrame.lookAt(from, from + dir)
+	local low = V(0, e.hum.HipHeight + e.root.Size.Y / 2, 0)
+	Combat.fx("paw", { model = e.model, from = from - low, to = from + dir * len - low, wide = Q.wide, dur = Q.warn, run = len / Q.speed })
+	task.spawn(function()
+		local t0, hit = now(), {}
+		while e.alive and e.root.Parent and e.stunUntil <= now() do
+			local k = now() - t0 - Q.warn
+			if k > 0 then
+				local gone = (e.root.Position - from):Dot(dir)
+				if gone > len - 1.5 or k > len / Q.speed + 0.5 then break end
+				e.hum.WalkSpeed = Q.speed
+				e.hum:Move(dir)
+				for _, pl in Combat.playersNear(e.root.Position, Q.wide) do
+					if not hit[pl] then hit[pl] = true Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not e.root.Parent then return end
+		e.hum.WalkSpeed = e.def.speed
+		halt(e)
+		e.root.AssemblyLinearVelocity *= V(0, 1, 0)
+		Combat.fx("rushend", { model = e.model })
+		e.busy, e.lastRush, e.nextAttack = false, now(), now() + 1.4
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -754,6 +861,8 @@ local function bossThink(e, target)
 	if def.ahead and target and not e.attacking and t - (e.lastAhead or e.born) > def.ahead.every and (target.Position - e.root.Position).Magnitude < 50 then foresee(e, target) return end
 	if def.past and target and not e.attacking and t - (e.lastPast or e.born) > def.past.every and (target.Position - e.root.Position).Magnitude < 60 then follow(e, target) return end
 	if def.mend and target and not e.attacking and hpFrac < 0.9 and t - (e.lastMend or e.born) > def.mend.every and (target.Position - e.root.Position).Magnitude < 45 then mend(e) return end
+	if def.fires and target and not e.attacking and t - (e.lastFires or e.born) > def.fires.every and (target.Position - e.root.Position).Magnitude < 60 then kindle(e, target) return end
+	if def.rush and target and not e.attacking and t - (e.lastRush or e.born) > def.rush.every and (target.Position - e.root.Position).Magnitude < 50 then rush(e, target) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })

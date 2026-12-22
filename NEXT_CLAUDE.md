@@ -39,8 +39,8 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 
 **Next, in order:**
 1. **Bro is approved and in the fights** (2026-12-22, newest section of `HANDOFF.md`): `client/HumanBroRevised.luau` is the standard for humans. Which human comes next is the owner's call.
-2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, see `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them. **Itchy and Cans**, the pair **Eggs and Biscuits**, **Crowbar**, **Sawbuck**, **Clover**, **Die**, **Fin**, **Trace**, **Doze** and **Stitch**, of the Felt are done too (`client/Felt.luau`, newest sections of `HANDOFF.md`): rare invaders in the troll hives. The owner has yet to look at them.
-3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, the rest of the Felt (Matchsticks, Quarters), denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
+2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, see `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them. **Itchy and Cans**, the pair **Eggs and Biscuits**, **Crowbar**, **Sawbuck**, **Clover**, **Die**, **Fin**, **Trace**, **Doze**, **Stitch**, **Matchsticks** and **Quarters**, of the Felt are done too (`client/Felt.luau`, newest sections of `HANDOFF.md`): rare invaders in the troll hives. The owner has yet to look at them.
+3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
 4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
 
 ## How the owner likes to work

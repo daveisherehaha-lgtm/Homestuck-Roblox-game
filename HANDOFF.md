@@ -1443,7 +1443,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-c
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): Fin arriving by himself; running straight or standing still gets all three bites (20 each), changing direction dodges all three, a stun stops it. Trace: a blow every 1.4 s or so if you stand still, a hit landing with the player 30 studs away, no more hits once the trail was led off, a stun ends it. Both beaten; leaving the session with both tricks running leaves nothing behind; 60 fps (worst frame 46 ms); no script errors. Itchy, Eggs and Crowbar stand still during their tricks since the `halt` fix. Sheet: `references/felt/fin-trace-sheet.jpg` (this PC only).
 **Not checked:** Trace arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place. Fin's brim was lifted a little and the trails dimmed after the fights: the brim was looked at again, the trails not yet.
 
-## 2026-12-22 (the Felt): Doze and Stitch (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Doze and Stitch
 
 Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-fin-trace-done`.
 
@@ -1455,3 +1455,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-f
 
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): Stitch arriving by himself; healing 517 to 662 when left alone, losing health and not healing while the effigy is hit, a stun ending it; Doze's hits landing between 1.9 and 2.9 seconds late, the last one too; standing in his circle costs 40, walking out costs nothing; both beaten, Discovery messages; leaving with both in the middle of something leaves nothing behind; 60 fps (worst frame 22 ms); no script errors. Sawbuck's trick again after the `halt` fix. Sheet: `references/felt/doze-stitch-sheet.jpg` (this PC only).
 **Not checked:** Doze arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place.
+
+## 2026-12-22 (the Felt): Matchsticks and Quarters (newest: overrides the sections above)
+
+Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-doze-stitch-done`. All fifteen of the Felt now have a model and a fight (Snowman is in `client/Underlings`).
+
+- **Matchsticks (#11)**: 2,600 health, 20 damage. About every 11 seconds he lights a fire under himself and three round you. The one he is coming out of roars and draws a ring for 0.9 seconds, then he steps out of it swinging (22 within 9 studs), three times. Standing in a fire burns you for 6 every half second. A stun puts them all out.
+- **Quarters (#14)**: 3,000 health, 24 damage. About every 9 seconds he puts his head down and runs at where you are standing (30). The way he'll go is marked on the floor for 0.9 seconds, and he doesn't turn. A stun stops him.
+- **How much of this is canon.** The comic draws only their heads and shoulders, in one photograph each (01170, 01257_3). Their coats, hands and feet are ours, cut to match the others. Matchsticks travelling by fire and carrying an extinguisher comes from search results quoting the MS Paint Adventures wiki; the wiki itself couldn't be opened. For Quarters no power could be confirmed (TV Tropes calls his minigun fanon; a quiz credits him with summoning coins), so he has none: he is muscle, as the comic says.
+- **Where**: rare invaders in the troll hives, each alone, 2% each, last in `Content.invasions`.
+- **Code**: `kindle` and `rush` in `server/Enemies.luau`; `fires/roar/burst/firesout/paw/rushend` in `client/FX.luau`; the flame is `F.flame` in `client/Felt.luau`. Sculpts: 44,980 and 45,800 triangles.
+
+**Checked in Studio** (muted, Play solo, as Karkat, in his hive): both arriving by themselves; Matchsticks hitting somebody who stands still on each of his three exits, missing somebody who runs, burning somebody in the fire; Quarters hitting somebody who stands still and missing somebody who sidesteps; a stun ending either; both beaten; leaving with both in the middle of something leaves nothing behind; 59 fps with both of them and Bro there (worst frame 63 ms); no script errors. Sheet: `references/felt/matchsticks-quarters-sheet.jpg` (this PC only).
+**Not checked:** a full fight by hand; how fair the numbers feel; two players; phones; the published place.

@@ -2169,7 +2169,7 @@ U.ROBOTS, U.rocket, U.bar = Robots.looks, Robots.rocket, Robots.bar
 -- ITCHY, CANS, EGGS, BISCUITS, CROWBAR, SAWBUCK, CLOVER and DIE, of the Felt: client/Felt, the same way.
 local Felt = require(script.Parent.Felt)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
 	link = link, smooth = smooth, boxy = boxy, lerpKeys = lerpKeys, box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
-U.FELT, U.clock, U.rock, U.oven, U.ovendoor, U.desert, U.moons = Felt.looks, Felt.clock, Felt.rock, Felt.oven, Felt.ovendoor, Felt.desert, Felt.moons
+U.FELT, U.clock, U.rock, U.oven, U.ovendoor, U.desert, U.moons, U.flame = Felt.looks, Felt.clock, Felt.rock, Felt.oven, Felt.ovendoor, Felt.desert, Felt.moons, Felt.flame
 U.ball, U.pin, U.leaf = Felt.ball, Felt.pin, Felt.leaf
 
 ------------------------------------------------------------------ assembly

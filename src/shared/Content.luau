@@ -117,6 +117,15 @@ C.enemies = {
 	stitch = { name = "Stitch", hp = 2300, dmg = 18, speed = 13, range = 8, windup = 0.6, cd = 1.6, mend = { every = 13, dur = 4.5, heal = 0.14 },
 		grist = 320, boss = true, title = "STITCH", sub = "The Felt's nine. Tailor. Mind the effigy.", hip = 0 },
 	effigy = { name = "Effigy", hp = 100, dmg = 0, speed = 0, range = 0, windup = 1, cd = 1, effigy = 1.75, grist = 0, boss = true, title = "", sub = "", hip = 0 },
+	-- Matchsticks goes about by fire (fires: seconds between, how many round you, how many times he comes out of one, warning, how far a swing out of one
+	-- reaches, times his damage; how near one burns, and how much). Quarters has no trick to him, only weight (rush: seconds between, warning, speed, how far
+	-- past you he goes, how wide he is, times his damage). server/Enemies kindle and rush.
+	matchsticks = { name = "Matchsticks", hp = 2600, dmg = 20, speed = 14, range = 10, windup = 0.7, cd = 1.7,
+		fires = { every = 11, n = 3, hops = 3, warn = 0.9, radius = 9, dmg = 1.1, near = 3, burn = 0.3 },
+		grist = 350, boss = true, title = "MATCHSTICKS", sub = "The Felt's eleven. Fire is just a door to him.", hip = 0 },
+	quarters = { name = "Quarters", hp = 3000, dmg = 24, speed = 13, range = 10, aoe = 9, windup = 0.8, cd = 1.9,
+		rush = { every = 9, warn = 0.9, speed = 78, past = 14, wide = 5, dmg = 1.25 },
+		grist = 340, boss = true, title = "QUARTERS", sub = "The Felt's fourteen. Muscle.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -338,6 +347,10 @@ C.invasions = {
 		toast = "DOZE is on this floor. He set out for it last week." },
 	{ id = "stitch", enemy = "stitch", chance = 0.02, hp = 0.45, floors = HIVES,
 		toast = "STITCH is on this floor. He makes house calls." },
+	{ id = "matchsticks", enemy = "matchsticks", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "MATCHSTICKS is on this floor. Something is burning." },
+	{ id = "quarters", enemy = "quarters", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "QUARTERS is on this floor. Mind the furniture." },
 }
 
 C.objectives = {
