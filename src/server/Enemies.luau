@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8, matchsticks = 2.6, quarters = 3.6 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8, matchsticks = 2.6, quarters = 3.6, condesce = 2.4 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -128,6 +128,7 @@ local BOSS = {
 	effigy = { skin = "E8E8EC", torso = "E8E8EC", legs = "E8E8EC", scale = 1.2 },
 	matchsticks = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.75 },
 	quarters = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.7 },
+	condesce = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.8 }, -- under client/Condesce
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -818,6 +819,48 @@ local function rush(e, target)
 	end)
 end
 
+--[[ The Condesce lifts pieces of the ground without touching them (04870) and throws them one after another (client/FX H.hurl). Each is thrown at where
+somebody is standing at that moment, and a ring shows it coming down: keep moving. Stunning her drops the ones she still has. ]]
+local function hurl(e)
+	local Q = e.def.hurl
+	e.busy = true
+	halt(e)
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Exclude
+	rays.FilterDescendantsInstances = { e.model.Parent }
+	local from = {}
+	for i = 1, Q.n do
+		local a = (i - (Q.n + 1) / 2) * 0.75
+		local at = e.root.CFrame * V(math.sin(a) * 9, 0, -math.cos(a) * 9)
+		local floor = workspace:Raycast(at + V(0, 4, 0), V(0, -20, 0), rays)
+		from[i] = floor and floor.Position or V(at.X, e.root.Position.Y - e.root.Size.Y / 2 - e.hum.HipHeight, at.Z)
+	end
+	Combat.fx("hurl", { model = e.model, spots = from, wait = Q.wait })
+	task.spawn(function()
+		local t0 = now()
+		for i = 1, Q.n do
+			while now() - t0 < Q.wait + (i - 1) * Q.gap and e.alive and e.root.Parent and e.stunUntil <= now() do RunService.Heartbeat:Wait() end
+			if not e.alive or not e.root.Parent or e.stunUntil > now() then break end
+			local who = {}
+			for _, pl in Players:GetPlayers() do
+				local r = (pl:GetAttribute("Run") or pl:GetAttribute("Zone")) == e.runId and Combat.rootOf(pl)
+				if r and (r.Position - e.root.Position).Magnitude < 90 then table.insert(who, r) end
+			end
+			local r = who[(i - 1) % math.max(#who, 1) + 1] -- turn about, when there is more than one of you
+			if not r then break end
+			local floor = workspace:Raycast(r.Position, V(0, -30, 0), rays)
+			local to = floor and floor.Position or r.Position - V(0, 3, 0)
+			Combat.fx("hurled", { model = e.model, i = i, to = to, radius = Q.radius, dur = Q.fly })
+			task.delay(Q.fly, function() -- it is on its way: nothing that happens to her stops it now
+				for _, pl in Combat.playersNear(to + V(0, 3, 0), Q.radius) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+			end)
+		end
+		Combat.fx("hurlend", { model = e.model, off = not e.alive or e.stunUntil > now() })
+		if not e.root.Parent then return end
+		e.busy, e.lastHurl, e.nextAttack = false, now(), now() + 1.2
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -863,6 +906,7 @@ local function bossThink(e, target)
 	if def.mend and target and not e.attacking and hpFrac < 0.9 and t - (e.lastMend or e.born) > def.mend.every and (target.Position - e.root.Position).Magnitude < 45 then mend(e) return end
 	if def.fires and target and not e.attacking and t - (e.lastFires or e.born) > def.fires.every and (target.Position - e.root.Position).Magnitude < 60 then kindle(e, target) return end
 	if def.rush and target and not e.attacking and t - (e.lastRush or e.born) > def.rush.every and (target.Position - e.root.Position).Magnitude < 50 then rush(e, target) return end
+	if def.hurl and target and not e.attacking and t - (e.lastHurl or e.born) > def.hurl.every and (target.Position - e.root.Position).Magnitude < 60 then hurl(e) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })

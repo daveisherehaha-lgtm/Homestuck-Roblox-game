@@ -487,7 +487,7 @@ Enemies.onKilled = function(e)
 		for _, pl in members(run) do
 			Data.addXP(pl, 300)
 			if discover(pl, e.invasion, "beaten") then
-				Data.toast(pl, "DISCOVERY · " .. (e.invasion.both or e.def.name) .. " turned up uninvited, and you sent " .. (e.invasion.both and "them" or "him") .. " packing.", "FFD700")
+				Data.toast(pl, "DISCOVERY · " .. (e.invasion.both or e.def.name) .. " turned up uninvited, and you sent " .. (e.invasion.whom or e.invasion.both and "them" or "him") .. " packing.", "FFD700")
 			end
 			local p = Data.get(pl)
 			if p and e.id == "lilcal" and p.Discoveries.lilcal.beaten == CAL_WINS then -- players who found him in the lobby get the scene too

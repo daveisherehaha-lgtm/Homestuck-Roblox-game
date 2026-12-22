@@ -399,6 +399,13 @@ Ink.add("rocket", U.rocket)
 Ink.add("bar", U.bar)
 Ink.add("clock", U.clock)
 Ink.add("rubble", U.rock)
+for name, c in { red = "FF2323", blue = "2E55FF" } do -- a piece of ground the Condesce is holding, in her red and blue (04870)
+	Ink.add("held" .. name, function()
+		local list = U.rock()
+		list[1][2] = { color = B.hex("6E6A74"), ink = 0.13, inkColor = B.hex(c), crease = 20 }
+		return list
+	end)
+end
 Ink.add("oven", U.oven)
 Ink.add("ovendoor", U.ovendoor)
 Ink.add("desert", U.desert)
@@ -1247,6 +1254,76 @@ function H.paw(d)
 	end)
 end
 function H.rushend(d) Creatures.play(d.model, "rest") end
+
+------------------------------------------------------------------ the Condesce
+-- What she is holding up, until she throws it (server/Enemies hurl). held[model] = { list of { parts, move, at, size, thrown }, stop }
+local held = {}
+function H.hurl(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	if held[d.model] then held[d.model].stop() end
+	Creatures.play(d.model, "lift")
+	shout(root, 9, "KEEP MOVING!", "FF2E8A", 2.4, 1.2)
+	FX.sound("ui", 0.5)
+	local list, t0, conn = {}, os.clock(), nil
+	for i, p in d.spots do
+		local parts, move = Ink.place(i % 2 == 0 and "heldblue" or "heldred", CFrame.new(p), 0.01)
+		if parts then
+			if parts[2] then parts[2].p.Material = Enum.Material.Neon end
+			list[i] = { parts = parts, move = move, from = p, at = p, size = 1.9 + (i % 3) * 0.3, turn = CFrame.Angles(i * 1.3, i * 2.1, 0) }
+			Ink.dust(p, 3, 0.8, 2)
+		end
+	end
+	local L = { list = list }
+	function L.stop()
+		if conn then conn:Disconnect() conn = nil end
+		for _, c in list do Ink.clear(c.parts) end
+		table.clear(list)
+		if held[d.model] == L then held[d.model] = nil end
+	end
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock()
+		if not d.model.Parent or t - t0 > 9 or next(list) == nil then L.stop() return end
+		for i, c in list do
+			local spin = c.turn * CFrame.Angles(t * 0.9, t * 1.3, 0)
+			if c.to then -- on its way: up a little and down hard
+				local k = (t - c.t) / c.dur
+				if k >= 1 then
+					Ink.clear(c.parts)
+					list[i] = nil
+					Ink.dust(c.to, 5, 1.1, c.dropped and 2 or 5)
+					if not c.dropped then
+						Ink.hit(c.to + V(0, 2, 0), 3)
+						FX.sound("slam", 0.45)
+						shake(0.3, 0.18)
+					end
+					continue
+				end
+				c.move(CFrame.new(c.at:Lerp(c.to, k) + V(0, (c.dropped and 0 or 9) * 4 * k * (1 - k), 0)) * spin * CFrame.Angles(k * 6, 0, 0), c.size)
+			else
+				local up = math.clamp((t - t0 - (i - 1) * 0.08) / 0.7, 0, 1)
+				up = 1 - (1 - up) ^ 3
+				c.at = c.from + V(0, up * (6.5 + (i % 2) * 1.8) + 0.35 * math.sin(t * 3 + i * 1.9) * up, 0)
+				c.move(CFrame.new(c.at) * spin, c.size * math.max(up, 0.05))
+			end
+		end
+	end)
+	held[d.model] = L
+end
+function H.hurled(d)
+	local L = held[d.model]
+	local c = L and L.list[d.i]
+	if c then c.to, c.t, c.dur = d.to, os.clock(), d.dur end
+	if not Ink.ring(d.to, d.radius, d.dur) then H.zone({ pos = d.to + V(0, 2.8, 0), radius = d.radius, color = "FF2E8A", dur = d.dur }) end
+	FX.sound("ui", 0.3)
+end
+function H.hurlend(d) -- whatever she hasn't thrown falls where it was
+	if d.off then Creatures.play(d.model, "rest") end
+	local L = held[d.model]
+	for _, c in L and L.list or {} do
+		if not c.to then c.to, c.t, c.dur, c.dropped = c.from, os.clock(), 0.35, true end
+	end
+end
 
 -- Die's pin, over whoever it is for: `where(k)` gives the place of its point, k going 0 to 1.
 local function pinOver(dur, size, where)

@@ -127,6 +127,11 @@ C.enemies = {
 	quarters = { name = "Quarters", hp = 3000, dmg = 24, speed = 13, range = 10, aoe = 9, windup = 0.8, cd = 1.9,
 		rush = { every = 9, warn = 0.9, speed = 78, past = 14, wide = 5, dmg = 1.25 },
 		grist = 340, boss = true, title = "QUARTERS", sub = "The Felt's fourteen. Muscle.", hip = 0 },
+	-- Her Imperious Condescension. hurl: she lifts pieces of the ground and throws them (seconds between, how many, seconds before the first, seconds between
+	-- throws, seconds in the air, how far each reaches, times her damage). client/Condesce C.wait, C.gap and C.n are the same numbers.
+	condesce = { name = "The Condesce", hp = 4200, dmg = 24, speed = 17, range = 11, windup = 0.65, cd = 1.8,
+		hurl = { every = 10, n = 4, wait = 1.5, gap = 0.45, fly = 0.9, radius = 7, dmg = 1.1 },
+		grist = 700, boss = true, title = "THE CONDESCE", sub = "Empress of Alternia. Earth was next.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -301,6 +306,12 @@ for _, t in { "karkat", "aradia", "tavros", "sollux", "nepeta", "kanaya", "terez
 		if f:sub(-4) == "hive" then HIVES[f] = true end
 	end
 end
+local ALPHA_FLOORS = {} -- the alpha kids' homes and Lands
+for _, k in { "jane", "jake", "roxy", "dirk" } do
+	for _, f in C.routes[k].floors do
+		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" then ALPHA_FLOORS[f] = true end
+	end
+end
 C.invasions = {
 	{ id = "jacknoir", enemy = "jacknoir", chance = 0.04, hp = 0.45,
 		floors = { johnhouse = true, rosehouse = true, daveapt = true, jadehouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
@@ -352,6 +363,9 @@ C.invasions = {
 		toast = "MATCHSTICKS is on this floor. Something is burning." },
 	{ id = "quarters", enemy = "quarters", chance = 0.02, hp = 0.45, floors = HIVES,
 		toast = "QUARTERS is on this floor. Mind the furniture." },
+	-- The Condesce took the alpha kids' Earth and then came after their session, so she only turns up there. whom: how the message about beating her puts it.
+	{ id = "condesce", enemy = "condesce", chance = 0.03, hp = 0.45, floors = ALPHA_FLOORS, need = { clears = "battlefield" }, whom = "her",
+		toast = "THE CONDESCE is on this floor. She thinks she owns it. She probably does." },
 }
 
 C.objectives = {

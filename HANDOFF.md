@@ -1532,7 +1532,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   answers, and back out by the pad; about 59 fps in the room with one 80 ms frame; no script errors.
 - **Not checked:** two players, phones, and the plain stand-in body.
 
-## Update, 22 December 2026 (morning, last): two players at once, checked for the first time (newest: overrides the sections above)
+## Update, 22 December 2026 (morning, last): two players at once, checked for the first time
 
 - **No game code changed.** The new thing is a test you can run again: `tests/two-players/run.ps1 -Part 1` (or 2). Its header says how to start it.
   It opens a throwaway copy with a server and two players in Studio and plays them through the game by itself, muted.
@@ -1547,3 +1547,19 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   unseen. The main menu was open on both screens during the runs; afterwards both were taken through it and seen side by side in the lobby.
 - **Not checked:** 2 v 2 and free for all (they need 3 or 4 players, and this PC has memory for two), the Midnight Crew's room and Snowman with two, spectating somebody else's match, phones, and a published place.
 - Roblox's own player list logs errors and asks for profiles non-stop during these tests, because the test players aren't real accounts. The same happens in a place with none of our code.
+
+## Update, 22 December 2026 (afternoon): the Condesce is in the game (newest: overrides the sections above)
+
+- **The Condesce** is sculpted in `client/Condesce.luau` from 04060, 04061, 04067, 04068, 04870, 04855, 07977 and 08079 (measurements in its header). Kind `condesce`,
+  69,330 triangles with ink, against Jack Noir's 68,998.
+- **Where she turns up:** a rare invader on the alpha kids' homes and Lands (3% a floor, once somebody in the party has finished a session). She is last in
+  `Content.invasions`, so everyone else's odds are the same.
+- **Her move, `hurl`** (`server/Enemies`, drawn by `H.hurl` in `client/FX`): she rises, lifts four pieces of the ground in red and blue, and throws them one after
+  another at where somebody is standing. A ring shows each one coming down. Stunning her drops the ones she still has. If you change the timing in
+  `Content.enemies.condesce.hurl`, change `C.wait`, `C.gap` and `C.n` in `client/Condesce` too.
+- **Trophy Hall:** she has a plinth in the Derse room with a lamp of its own.
+- **Checked in Studio (muted, solo):** on the stage beside Jack and Snowman, front, side, back and face; every pose; her entrance on Dirk's roof; the throws, their
+  timing and damage; running makes all four miss by 15 studs or more; a stun mid-lift; her defeat and the message for it; her plinth. 62 fps in the fight, 56 in the hall. No script errors in the last runs.
+- **Fixed on the way:** `Combat.fx` reads a field called `from` as one position. Sending a list under that name stops the loop that runs every enemy, so don't.
+- **Seen, not changed:** an invader can land up to about 142 studs from a player still at the spawn, and bosses only notice you within 140. It stands there until you move.
+- **Not checked:** two players, phones, the plain stand-in body, and her turning up by her own odds (she was called in with the Studio command).

@@ -2177,6 +2177,9 @@ local TALK = { Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, p
 local Exiles = require(script.Parent.Exiles)(TALK)
 require(script.Parent.Scratch)(TALK, Exiles) -- Doc Scratch, on the same helpers: he only talks too
 U.EXILES = Exiles.looks
+-- THE CONDESCE: client/Condesce, on the Exiles' helpers.
+local Condesce = require(script.Parent.Condesce)(TALK, Exiles)
+U.CONDESCE = Condesce.looks
 
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
@@ -2187,6 +2190,7 @@ for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = l
 for kind, looks in U.ROBOTS do KINDS[kind] = { parts = Robots.parts[kind], looks = looks } end
 for kind, looks in U.FELT do KINDS[kind] = { parts = Felt.parts[kind], looks = looks } end
 for kind, looks in U.EXILES do KINDS[kind] = { parts = Exiles.parts[kind], looks = looks } end
+for kind, looks in U.CONDESCE do KINDS[kind] = { parts = Condesce.parts[kind], looks = looks } end
 
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
@@ -2277,7 +2281,7 @@ function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.cloc
 -- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles
+	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -3024,6 +3028,7 @@ for kind in U.CREW do POSES[kind] = crewPose end
 for kind, pose in Robots.pose do POSES[kind] = pose end
 for kind, pose in Felt.pose do POSES[kind] = pose end
 for kind, pose in Exiles.pose do POSES[kind] = pose end
+for kind, pose in Condesce.pose do POSES[kind] = pose end
 
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)

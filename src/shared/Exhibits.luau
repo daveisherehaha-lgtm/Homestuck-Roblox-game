@@ -54,6 +54,8 @@ X.foes = {
 		note = "The Crew's muscle, and a reader of romances, which you did not hear from us. The axe takes its time. Everyone near it regrets waiting." },
 	{ id = "clubs", room = "derse", at = V(-68, 0, 28), look = N, d = 8, h = 5.4, w = 5,
 		note = "The Crew's littlest, and the one in charge of explosives, which was nobody's best idea. He is quick, but there isn't much of him." },
+	{ id = "condesce", room = "derse", at = V(-105, 0, -26), look = S, d = 12, h = 12.5, w = 8.4,
+		note = "Empress of Alternia, and later of somebody else's Earth. She lifts the ground up and throws it at where you are. Be somewhere else, four times." },
 	-- the Striders
 	{ id = "bro", room = "striders", at = V(-31, 0, -86), look = S, d = 9, h = 8.2, w = 4.4,
 		note = "Dave's guardian. The strifes on the roof were the only lessons he gave. He is always a step to one side of where you swung." },

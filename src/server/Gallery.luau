@@ -257,6 +257,7 @@ local function build()
 		for i, x in { -121, -117 } do K.tower(CF(O + V(x, 0, s * (20 + i * 7))), 26 - i * 6, 5, hex("3C2266"), hex("C08AFF"), false, m, true) end
 	end
 	for _, p in { V(-112, 22, 8), V(-86, 20, -18), V(-98, 19, 20), V(-74, 19, 20), V(-64, 20, 0) } do lamp(p, "E8DCFF", 40, 1.3) end
+	lamp(V(-100, 13, -13), "FFE8F4", 26, 2.4) -- on the Condesce, who is black on black in that corner
 
 	-- the Felt: the whole room is the table
 	for _, r in { { V(88, 1.6, 2), V(96, 0.8, -45) }, { V(88, 1.6, 2), V(96, 0.8, 45) }, { V(2, 1.6, 88), V(141, 0.8, 0) }, { V(2, 1.6, 34), V(51, 0.8, -28) }, { V(2, 1.6, 34), V(51, 0.8, 28) } } do
