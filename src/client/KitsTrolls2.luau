@@ -698,7 +698,7 @@ return function(T, add)
 	local function eridanShot(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(d.heavy and 0.2 or 0.04, function()
+		task.delay(d.heavy and 0.2 or api().fx.RAISED, function()
 			if not root.Parent then return end
 			local at = muzzleOf(char, root, d.dir)
 			local cf = CFrame.lookAt(at + d.dir * 0.8, at + d.dir * 2)

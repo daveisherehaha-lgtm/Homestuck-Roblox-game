@@ -1061,7 +1061,7 @@ local function jadeShot(d)
 		snd(char, "kerplunk", 0.25, 0.9)
 		snd(char, "bass", 0.2, 1.5, 0.05)
 	end
-	task.delay(d.heavy and (d.wait or 0.22) or 0.05, function()
+	task.delay(d.heavy and (d.wait or 0.22) or 0.08, function() -- FX.RAISED
 		local w = char:FindFirstChild("Weapon")
 		local m = w and w:FindFirstChild("Muzzle")
 		if not m or not d.dir then return end

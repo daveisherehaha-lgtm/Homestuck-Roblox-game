@@ -402,7 +402,7 @@ return function(T, add)
 	local function roxyShot(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(0.04, function()
+		task.delay(api().fx.RAISED, function()
 			if not root.Parent then return end
 			local w = char:FindFirstChild("Weapon")
 			local m = w and w:FindFirstChild("Muzzle")
@@ -865,7 +865,7 @@ return function(T, add)
 	local function jakeShot(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(0.05, function()
+		task.delay(api().fx.RAISED, function()
 			local w = char:FindFirstChild("Weapon")
 			local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
 			local p = m and m.Position or root.Position

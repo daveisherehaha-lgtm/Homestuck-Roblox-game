@@ -238,6 +238,7 @@ local function cinematic(dur, step, onEnd)
 end
 
 -- Swing the gun in one hand onto an aim for `dur` seconds, and back.
+FX.RAISED = 0.08 -- from a shot to its barrel being on the aim: a flash drawn sooner starts wherever the hand was resting
 local function aimGun(char, left, dir, dur)
 	local w = char:FindFirstChild("Weapon")
 	local pv = w and w:FindFirstChild(left and "PivotL" or "Pivot")
@@ -397,7 +398,7 @@ function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kic
 	FX.poses.play(d.char, pose, d.heavy and wait * 2.27 or 0.32)
 	local function bang() if d.char == player.Character then Strife.sound("shot", d.heavy and 0.32 or 0.22, (d.heavy and 0.75 or 1.0) * (d.rifle and 0.9 or 1.15)) end end
 	if d.wait then task.delay(wait, bang) else bang() end
-	task.delay(d.heavy and wait or 0.05, function() -- once the arm is up (the clip's kick key)
+	task.delay(d.heavy and wait or FX.RAISED, function()
 		local w = d.char:FindFirstChild("Weapon")
 		local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
 		if not m then return end
