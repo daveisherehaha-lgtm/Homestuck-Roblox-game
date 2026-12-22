@@ -1256,3 +1256,29 @@ Backup of `src/` from before: `backups/src-2026-12-21-before-phase1`.
 
 ### Next
 Bro and Snowman, once the owner has seen `references/black-king/comparison.png`. Then Squarewave and Sawtooth, the rest of the roster, a first gallery, and the saving, two-player and phone checks. Combat work (Phase 2) comes after those.
+
+## 2026-12-22: Bro and Snowman sculpted; no block dummies left among the enemies
+
+On the branch `phase1/black-king-and-crew`. `main` was not touched. Backup of `src/` from before: `backups/src-2026-12-22-before-bro-snowman`.
+
+### What's in
+- **Bro** (`client/Underlings.luau`: `U.BRO`, `broParts`, `broPose`): 53,464 triangles. From Act 5 Act 2 panels 02766, 02871, 02874, 02880, 02883 and 02892: pointed shades wider than his head, hair blades past the cap, fingerless gloves, flared trousers, sword in his left hand. He kneels on his sword when beaten.
+- **Snowman** (`U.SNOWMAN`, `snowParts`, `snowPose`): 66,560 triangles. From intermission panels 01343, 01345_1 and 01347, and Act 5 Act 1 02554: the eight ball on her crown, the wide brim, slit eyes, the coat drawn in green, star specks, the whip in 16 links that uncoils and cracks. Her gun and cigarette are left out on purpose.
+- `client/Creatures.luau` dresses both. Server size, health, damage, cooldowns and hitboxes are unchanged. (Jack is 68,998 triangles.)
+
+### Checked in Studio (muted, Play solo)
+- Both beside Jack and an imp, and against the panels: `references/bro-snowman/comparison.png` (this PC only).
+- Bro in Dave's Apartment: intro, 7 swings, 4 blinks landing on the floor, kneel, body removed. 60 fps, worst frame 18 ms.
+- Snowman on her table: the talk, intro, 8 lashes, health bar, giving up at 30%. 60 fps, worst frame 21 ms.
+- Snowman again on Dave's roof: 6 blinks landing on the floor, and Dave's hits taking her health down.
+- No script errors from the game.
+
+### How it was tested, and what was NOT checked
+- A test hook spawned Bro the way his event does. The random guardian event itself was not waited for.
+- The hook also started Snowman's talk and fight. The eight ball in the Crew's job and the "Make me." button were not clicked.
+- Both were dropped to low health, not fought down from full, and the player couldn't be hurt.
+- The flinch was seen in posed stills, not up close in a fight. Snowman's crouch never plays in the story fight, because she gives up first; its whip bunches up at the floor.
+- Two players; phones; saving in a published place.
+
+### Next
+Squarewave and Sawtooth, once the owner has seen the comparison sheet. Then the rest of the list in the audit above.

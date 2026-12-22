@@ -35,10 +35,10 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 - the sculpt quality reset: all four of the crew rebuilt to the standard;
 - the sculpt skill;
 - the live check of all four crew members in Play;
-- Lil Cal, and the Black King (branch `phase1/black-king-and-crew`).
+- Lil Cal, the Black King, Bro and Snowman (branch `phase1/black-king-and-crew`). No enemy is a block dummy any more.
 
 **Next, in order:**
-1. **Bro and Snowman:** the last two block dummies. (Lil Cal and the Black King are done; see the newest HANDOFF.md section.)
+1. **Bro and Snowman are done.** Show the owner `references/bro-snowman/comparison.png` before starting the next pair.
 2. **Squarewave and Sawtooth.**
 3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
 4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
