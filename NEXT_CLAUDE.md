@@ -30,8 +30,8 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-22
 | Phase 2 A: combat | Done. All 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`); every boss has its own fight (`server/Enemies`) |
 | Phase 2 B: PvBots | Done. A mode of its own on the session code (`shared/Bots`, `run.bots` in `server/Runs`) |
 | Phase 2 C: PvP | Done. The rules between players are in `shared/Duels`. After changing anyone's attacks run `tests/pvp-damage.luau` and keep them level |
-| **Phase 2 D: lobby and social** | **In progress: the last section of `HANDOFF.md` has the design and what is built so far** |
-| Phases 3 to 10 | Not started. Next after the lobby is Phase 3, character research and unlocking |
+| Phase 2 D: lobby and social | Done. `server/Hangout`, `client/Hangout`, `shared/Hangout`; the last section of `HANDOFF.md` says what was and wasn't checked |
+| Phases 3 to 10 | Not started. Next is Phase 3, character research and unlocking, once the owner says yes |
 
 Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
@@ -79,7 +79,7 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
    - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
    - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
    - `screen_capture` takes `camera_position` and `look_at_position`.
-2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1, 2 and 3, one after the other. It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 4, one after the other (4 is the lobby). Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
 3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
 4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
 5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
@@ -89,6 +89,9 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
 
 ## What the last session learned the hard way
 
+- **Simulated clicks:** `user_mouse_input` with x and y often lands on the wrong button. Give it `instance_path` instead (no part of the path may share its name with a sibling).
+- **Clicks that never arrive:** Roblox's chat window takes them. `UI.present` moves it aside.
+- **Prompts in tests:** a ProximityPrompt only answers when it is on screen. Put the character by it and the camera behind them, then `InputHoldBegin`.
 - A thin blob whose thin side lies along its own axis renders inside out. Lay a disc's axis along the surface, as the skill's Gotchas section shows.
 - The pose loop runs in Edit mode too, so a head turned in a screenshot may just be idling.
 - `sheet.ps1` used to skip jpgs; the copy in the skill takes them.

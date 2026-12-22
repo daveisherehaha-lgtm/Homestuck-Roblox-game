@@ -1840,17 +1840,26 @@ The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4
 - Two friends could still take turns losing for grist. Finding players on other servers needs the place published.
 - **Next:** the lobby and social places (Phase 2 D).
 
-## In progress, 22 December 2026: the lobby and social places, Phase 2 D (newest: overrides the sections above)
+## Update, 22 December 2026 (night): the lobby and social places, Phase 2 D (newest: overrides the sections above)
 
-**Built so far: nothing.** This is the design, so whoever picks it up doesn't have to work it out again.
+`server/Hangout` builds five places and runs them, `client/Hangout` does their sound, light and the piano window, `shared/Hangout` has the numbers both need. Everything else in the lobby stayed as it was.
 
-The plan asks for character selection, mode access, collection and inventory, social areas, Dream Bubbles, Gallery access and secrets. The lobby (`World.buildLobby`, `World.dressLobby`, `server/Exiles`, the sky in `client/Arena` `BUILD.lobby`) already has the first two and the Trophy Hall. What is missing:
+- **Dad's study** (panel act-1/00071), an island at (-14, 6, 107) south of the lounge, reached by checkerboard steps through a new gap in the south rail (x -18 to -10).
+  - **John's magic chest** (page 1905) opens the profile window on its INVENTORY tab.
+  - **The piano** (page 1977): a window with 20 keys. Everybody near hears you. The sheet music is our own theme (`X.THEME`, the one `client/Audio` plays).
+  - **Dad's safe:** playing the sheet music right opens it for 25 seconds. Looking inside pays each player once: 413 grist and the emote ENCORE (`Secrets.safe`). The only hint is a small red note on the door and what the safe says when you try the dial.
+- **The horn pile** (pages 3915, 3916, 4594) at (-57, 0, 18): it honks when you walk into it. "Lie down" is a way into the Dream Bubbles without a gate or a party.
+- **Dave's turntables** play one of three APM records (`X.RECORDS`, IDs in the code), or nothing. The server only says which record and since when, so everybody hears it in time. The dance floor in front moves with the record's loudness, never more than about twice a second because of flashing lights.
+- **The Echeladder** (pages 2305, 2781, 3791) at (61.5, 0, -27): 50 rungs, with the comic's own names for the ones it names. It lights up to your own rung and hangs everybody's name at theirs. Climb the pale bar on its left. On top is a ceramic porkhollow (125 grist, once: `Secrets.porkhollow`). There is a railing, because holding W used to walk you off the back.
+- **A window made outside `UI`** should use `UI.adopt(name, frame)` once and `UI.present(frame)` to open. Then it closes with the others, attacks are off while it is open, and Roblox's chat moves out of its way. The chat had been swallowing clicks on the right half of the keyboard.
 
-- **Collection and inventory** is only a menu page. Give it a place: John's magic chest (page 1905), white with yellow stars, opens the profile window on its INVENTORY tab.
-- **Dream Bubbles** can only be reached through a gate with a party. Add the horn pile (pages 3916, 4594): lie down on it and `Dreams.enter`. It honks.
-- **Social:** Dave's turntables do nothing. Make them play a beat everybody near them hears in time, with a dance floor. Any music must come from the libraries in `client/Audio`'s header, or be played note by note.
-- **A landmark:** the board is flat. An Echeladder to climb (pages 2305, 2781, 3791: sky-blue frame, coloured rungs with a name on each) that shows everyone's rung.
-- **Secrets:** there is one (the missing tile, Lil Cal). Add Dad's study (panel act-1/00071): the piano (page 1977), and the safe in the corner that opens for the right tune.
-- **Where:** the study and the chest stand on their own island south of the lounge (about z +108), reached by checkerboard steps from the gap between the lounge rug and the mail carrier (x about -16). The south sky is empty now, so it also gives you something to see when you turn round. The south rail needs a gap there, and `BUILD.lobby`'s loose tiles must keep clear of it. Nothing may hint at the missing tile at (-60, 60).
-- Positions now, in studs: Alchemiter (-46, -6), Cruxtruder (42, -8), goals (-30, -34), upgrades (30, -34), gates z -10, spawn (0, 20), turntables (-40, 36), Quest Bed (40, 36), lounge (0, 50), Can Town (24, 55), mail (-24, 56), court (48, -50), campfire (48, 54), Trophy Hall door (62, 14).
-- The panels are in `references/lobby`, tiled in `references/lobby-sheet.png` (on this PC only).
+**Checked in Studio, muted.**
+- Alone: every prompt; the tune played with the mouse; the safe and the pig paying once; ENCORE; the climb to the top in about 5 seconds; three records and off; waking up in the Dream Bubbles; no script errors.
+- Two players: `tests/two-players/part4.luau` is new and passes (24 checks: the other player hears notes and honks, a flood of notes is cut off, each is paid once, the record is within 0.06 s of the server's clock for both, tags move). Parts 1 to 3 were run again after it and pass in full.
+- Speed on this PC, with the record playing: about 60 frames a second everywhere, the same as without the new places. They are 480 parts of the lobby's 6,681, and add about 30 draws to the view from the spawn. The study itself is the dearest view (388 draws, from its drawn outlines).
+
+**Not checked:** a phone or a controller, more than two players, how the records and the piano sound (every test is muted), and saving the new secrets in a published place.
+
+**Our own guesses, for the owner to change:** the colours of rungs 2 to 9, 15 and 16 (the comic doesn't show them), the three records, and what the safe and the pig pay. One canon rung name, on John's ladder, is left out because Roblox would object to it.
+
+**Next:** Phase 3 (character research and unlock progression), when the owner says so.

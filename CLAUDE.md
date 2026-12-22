@@ -49,6 +49,7 @@ Read these before you change anything:
   - `Data` covers profiles and DataStore saving (one server at a time holds a save, by its `_lock`).
   - `CompanionsServer` runs the companions.
   - `Exiles` is Can Town, the mail carrier and their errand, the court and the campfire in the lobby.
+  - `Hangout` is Dad's study (piano, safe, inventory chest), the horn pile, the turntables and the Echeladder in the lobby.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -60,6 +61,7 @@ Read these before you change anything:
   - `Audio` and `Settings` are what their names say.
   - `Pester` draws the Pesterchum popup.
   - `Duel` draws a strife's health bars and clock; `Spectate` is watching one.
+  - `Hangout` is the piano's window, the dance floor, the sounds and the Echeladder's lettering for the server's `Hangout`; `shared/Hangout` has their numbers.
   - `Exiles` sculpts the four Exiles (`Underlings` loads it, like `Felt` and `Robots`).
   - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `Condesce` sculpts the Condesce, on the same helpers.
@@ -87,7 +89,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, and 3 for strifes): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, and 4 for the lobby): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 
