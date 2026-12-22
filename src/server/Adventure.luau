@@ -217,6 +217,7 @@ local function show(pl, c, id)
 	talking[pl] = { c = c, node = node }
 	local labels = {}
 	for i, ch in node.choices do labels[i] = ch[1] end
+	if node.move then Net.FX:FireAllClients("gesture", { model = c.model, move = node.move }) end -- they act it out (server/Exiles)
 	Net.FX:FireClient(pl, "talk", { name = c.title, color = c.color or SALAMANDER, text = node.text, choices = labels, model = c.model })
 end
 local function near(pl, c)

@@ -19,6 +19,7 @@ local Adventure = require(script.Parent.Adventure)
 local Story = require(script.Parent.Story)
 local Training = require(script.Parent.Training)
 local Gallery = require(script.Parent.Gallery)
+local Exiles = require(script.Parent.Exiles)
 
 World.setupLighting()
 local lobby = World.buildLobby()
@@ -28,6 +29,7 @@ Adventure.build()
 Adventure.spawnImps()
 Story.build()
 Gallery.build()
+Exiles.build()
 
 Training.build() -- the practice dummies moved up to the rooftop
 

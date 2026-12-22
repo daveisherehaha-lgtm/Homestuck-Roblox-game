@@ -17,6 +17,7 @@ local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.L
 for kind, looks in U.CREW do LOOKS[kind] = looks end
 for kind, looks in U.ROBOTS do LOOKS[kind] = looks end
 for kind, looks in U.FELT do LOOKS[kind] = looks end
+for kind, looks in U.EXILES do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
 local AWAY = Vector3.new(0, -600, 0) -- where a body is while its owner is out of sight
 

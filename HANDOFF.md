@@ -1483,7 +1483,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-f
 **Checked in Studio** (muted, Play solo): going in and out by the door, the pad and the SBURB GATE button; walking through every arch and the fireplace; dying inside; an empty, a half-full and a full save; Read, Next, and all 14 documents; a locked document being refused; Lil Cal moving; an imp, an invader and the Black King being recorded; the hall after a session; 60 fps with all fifteen of the Felt out (this PC); the camera after respawning mid-cinematic, in the lobby and in a session.
 **Not checked:** two players in the hall; phones; a real save across servers (needs the published place); the rooftop drill's wins; the main menu's Database opened from inside. Some companion portraits showed blank in the first look and were not looked at again.
 
-## 2026-12-22 (Phase 1): saves can't be overwritten by a second server (newest: overrides the sections above)
+## 2026-12-22 (Phase 1): saves can't be overwritten by a second server
 
 Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-save-lock`. This was the shortcut noted at the top of `server/Data.luau`.
 
@@ -1495,3 +1495,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 
 **Checked** in Studio with a stand-in store that has delays, copies as JSON and refuses what the real one refuses: 17 checks with two copies of the save code as two servers (hopping, a crashed server and it coming back, rejoining at once, leaving mid-load, failed loads and saves, crossing saves, old saves), then the real game with it: a session, kills, leaving and coming back, and stopping the game.
 **Not checked:** the real DataStore, which needs the published place with API access on.
+
+## Update, 22 December 2026: two of the Exiles live in the lobby (newest: overrides the sections above)
+
+- **The Wayward Vagabond** and **the Peregrine Mendicant** are sculpted from the act 2 to 4 panels (`client/Exiles.luau`, built like `client/Felt.luau`
+  and wired into `Underlings` and `Creatures`). They are nobody's enemies, so they have no numbers and no plinth in the Trophy Hall.
+- `server/Exiles.luau` puts them either side of the Pesterchum lounge: the Mayor in Can Town as he drew it, the mail carrier by her mailboxes.
+  They talk through `server/Adventure`'s window. One errand, once per save: carry a letter across to the Mayor and come back (75 grist).
+  Progress is `profile.Exiles.mail` (nil, "carrying", "delivered", "paid"). A dialogue node can now have `move`, which the speaker acts out.
+- Their colours were judged in the lobby's light: on a plain grey stage they look too dark.
+- **Checked in Studio (muted, solo):** both beside Jack and an imp; every pose; the whole errand through the real prompts, paid once; the
+  salamanders' talk still works; the gate still takes you out of a conversation; about 58 fps in Can Town; no script errors.
+- **Not checked:** two players, phones, a real save, and the plain stand-in bodies used where sculpts can't be drawn.
+- **Still to do from this group:** the Aimless Renegade (yellow CAUTION tape, act 4) and the Windswept Questant.

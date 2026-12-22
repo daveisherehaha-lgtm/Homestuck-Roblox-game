@@ -1157,6 +1157,7 @@ function H.mended(d)
 	local root = rootOf(d.model)
 	if root then shout(root, 6 + math.random() * 1.5, "+" .. d.n, "5CFF7A", 1.5, 0.45) end
 end
+function H.gesture(d) if d.model then Creatures.play(d.model, d.move) end end -- somebody you are talking to acts it out
 function H.mendend(d) Creatures.play(d.model, "rest") end
 function H.torn(d)
 	highlight(d.model, "FF3030", 0.12, 0.35)

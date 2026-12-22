@@ -77,7 +77,7 @@ function Story.takeCard(pl, c)
 end
 
 ------------------------------------------------------------------ the Crew
-local function carapacian(kind, scale, cf, extra) -- a Dersite in a black suit, standing still
+local function carapacian(kind, scale, cf, extra, floor) -- a Dersite in a black suit, standing still
 	local d = Instance.new("HumanoidDescription")
 	d.HeadColor, d.TorsoColor = hex("1A1A1A"), hex("141414")
 	d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = hex("141414"), hex("141414"), hex("101010"), hex("101010")
@@ -87,7 +87,7 @@ local function carapacian(kind, scale, cf, extra) -- a Dersite in a black suit, 
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	for _, part in model:GetDescendants() do if part:IsA("BasePart") then part.Anchored = part.Name == "HumanoidRootPart" end end
 	local root = model:FindFirstChild("HumanoidRootPart")
-	model:PivotTo(cf + V(0, HIDE.Y + root.Size.Y / 2 + hum.HipHeight - cf.Y, 0)) -- feet on the floor, whatever the size
+	model:PivotTo(cf + V(0, (floor or HIDE.Y) + root.Size.Y / 2 + hum.HipHeight - cf.Y, 0)) -- feet on the floor, whatever the size
 	if extra then extra(model) end
 	model:SetAttribute("Kind", kind) -- client/Creatures puts the sculpted body on, as it does for the fights
 	CollectionService:AddTag(model, "HS_Sculpted")
@@ -427,5 +427,5 @@ function Story.build()
 	m.Parent = workspace:WaitForChild("World")
 end
 
-Story.CARDS, Story.CREW, Story.SNOW, Story.fights = CARDS, CREW, SNOW, fights
+Story.CARDS, Story.CREW, Story.SNOW, Story.fights, Story.carapacian = CARDS, CREW, SNOW, fights, carapacian
 return Story
