@@ -84,6 +84,7 @@ To write it:
 2. Close the open place in Studio, reopen the new build, and run the stage script from the skill. The script needs the Edit datamodel.
 3. Studio-MCP scripts get a fresh copy of each module. To check gameplay, drive the game through the remotes in `CLAUDE.md`, such as `Request:InvokeServer("dev", ...)`. Wait about 1.5s between calls.
 4. Mute everything.
+5. Two players: `& .\tests\two-players\run.ps1 -Part 1`, then 2. Its header says how to start the players from the Studio MCP. It needs about 8 GB of free memory, so close other Studios first.
 
 ## What the last session learned the hard way
 

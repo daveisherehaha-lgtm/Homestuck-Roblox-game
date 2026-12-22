@@ -74,7 +74,7 @@ Read these before you change anything:
   - The character carries `CharId`.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For multiplayer, set Studio's Test tab to "Server & Clients" with 2 players.
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 

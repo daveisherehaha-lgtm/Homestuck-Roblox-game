@@ -1521,7 +1521,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Changed after the last lobby look:** the Questant's cloth is a shade lighter, the court lamp dimmer, and the Renegade's raised hands go higher (that pose was seen on the stage only).
 - **Not checked:** two players, phones, and the plain stand-in bodies.
 
-## Update, 22 December 2026 (morning, later): Doc Scratch receives visitors in the Trophy Hall (newest: overrides the sections above)
+## Update, 22 December 2026 (morning, later): Doc Scratch receives visitors in the Trophy Hall
 
 - **Doc Scratch** is sculpted in `client/Scratch.luau` from act 5 act 2 (03761, 03785, 03805, 03762), on the helpers `client/Exiles` now hands out as
   `kit`. Kind `docscratch`, about 26,000 triangles. Two gestures: a bow, and one hand held out to show you something.
@@ -1531,3 +1531,19 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** on the stage beside an imp and Snowman, all round; both gestures; in through the mantel, every one of his six
   answers, and back out by the pad; about 59 fps in the room with one 80 ms frame; no script errors.
 - **Not checked:** two players, phones, and the plain stand-in body.
+
+## Update, 22 December 2026 (morning, last): two players at once, checked for the first time (newest: overrides the sections above)
+
+- **No game code changed.** The new thing is a test you can run again: `tests/two-players/run.ps1 -Part 1` (or 2). Its header says how to start it.
+  It opens a throwaway copy with a server and two players in Studio and plays them through the game by itself, muted.
+- **Seen working with two players:**
+  - Lobby: separate saves; changing character; two conversations at once, with two Exiles or with the same one; the letter pays only the one who carried it; the Trophy Hall alone and together.
+  - Gate: the first one on hosts, and the other can't change the mode. Adventure, dreams and training take both.
+  - Session: both land; both see and hurt the same enemy; the kill counts for one and the XP for both; falling and waking; the next floor; an invader; the boss; the win; leaving one at a time; one dropping out; both falling, which closes the session and leaves no enemies behind.
+  - 1 v 1: equal health, damage, the KO, 150 grist to the winner and 40 to the loser, home again.
+  - No script errors from the game on the server or either player.
+- **Last run:** 37 of 37 checks in part 1, 16 of 16 in part 2.
+- **How far that goes:** the test moves the players and deals the damage from scripts. Nobody pressed attack buttons, so aiming, dodging, animations and lag between two people are still
+  unseen. The main menu was open on both screens during the runs; afterwards both were taken through it and seen side by side in the lobby.
+- **Not checked:** 2 v 2 and free for all (they need 3 or 4 players, and this PC has memory for two), the Midnight Crew's room and Snowman with two, spectating somebody else's match, phones, and a published place.
+- Roblox's own player list logs errors and asks for profiles non-stop during these tests, because the test players aren't real accounts. The same happens in a place with none of our code.
