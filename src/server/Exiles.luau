@@ -1,16 +1,18 @@
---[[ The Exiles in the lobby (their bodies are client/Exiles).
+--[[ The Exiles in the lobby (their bodies are client/Exiles), and Doc Scratch in the Trophy Hall (client/Scratch).
 THE WAYWARD VAGABOND stands in Can Town as he built it (act 2, panels 00695, 00696 and 00711): cans with the names in marker, a city hall
 roofed with two books, a firefly in amber for a light, chalk roads with chalk names, blue trees. His soda cans have no brand on them here.
 THE PEREGRINE MENDICANT stands by a heap of mailboxes (act 3, 00892 and 00895_1) with one letter she can't leave her post to deliver. Taking
 it to the Mayor and coming back pays once. Progress lives in profile.Exiles.mail: nil, "carrying", "delivered", "paid".
 THE AIMLESS RENEGADE holds court in the far corner (01110): a crate marked JUDGE, a jury of empty shells, tape round the lot. THE WINDSWEPT
 QUESTANT stands at the campfire the four of them share (act 4, 01396 and 01450), next to Can Town. Those two only talk.
+DOC SCRATCH receives visitors in the reading room (the room itself is server/Gallery's). He says nothing untrue, and leaves out what he likes.
 Conversations run on server/Adventure's window. The lines are written for this game. ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local K = require(Shared.Sets)
 local Net = require(Shared.Net)
+local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Adventure = require(script.Parent.Adventure)
@@ -244,6 +246,21 @@ local PEOPLE = {
 			crown = { text = "It is made of mailboxes. I am keeping it for somebody who would never ask me for one. That is how you can tell.",
 				choices = { { "What were you before?", to = "before" }, BYE }, move = "cheer" },
 			miss = { text = "I miss the people. There were a great many of them, and I knew their names. Now there are four of us, and I know their names. It is the same work.", choices = { BYE }, move = "hello" },
+		} },
+	{ id = "docscratch", title = "DOC SCRATCH", color = "0CD83E", at = Content.GALLERY + V(44, 0, -66), face = V(-0.62, 0, 0.78), scale = 1.25, shell = "F2F2F4",
+		start = function() return "hello" end,
+		nodes = {
+			hello = { text = "Good evening. You are precisely on time. I would say so whenever you arrived, and it would always be true. Please, make yourself comfortable. I am an excellent host.",
+				choices = { { "Whose hall is this?", to = "hall" }, { "Who are you?", to = "who" }, { "Good evening, Doc." } } },
+			hall = { text = "It belongs to a man who liked to be seen beside what he had caught. You have been kind enough to keep adding to it. The documents on these walls are the ones you found yourself.",
+				choices = { { "Is this every room?", to = "rooms" }, { "Who are you?", to = "who" }, { "Good evening, Doc." } }, move = "cheer" },
+			who = { text = "A guardian, by occupation. I know nearly everything, and I never tell lies. You may want to give some thought to how those two facts get along.",
+				choices = { { "Isn't leaving things out a lie?", to = "omit" }, { "Whose hall is this?", to = "hall" }, { "Good evening, Doc." } } },
+			omit = { text = "No. It is manners. If I told you everything I know, you would have nothing to do, and I would have nobody to talk to.",
+				choices = { { "Is this every room?", to = "rooms" }, { "Good evening, Doc." } } },
+			rooms = { text = "What an interesting question. I will not lie to you, so please take careful note that I have changed the subject. Do have one of the sweets.",
+				choices = { { "I noticed.", to = "noticed" }, { "Good evening, Doc." } }, move = "cheer" },
+			noticed = { text = "I know. I have been looking forward to it.", choices = { { "Good evening, Doc." } }, move = "hello" },
 		} },
 }
 

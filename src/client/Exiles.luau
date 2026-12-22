@@ -764,5 +764,6 @@ return function(T)
 		return wear(r, t, q)
 	end
 
+	E.kit = { rgb = rgb, groupsOf = groupsOf, limb = limb, wire = wire, wound = wound, along = along, gait = gait, wear = wear } -- for client/Scratch
 	return E
 end

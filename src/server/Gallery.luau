@@ -293,6 +293,22 @@ local function build()
 	solid(V(9, 0.5, 4), CF(O + V(37, 3, -72)), "4A3226", "Wood")
 	for _, s in { V(-4, 0, -1.6), V(4, 0, -1.6), V(-4, 0, 1.6), V(4, 0, 1.6) } do solid(V(0.5, 3, 0.5), CF(O + V(37, 1.5, -72) + s), "3A2620", "Wood") end
 	globe(O + V(37, 3.2, -72), 1.5)
+	-- Doc Scratch's things (03761, 03812_1): a typewriter with a page in it, his scrapbook, a bowl of sweets for visitors
+	local t = CF(O + V(33.9, 3.25, -72)) * A(0, 0.35, 0)
+	deco(V(1.7, 0.35, 1.5), t * CF(0, 0.18, 0.15), "C9CCD2", "Metal")
+	deco(V(1.6, 0.5, 0.7), t * CF(0, 0.55, -0.3), "AEB2BA", "Metal")
+	K.cyl(1.9, 0.34, t * CF(0, 0.92, -0.4) * A(0, 0, math.pi / 2), LINE, "SmoothPlastic", m)
+	deco(V(1.1, 0.9, 0.03), t * CF(0, 1.3, -0.5) * A(-0.15, 0, 0), "F4F4F0")
+	for row = 0, 2 do for i = 0, 6 do K.cyl(0.08, 0.15, t * CF((i - 3) * 0.2, 0.42 - row * 0.03, 0.32 + row * 0.2), LINE, "SmoothPlastic", m) end end
+	local b = CF(O + V(40.1, 3.25, -71.7)) * A(0, -0.3, 0)
+	deco(V(1.9, 0.5, 2.3), b * CF(0, 0.3, 0), "F4F4F0")
+	for _, y in { 0.04, 0.58 } do deco(V(2.1, 0.09, 2.5), b * CF(0, y, 0), "0C0C10") end
+	deco(V(0.12, 0.62, 2.5), b * CF(-1.05, 0.31, 0), "0C0C10")
+	for i, c in { "E00707", "008282", "A10AE0", "4A7A00", "E07A00", "0021CB", "B52A8A", "008141" } do -- the colours on its cover
+		K.cyl(0.03, 0.22 + i % 3 * 0.14, b * CF(math.sin(i * 2.4) * 0.72, 0.64, math.cos(i * 1.7) * 0.9), hex(c), "SmoothPlastic", m)
+	end
+	K.cyl(0.4, 1.1, CF(O + V(38.4, 3.45, -73.2)), hex("2E9A4A"), "Glass", m)
+	for i = 0, 6 do K.ball(0.3, CF(O + V(38.4 + math.cos(i * 0.9) * (i == 0 and 0 or 0.3), 3.68, -73.2 + math.sin(i * 0.9) * 0.3)), hex(i % 2 == 0 and "E03A3A" or "F4F4F0"), "SmoothPlastic", m) end
 	for _, p in { V(27, 15, -72), V(47, 15, -72), V(37, 15, -86) } do lamp(p, "FFF0D8", 30, 1.3) end
 	-- behind the fireplace: a plinth with a name on it, and nobody on the plinth
 	K.cyl(1.6, 14, CF(O + V(0, 0.8, -72)), hex("0C0C10"), "Slate", m, { CanCollide = true })

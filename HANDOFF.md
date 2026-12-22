@@ -1509,7 +1509,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Not checked:** two players, phones, a real save, and the plain stand-in bodies used where sculpts can't be drawn.
 - The other two came next: see the section below.
 
-## Update, 22 December 2026 (morning): all four Exiles are in the lobby (newest: overrides the sections above)
+## Update, 22 December 2026 (morning): all four Exiles are in the lobby
 
 - **The Aimless Renegade** (CAUTION tape, act 4) and **the Windswept Questant** are sculpted in `client/Exiles.luau` next to the other two. Kinds
   `renegade` and `questant`. Panels and measurements are in that file's header.
@@ -1520,3 +1520,14 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   prompts, down to a closing reply (not every branch); the gate afterwards; about 58 fps in the lobby with one 70 ms frame; no script errors.
 - **Changed after the last lobby look:** the Questant's cloth is a shade lighter, the court lamp dimmer, and the Renegade's raised hands go higher (that pose was seen on the stage only).
 - **Not checked:** two players, phones, and the plain stand-in bodies.
+
+## Update, 22 December 2026 (morning, later): Doc Scratch receives visitors in the Trophy Hall (newest: overrides the sections above)
+
+- **Doc Scratch** is sculpted in `client/Scratch.luau` from act 5 act 2 (03761, 03785, 03805, 03762), on the helpers `client/Exiles` now hands out as
+  `kit`. Kind `docscratch`, about 26,000 triangles. Two gestures: a bow, and one hand held out to show you something.
+- He stands in the reading room (`server/Exiles` has his place and his lines). His typewriter, scrapbook and bowl of sweets are on the table there
+  (`server/Gallery`). He only talks: not a boss, not an exhibit, no numbers.
+- He hints that the hall has one more room, and says he has changed the subject.
+- **Checked in Studio (muted, solo):** on the stage beside an imp and Snowman, all round; both gestures; in through the mantel, every one of his six
+  answers, and back out by the pad; about 59 fps in the room with one 80 ms frame; no script errors.
+- **Not checked:** two players, phones, and the plain stand-in body.

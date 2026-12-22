@@ -57,6 +57,7 @@ Read these before you change anything:
   - `Audio` and `Settings` are what their names say.
   - `Pester` draws the Pesterchum popup.
   - `Exiles` sculpts the four Exiles (`Underlings` loads it, like `Felt` and `Robots`).
+  - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).

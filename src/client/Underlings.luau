@@ -2172,8 +2172,10 @@ local Felt = require(script.Parent.Felt)({ Sculpt = Sculpt, lathe = lathe, skin 
 U.FELT, U.clock, U.rock, U.oven, U.ovendoor, U.desert, U.moons, U.flame = Felt.looks, Felt.clock, Felt.rock, Felt.oven, Felt.ovendoor, Felt.desert, Felt.moons, Felt.flame
 U.ball, U.pin, U.leaf = Felt.ball, Felt.pin, Felt.leaf
 -- The Exiles: client/Exiles, the same way. Nobody's enemies.
-local Exiles = require(script.Parent.Exiles)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, plate = plate, spline = spline, link = link, boxy = boxy, lerpKeys = lerpKeys,
-	box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, smooth = smooth, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
+local TALK = { Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, plate = plate, seam = seam, spline = spline, link = link, boxy = boxy, lerpKeys = lerpKeys,
+	box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, smooth = smooth, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end }
+local Exiles = require(script.Parent.Exiles)(TALK)
+require(script.Parent.Scratch)(TALK, Exiles) -- Doc Scratch, on the same helpers: he only talks too
 U.EXILES = Exiles.looks
 
 ------------------------------------------------------------------ assembly
