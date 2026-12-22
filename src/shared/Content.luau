@@ -86,6 +86,13 @@ C.enemies = {
 		grist = 300, boss = true, title = "EGGS", sub = "The Felt's twelve. There is about to be more of him.", hip = 0 },
 	biscuits = { name = "Biscuits", hp = 2300, dmg = 22, speed = 11, range = 9, windup = 0.9, cd = 2.4, oven = { every = 10, wait = 2.4, radius = 13, dmg = 1.4 },
 		grist = 300, boss = true, title = "BISCUITS", sub = "The Felt's thirteen. He thinks the oven is a time machine.", hip = 0 },
+	-- Crowbar bats shots back while his guard is up (guard: seconds between, seconds it lasts, and the share of his strength they come back with): go in close, or
+	-- stun him. Hurt Sawbuck and time goes off (skip: each time he loses this much of himself, how far round him it reaches, how many seconds back
+	-- everyone lands, and how long it lasts).
+	crowbar = { name = "Crowbar", hp = 2600, dmg = 20, speed = 18, range = 9, windup = 0.6, cd = 1.5, guard = { every = 7, hold = 2.6, dmg = 0.8 },
+		grist = 400, boss = true, title = "CROWBAR", sub = "The Felt's seven. The one with the plan, and the crowbar.", hip = 0 },
+	sawbuck = { name = "Sawbuck", hp = 4000, dmg = 26, speed = 10, range = 10, aoe = 12, windup = 1.0, cd = 2.8, skip = { every = 0.2, radius = 30, back = 3, dur = 1.5 },
+		grist = 500, boss = true, title = "SAWBUCK", sub = "The Felt's ten. Hurt him and everybody goes back in time.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -291,6 +298,10 @@ C.invasions = {
 	{ id = "eggs", enemy = "eggs", with = "biscuits", chance = 0.025, hp = 0.35, floors = HIVES, -- a pair: beaten when both are
 		title = "EGGS & BISCUITS", sub = "The Felt's twelve and thirteen. One has a timer, the other has an oven.", both = "Eggs and Biscuits",
 		toast = "EGGS and BISCUITS are on this floor. Something is about to ring." },
+	{ id = "crowbar", enemy = "crowbar", chance = 0.025, hp = 0.45, floors = HIVES,
+		toast = "CROWBAR is on this floor. He has a plan, and you aren't in it." },
+	{ id = "sawbuck", enemy = "sawbuck", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "SAWBUCK is on this floor. Hitting him is going to cost you some time." },
 }
 
 C.objectives = {

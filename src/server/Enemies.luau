@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -117,6 +117,8 @@ local BOSS = {
 	cans = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 2.1 },
 	eggs = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
 	biscuits = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
+	crowbar = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.75 },
+	sawbuck = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -434,6 +436,58 @@ local function bake(e)
 	end)
 end
 
+--[[ Crowbar puts the bar up and waits. Anything fired into him comes back (server/Combat parry); a blow close to doesn't, and a stun knocks it down. ]]
+local function guard(e)
+	local G = e.def.guard
+	e.busy, e.guardUntil = true, now() + G.hold
+	e.hum:Move(Vector3.zero)
+	Combat.fx("guard", { model = e.model, dur = G.hold })
+	task.spawn(function()
+		while e.alive and e.guardUntil > now() and e.stunUntil <= now() do
+			local r = targetPlayer(e)
+			local flat = r and V(r.Position.X, e.root.Position.Y, r.Position.Z)
+			if flat and (flat - e.root.Position).Magnitude > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, flat) end
+			task.wait(0.05)
+		end
+		e.guardUntil, e.busy, e.lastGuard, e.nextAttack = nil, false, now(), now() + 0.4
+		if e.model.Parent then Combat.fx("guardend", { model = e.model }) end
+	end)
+end
+
+--[[ Sawbuck has been hurt, and time goes off: he and everybody near him are somewhere else for a moment (client/FX H.skip draws it), where nothing
+can touch them, and come back to where they were standing a few seconds ago. ]]
+local function skip(e)
+	local K = e.def.skip
+	local at, was = e.root.Position, nil
+	for _, q in e.trail do if now() - q.t >= K.back then was = q.pos end end
+	e.busy = true
+	e.hum:Move(Vector3.zero)
+	local who, to = Combat.playersNear(at, K.radius), {}
+	for _, pl in who do
+		local st, h = Combat.state(pl), Combat.before(pl, K.back)
+		st.iframe = math.max(st.iframe, now() + K.dur + 0.8)
+		to[pl] = h and (h.pos - at).Magnitude < 90 and h.pos or nil
+	end
+	Combat.fx("skip", { model = e.model, pos = at, dur = K.dur, who = who })
+	task.delay(K.dur, function()
+		for pl, pos in to do
+			local r = Combat.rootOf(pl)
+			if not r or (r.Position - at).Magnitude > 150 then continue end -- gone, or on another floor by now
+			local from = r.Position
+			r.Parent:PivotTo(CFrame.new(pos) * r.CFrame.Rotation)
+			r.AssemblyLinearVelocity = Vector3.zero
+			Combat.fx("skipped", { pos = from, to = pos })
+		end
+		if not e.alive or not e.root.Parent then return end
+		if was then
+			Combat.fx("skipped", { pos = e.root.Position, to = was })
+			e.model:PivotTo(CFrame.new(was) * e.root.CFrame.Rotation)
+		end
+		e.trail = {}
+		e.busy, e.nextAttack = false, now() + 1.2
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -466,6 +520,14 @@ local function bossThink(e, target)
 	if def.zip and target and not e.attacking and t - (e.lastZip or e.born) > def.zip and (target.Position - e.root.Position).Magnitude < 40 then zip(e, target) end
 	if def.copies and target and not e.attacking and t - (e.lastRing or e.born) > def.copies.every and copiesOf(e) < def.copies.max then ringUp(e) return end
 	if def.oven and target and not e.attacking and t - (e.lastOven or e.born) > def.oven.every and (target.Position - e.root.Position).Magnitude < 24 then bake(e) return end
+	if def.guard and target and not e.attacking and t - (e.lastGuard or e.born) > def.guard.every and (target.Position - e.root.Position).Magnitude < 60 then guard(e) return end
+	if def.skip then
+		e.trail = e.trail or {}
+		table.insert(e.trail, { t = t, pos = e.root.Position })
+		while t - e.trail[1].t > def.skip.back + 2 do table.remove(e.trail, 1) end
+		local due = math.floor((1 - hpFrac) / def.skip.every + 1e-3) -- a big hit that takes him past two of them still only sets it off once
+		if due > (e.skips or 0) and not e.attacking then e.skips = due skip(e) return end
+	end
 	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
 		e.lastMeteor = t
 		for _, pl in Players:GetPlayers() do

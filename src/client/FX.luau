@@ -80,6 +80,7 @@ local function highlight(model, color, dur, fill)
 	h.DepthMode = Enum.HighlightDepthMode.Occluded
 	h.Parent = model
 	Debris:AddItem(h, dur)
+	return h
 end
 
 local function shake(mag, dur)
@@ -400,6 +401,8 @@ Ink.add("clock", U.clock)
 Ink.add("rubble", U.rock)
 Ink.add("oven", U.oven)
 Ink.add("ovendoor", U.ovendoor)
+Ink.add("desert", U.desert)
+Ink.add("moons", U.moons)
 local function shot(d)
 	local at = CFrame.lookAt(d.from, d.from + d.dir)
 	local parts, move = Ink.place(d.look, at, 1)
@@ -860,6 +863,63 @@ function H.fumble(d) -- the timer is knocked out of his hand, and the rest of hi
 	shout(root, 8, "FWANK!", "B4203A", 3, 0.9)
 	FX.sound("slam", 0.5)
 end
+
+------------------------------------------------------------------ Crowbar and Sawbuck (server/Enemies guard and skip)
+local guards = {} -- model -> the red line round him while the bar is up
+function H.guard(d)
+	if not rootOf(d.model) then return end
+	Creatures.play(d.model, "guard")
+	guards[d.model] = highlight(d.model, "FF2038", d.dur + 0.3, 1)
+	FX.sound("ui", 0.6)
+end
+function H.guardend(d)
+	if not d.model then return end
+	Creatures.play(d.model, "rest")
+	if guards[d.model] then guards[d.model]:Destroy() guards[d.model] = nil end
+end
+function H.parry(d) -- batted back
+	local root = rootOf(d.model)
+	Ink.hit(d.pos, 3.4)
+	sparks(d.pos, "FFD9A0", 10, 30)
+	FX.sound("slam", 0.45)
+	if not root then return end
+	Creatures.play(d.model, "parry")
+	shout(root, 8, "FWAM!", "FF2038", 3, 0.5)
+end
+
+function H.skip(d) -- another time altogether: it opens out from him, and shuts again when you land (H.skipped)
+	local body = d.model and Creatures.body(d.model)
+	if d.model then Creatures.play(d.model, "skip") end
+	FX.sound("slam", 0.6)
+	if not table.find(d.who, player) then
+		for i = -1, 1 do Ink.smoke(d.pos + V(i * 2.5, 1, 0), 2.4) end
+		return
+	end
+	shake(0.5, 0.25)
+	local foot = CFrame.new(body and body.PrimaryPart and body.PrimaryPart.Position or d.pos)
+	local sand, moveSand = Ink.place("desert", foot, 0.02)
+	local sky, moveSky = Ink.place("moons", foot, 0.02)
+	if not sand or not sky then return end
+	local t0, conn = os.clock(), nil
+	conn = RunService.PreRender:Connect(function()
+		local k = os.clock() - t0
+		local s = k < d.dur and 1 - (1 - math.min(k / 0.22, 1)) ^ 3 or 1 - (k - d.dur) / 0.15
+		if s <= 0.02 and k > d.dur then
+			conn:Disconnect()
+			Ink.clear(sand) Ink.clear(sky)
+			return
+		end
+		s = math.max(s, 0.02)
+		moveSand(foot * CFrame.new(0, 0.4, 0), s) -- over the floor's own tiles
+		moveSky(foot * CFrame.Angles(0, k * 0.12, 0), s)
+	end)
+end
+function H.skipped(d)
+	Ink.smoke(d.pos, 1.6)
+	Ink.dust(d.to, 4, 0.8, 2.4)
+	FX.sound("ui", 0.5)
+end
+
 
 local ovens = {} -- model -> what is standing there for him
 function H.oven(d)

@@ -280,6 +280,15 @@ function Combat.damagePlayer(player, amount)
 end
 
 ------------------------------------------------------------------ projectiles
+-- A shot into Crowbar's guard (server/Enemies guard) goes back to whoever fired it, slow enough to see coming. Nobody to send it to: it just drops.
+local function parry(e, s, pos)
+	Combat.fx("parry", { model = e.model, pos = pos })
+	local r = s.owner and rootOf(s.owner)
+	local d = r and r.Position - pos
+	if not d or d.Magnitude < 0.5 then return end
+	Combat.projectile({ from = pos, dir = d.Unit, speed = math.min(s.speed, 75), range = d.Magnitude + 25, radius = 1.2, color = s.color, look = s.look,
+		enemy = true, dmg = e.def.dmg * e.def.guard.dmg * e.dmgScale })
+end
 local projId = 0
 function Combat.projectile(s)
 	projId += 1
@@ -305,6 +314,7 @@ function Combat.projectile(s)
 				for e in Combat.enemies do
 					if e.alive and not hit[e] and foe(e, s.owner) and segDist(pos, nextPos, e.root.Position) <= s.radius + e.radius then
 						hit[e] = true
+						if e.guardUntil and e.guardUntil > now() then parry(e, s, nextPos) done = true break end
 						Combat.damageEnemy(e, s.dmg, s.owner, { knock = s.knock, dir = s.dir })
 						if not s.pierce then done = true break end
 					end
@@ -398,12 +408,15 @@ function K.teleport(ctx, a)
 	end
 end
 
-function K.rewind(ctx, a)
-	local target = now() - a.window
-	local best
-	for _, h in ctx.st.hist do
+function Combat.before(player, secs) -- { t, pos, hp }: this player that many seconds ago, as near as is known (nil just after a teleport)
+	local target, best = now() - secs, nil
+	for _, h in Combat.state(player).hist do
 		if not best or math.abs(h.t - target) < math.abs(best.t - target) then best = h end
 	end
+	return best
+end
+function K.rewind(ctx, a)
+	local best = Combat.before(ctx.player, a.window)
 	if not best then return end
 	local _, hum = rootOf(ctx.player)
 	Combat.fx("rewind", { from = ctx.root.Position, to = best.pos, color = ctx.color })

@@ -1386,9 +1386,9 @@ The robots are committed (`d1331ca`, branch `phase1/black-king-and-crew`, not pu
 **Not checked:** either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
 **Studio note:** text boards set to "always on top" (`AlwaysOnTop`) do not appear in the MCP's screenshots.
 
-## 2026-12-22 (the Felt): Eggs and Biscuits (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Eggs and Biscuits
 
-Built on top of `4f435e9` on branch `phase1/black-king-and-crew`. Not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-eggs-biscuits`.
+Committed (`a312e2c`, branch `phase1/black-king-and-crew`, not pushed). Backup of `src/` from before: `backups/src-2026-12-22-before-eggs-biscuits`.
 
 - **They arrive together**, as one invasion with one title card and one boss bar that measures both. It counts as beaten when both are down.
 - **Eggs (#12)**: 1,900 health, 13 damage. He rings his egg timer ("RIIIING") and later versions of himself and Biscuits turn up to help, for up to 14 seconds. At most 4 at once, with 12% of the health and half the damage. Stun him while it rings, or while they are out, and he fumbles the timer ("FWANK!") and they all vanish. Copies give no kills and no grist.
@@ -1402,3 +1402,18 @@ Built on top of `4f435e9` on branch `phase1/black-king-and-crew`. Not pushed. Ba
 **Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): the entrance; the ring and the copies; the oven, its circle, the burst and the door; a stun undoing each trick; their hits on an unprotected player; each beaten with a test hook, the bar staying until both were down, and the Discovery message; 60 fps; no script errors from the game. Both stood next to Jack, Itchy and Cans. Sheet: `references/felt/eggs-biscuits-sheet.jpg` (this PC only).
 **Not checked:** the fight from full health by hand; how fair the numbers feel; the "FWANK!" word on screen (only that the fumble fires); blocking or dodging the oven's burst; the limit of 4 copies; the warning circles of the older enemies one by one; two players; phones; the published place.
 **Worth knowing:** on "The Reckoning" floors the meteors do 80 damage to enemies too, which kills the copies in a few seconds. Enemies notice you from 140 studs, so a pair that arrives further away stands still until you come closer.
+
+## 2026-12-22 (the Felt): Crowbar and Sawbuck (newest: overrides the sections above)
+
+Built on top of `a312e2c` on branch `phase1/black-king-and-crew`. Not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-crowbar-sawbuck`.
+
+- **Crowbar (#7)**: 2,600 health, 20 damage. About every 7 seconds he puts the crowbar up for 2.6 s, with a red line round him. Shots that hit him then do nothing and fly back at whoever fired them, for 80% of his damage, slow enough to dodge. Close-up attacks still land, and a stun drops the guard.
+- **Sawbuck (#10)**: 4,000 health, 26 damage, slow; his attack is a belly slam round him. Each fifth of his health he loses sets time off: everyone within 30 studs is in the striped desert from the comic for 1.5 s, where they can't be hurt, then he and they are back where they stood 3 seconds before. A hit that passes two marks sets it off once.
+- **Where**: rare invaders in the troll hives, each alone: Crowbar 2.5%, Sawbuck 2%. Last in `Content.invasions`, so everyone else's odds are the same.
+- **Sculpts** (`client/Felt.luau`, panels and measurements in its header): Crowbar 40,440 triangles, Sawbuck 53,084 (Jack is 68,998). The desert and its sky are drawn there too (`F.desert`, `F.moons`, 26,832 together).
+- **Shared code touched**: `Combat.projectile` asks whether its target is guarding (`e.guardUntil`; only Crowbar ever is). The lookup inside the Rewind ability is now `Combat.before`. Existing enemies' and players' numbers are unchanged.
+
+**Fixed on the way:** the desert was first drawn as neon and nearly whited out the screen. Don't use neon for anything that big on a floor with bloom.
+
+**Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves, with their entrances; a shot at Crowbar's open side (30 damage) and into his guard (none to him, 28 to the shooter); a stun dropping the guard; Karkat's heavy attack landing through it (83); Sawbuck's jump, with the player put back on the exact spot from 3 seconds before; two marks passed at once; his slam (45 at depth 5); both defeats and Discovery messages; God Tier Dave's Rewind; 60 fps after a jump; no script errors. Both stood next to Jack. Sheet: `references/felt/crowbar-sawbuck-sheet.jpg` (this PC only).
+**Not checked:** either fight from full health by hand (a test hook set health and dealt the final blows, and fired the test shots); how fair the numbers feel; real characters' own ranged attacks into the guard; the frame rate during a jump; two players, so what someone outside the jump sees; phones; the published place.

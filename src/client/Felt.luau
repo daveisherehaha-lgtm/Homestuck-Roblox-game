@@ -33,6 +33,23 @@ it; long flat eyes at the corners of his face; the round-cut coat over a long bi
 Breaks: head well out in front, daylight under it, thin arms. Asymmetry: one hand up at his chin, worrying; the studs run down one
 side. Attitude: he is waiting for something, and it is probably him.
 
+CROWBAR, number 7 (01271 from the front, 01282 full length on white, 01273 with the bar in both hands, 01265 behind the crates). He carries
+a crowbar that breaks anything to do with time (01313), and he bats Slick's king of spades out of the air with it (01273). Off 01282,
+970 px = 11.4 studs: the coat 41% of him across at the shoulders and 35% at the hem, square, the shoulders up past his chin; the head 25%
+across under the hat and nothing at all at the chin; the brim 41%; the bar 7 studs, two thirds of him.
+Signature shapes: the wedge of a head hung point down between two square shoulders; the dark red fedora, its brim snapped down over one eye
+and up to a point behind; the crowbar, hook up; long lapels and a bright handkerchief. Breaks: the bar out to one side, an elbow out the other,
+two pointed tails between two thin legs. Asymmetry: the brim, the bar, the pocket, the coat lapped over to one side. Attitude: the only one of
+them who has read the plan.
+
+SAWBUCK, number 10 (01272 head on, 01283 full length, 01292 face, 01291 on white). Hurt him and he and everybody near him are thrown through
+time (01273 to 01277: a striped red and blue desert, a green moon and a pink one). Off 01283, 900 px = 10.2 studs: 9.5 studs across, wider
+than he is tall; the head a flat box 49% across and 25% high; the hat 26% across; legs like Itchy's, out at the corners of him.
+Signature shapes: the dome of a body; the box of a head laid on the front of it with no neck; one long lip that goes up in the middle and down
+at the ends, with a clump of points standing in the middle of it; a hat a size and a half too small, white with a blue stripe. Breaks: the
+corners of the head, the legs, thin arms. Asymmetry: the top of his head slopes and the hat sits in the dip of it, one hand on his belly and
+one hanging. Attitude: sorry, but not enough to stop.
+
 Colours off the panels: skin and cloth the same green, everything drawn round in a darker one, eyes and shirts and nails a bright
 one. The comic has no other shade, so nothing else here does either. ]]
 
@@ -48,7 +65,7 @@ return function(T)
 	local LINE = { color = DARK, ink = 0 }
 	local LIMB = { color = rgb("19A41C"), ink = 0.025, inkColor = rgb("0A5A0E"), crease = 60, soft = 0.3 }
 	local function lit(w) return { color = BRIGHT, ink = w or 0.03, inkColor = DARK, facing = PAPER } end
-	local F = { looks = { itchy = { {} }, cans = { {} }, eggs = { {} }, biscuits = { {} } }, parts = {}, pose = {}, moves = { "present", "ring", "fumble", "pop" } }
+	local F = { looks = { itchy = { {} }, cans = { {} }, eggs = { {} }, biscuits = { {} }, crowbar = { {} }, sawbuck = { {} } }, parts = {}, pose = {}, moves = { "present", "ring", "fumble", "pop", "guard", "parry", "rest", "skip" } }
 
 	local function groupsOf()
 		local groups = {}
@@ -83,9 +100,11 @@ return function(T)
 	end
 	-- A pool ball's number: a white disc with the figure on it, at (x, y) on a hat. strokes: lines in units of the disc's radius.
 	local FIGURE = {
+		["0"] = { { { 0, 0.52 }, { 0.22, 0.34 }, { 0.27, 0 }, { 0.22, -0.34 }, { 0, -0.52 }, { -0.22, -0.34 }, { -0.27, 0 }, { -0.22, 0.34 }, { 0, 0.52 } } },
 		["1"] = { { { 0.16, 0.34 }, { -0.02, 0.5 }, { -0.02, -0.5 } }, { { 0.24, -0.5 }, { -0.28, -0.5 } } },
 		["2"] = { { { 0.26, 0.26 }, { 0.16, 0.46 }, { -0.06, 0.52 }, { -0.24, 0.38 }, { -0.2, 0.12 }, { 0.28, -0.5 }, { -0.28, -0.5 } } },
 		["3"] = { { { 0.24, 0.42 }, { 0, 0.52 }, { -0.22, 0.36 }, { -0.16, 0.1 }, { 0.04, 0.03 }, { -0.2, -0.08 }, { -0.25, -0.34 }, { -0.02, -0.52 }, { 0.26, -0.4 } } },
+		["7"] = { { { 0.34, 0.26 }, { 0.34, 0.46 }, { -0.34, 0.46 }, { 0.1, -0.52 } } },
 		["5"] = { { { -0.26, 0.48 }, { 0.2, 0.48 }, { 0.24, 0.04 }, { -0.06, 0.12 }, { -0.28, -0.12 }, { -0.2, -0.42 }, { 0.04, -0.52 }, { 0.26, -0.4 } } },
 	}
 	local function number(add, g, surf, x, y, r, text, color, lift) -- lift: further out, where the hat curves hard
@@ -553,6 +572,293 @@ return function(T)
 		return groups, V(5.4, 10.2, 5.4)
 	end
 
+	------------------------------------------------------------------ CROWBAR
+	local WINE, CLARET = rgb("B00016"), rgb("5E000A")
+	local iron = { color = rgb("B8142C"), ink = 0.035, inkColor = CLARET, crease = 40 }
+	local K_COAT = smooth({ { 2.95, 0 }, { 2.951, 1.98 }, { 4.2, 1.98 }, { 6.0, 2.08 }, { 7.6, 2.24 }, { 8.7, 2.34 }, { 9.15, 2.26 }, { 9.38, 1.95 }, { 9.44, 1.2 }, { 9.441, 0 } }, 2)
+	local KCD, KK = 0.52, 3.6
+	local KHZ, KHD = -1.45, 0.86
+	local K_HEAD = smooth({ { 6.62, 0 }, { 6.621, 0.16 }, { 6.78, 0.42 }, { 7.1, 0.74 }, { 7.5, 1.03 }, { 7.95, 1.26 }, { 8.4, 1.36 }, { 8.8, 1.36 }, { 9.05, 1.2 }, { 9.1, 1.0 }, { 9.101, 0 } }, 2)
+	local K_CROWN = smooth({ { 9.0, 0 }, { 9.001, 1.36 }, { 9.6, 1.34 }, { 10.3, 1.28 }, { 10.95, 1.24 }, { 11.22, 1.12 }, { 11.36, 0.75 }, { 11.4, 0.01 } }, 2)
+
+	-- The crowbar, gripped at the origin, shaft along +Y, the hook turned over towards -X with two claws to it.
+	function F.crowbar()
+		local list = {}
+		local function rod(ctrl, n, flat) local p, r = spline(ctrl, n) table.insert(list, { Sculpt.shape():tube(p, r, 8, flat), iron }) end
+		rod({ { 0.24, -1.62, 0, 0.05 }, { 0.1, -1.38, 0, 0.12 }, { 0, -1.05, 0, 0.13 }, { 0, 1.5, 0, 0.13 }, { 0, 4.3, 0, 0.13 }, { -0.1, 4.85, 0, 0.135 }, { -0.42, 5.12, 0, 0.14 }, { -0.78, 4.98, 0, 0.145 }, { -1.0, 4.6, 0, 0.15 }, { -1.1, 4.25, 0, 0.12 } }, 44)
+		for s = -1, 1, 2 do rod({ { -1.04, 4.42, s * 0.05, 0.11 }, { -1.13, 4.1, s * 0.11, 0.1 }, { -1.22, 3.72, s * 0.17, 0 } }, 8) end
+		return list
+	end
+
+	function F.parts.crowbar()
+		local groups, group, add = groupsOf()
+		local torso = group("torso", CF(0, 3.2, 0))
+		add(torso, lathe(K_COAT, KCD, 64, 0, KK):warp(function(p)
+			if p.Y > 9 then return V(p.X, p.Y - 0.5 * math.max(0, 1 - math.abs(p.X) / 1.7), p.Z) end -- the shoulders stand up either side of him
+			if p.Y < 3 and p.Z < 0 then return V(p.X, p.Y - 0.5 * math.max(0, 1 - math.abs(p.X + 0.25) / 1.7), p.Z) end -- and the front hangs to a point
+			return p
+		end), cloth(0.07))
+		local front = skin(K_COAT, KCD, KK, 0)
+		local function rear(x, y) return front(-x, y) * V(-1, 1, -1) end
+		local VEE = { { 0.5, 7.7 }, { 0.42, 7.0 }, { 0.22, 6.0 }, { 0, 5.05 }, { -0.22, 6.0 }, { -0.42, 7.0 }, { -0.5, 7.7 } }
+		plate(add, torso, front, VEE, 0.02, { color = BRIGHT, ink = 0 }, { 0, 6.7 })
+		seam(add, torso, front, VEE, 0.03, 0.045, LINE)
+		seam(add, torso, front, { { 0.1, 6.5 }, { 0, 5.1 } }, 0.025, 0.018, LINE)
+		seam(add, torso, front, { { -0.1, 6.5 }, { 0, 5.1 } }, 0.025, 0.018, LINE)
+		for s = -1, 1, 2 do
+			slab(add, torso, front, { { s * 0.12, 6.78 }, { s * 0.95, 6.98 }, { s * 0.98, 6.52 }, { s * 0.12, 6.62 } }, 0.17, LIMB) -- the bow tie
+			slab(add, torso, front, { { s * 0.5, 7.7 }, { s * 1.62, 7.5 }, { s * 1.5, 6.92 }, { s * 1.0, 5.8 }, { s * 0.12, 4.42 }, { s * 0.03, 5.05 }, { s * 0.3, 6.2 } }, 0.1, cloth(0.07), nil, { s * 0.72, 6.35 }) -- lapels down to his waist
+			slab(add, torso, front, { { s * 0.7, 8.75 }, { s * 1.5, 8.55 }, { s * 2.05, 7.98 }, { s * 1.5, 7.42 }, { s * 0.7, 7.6 } }, 0.13, cloth(0.07), nil, { s * 1.3, 8.05 }) -- and a collar out to a point
+		end
+		add(torso, Sculpt.shape():blob(CF(front(0, 6.7) + V(0, 0, -0.15)), 0.17, 0.17, 0.12, 14), LIMB)
+		seam(add, torso, front, { { 0.02, 4.4 }, { 0.28, 4.1 }, { 0.3, 2.98 } }, 0.014, 0.042, LINE)
+		for i, y in { 4.0, 3.52, 3.06 } do
+			local p = front(-0.12, y)
+			add(torso, disc(CFrame.lookAt(p, p + outward(front, -0.12, y)), 0.13, -0.03, 0.07, 16), LIMB)
+		end
+		-- the pocket, and what is in it
+		slab(add, torso, front, { { 1.2, 5.98 }, { 1.66, 5.98 }, { 1.44, 6.42 } }, 0.06, lit(0.03))
+		slab(add, torso, front, { { 1.12, 6.0 }, { 1.74, 6.02 }, { 1.7, 5.36 }, { 1.16, 5.34 } }, 0.07, cloth(0.035))
+		seam(add, torso, rear, { { 0, 8.6 }, { 0, 3.0 } }, 0.012, 0.035, LINE)
+		for s = -1, 1, 2 do -- the tails: two plain points
+			local g = group("tail" .. (s < 0 and "L" or "R"), CF(s * 0.7, 3.05, 0.35), "torso")
+			add(g, T.sheet(10, 10, function(u, v)
+				return V(s * (0.03 + u * 1.32), 3.3 - v * (0.35 + 1.75 * (1 - math.abs(u - 0.5) * 2)), 0.4 - 0.1 * u * u + 0.1 * v)
+			end, function(p) return V(p.X * 0.8, p.Y, 0) end, 0.07, GREEN, DARK), cloth(0.045))
+		end
+
+		local head = group("head", CF(0, 8.7, -0.7), "torso")
+		add(head, lathe(K_HEAD, KHD, 52, KHZ, 2.4), cloth(0.065))
+		local face = skin(K_HEAD, KHD, 2.4, KHZ)
+		for s = -1, 1, 2 do
+			plate(add, head, face, oval(s * 0.66, 8.0, 0.37, 0.24, s * 0.5), 0.05, lit(0.05), { s * 0.66, 8.0 })
+			seam(add, head, face, { { s * 0.92, 7.78 }, { s * 0.72, 7.66 }, { s * 0.5, 7.64 } }, 0.004, 0.02, LINE)
+			seam(add, head, face, { { s * 0.24, 8.02 }, { s * 0.3, 7.86 } }, 0.004, 0.018, LINE)
+		end
+		plate(add, head, face, { { 0.42, 7.4 }, { -0.4, 7.43 }, { -0.42, 7.28 }, { 0.4, 7.25 } }, 0.03, lit(0.045), { 0, 7.34 })
+		seam(add, head, face, { { 0.22, 7.05 }, { -0.18, 7.06 } }, 0.004, 0.018, LINE)
+
+		-- the fedora. A brim bent this far has to be made section by section: warped down past its own middle it turns inside out.
+		local hat = group("hat", CF(0, 9.2, KHZ), "head")
+		local pivot = CF(0, 9.1, KHZ)
+		local tilt = pivot * A(-0.04, 0, 0.1) * pivot:Inverse()
+		local function addH(g, shape, opts) add(g, shape:place(tilt, 1), opts) end
+		local felt = { color = WINE, ink = 0.075, inkColor = CLARET }
+		local rings = {}
+		-- how far out it goes, by the way it points: a long point over his right shoulder, a corner low over his left eye, another up behind it
+		local EDGE = { { 0, 2.62 }, { 24, 2.1 }, { 70, 1.95 }, { 110, 2.0 }, { 150, 2.35 }, { 172, 2.25 }, { 205, 2.2 }, { 236, 2.66 }, { 268, 2.2 }, { 310, 2.0 }, { 338, 2.1 }, { 360, 2.62 } }
+		for i = 0, 72 do
+			local deg = i * 5
+			local a = math.rad(deg)
+			local d = V(math.cos(a), 0, math.sin(a))
+			local down = d:Dot(V(-0.56, 0, -0.83)) -- the way it is snapped: forward, over his left eye
+			local r = T.lerpKeys(EDGE, deg)
+			local y = down > 0 and -1.12 * down ^ 1.3 or 0.3 * down * down
+			local function at(q, k) return V(d.X * q, 9.14 + y * k + 0.12 * k * math.max(0, d.X), d.Z * q * 0.95 + KHZ) end
+			local inner, root, mid, outer = at(1.1, 0), at(1.42, 0.05), at(1.42 + (r - 1.42) * 0.5, 0.55), at(r, 1)
+			local up = V(0, 0.07, 0)
+			rings[i + 1] = { cf = CF(mid), pts = { inner + up, root + up, mid + up, outer + up * 0.6, outer - up * 0.6, mid - up, root - up, inner - up } }
+		end
+		addH(hat, Sculpt.shape():loft(rings, 8), felt)
+		addH(hat, lathe(K_CROWN, 0.94, 48, KHZ, 2.5):warp(function(p) -- flat along the top, a little pinched at the front
+			local top = math.clamp((p.Y - 10.4) / 0.9, 0, 1)
+			local z = p.Z - KHZ
+			return V(p.X * (1 - 0.14 * top * math.clamp(-z / 1.1, 0, 1)), p.Y + 0.1 * top * z - 0.07 * top * p.X, p.Z)
+		end), felt)
+		addH(hat, lathe({ { 9.18, 0 }, { 9.181, 1.4 }, { 9.52, 1.39 }, { 9.521, 0 } }, 0.94, 48, KHZ, 2.5), { color = CLARET, ink = 0 }) -- the band
+		number(addH, hat, skin(K_CROWN, 0.94, 2.5, KHZ), -0.28, 10.12, 0.36, "7", CLARET, 0.01)
+
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local fore, wrist, dir = limb(group, add, "arm" .. L, "fore" .. L, "torso", s > 0 and { { 2.1, 8.5, 0, 0.15 }, { 2.75, 7.3, 0.12, 0.145 }, { 2.95, 5.9, -0.1, 0.14 }, { 2.3, 5.05, -1.05, 0.135 }, { 1.15, 5.2, -1.5, 0.13 } }
+				or { { -2.1, 8.5, 0, 0.15 }, { -2.72, 7.3, 0.15, 0.145 }, { -2.95, 6.0, 0.05, 0.14 }, { -3.05, 5.15, -0.8, 0.135 }, { -3.1, 5.1, -1.7, 0.13 } }, 14, LIMB)
+			local hand = group("hand" .. L, CF(wrist), "fore" .. L)
+			if s > 0 then
+				claw(add, hand, CFrame.lookAt(wrist, wrist + dir, V(0, 0.2, -1)), 1.2, 0.5, -1)
+			else
+				local shaft = V(-0.2, 0.97, -0.14).Unit
+				local h = CFrame.lookAt(wrist, wrist + dir, shaft:Cross(dir))
+				claw(add, hand, h, 1.3, 0.95, 1)
+				local at = h * V(0, -0.24, -0.42)
+				local bar = group("bar", CF(at), "handL") -- so it turns where he holds it
+				local cf = CFrame.fromMatrix(at, shaft:Cross(V(0, 0, 1)).Unit, shaft)
+				for _, q in F.crowbar() do add(bar, q[1]:place(cf, 1), q[2]) end
+			end
+			local shin, ankle = limb(group, add, "leg" .. L, "shin" .. L, nil, { { s * 1.5, 3.15, 0.1, 0.16 }, { s * 1.55, 2.4, -0.02, 0.15 }, { s * 1.62, 1.6, -0.1, 0.14 }, { s * 1.68, 0.8, 0, 0.14 }, { s * 1.7, 0.2, 0.1, 0.15 } }, 14, LIMB)
+			local foot = group("foot" .. L, CF(ankle), "shin" .. L)
+			sole(add, foot, ankle, -s * 0.5, 1.75, 0.36, 0.4)
+		end
+		return groups, V(4.7, 11.4, 3)
+	end
+
+	------------------------------------------------------------------ SAWBUCK
+	local BLUE, NAVY = rgb("3F3FFF"), rgb("23239A")
+	local S_BODY = smooth({ { 1.75, 0 }, { 1.751, 4.5 }, { 2.1, 4.68 }, { 3.2, 4.76 }, { 4.6, 4.56 }, { 5.7, 4.08 }, { 6.7, 3.3 }, { 7.45, 2.3 }, { 7.9, 1.2 }, { 8.02, 0.4 }, { 8.03, 0 } }, 2)
+	local SD, SK, SZ, SHD, SHK = 0.7, 2.3, -2.0, 0.56, 7
+	local S_HEAD = smooth({ { 6.0, 0 }, { 6.001, 2.4 }, { 6.2, 2.48 }, { 7.2, 2.5 }, { 8.2, 2.5 }, { 8.5, 2.44 }, { 8.62, 2.25 }, { 8.621, 0 } }, 2)
+	local S_JAW = smooth({ { 5.94, 0 }, { 5.941, 2.4 }, { 6.0, 2.5 }, { 6.3, 2.53 }, { 6.6, 2.52 }, { 6.68, 2.46 }, { 6.681, 0 } }, 2)
+	local S_CROWN = smooth({ { 8.4, 0 }, { 8.401, 0.99 }, { 8.9, 0.97 }, { 9.5, 0.95 }, { 9.95, 0.86 }, { 10.2, 0.6 }, { 10.29, 0.25 }, { 10.3, 0.01 } }, 2)
+	local function lip(x) return 0.44 * math.cos(math.pi * math.clamp(x / 2.2, -1.25, 1.25)) end -- how high his lip is: up in the middle, down at the ends
+
+	function F.parts.sawbuck()
+		local groups, group, add = groupsOf()
+		local torso = group("torso", CF(0, 1.9, 0))
+		add(torso, lathe(S_BODY, SD, 76, 0, SK), cloth(0.09))
+		local front = skin(S_BODY, SD, SK, 0)
+		local function rear(x, y) return front(-x, y) * V(-1, 1, -1) end
+		-- the shirt, half a plate of it, and the coat swept back round it
+		local BIB = {}
+		for i = 0, 12 do local a = i / 12 * math.pi BIB[i + 1] = { math.cos(a) * 1.78, 5.75 - math.sin(a) * 1.75 } end
+		table.insert(BIB, { -1.78, 6.6 }) table.insert(BIB, 1, { 1.78, 6.6 })
+		plate(add, torso, front, BIB, 0.03, { color = BRIGHT, ink = 0 }, { 0, 5.5 })
+		seam(add, torso, front, BIB, 0.04, 0.06, LINE)
+		seam(add, torso, front, { { 0, 5.6 }, { 0, 4.03 } }, 0.035, 0.018, LINE)
+		for i = 0, 4 do
+			local y = 4.92 - i * 0.18
+			local p = front(0.18, y)
+			add(torso, disc(CFrame.lookAt(p, p + outward(front, 0.18, y)), 0.05, -0.02, 0.07, 10), LIMB)
+		end
+		for s = -1, 1, 2 do
+			slab(add, torso, front, { { s * 0.14, 5.3 }, { s * 0.95, 5.46 }, { s * 0.97, 4.96 }, { s * 0.14, 5.13 } }, 0.2, LIMB)
+			local inner = spline({ { s * 1.84, 6.5, 0, 0 }, { s * 1.86, 5.7, 0, 0 }, { s * 1.58, 4.8, 0, 0 }, { s * 1.0, 4.22, 0, 0 }, { s * 0.42, 3.98, 0, 0 } }, 20)
+			local outer = spline({ { s * 3.1, 6.3, 0, 0 }, { s * 3.38, 5.4, 0, 0 }, { s * 2.95, 4.35, 0, 0 }, { s * 2.0, 3.74, 0, 0 }, { s * 0.55, 3.8, 0, 0 } }, 20)
+			add(torso, T.sheet(20, 5, function(u, v)
+				local q = inner[math.floor(u * 20 + 0.5) + 1]:Lerp(outer[math.floor(u * 20 + 0.5) + 1], v)
+				return front(q.X, q.Y) + outward(front, q.X, q.Y) * 0.08
+			end, function(p) return V(0, p.Y, 0) end, 0.13, GREEN, GREEN), cloth(0.075))
+			slab(add, torso, front, { { s * 2.0, 7.0 }, { s * 2.72, 7.05 }, { s * 3.42, 6.1 }, { s * 2.8, 5.75 }, { s * 1.95, 6.2 } }, 0.14, cloth(0.07), nil, { s * 2.6, 6.4 })
+		end
+		add(torso, Sculpt.shape():blob(CF(front(0, 5.21) + V(0, 0, -0.17)), 0.2, 0.2, 0.14, 14), LIMB)
+		seam(add, torso, front, { { -0.42, 3.84 }, { -0.66, 3.4 }, { -0.7, 1.8 } }, 0.015, 0.055, LINE)
+		for _, y in { 3.42, 2.74, 2.1 } do -- three buttons, each with a light in it
+			local p = front(0.02, y)
+			local c = CFrame.lookAt(p, p + outward(front, 0.02, y))
+			add(torso, disc(c, 0.27, -0.03, 0.1, 20), LIMB)
+			add(torso, disc(c * CF(0.04, 0.03, 0), 0.15, 0.07, 0.115, 14), { color = GREEN, ink = 0 })
+		end
+		seam(add, torso, rear, { { 0, 7.4 }, { 0, 1.82 } }, 0.015, 0.05, LINE)
+		local hips = group("hips", CF(0, 1.9, 0)) -- shorts: two flat slabs of them
+		for s = -1, 1, 2 do add(hips, box(CF(s * 1.55, 1.55, 0), 2.9, 1.0, 3.9, 0.3), cloth(0.07)) end
+
+		local head = group("head", CF(0, 6.9, -1.2), "torso")
+		add(head, lathe(S_HEAD, SHD, 88, SZ, SHK):warp(function(p) -- the top of it slopes, with a dip for the hat
+			local t = math.clamp((p.Y - 7.3) / 1.2, 0, 1)
+			return V(p.X, p.Y + t * (-0.11 * p.X + 0.26 * (p.X / 2.5) ^ 2), p.Z)
+		end), cloth(0.08))
+		local face = skin(S_HEAD, SHD, SHK, SZ)
+		for s = -1, 1, 2 do
+			local x, y = s * 1.62, 7.4
+			local p, n = face(x, y), outward(face, x, y)
+			local c = CFrame.lookAt(p, p + n)
+			add(head, Sculpt.shape():blob(c * A(math.pi / 2, 0, 0), 0.41, 0.09, 0.39, 28), { color = DARK, ink = 0.015, inkColor = DARK })
+			add(head, Sculpt.shape():blob(c * CF(0, 0, -0.03) * A(math.pi / 2, 0, 0), 0.33, 0.12, 0.31, 28), { color = BRIGHT, ink = 0, facing = PAPER })
+			seam(add, head, face, { { s * 1.2, 7.0 }, { s * 1.5, 6.87 }, { s * 1.85, 6.92 }, { s * 2.02, 7.06 } }, 0.006, 0.026, LINE) -- he is tired, too
+			seam(add, head, face, { { s * 1.3, 6.86 }, { s * 1.55, 6.76 }, { s * 1.82, 6.8 } }, 0.006, 0.02, LINE)
+			seam(add, head, face, { { s * 1.2, 7.9 }, { s * 1.55, 7.98 }, { s * 1.95, 7.86 } }, 0.006, 0.024, LINE)
+		end
+		local jaw = group("jaw", CF(0, 6.4, -1.4), "head")
+		add(jaw, lathe(S_JAW, 0.61, 88, SZ, SHK):warp(function(p) return p.Y > 6.55 and V(p.X, p.Y + lip(p.X), p.Z) or p end), cloth(0.08))
+		local out = skin(S_JAW, 0.61, SHK, SZ)
+		local LIP = {} -- the line of it, right across him
+		for i = 0, 16 do local x = -2.2 + i * 0.275 LIP[i + 1] = { x, 6.55 + lip(x) } end
+		seam(add, jaw, function(x, y) return out(x, 6.5) * V(1, 0, 1) + V(0, y, 0) end, LIP, 0.0, 0.055, LINE)
+		for i, q in { { 1.02, 0.3 }, { 0.74, 0.42 }, { 0.44, 0.4 }, { 0.12, 0.62 }, { -0.2, 0.46 }, { -0.5, 0.56 }, { -0.8, 0.34 } } do -- a clump of points
+			local at = out(q[1], 6.5) + V(0, 0.12 + lip(q[1]), 0.12)
+			add(jaw, Sculpt.shape():tube({ at, at + V(0, q[2] * 0.45, -0.02), at + V(0.02 * (i % 3 - 1), q[2], 0) }, { 0.15, 0.13, 0 }, 14), lit(0.035))
+		end
+		for s = -1, 1, 2 do seam(add, jaw, out, { { s * 2.2, 6.16 }, { s * 1.95, 6.1 } }, 0.006, 0.026, LINE) end
+
+		local hat = group("hat", CF(0, 8.55, SZ), "head")
+		local pivot = CF(0.05, 8.55, SZ)
+		local tilt = CF(0.05, 0.02, 0) * pivot * A(0.05, 0, -0.17) * pivot:Inverse()
+		local function addH(g, shape, opts) add(g, shape:place(tilt, 1), opts) end
+		local white = { color = WHITE, ink = 0.07, inkColor = rgb("808085") }
+		addH(hat, striped(smooth({ { 8.3, 0.01 }, { 8.301, 1.05 }, { 8.35, 1.28 }, { 8.52, 1.46 }, { 8.72, 1.46 }, { 8.86, 1.3 }, { 8.88, 1.05 }, { 8.881, 0.01 } }, 2), 0.92, 2, 0.5, SZ, BLUE):warp(function(p)
+			return V(p.X, p.Y + 0.3 * (p.X / 1.46) ^ 4, p.Z)
+		end), white)
+		addH(hat, striped(S_CROWN, 0.96, 2.2, 0.5, SZ, BLUE), white)
+		number(addH, hat, skin(S_CROWN, 0.96, 2.2, SZ), 0, 9.36, 0.32, "10", NAVY, 0.015)
+
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local on = s > 0 -- one hand on his belly
+			local fore, wrist, dir = limb(group, add, "arm" .. L, "fore" .. L, "torso", on and { { 3.55, 6.1, -0.3, 0.19 }, { 4.95, 5.3, -0.5, 0.18 }, { 5.2, 4.1, -1.5, 0.175 }, { 4.1, 3.35, -3.05, 0.17 }, { 2.75, 3.3, -3.75, 0.16 } }
+				or { { -3.55, 6.1, -0.3, 0.19 }, { -4.9, 5.7, -0.1, 0.18 }, { -5.65, 4.8, -0.1, 0.175 }, { -5.85, 3.8, -0.35, 0.17 }, { -5.7, 2.95, -0.7, 0.16 } }, 14, LIMB)
+			local hand = group("hand" .. L, CF(wrist), "fore" .. L)
+			claw(add, hand, CFrame.lookAt(wrist, wrist + dir, on and V(0, 0.3, -1) or V(-1, 0, 0)), 1.5, 0.35, on and -1 or 1)
+			local shin, ankle = limb(group, add, "leg" .. L, "shin" .. L, "hips", { { s * 3.6, 1.85, 0.1, 0.2 }, { s * 3.7, 1.45, 0, 0.19 }, { s * 3.76, 1.0, -0.05, 0.18 }, { s * 3.78, 0.6, 0.02, 0.18 }, { s * 3.78, 0.22, 0.15, 0.19 } }, 14, LIMB)
+			local foot = group("foot" .. L, CF(ankle), "shin" .. L)
+			sole(add, foot, ankle, -s * 0.45, 2.1, 0.5, 0.5)
+		end
+		return groups, V(9.5, 10.2, 6.6)
+	end
+
+	-- Where Sawbuck throws you (01273-01277): the red and blue desert under its lime sky, the two moons half down behind a town. Studs, standing on
+	-- the floor at the origin. All of it is lit evenly, but none of it glows: neon this big, on a floor with bloom, whites out the screen.
+	local function sky(hex) return Color3.fromHex(hex):Lerp(Color3.fromRGB(52, 52, 58), 0.36) end
+	local function flat(list, shape, hex) local c = sky(hex) table.insert(list, { shape, { color = c, ink = 0, facing = PAPER } }) end
+	function F.desert()
+		local list = {}
+		local COLS, W, x = { "FF4545", "C98672", "6E88EE", "9C93A8" }, { 9, 2.2, 8, 2.6 }, -66
+		local function edge(i, z) return 5 * math.sin(z * 0.06 + i * 0.12) + 1.6 * math.sin(z * 0.13 + i * 1.7) end
+		local i = 0
+		while x < 66 do
+			local a, b, k = x, x + W[i % 4 + 1], i
+			flat(list, T.sheet(2, 48, function(u, v)
+				local z = (v - 0.5) * 124
+				local l, r = a + edge(k, z), b + edge(k + 1, z)
+				return V(l + (r - l) * u, 0, z)
+			end, function(p) return p - V(0, 1, 0) end, 0.04, sky(COLS[k % 4 + 1]), sky(COLS[k % 4 + 1])), COLS[k % 4 + 1])
+			x, i = b, i + 1
+		end
+		return list
+	end
+	function F.moons()
+		local list = {}
+		-- a band of the sky right round, from lo(a) up to hi(a), at radius q
+		local function band(hex, q, lo, hi, a0, a1, n)
+			local c = sky(hex)
+			flat(list, T.sheet(n or 64, 2, function(u, v)
+				local a = a0 + (a1 - a0) * u
+				local y = lo(a) + (hi(a) - lo(a)) * v
+				return V(math.sin(a) * q, y, -math.cos(a) * q)
+			end, function(p) return V(0, p.Y, 0) end, 0.1, c, c), hex)
+		end
+		local function at(y) return function() return y end end
+		local SKY = { { -2, "93A4EA" }, { 8, "9DB4DC" }, { 13, "A3C8C4" }, { 18, "A6DCA4" }, { 24, "AEEB8C" }, { 32, "BBFA82" }, { 78 } }
+		for i = 1, #SKY - 1 do band(SKY[i][2], 60, at(SKY[i][1]), at(SKY[i + 1][1]), 0, TAU) end
+		for i, s in { { 17, 1.1, "ABFF46" }, { 25, 1.6, "ABFF46" }, { 29, 1.1, "E6DEF6" }, { 38, 2.2, "E6DEF6" }, { 46.5, 1.8, "ABFF46" }, { 56, 3, "ABFF46" }, { 63, 3, "E6DEF6" } } do -- streaks, thinning out and coming back
+			local function mid(a) return s[1] + 1.7 * math.sin(a * 2 + i) + 0.8 * math.sin(a * 5 + i * 2.1) end
+			local function half(a) return s[2] * (0.55 + 0.45 * math.sin(a * 3 + i * 1.3)) end
+			band(s[3], 59.6 - i * 0.05, function(a) return mid(a) - half(a) end, function(a) return mid(a) + half(a) end, 0, TAU, 96)
+		end
+		-- the moons, front and back, so there is one to see whichever way you face
+		for _, m in { { -0.62, 4, 21, "0E7A2E", "2FA650" }, { 0.72, 3, 12, "D0319E", "F06CCB" }, { 2.4, 4, 21, "0E7A2E", "2FA650" }, { 3.75, 3, 12, "D0319E", "F06CCB" } } do
+			local cf = CFrame.lookAt(V(math.sin(m[1]) * 54, m[2], -math.cos(m[1]) * 54), V(0, m[2], 0))
+			flat(list, disc(cf, m[3], -0.1, 0.1, 48), m[4])
+			flat(list, disc(cf * CF(-m[3] * 0.16, -m[3] * 0.14, -0.15), m[3] * 0.8, -0.1, 0.1, 44), m[5])
+		end
+		for i = 0, 6 do -- the town: clumps of thin towers
+			local c = i * TAU / 7 + 0.35
+			band("7FDC78", 53, at(-1), function(a)
+				local q = (a - c) / 0.26
+				local fall = math.max(0, 1 - q * q)
+				local n = math.floor((a - c) * 60)
+				return 1.5 + fall * (4 + 3.5 * math.abs(math.noise(n * 0.73, i * 3.1)) * 2 + (n % 5 == 0 and 4.5 or 0))
+			end, c - 0.26, c + 0.26, 62)
+		end
+		band("C98672", 52.4, at(-1), function(a) return 2.4 + 1.2 * math.sin(a * 5) + 0.7 * math.sin(a * 11 + 1) end, 0, TAU, 96) -- hills
+		band("6E88EE", 52, at(-1), function(a) return 1.1 + 1.1 * math.sin(a * 7 + 2) end, 0, TAU, 96)
+		for _, p in { { 1.05, 15 }, { -1.25, 10 }, { 2.95, 12 }, { 4.45, 15 } } do -- broken red pillars
+			for j, h in { 1, 0.72, 0.5 } do
+				local a = p[1] + (j - 1) * 0.055
+				local cf = CFrame.lookAt(V(math.sin(a) * 50, 0, -math.cos(a) * 50), V(0, 0, 0))
+				flat(list, box(cf * CF(0, p[2] * h / 2, 0), 2.6, p[2] * h, 1.6, 0.2, 0.7), j == 2 and "B4003C" or "FF0A50")
+			end
+		end
+		return list
+	end
+
 	------------------------------------------------------------------ what is drawn round them (client/FX, through client/Ink)
 	-- The clock face that stands behind Itchy when he winds himself up (01184): one stud in radius, facing -Z.
 	function F.clock()
@@ -957,6 +1263,188 @@ return function(T)
 			P["fore" .. L] = A(fore[L], 0, 0)
 			P["hand" .. L] = L == "R" and A(0.18 * math.sin(w * 9) * (1 - go), 0, 0) or CF()
 			P["leg" .. L], P["shin" .. L] = A(leg[L], 0, 0), A(-math.max(0, -leg[L]) * 0.8, 0, 0)
+			P["foot" .. L] = A(-leg[L] * (r.dieT and 0 or 0.6), 0, 0)
+		end
+		return body, P
+	end
+
+	--[[ CROWBAR stands still and lets everybody else fidget; now and then the bar goes round once in his hand. Walk: long, stiff, unhurried steps.
+	Attack: the bar back over his shoulder, and down. "guard": the bar across him, watching what you have in your hand (server/Enemies guard:
+	shots come back). "parry": he bats one. Hurt: a step back, no more. Beaten: he goes over backwards like a door and the hat follows. ]]
+	function F.pose.crowbar(r, dt, t)
+		local P = {}
+		local go = math.clamp(r.speed / 9, 0, 1)
+		r.phase += dt * (1.6 + r.speed * 0.55)
+		local s, w = math.sin(r.phase), t + r.seed
+		local breath = math.sin(w * 1.6)
+		local lean, twist, roll, lift, back = -0.07 * go, -0.06 * s * go, 0.03 * s * go, 0.1 * math.abs(s) * go, 0
+		local look = spring(r, "look", 0.4 * math.noise(math.floor(w / 2.4) * 0.77, r.seed) * (1 - go), dt, 40, 9)
+		local nod = 0.02 * breath
+		local arm, fore, out, yaw = { L = 0.03 * breath, R = 0.02 * breath - 0.25 * s * go }, { L = 0, R = 0 }, { L = 0, R = 0 }, 0
+		local leg = { L = s * 0.62 * go, R = -s * 0.62 * go }
+		local bar, hat = CF(), CF()
+		local idle = (w % 7) - 6.2 -- the bar round once, in his fingers
+		if idle > 0 and go < 0.1 and not r.act and not r.atkT and not r.dieT then bar = A(0, TAU * ease(idle / 0.8), 0) end
+		if r.act == "present" then
+			local k = t - r.actT
+			if k < 3 then -- head down, bar up; then he looks at you
+				local e = ease(k / 0.3) * (1 - ease((k - 2.4) / 0.5))
+				local up = ease((k - 1.1) / 0.2) * e
+				nod, look = -0.3 * e + 0.42 * up, 0
+				arm.L, out.L, lean = 0.55 * up, 0.35 * up, 0.05 * up
+				bar = A(0, TAU * ease((k - 0.5) / 0.6), 0)
+			else r.act = nil end
+		elseif r.act == "guard" or r.act == "parry" or r.act == "rest" then -- up; a swing at whatever came; and down again
+			local k = t - r.actT
+			local bat = r.act == "parry"
+			local e = r.act == "guard" and ease(k / 0.25) or bat and 1 or 1 - ease(k / 0.3)
+			if bat and k > 0.5 then r.act, r.actT = "guard", t - 1 elseif r.act == "rest" and k > 0.3 or k > 9 then r.act = nil end
+			yaw, arm.L, fore.L = -0.95 * e, 0.32 * e, 0.35 * e
+			arm.R, out.R, lean, back, nod = 0.35 * e, -0.1 * e, 0.06 * e, 0.3 * e, -0.05 * e
+			local swing = 0
+			if bat then
+				local q = math.sin(math.clamp(k / 0.3, 0, 1) * math.pi)
+				yaw += 1.1 * q
+				twist, swing = 0.4 * q, 1.5 * q
+			end
+			local held = A(0, yaw, 0) * A(arm.L, 0, 0) * A(fore.L, 0, 0) -- what the arm does to it, undone: it lies across him, hook up by his right shoulder
+			bar = CF():Lerp(held:Inverse() * A(0, 0, -0.95 + swing), e)
+		end
+		if r.atkT then
+			local k, W = t - r.atkT, r.atkW
+			if k < W then
+				local e = ease(k / (W * 0.8))
+				arm.L, fore.L, out.L, twist, lean, back = 2.0 * e, 0.5 * e, 0.35 * e, -0.5 * e, lean + 0.16 * e, 0.4 * e
+				bar, arm.R, out.R = A(0.55 * e, 0, 0), 0.5 * e, 0.4 * e
+			elseif k < W + 0.65 then
+				local hit = ease((k - W) / 0.08)
+				local e = hit * (1 - ease((k - W - 0.3) / 0.35))
+				local gone = 1 - hit
+				arm.L, fore.L, out.L, yaw = 2.0 * gone + 0.35 * e, 0.5 * gone, 0.35 * gone, -0.35 * e
+				twist, lean, back, nod = -0.5 * gone + 0.5 * e, lean + 0.16 * gone - 0.3 * e, -0.9 * e, 0.14 * e
+				bar = A(0.55 * gone - 1.25 * e, 0, 0)
+				arm.R, out.R = 0.5 * gone - 0.6 * e, 0.4 * gone + 0.3 * e
+			else r.atkT = nil end
+		end
+		if r.hurtT then
+			local k = (t - r.hurtT) / 0.35
+			if k < 1 then
+				lean, back, nod = lean + 0.1 * (1 - k), back + 0.25 * (1 - k), nod - 0.16 * (1 - k)
+				hat = CF(0, 0.12 * math.sin(k * math.pi), 0)
+			else r.hurtT = nil end
+		end
+		local body = CF(0, lift, back) * A(lean, 0, roll)
+		if r.dieT then
+			local k = t - r.dieT
+			local f = math.clamp((k - 0.35) / 0.55, 0, 1) ^ 2.4
+			local b = 0.28 * math.abs(math.sin(math.clamp((k - 0.9) / 0.3, 0, 1) * math.pi))
+			body = CF(0, 1.35 * f + b, 0.5 * f) * A(1.5 * f, 0, 0.1 * math.sin(k * 14) * math.clamp(1 - k / 0.35, 0, 1))
+			lean, twist, look, nod, yaw = 0, 0, 0.35 * f, 0.1 * f, 0
+			arm.L, arm.R, out.L, out.R, fore.L, fore.R = 0.25 * f, 0.4 * f, 0.75 * f, 0.9 * f, 0, 0
+			leg.L, leg.R = 0.35 * f, 0.1 * f
+			local h = math.clamp((k - 0.55) / 0.95, 0, 1)
+			hat = CF(-1.1 * h, 1.8 * h, -3.4 * math.sin(h * math.pi)) * A(-1.2 * h, 0, 1.1 * h)
+			local d = math.clamp((k - 0.2) / 0.7, 0, 1) -- the bar gets away from him
+			bar = CF(-1.6 * d, 0, -1.6 * math.sin(d * math.pi)) * A(0, 0, 1.3 * d)
+		end
+		P.torso = A(0, twist, 0)
+		P.head = A(nod, look, -roll)
+		P.hat, P.bar = hat, bar
+		for _, L in { "L", "R" } do
+			local side = L == "L" and -1 or 1
+			P["arm" .. L] = A(0, L == "L" and yaw or 0, 0) * A(arm[L], 0, side * out[L])
+			P["fore" .. L] = A(fore[L], 0, 0)
+			P["leg" .. L], P["shin" .. L] = A(leg[L], 0, 0), A(-math.max(0, -leg[L]) * 0.7, 0, 0)
+			P["foot" .. L] = A(-leg[L] * (r.dieT and 0 or 0.55), 0, 0)
+			P["tail" .. L] = A(-spring(r, "tail" .. L, 0.4 * go + 0.06 * breath, dt, 60, 7) + 0.1 * s * side * go, 0, 0)
+		end
+		return body, P
+	end
+
+	--[[ SAWBUCK breathes, and it takes a while to get round him. Walk: he rocks from corner to corner and his feet hurry. Attack: up on his toes, and
+	then all of him comes down at once. "skip": time has just gone off under him, and he is as surprised as you. Hurt: he wobbles. Beaten: over on
+	his back, rocking, with his feet in the air. ]]
+	function F.pose.sawbuck(r, dt, t)
+		local P = {}
+		local go = math.clamp(r.speed / 7, 0, 1)
+		r.phase += dt * (1.6 + r.speed * 0.85)
+		local s, w = math.sin(r.phase), t + r.seed
+		local breath = math.sin(w * 1.15)
+		local lean, twist, roll, lift, back = -0.02 * go, 0.05 * s * go, 0.1 * s * go, 0.1 * math.abs(s) * go, 0
+		local look = spring(r, "look", 0.3 * math.noise(math.floor(w / 2.1) * 0.69, r.seed) * (1 - go), dt, 26, 8)
+		local nod, headUp, jaw = 0.015 * breath, 0.07 * breath, 0.08 * math.max(0, breath)
+		local arm, fore, out = { L = 0.05 * breath + 0.3 * s * go, R = 0.03 * breath }, { L = 0, R = 0 }, { L = 0.05 * breath + 0.12 * go, R = 0.03 * breath }
+		local leg = { L = s * 0.7 * go, R = -s * 0.7 * go }
+		local hat = CF()
+		if r.act == "present" then
+			local k = t - r.actT
+			if k < 3 then -- a breath in, as far as it goes, and a stamp
+				local e = ease(k / 0.9) * (1 - ease((k - 1.3) / 0.12))
+				local d = ease((k - 1.4) / 0.1) * (1 - ease((k - 2.3) / 0.6))
+				lift, lean, headUp = 0.7 * e, 0.08 * e - 0.05 * d, 0.35 * e - 0.1 * d
+				arm.L, out.L, arm.R, out.R = 0.3 * e, 0.9 * e + 0.5 * d, 0.1 * e, 0.5 * e + 0.3 * d
+				jaw, look, nod = 0.7 * d, 0, 0.08 * e - 0.06 * d
+				roll = 0.02 * d * math.sin(t * 34)
+				hat = CF(0, 0.55 * math.sin(math.clamp((k - 1.42) / 0.45, 0, 1) * math.pi), 0)
+			else r.act = nil end
+		elseif r.act == "skip" then
+			local k = t - r.actT
+			if k < 1.3 then
+				local e = ease(k / 0.08) * (1 - ease((k - 0.85) / 0.45))
+				arm.L, out.L, arm.R, out.R, fore.R = 0.6 * e, 1.25 * e, 0.35 * e, 1.1 * e, 0.3 * e
+				jaw, headUp, nod, look = 0.9 * e, 0.3 * e, 0.12 * e, 0.4 * math.sin(k * 11) * e
+				roll = 0.05 * math.sin(k * 21) * e
+				hat = CF(0, 0.7 * math.sin(math.clamp(k / 0.6, 0, 1) * math.pi), 0)
+			else r.act = nil end
+		end
+		if r.atkT then
+			local k, W = t - r.atkT, r.atkW
+			if k < W then
+				local e = ease(k / (W * 0.7))
+				local jump = math.clamp((k - W * 0.72) / (W * 0.28), 0, 1)
+				lift, lean = 0.35 * e + 2.4 * math.sin(jump * math.pi * 0.75), 0.14 * e
+				arm.L, out.L, arm.R, out.R, fore.R = 0.9 * e, 0.9 * e, 0.4 * e, 0.9 * e, 0.3 * e
+				headUp, jaw, look = 0.25 * e, 0.6 * e, 0
+				leg.L, leg.R = 0.35 * jump, -0.35 * jump
+			elseif k < W + 0.8 then
+				local d = ease((k - W) / 0.06)
+				local e = d * (1 - ease((k - W - 0.35) / 0.45))
+				lift = 1.7 * (1 - d) - 0.55 * e + 0.12 * math.sin((k - W) * 30) * math.exp(-(k - W) * 7)
+				lean, headUp, jaw, nod = -0.1 * e, -0.3 * e, 0.35 * e, -0.05 * e
+				arm.L, out.L, arm.R, out.R = 0.2 * e, 1.0 * e, 0.1 * e, 0.8 * e
+				hat = CF(0, 0.8 * math.sin(math.clamp((k - W) / 0.45, 0, 1) * math.pi), 0)
+			else r.atkT = nil end
+		end
+		if r.hurtT then
+			local k = (t - r.hurtT) / 0.6
+			if k < 1 then
+				roll += 0.05 * math.sin(k * 16) * (1 - k)
+				headUp += 0.12 * math.sin(k * 20) * (1 - k)
+				jaw = math.max(jaw, 0.4 * (1 - k))
+			else r.hurtT = nil end
+		end
+		local body = CF(0, lift, back) * A(lean, 0, roll)
+		if r.dieT then
+			local k = t - r.dieT
+			local f = math.clamp((k - 0.4) / 0.6, 0, 1) ^ 2.2
+			local rock = 0.16 * math.sin(math.max(0, k - 1) * 6) * math.exp(-math.max(0, k - 1) * 1.6)
+			body = CF(0, 3.25 * f, 1.2 * f) * A(1.45 * f + rock, 0, 0.07 * math.sin(k * 13) * (1 - f))
+			lean, look, nod, headUp, jaw, twist = 0, 0, 0.1 * f, 0, 0.6 * f, 0
+			arm.L, arm.R, out.L, out.R = 0.3 * f, 0.2 * f, 1.0 * f, 0.9 * f
+			local kick = math.sin(math.max(0, k - 1) * 12) * math.exp(-math.max(0, k - 1) * 1.5)
+			leg.L, leg.R = 0.5 * f + 0.5 * kick * f, 0.3 * f - 0.5 * kick * f
+			local h = math.clamp((k - 0.7) / 0.8, 0, 1)
+			hat = CF(0.6 * h, 1.9 * h, -2.2 * math.sin(h * math.pi)) * A(1.3 * h, 0, -0.8 * h)
+		end
+		P.torso = CF(0, 0.05 * breath * (1 - go), 0) * A(0, twist, 0)
+		P.head = CF(0, headUp, 0) * A(nod, look * 0.6, -0.6 * roll)
+		P.jaw = CF(0, -0.4 * jaw, 0) * A(-0.1 * jaw, 0, 0)
+		P.hat = hat * A(0, 0, spring(r, "hat", -roll, dt, 55, 5))
+		for _, L in { "L", "R" } do
+			local side = L == "L" and -1 or 1
+			P["arm" .. L] = A(arm[L], 0, side * out[L])
+			P["fore" .. L] = A(fore[L], 0, 0)
+			P["leg" .. L], P["shin" .. L] = CF(0, r.dieT and 0 or math.max(0, -lift), 0) * A(leg[L], 0, 0), A(-math.max(0, -leg[L]) * 0.7, 0, 0)
 			P["foot" .. L] = A(-leg[L] * (r.dieT and 0 or 0.6), 0, 0)
 		end
 		return body, P
