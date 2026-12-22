@@ -159,7 +159,7 @@ function UI.tint(color, dur)
 end
 
 function UI.floorCard(d)
-	UI.title("==> " .. d.name:upper(), string.format("FLOOR %d/%d · %s", d.idx, d.total, d.objective or ""), "A6FF45", 2.5)
+	UI.title("==> " .. d.name:upper(), d.rest and d.objective or (d.total and string.format("FLOOR %d/%d", d.idx, d.total) or "ROOM " .. d.idx) .. " · " .. (d.objective or ""), "A6FF45", 2.5)
 	if d.event then task.delay(1.2, function() UI.toast(d.event.name .. " · " .. d.event.text, "F2A400") end) end
 end
 
@@ -197,7 +197,7 @@ function UI.setHud(d)
 	obj.Visible = true
 	objFloor.Text = "==> " .. d.floor:upper()
 	objText.Text = d.objective
-	objMeta.Text = string.format("FLOOR %d/%d · DEPTH %d · DREAM SELVES %d%s", d.idx, d.total, d.depth, d.lives, d.event and (" · " .. d.event:upper()) or "")
+	objMeta.Text = string.format("%s · DREAM SELVES %d%s", d.total and string.format("FLOOR %d/%d · DEPTH %d", d.idx, d.total, d.depth) or "ROOM " .. d.idx, d.lives, d.event and (" · " .. d.event:upper()) or "")
 	setMarkers(d.markers)
 end
 
@@ -897,11 +897,11 @@ local function showDepth()
 	local p = UI.profile
 	depthB.Text = p and string.format("DEPTH %d OF %d", p.PickDepth, p.Depth) or ""
 end
--- The host's mode menu under the seats (server/Pvp runs the gates): two rows of mode cards, each with its colour
+-- The host's mode menu under the seats (server/Pvp runs the gates): two rows of mode cards (five over four), each with its colour
 -- on the left edge and who it is for underneath. The chosen mode is lit; only the host can change it.
 local modeBtns, modeSubs, modeBars, modeIds = {}, {}, {}, {}
-for k = 1, 8 do
-	local c, r = (k - 1) % 4, math.floor((k - 1) / 4)
+for k = 1, 9 do
+	local c, r = (k - 1) % 5, math.floor((k - 1) / 5)
 	local b = button({ Text = "", Size = UDim2.fromOffset(138, 44), Position = UDim2.fromOffset(12 + c * 144, 244 + r * 52), TextSize = SZ.caption,
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top },
 		function() if modeIds[k] then request("pvpmode", modeIds[k]) end end)
@@ -988,6 +988,7 @@ local resSub = text({ Text = "", Size = UDim2.new(1, -320, 0, 18), Position = UD
 S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 76), Parent = vBody })
 local rows, rowLabels = {}, {}
 local LABELS = { "TIME", "FLOORS CLEARED", "UNDERLINGS BEATEN", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" }
+local BOT_LABELS = { "TIME", "ROOMS CLEARED", "UNDERLINGS BEATEN", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" }
 local PVP_LABELS = { "TIME", "PLACE", "KNOCKOUTS", "DAMAGE DEALT", "GRIST EARNED", "XP EARNED" }
 for i, label in LABELS do
 	local c, r = (i - 1) % 2, math.floor((i - 1) / 2)
@@ -1003,11 +1004,11 @@ button({ Text = "RETURN TO LOBBY", Size = UDim2.new(1, -322, 0, 46), Position = 
 local GRADE = { S = "D9A400", A = "2E9E3A", B = "1E6FB0", C = "5E5878", F = "BD2438" }
 function UI.results(d)
 	UI.close()
-	resHead.Text = d.pvp and (d.win and "STRIFE WON" or "STRIFE LOST") or (d.win and "SESSION COMPLETE" or "SESSION LOST")
-	for i, l in rowLabels do l.Text = (d.pvp and PVP_LABELS or LABELS)[i] end
-	resTitle.Text = d.pvp and "STRIFE RESULTS" or "SESSION RESULTS"
+	resHead.Text = d.bots and (d.win and "LOGGED OFF" or "RUN OVER") or d.pvp and (d.win and "STRIFE WON" or "STRIFE LOST") or (d.win and "SESSION COMPLETE" or "SESSION LOST")
+	for i, l in rowLabels do l.Text = (d.pvp and PVP_LABELS or d.bots and BOT_LABELS or LABELS)[i] end
+	resTitle.Text = d.pvp and "STRIFE RESULTS" or d.bots and "PVBOTS RESULTS" or "SESSION RESULTS"
 	resHead.TextColor3 = d.win and C.ink or C.danger
-	resSub.Text = d.pvp and (d.mode .. " · STEP ON A GATE FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
+	resSub.Text = d.bots and ((d.record and "A NEW BEST" or "YOUR BEST IS ROOM " .. d.best) .. " · YOU KEEP EVERYTHING YOU EARNED.") or d.pvp and (d.mode .. " · STEP ON A GATE FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
 	resView.stance = d.win and "victory" or "defeat" -- the copy taken when the session began stands in until the live one is ready
 	task.spawn(function() -- after a loss the player is still respawning; CharId marks a dressed character
 		while resW.Visible or not UI.menuOpen do
@@ -1021,7 +1022,7 @@ function UI.results(d)
 		end
 	end)
 	rows[1].Text = string.format("%d:%02d", d.seconds // 60, d.seconds % 60)
-	for i, v in { { d.floors, "%d/" .. d.total }, { d.me.kills, "%d" }, { d.me.dmg, "%d" }, { d.me.grist, "+%d" }, { d.me.xp, "+%d" } } do
+	for i, v in { { d.floors, d.total and "%d/" .. d.total or "%d" }, { d.me.kills, "%d" }, { d.me.dmg, "%d" }, { d.me.grist, "+%d" }, { d.me.xp, "+%d" } } do
 		countUp(rows[i + 1], v[1], v[2], 0.2 + i * 0.15)
 	end
 	for _, ch in board:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end

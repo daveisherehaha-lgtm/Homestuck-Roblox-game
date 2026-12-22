@@ -20,6 +20,7 @@ Pvp.HP = 250
 -- the pad (min), and their start is set by Main (Pvp.setStart), since those places live in other modules.
 Pvp.MODES = {
 	session = { size = 4, min = 1, wait = 20, name = "SBURB SESSION", sub = "STORY · CO-OP 1-4", color = "9FD8FF" },
+	pvbots = { size = 4, min = 1, wait = 15, name = "PVBOTS", sub = "ENDLESS · 1-4", color = "F2740A" }, -- server/Runs, run.bots
 	adventure = { size = 4, min = 1, wait = 10, name = "ADVENTURE", sub = "THE LANDS · 1-4", color = "7FB2FF" },
 	dreams = { size = 4, min = 1, wait = 10, name = "DREAM BUBBLES", sub = "SOCIAL · 1-4", color = "D9B8FF" },
 	training = { size = 4, min = 1, wait = 10, name = "ROOFTOP TRAINING", sub = "DRILLS · XP · 1-4", color = "FF8A3C" },
@@ -28,7 +29,7 @@ Pvp.MODES = {
 	ffa3 = { size = 3, teams = 3, wait = 8, name = "FREE FOR ALL · 3", sub = "STRIFE · 3", color = "FFC94D" },
 	ffa = { size = 4, teams = 4, wait = 8, name = "FREE FOR ALL · 4", sub = "STRIFE · 4", color = "FF5A5A" },
 }
-local ORDER = { "session", "adventure", "dreams", "training", "duel", "team", "ffa3", "ffa" } -- the host's menu
+local ORDER = { "session", "pvbots", "adventure", "dreams", "training", "duel", "team", "ffa3", "ffa" } -- the host's menu
 local PAD_R = 5
 function Pvp.setStart(id, fn) Pvp.MODES[id].start = fn end
 local REWARD = { win = { grist = 150, xp = 120 }, lose = { grist = 40, xp = 40 } }

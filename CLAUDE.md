@@ -41,6 +41,7 @@ Read these before you change anything:
 - **Server:**
   - `Main.server` handles the `Request` remote, including Studio-only `dev` commands.
   - `Runs` handles sessions, floors, the gate queue, the boss and kills.
+  - `DirkRoom` builds Dirk's room, where PvBots starts and rests (`Runs` with `run.bots`; the rules are in `shared/Bots`).
   - `Combat` handles damage and its `onHurt` hook.
   - `Enemies`, `World` and `Avatar` are what their names say.
   - `Data` covers profiles and DataStore saving (one server at a time holds a save, by its `_lock`).
@@ -65,6 +66,7 @@ Read these before you change anything:
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
+  - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 

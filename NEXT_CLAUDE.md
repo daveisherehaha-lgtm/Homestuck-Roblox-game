@@ -23,7 +23,7 @@ The owner wrote this handover with the previous Claude (Opus 5.5) on 2026-12-21.
 
 ## Where things stand (2026-12-21)
 
-The current brief is the **PvBots floor expansion and canon encounter overhaul**. It extends the existing co-op Sburb session floors; it is NOT a new mode.
+The current brief is the owner's master plan, in order: Phase 1 (models and places) and Phase 2 A (combat) and B (PvBots) are done; next is C (PvP), then D (lobby and social). **PvBots is a mode of its own** that runs on the session code (`shared/Bots`, `run.bots` in `server/Runs`).
 
 **Done:**
 - the five sculpted enemies in real fights (Jack Noir, imp, ogre, basilisk, lich);
@@ -40,7 +40,7 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 **Next, in order:**
 1. **Bro is approved and in the fights** (2026-12-22, newest section of `HANDOFF.md`): `client/HumanBroRevised.luau` is the standard for humans. Which human comes next is the owner's call.
 2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, see `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them. **Itchy and Cans**, the pair **Eggs and Biscuits**, **Crowbar**, **Sawbuck**, **Clover**, **Die**, **Fin**, **Trace**, **Doze**, **Stitch**, **Matchsticks** and **Quarters**, of the Felt are done too (`client/Felt.luau`, newest sections of `HANDOFF.md`): rare invaders in the troll hives. The owner has yet to look at them.
-3. **The rest of the roster:** (all four Exiles, Doc Scratch, the Condesce and Lord English are done: `client/Exiles`, `client/Scratch`, `client/Condesce`, `client/English`. Lord English only stands on his plinth so far: his fight is endgame work.) The two Denizens the comic draws, Typheus and Yaldabaoth, are done too (`client/Denizens`, in their own chambers); the others are never drawn, so leave them out. Prospit and Derse are done (`client/Moons`). Alternia (`client/Alternia`) and the Veil (`client/Veil`) are done too, so this list is finished. Phase 2 has begun: all 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`). The two session bosses have their own fights (`server/Enemies`, "the two a session ends with"). The Midnight Crew have theirs too (the same file, "the Midnight Crew"). So do Bro, Lil Cal and Snowman, so no boss is plain any more. Next is PvBots.
+3. **The rest of the roster:** (all four Exiles, Doc Scratch, the Condesce and Lord English are done: `client/Exiles`, `client/Scratch`, `client/Condesce`, `client/English`. Lord English only stands on his plinth so far: his fight is endgame work.) The two Denizens the comic draws, Typheus and Yaldabaoth, are done too (`client/Denizens`, in their own chambers); the others are never drawn, so leave them out. Prospit and Derse are done (`client/Moons`). Alternia (`client/Alternia`) and the Veil (`client/Veil`) are done too, so this list is finished. Phase 2 has begun: all 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`). The two session bosses have their own fights (`server/Enemies`, "the two a session ends with"). The Midnight Crew have theirs too (the same file, "the Midnight Crew"). So do Bro, Lil Cal and Snowman, so no boss is plain any more. PvBots is done too (newest section of `HANDOFF.md`). Next is PvP.
 4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
 
 ## How the owner likes to work

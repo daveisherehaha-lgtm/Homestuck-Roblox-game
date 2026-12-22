@@ -1767,7 +1767,7 @@ Spades Slick, Clubs Deuce, Hearts Boxcars and Diamonds Droog each have one trick
 - **Not checked:** the other three as real invaders on a troll floor, three or four players, a slow connection, phones, controller, slower computers, sound by ear, and how hard they feel to a real player.
 - **Still plain:** Bro, Lil Cal and Snowman. They are next, then PvBots.
 
-## Update, 22 December 2026 (night): Bro, Lil Cal and Snowman's fights (newest: overrides the sections above)
+## Update, 22 December 2026 (night): Bro, Lil Cal and Snowman's fights
 
 Each has moves of their own now, on top of the attacks they had. Their health is unchanged. That was the last of the plain bosses.
 
@@ -1788,3 +1788,26 @@ Each has moves of their own now, on top of the attacks they had. Their health is
 - Bro turning up by himself as the guardian event (he was put there by a test command). Jumping the balls by hand: a script that jumped at each one was still touched once in six seconds.
 - 3 or 4 players, phones, a controller, the sounds by ear, how hard the fights feel.
 - **Next:** PvBots (Phase 2 B), beginning in Dirk's room.
+
+## Update, 22 December 2026 (late night): PvBots, starting in Dirk's room (newest: overrides the sections above)
+
+A mode of its own at the gates: rooms without an end, for 1 to 4. It runs on the session code (`run.bots` in `server/Runs`), with the same floors, objectives, events, boons, enemies and invasions. This replaces the older "not a new mode" brief: the master plan asks for a dedicated mode.
+
+- **Where it is:** the rules in `shared/Bots.luau` (pools, bosses, rivals, difficulty, pay; it checks itself on load), the room in `server/DirkRoom.luau`, what moves in it in `client/Arena.luau` (`BUILD.dirkroom`).
+- **How a run goes:** Squarewave starts a rap-off in Dirk's room (page 6440). Then rooms from one pool at a time: homes first, then hives, Lands, troll Lands or the moons and the Veil, never the same pool twice running. Every fifth room is a boss. After each boss you are back in Dirk's room: full health, one dream self back.
+- **Who turns up:** bosses belong to pools (the Crew and the Felt to the trolls' places, the Condesce to Roxy's, and so on). Half of the boss rooms pick a rival of somebody in the party: Bro for Dave, Sawtooth for Dirk, Jack Noir for the other beta kids, the Condesce for the other alpha kids, the Crew for the trolls. Your own home comes up four times as often.
+- **In the room:** the red sendificator sells one boon per visit (250 grist, `BOON_COST`). The computer logs you off with your results. Lil Cal is the secret: fist bump him (413 grist the first time) and he follows you into the next fight.
+- **Harder:** health, damage, Primes and pay go up with the room (`Bots.level`, `Bots.pay`). Every boss is measured against the room, not its own health in `Content`: 500 for Squarewave, about 1,900 at room 5, 7,000 at room 20, 25,000 at room 50, alone. Damage stops rising at three times.
+- **Kept:** the furthest room cleared (`profile.Bots.best`; old saves start at 0), a new goal for it (rooms 5, 10, 20, 30), floors cleared. It does not count as a won session.
+- The host's mode menu has nine cards now, five over four.
+
+### Checked in Studio (muted test copy)
+- Alone, from the gate menu: the rap-off, the gate, rooms 2 to 4 finished by their own objectives (pylons twice, a harvest; the underlings were killed by a test command), the boss, the rest, the sendificator (too poor, bought, a second try refused), Lil Cal's fist bump and him turning up 8 s into the next room, falling three times and the results, logging off with the E key and its results.
+- Eleven boss rooms in a row up to room 55 (Sawtooth, Droog, Bro, Quarters, the Black King, Crowbar, the Condesce, Slick): each arrived, no script errors, about 60 frames a second. Skipping and killing were done with test commands.
+- Found and fixed: the rest's gate was open while everyone was still standing on it, so the rest was skipped.
+- Two players, both parts of `tests/two-players`: all passed. Part 2 has ten new checks for PvBots. Part 1 plays an ordinary session, which now starts through the same code.
+
+### NOT checked
+- A whole run played by hand, so how hard it feels, how fast it gets hard, and whether the pay is right are all open.
+- 3 or 4 players, phones, a controller, the sound by ear. Saving the best room (Studio doesn't save).
+- **Next:** PvP (Phase 2 C).

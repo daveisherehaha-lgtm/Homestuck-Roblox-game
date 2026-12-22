@@ -53,6 +53,34 @@ local function run() say("part two")
 		until_(14, function() return not a:GetAttribute("Match") and not b:GetAttribute("Match") and pos(a) and pos(b) and pos(a).Z > -1000 and pos(b).Z > -1000 end)
 		check("both home, nobody stuck watching", pos(a).Z > -1000 and pos(b).Z > -1000 and not a:GetAttribute("Watch") and not b:GetAttribute("Watch"), tostring(a:GetAttribute("Watch")) .. "/" .. tostring(b:GetAttribute("Watch")))
 	end
+	-- PvBots: the rap-off, a room, a boss, the rest in Dirk's room, and one of them logging off
+	task.wait(1) toGate() req(a, "pvpmode", "pvbots") task.wait(0.3) req(a, "ready") req(b, "ready")
+	until_(20, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end)
+	local pv = Runs.get(a)
+	if check("PvBots starts for both in Dirk's room", pv ~= nil and pv.bots ~= nil and a:GetAttribute("Floor") == "dirkroom" and b:GetAttribute("Floor") == "dirkroom") then
+		local function beat() until_(8, function() return pv.boss end) task.wait(0.3) for _, pl in both do Combat.state(pl).iframe = os.clock() + 60 end
+			pv.boss.hum.Health = 1 Combat.damageEnemy(pv.boss, 10, a) task.wait(0.4) end
+		until_(8, function() return pv.boss end)
+		check("Squarewave is tougher for two", math.abs(pv.boss.hum.MaxHealth - 800) < 1, pv.boss.hum.MaxHealth)
+		local ga, gb = pa.FloorsCleared, pb.FloorsCleared
+		beat()
+		check("beating him counts for both and opens the gate", pv.gateOpen and pv.bots.cleared == 1 and pa.FloorsCleared == ga + 1 and pb.FloorsCleared == gb + 1)
+		task.wait(3.2) go(a, pv.origin + Vector3.new(0, 4, 0))
+		until_(6, function() return pv.bots.room == 2 end) task.wait(1.6)
+		check("one of them takes both to the next room", a:GetAttribute("Floor") == pv.fid and b:GetAttribute("Floor") == pv.fid and pv.fid ~= "dirkroom" and (pos(a) - pos(b)).Magnitude < 60, pv.fid)
+		req(a, "dev", "boss") until_(9, function() return pv.boss end)
+		check("room five is a boss", pv.bots.room == 5 and pv.boss ~= nil, pv.boss and pv.boss.id)
+		pv.lives = 1 beat() task.wait(3.2) go(b, pv.origin + Vector3.new(0, 4, 0))
+		until_(6, function() return pv.obj == "rest" end) task.wait(1.6)
+		check("then a rest, with a dream self back", pv.obj == "rest" and pv.lives == 2 and a:GetAttribute("Floor") == "dirkroom" and b:GetAttribute("Floor") == "dirkroom", pv.lives)
+		task.wait(3.5)
+		check("nobody falls through the rest", pv.obj == "rest" and pv.floor.room.off.Enabled)
+		check("both have room 5 as their best", pa.Bots.best == 5 and pb.Bots.best == 5, pa.Bots.best .. "/" .. pb.Bots.best)
+		req(a, "leave") task.wait(1)
+		check("A leaves, B's run goes on", not a:GetAttribute("Run") and Runs.get(b) == pv and pv.floor ~= nil)
+		req(b, "leave") task.wait(1)
+		check("the run closes behind B", not b:GetAttribute("Run") and pv.floor == nil)
+	end
 	-- everyone falls
 	task.wait(1) toGate() req(a, "ready") req(b, "ready")
 	until_(28, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end)

@@ -9,6 +9,7 @@ local B = require(Shared.Builders)
 local Content = require(Shared.Content)
 local Companions = require(Shared.Companions)
 local K = require(Shared.Sets)
+local DirkRoom = require(script.Parent.DirkRoom)
 
 local World = {}
 local V = Vector3.new
@@ -1852,8 +1853,15 @@ function World.buildFloor(id, origin, rng)
 	m:SetAttribute("Center", origin) -- client/Arena.luau builds the horizon around this
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	local out = { model = m, lights = {}, lava = {}, spawn = CFrame.new(origin + V(0, 4, 80)), center = origin }
+	if id == "dirkroom" then -- a room, not a Land: its own walls, and everything closer in
+		out.room = DirkRoom.build(origin, m, { gull = function(cf, s, p) crow(cf, s, p, true) end, plush = smuppet, prompt = prompt, surface = surface })
+		out.spawn, out.ring = CFrame.new(origin + V(0, 4, 26)), DirkRoom.RING
+		m.Parent = folder
+		return out
+	end
 
 	if id == "battlefield" then
+
 		local n, s = 12, 19
 		for i = 0, n - 1 do
 			for j = 0, n - 1 do

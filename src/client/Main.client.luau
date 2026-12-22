@@ -208,6 +208,7 @@ local WEATHER = {
 	jakeisland = { 14, 8, 2, 0.25, "E8FFB0", "Top", 0.3 }, -- pollen in the jungle air
 	roxyhouse = { 16, 9, 3, 0.3, "FFF0C0", "Top", 0.3 }, -- dust in the yellow light
 	dirkapt = { 40, 3, 30, 0.12, "E8FFFF", "Right", 0.2, true }, -- spray off the sea
+	dirkroom = { 3, 10, 1, 0.2, "FFFFFF", "Top", 0.2 }, -- dust in the light from the window
 	locah = { 30, 10, 1.5, 0.3, "D8D8DC", "Top", 0.3 }, -- grey dust, drifting up in the helium
 	lomax = { 20, 7, 2, 0.25, "C8E0FF", "Top", 0.8 }, -- xenon sparks
 	lotak = { 30, 2.2, 34, 0.12, "B0FFC8", "Right", 0.4, true }, -- the storm wind through the spires

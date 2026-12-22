@@ -1,6 +1,7 @@
 --[[ Sessions: party up on the Sburb Gate, then play 3 randomized Land floors (objective + optional event
 drawn from hand-made pools) and finish on the Battlefield against the Black King (or, rarely, Jack Noir).
-Each player brings a dream self: the party shares one extra life per player, plus one. ]]
+Each player brings a dream self: the party shares one extra life per player, plus one.
+PvBots (run.bots, shared/Bots) plays on the same floors without an end: a boss every fifth room, then a rest in Dirk's room. ]]
 
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -8,6 +9,7 @@ local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 local Exhibits = require(Shared.Exhibits)
+local Bots = require(Shared.Bots)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
@@ -33,6 +35,9 @@ end
 local function count(run)
 	return #members(run)
 end
+local function level(run) -- how hard it is and what it pays: the depth of a session, or the room of a PvBots run
+	return run.bots and Bots.level(run.bots.room) or Progress.depth(run.depth)
+end
 
 local function hud(run)
 	local f = Content.floors[run.fid]
@@ -40,7 +45,7 @@ local function hud(run)
 	if run.target then text ..= string.format("  (%d/%d)", math.min(run.progress, run.target), run.target) end
 	local markers = {}
 	if run.gateOpen then
-		text = "RETURN GATE OPEN · step into the spirograph at the centre"
+		text = run.obj == "rest" and run.objText or "RETURN GATE OPEN · step into the spirograph at the centre"
 		markers = { run.gatePos }
 	elseif run.pylons then
 		for _, py in run.pylons do
@@ -48,8 +53,8 @@ local function hud(run)
 		end
 	end
 	for _, pl in members(run) do
-		Net.State:FireClient(pl, "hud", { floor = f.name, objective = text, idx = run.floorIdx, total = #run.floors,
-			lives = run.lives, depth = run.depth, event = run.event and Content.events[run.event].name, markers = markers })
+		Net.State:FireClient(pl, "hud", { floor = f.name, objective = text, idx = run.bots and run.bots.room or run.floorIdx, total = not run.bots and #run.floors or nil,
+			lives = run.lives, depth = not run.bots and run.depth or nil, event = run.event and Content.events[run.event].name, markers = markers })
 	end
 end
 
@@ -122,15 +127,16 @@ local function toLobby(pl)
 	if pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
 end
 
-local function clearSpot(run) -- a point on the 70-stud enemy ring, away from the spawn and from every player
+local function clearSpot(run) -- a point on the enemy ring (70 studs out, or the room's own), away from the spawn and from every player
 	local pos
+	local ring = run.floor.ring or 70
 	for _ = 1, 8 do
 		local a = run.rng:NextNumber(0, math.pi * 2)
-		pos = run.origin + V(math.cos(a) * 70, 4, math.sin(a) * 70)
-		local clear = (run.floor.spawn.Position - pos).Magnitude > 45 -- players may not have landed yet
+		pos = run.origin + V(math.cos(a) * ring, 4, math.sin(a) * ring)
+		local clear = (run.floor.spawn.Position - pos).Magnitude > ring * 0.64 -- players may not have landed yet
 		for _, pl in members(run) do
 			local r = Combat.rootOf(pl)
-			if r and (r.Position - pos).Magnitude < 25 then clear = false end
+			if r and (r.Position - pos).Magnitude < ring * 0.36 then clear = false end
 		end
 		if clear then break end
 	end
@@ -171,6 +177,13 @@ local function sendResults(run, pl, win)
 	end
 	table.sort(party, function(a, b) return a.dmg > b.dmg end)
 	local me = Data.tally(pl)
+	if run.bots then -- a run of rooms has no end to reach, only how far you got
+		local cleared, p = run.bots.cleared, Data.get(pl)
+		Net.FX:FireClient(pl, "results", { bots = true, win = win, seconds = secs, floors = cleared, grade = Bots.grade(cleared), best = p and p.Bots.best or cleared,
+			record = run.record[pl], me = table.clone(me), party = party })
+		task.spawn(Data.save, pl)
+		return
+	end
 	Net.FX:FireClient(pl, "results", { win = win, boss = run.boss and run.boss.def.name, at = win and run.boss and run.boss.root.Position or nil,
 		seconds = secs, floors = win and #run.floors or run.floorIdx - 1, total = #run.floors, grade = Content.grade(win, secs, me.falls), depth = run.depth, opened = run.opened and run.opened[pl],
 		me = table.clone(me), party = party })
@@ -196,7 +209,8 @@ end
 
 local function scale(run)
 	local n = count(run)
-	local d = Progress.depth(run.depth)
+	local d = level(run)
+	if run.bots then return (1 + 0.35 * (n - 1)) * d.hp, d.dmg end -- the room is already in it
 	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg
 end
 
@@ -205,16 +219,42 @@ local function spawnUnderling(run, id, forcePrime)
 	local pos = clearSpot(run)
 	local hp, dmg = scale(run)
 	local g = gristByName[f.grist[run.rng:NextInteger(1, #f.grist)]] or Content.grist[1]
-	local prime = forcePrime or run.rng:NextNumber() < Progress.depth(run.depth).prime
+	local prime = forcePrime or run.rng:NextNumber() < level(run).prime
 	if prime then
 		for _, pl in members(run) do Data.toast(pl, "A PRIME HAS ARRIVED. Beat it for a boon.", "F2A400") end
 	end
-	return Enemies.spawn(id or weighted(run.rng, f.enemies), CFrame.new(pos), run.id, { grist = g, hpScale = hp, dmgScale = dmg, prime = prime })
+	return Enemies.spawn(id or weighted(run.rng, run.bots and Bots.mix(f.enemies, run.bots.room) or f.enemies), CFrame.new(pos), run.id, { grist = g, hpScale = hp, dmgScale = dmg, prime = prime })
+end
+
+local function clearRoom(run) -- a PvBots room is done: it counts from here, and it pays
+	local b, boss = run.bots, run.bots.plan.kind == "boss"
+	b.cleared = b.room
+	local grist, xp = Bots.pay(b.room)
+	if boss then
+		local g, x = Bots.bossPay(b.room)
+		grist, xp = grist + g, xp + x
+	end
+	for _, pl in members(run) do
+		local p = Data.get(pl)
+		if not p then continue end
+		p.FloorsCleared += 1
+		if run.fid ~= "battlefield" then p.Clears[run.fid] = (p.Clears[run.fid] or 0) + 1 end -- that one counts won sessions
+		if b.cleared > p.Bots.best then
+			p.Bots.best = b.cleared
+			run.record[pl] = true
+		end
+		Data.bump(pl, "floors")
+		Data.checkUnlocks(pl)
+		Data.earn(pl, grist)
+		Data.addXP(pl, xp)
+	end
 end
 
 local function openGate(run)
 	if run.gateOpen then return end
 	run.gateOpen = true
+	run.gateFrom = now() + (run.boss and 3 or 0) -- time to pick up what a boss dropped, for whoever beat him standing here
+	if run.bots then clearRoom(run) end
 	run.gatePos = run.origin + V(0, 0, 0)
 	World.spirograph(run.gatePos + V(0, 3, 0), { 3, 5, 7 }, run.floor.model, "FFFFFF")
 	for _, pl in members(run) do Data.toast(pl, "OBJECTIVE COMPLETE · RETURN GATE OPEN", "6BDB52") offerBoon(pl) end
@@ -241,7 +281,7 @@ end
 
 local function invade(run, idx, inv)
 	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
-	local n, d = count(run), Progress.depth(run.depth)
+	local n, d = count(run), level(run)
 	local at = clearSpot(run) + V(0, 2, 0)
 	local face = CFrame.lookAt(at, V(run.origin.X, at.Y, run.origin.Z)) -- facing the arena
 	local function opts() return { floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] } end
@@ -266,6 +306,13 @@ end
 local function rollInvasion(run, idx)
 	if run.invaded then return end
 	for _, inv in Content.invasions do
+		if run.calComes and inv.id == "lilcal" then -- somebody fist bumped him, and now he is coming along
+			run.calComes, run.invaded = nil, true
+			task.delay(run.rng:NextNumber(8, 16), invade, run, idx, inv)
+			return
+		end
+	end
+	for _, inv in Content.invasions do
 		if not inv.floors[run.fid] then continue end
 		local ok = not inv.need
 		for _, pl in members(run) do
@@ -280,15 +327,60 @@ local function rollInvasion(run, idx)
 	end
 end
 
+------------------------------------------------------------------ Dirk's room (server/DirkRoom): what can be done there between fights
+local function roomOpen(run) -- the fight is over, or this is a rest: the prompts come on
+	local room = run.floor and run.floor.room
+	if not room then return end
+	for _, k in { "send", "cal", "off" } do room[k].Enabled = true end
+end
+local function furnish(run)
+	local room, sent, bumped = run.floor.room, {}, false
+	if not room then return end
+	for _, k in { "send", "cal", "off" } do room[k].Enabled = false end
+	local function here(pl) return Runs.get(pl) == run end
+	room.send.Triggered:Connect(function(pl) -- one boon each, each time you're here
+		local p = Data.get(pl)
+		if not here(pl) or not p then return end
+		if sent[pl] then return Data.toast(pl, "It isn't a microwave. One thing at a time.", "E81414") end
+		if p.Grist < Bots.BOON_COST then return Data.toast(pl, "Sending for a boon takes " .. Bots.BOON_COST .. " grist.", "E81414") end
+		sent[pl] = true
+		Data.addGrist(pl, -Bots.BOON_COST)
+		Combat.fx("burst", { pos = room.send.Parent.Position, radius = 7, color = "FF3A3A" })
+		offerBoon(pl)
+	end)
+	room.cal.Triggered:Connect(function(pl) -- the room's secret
+		local p = Data.get(pl)
+		if not here(pl) or not p or bumped then return end
+		bumped = true
+		if not p.Secrets.calbump then
+			p.Secrets.calbump = true
+			Data.addGrist(pl, 413)
+			Data.toast(pl, "He held his fist out first. +413 grist", "F2740A")
+		end
+		run.calComes, run.invaded = true, false
+		for _, o in members(run) do Data.toast(o, "LIL CAL is coming with you.", "FF5A5A") end
+	end)
+	room.off.Triggered:Connect(function(pl) -- stop while you're ahead; whoever is left goes on
+		if not here(pl) then return end
+		run.players[pl] = nil
+		sendResults(run, pl, true)
+		toLobby(pl)
+		if count(run) == 0 then endRun(run) else hud(run) end
+	end)
+end
+
 local function loadFloor(run, idx)
 	clearFloor(run)
+	local plan = run.bots and run.bots.plan
+	if plan then run.floors[idx] = plan.fid end
 	run.floorIdx, run.fid = idx, run.floors[idx]
 	run.gateOpen, run.event, run.mult, run.progress, run.target, run.pylons, run.boss = false, nil, 1, 0, nil, nil, nil
-	run.invader = nil
+	run.invader, run.gateFrom = nil, 0
 	run.floorStart, run.kills, run.gristTotal, run.guardianDone = now(), 0, 0, false
 	run.lastSpawn, run.lastGust, run.lastMeteor, run.lastLava = 0, now(), now(), 0
 	local f = Content.floors[run.fid]
 	run.floor = World.buildFloor(run.fid, run.origin, run.rng)
+	furnish(run)
 	local n = count(run)
 	for _, pl in members(run) do
 		pl:SetAttribute("Floor", run.fid)
@@ -300,14 +392,18 @@ local function loadFloor(run, idx)
 	end)
 
 	local obj
-	if run.fid == "battlefield" then
+	local boss = plan and plan.boss
+	if not plan and run.fid == "battlefield" then boss = run.rng:NextNumber() < 0.2 and "jacknoir" or "blackking" end
+	if boss then
 		obj = "boss"
-		local id = run.rng:NextNumber() < 0.2 and "jacknoir" or "blackking"
-		run.objText = string.format(Content.objectives.boss, Content.enemies[id].name)
+		local id, d = boss, level(run)
+		local own = plan and Bots.BOSS_HP * plan.weight / Content.enemies[id].hp or 1 -- PvBots brings bosses of every size: all are measured against the room
+		run.objText = string.format(plan and plan.kind == "rap" and "Win the rap-off against %s" or Content.objectives.boss, Content.enemies[id].name)
+		if run.floor.room then run.floor.room.tv("RAP-OFF!", "SQUAREWAVE vs EVERYBODY", "F2740A") end
 		task.delay(4.8, function() -- after the arrival flyover, so the boss gets its own entrance
 			if run.floorIdx ~= idx or not runs[run.id] then return end
-			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
-				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * Progress.depth(run.depth).hp, dmgScale = (1 + 0.1 * (n - 1)) * Progress.depth(run.depth).dmg, grist = Content.grist[16] })
+			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, run.floor.room and -14 or -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
+				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * own, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] })
 			record(members(run), run.boss, "seen")
 			local i = 0
 			for pl in run.players do -- after the boss intro, one at a time
@@ -315,6 +411,20 @@ local function loadFloor(run, idx)
 				i += 1
 			end
 		end)
+	elseif plan and plan.kind == "rest" then
+		obj = "rest"
+		run.objText = "Catch your breath. The gate goes on from here"
+		run.lives = math.min(run.lives + 1, run.livesMax)
+		run.invaded = false -- somebody may turn up in the next set of rooms too
+		run.gateOpen, run.gatePos, run.gateFrom = true, run.origin, now() + 4 -- everyone is still standing on the last room's gate, which was right here
+		World.spirograph(run.origin + V(0, 3, 0), { 3, 5 }, run.floor.model, "F2740A")
+		run.floor.room.tv(run.bots.cleared .. " ROOMS", "DOWN. HARDER FROM HERE.", "2A9CF4")
+		roomOpen(run)
+		for _, pl in members(run) do
+			Data.refreshBody(pl, true)
+			Data.toast(pl, "You can rest here. Dream selves: " .. run.lives, "B07AFF")
+			task.spawn(Data.save, pl)
+		end
 	elseif run.fid == "dreambubble" then
 		obj = "memories"
 	else
@@ -343,17 +453,37 @@ local function loadFloor(run, idx)
 		end
 	end
 	for _, pl in members(run) do
-		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = idx, total = #run.floors, objective = run.objText,
+		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = run.bots and run.bots.room or idx, total = not run.bots and #run.floors or nil, rest = obj == "rest", objective = run.objText,
 			event = run.event and Content.events[run.event], origin = run.origin, spawn = run.floor.spawn })
 	end
 	hud(run)
 end
 
-local function start(list)
+local function begin(list, extra) -- everything a session and a PvBots run have in common
 	nextId += 1
 	local slot = 1
 	while slots[slot] do slot += 1 end
 	slots[slot] = true
+	local run = { depth = 1, id = "run" .. nextId, slot = slot, origin = V(slot * 800, 0, 4000), players = {}, rng = Random.new(),
+		floors = {}, lives = #list + 1, livesMax = #list + 1, orbs = {}, orbN = 0, startT = now(), roster = {}, record = {} }
+	for k, v in extra do run[k] = v end
+	for _, pl in list do
+		run.roster[pl] = true -- unlike players, keeps whoever falls along the way
+		Data.newTally(pl)
+		run.players[pl] = true
+		pl:SetAttribute("Run", run.id)
+		offers[pl] = { queue = {}, rerolls = Data.mod(pl, "reroll") }
+	end
+	runs[run.id] = run
+	loadFloor(run, 1)
+	task.delay(6.2, function() -- a first boon to build on, once the arrival flyover is done
+		for _, pl in members(run) do offerBoon(pl) end
+	end)
+end
+
+function Runs.startBots(list) begin(list, { bots = Bots.start() }) end
+
+local function start(list)
 	local rng = Random.new()
 	local lands = table.clone(Content.lands)
 	table.move(Content.between, 1, #Content.between, #lands + 1, lands)
@@ -379,26 +509,11 @@ local function start(list)
 		local p = Data.get(pl)
 		depth = math.min(depth, p and p.PickDepth or 1)
 	end
-	local run = { depth = depth, id = "run" .. nextId, slot = slot, origin = V(slot * 800, 0, 4000), players = {}, rng = rng,
-		floors = floors, lives = #list + 1, orbs = {}, orbN = 0, startT = now(), roster = {} }
-	for _, pl in list do
-		run.roster[pl] = true -- unlike players, keeps whoever falls along the way
-		Data.newTally(pl)
-		run.players[pl] = true
-		pl:SetAttribute("Run", run.id)
-		offers[pl] = { queue = {}, rerolls = Data.mod(pl, "reroll") }
-	end
-	runs[run.id] = run
-	loadFloor(run, 1)
-	task.delay(6.2, function() -- a first boon to build on, once the arrival flyover is done
-		for _, pl in members(run) do offerBoon(pl) end
-	end)
+	begin(list, { depth = depth, floors = floors })
 end
 
-local function victory(run)
-	local king = run.boss and run.boss.id == "blackking"
-	run.opened = {}
-	for e in Combat.enemies do -- the rest fall with their boss, so nobody gets hurt behind the results screen
+local function sweep(run) -- the rest fall with their boss, so nobody gets hurt behind the results screen
+	for e in Combat.enemies do
 		if e.runId == run.id then
 			e.alive = false
 			Combat.enemies[e] = nil
@@ -406,6 +521,26 @@ local function victory(run)
 			task.delay(0.5, e.model.Destroy, e.model)
 		end
 	end
+end
+
+local function bossDown(run) -- PvBots: the run goes on through the gate
+	sweep(run)
+	for _, pl in members(run) do
+		local p = Data.get(pl)
+		if p and run.boss.id == "blackking" then
+			p.KingDefeated = true
+			Data.checkUnlocks(pl)
+		end
+	end
+	if run.floor.room then run.floor.room.tv("YOU WIN", "THE GATE IS OPEN. GO SEE WHAT ELSE IS OUT THERE.", "3E9A1E") end
+	openGate(run)
+	roomOpen(run)
+end
+
+local function victory(run)
+	local king = run.boss and run.boss.id == "blackking"
+	run.opened = {}
+	sweep(run)
 	for _, pl in members(run) do
 		local p = Data.get(pl)
 		if p then
@@ -432,6 +567,12 @@ local function victory(run)
 end
 
 local function nextFloor(run)
+	if run.bots then -- the room was counted when its gate opened (clearRoom)
+		local kids = {}
+		for _, pl in members(run) do table.insert(kids, pl.Character and pl.Character:GetAttribute("CharId")) end
+		Bots.advance(run.rng, run.bots, kids)
+		return loadFloor(run, run.floorIdx + 1)
+	end
 	for _, pl in members(run) do
 		local p = Data.get(pl)
 		if p then
@@ -474,7 +615,7 @@ Enemies.onKilled = function(e)
 		run.orbN += 1
 		local id = run.id .. ":" .. run.orbN
 		local pos = e.root.Position + V(run.rng:NextNumber(-3, 3), 0, run.rng:NextNumber(-3, 3))
-		local amount = math.floor(e.def.grist * (e.prime and 5 or 1) / drops * run.mult * Progress.depth(run.depth).grist + 0.5)
+		local amount = math.floor(e.def.grist * (e.prime and 5 or 1) / drops * run.mult * level(run).grist + 0.5)
 		run.orbs[id] = { pos = pos, amount = math.max(1, amount) }
 		for _, pl in members(run) do
 			Net.FX:FireClient(pl, "grist", { id = id, pos = pos, amount = amount, color = e.grist[2] })
@@ -482,7 +623,7 @@ Enemies.onKilled = function(e)
 	end
 	for _, pl in members(run) do Data.addXP(pl, e.def.grist * 1.5) end
 	if run.obj == "slay" then run.progress = run.kills end
-	if e == run.boss then victory(run) end
+	if e == run.boss then if run.bots then bossDown(run) else victory(run) end end
 	if e.invasion and not (e.mate and e.mate.alive) then -- a pair goes together
 		run.invader = nil
 		for _, pl in members(run) do
@@ -535,6 +676,9 @@ function Runs.devSkip(pl) -- Studio-only testing shortcut: jump to the final flo
 	if not run then return end
 	if run.boss and run.boss.alive then
 		run.boss.hum.Health = math.min(run.boss.hum.Health, run.boss.hum.MaxHealth * 0.05)
+	elseif run.bots then
+		repeat Bots.advance(run.rng, run.bots, {}) until run.bots.plan.kind == "boss"
+		loadFloor(run, run.floorIdx + 1)
 	elseif run.floorIdx ~= #run.floors then
 		loadFloor(run, #run.floors)
 	end
@@ -542,12 +686,12 @@ end
 
 function Runs.devNext(pl) -- Studio-only: straight to the next floor of the route, to look at it
 	local run = Runs.get(pl)
-	if run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) end
+	if run and run.bots then nextFloor(run) elseif run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) end
 end
 
 function Runs.devInvade(pl, id) -- Studio-only: an invasion (the first, or the one with this id), now, on this floor
 	local run = Runs.get(pl)
-	if not run or run.fid == "battlefield" then return end
+	if not run or run.obj == "boss" or run.obj == "rest" then return end
 	for _, inv in Content.invasions do
 		if inv.id == (id or Content.invasions[1].id) then
 			run.invaded = true
@@ -640,8 +784,8 @@ task.spawn(function()
 			-- events
 			if run.event == "guardian" and not run.guardianDone and t - run.floorStart > 15 then
 				run.guardianDone = true
-				local hp = scale(run)
-				local bro = Enemies.spawn("bro", CFrame.new(run.origin + V(0, 6, 0)), run.id, { hpScale = hp, grist = Content.grist[1] })
+				local hp, dmg = scale(run)
+				local bro = Enemies.spawn("bro", CFrame.new(run.origin + V(0, 6, 0)), run.id, { hpScale = hp, dmgScale = run.bots and dmg or nil, grist = Content.grist[1] })
 				record(members(run), bro, "seen")
 			end
 			if run.event == "reckoning" and t - run.lastMeteor > 6 then
@@ -688,7 +832,7 @@ task.spawn(function()
 				end
 			end
 			-- return gate
-			if run.gateOpen then
+			if run.gateOpen and t >= run.gateFrom then
 				for _, pl in list do
 					local r = Combat.rootOf(pl)
 					if r and (r.Position - run.gatePos).Magnitude < 8 then

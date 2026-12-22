@@ -15,6 +15,8 @@ local MenuWorld = require(script.Parent.MenuWorld)
 local Moons = require(script.Parent.Moons)
 local Alternia = require(script.Parent.Alternia)
 local Veil = require(script.Parent.Veil)
+local U = require(script.Parent.Underlings)
+local Creatures = require(script.Parent.Creatures)
 
 local Arena = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -41,6 +43,7 @@ local LOOK = {
 	jakeisland = { 0.1, 2.4, 13, "8AA080", "A0B890", { 0.16, 0.8, 0.15, "C8E8FF", "5A9AD8" }, { "F4FFF0", 0.2, 0.1 } }, -- jungle noon
 	roxyhouse = { 0.2, 2.2, 17.4, "B0AA98", "C8C0A8", { 0.22, 1.2, 0.2, "FFEBA0", "C8A050" }, { "FFF0C8", -0.1, 0.1 } }, -- grey city, yellow sky
 	dirkapt = { 0.2, 2.3, 14, "80A8B0", "90C0C8", { 0.14, 0.7, 0.1, "40D0E0", "0A6A80" }, { "F0FFFF", 0.12, 0.1 } }, -- teal sky over the sea
+	dirkroom = { -0.25, 1.5, 14, "8E929A", "989CA4", { 0.06, 0.4, 0, "40D0E0", "0A6A80" }, { "FFFFFF", 0.08, 0.1 } }, -- white as drawn, but not so bright that white shirts vanish in it
 	locah = { 1, 2.4, 0, "8A8A92", "9A9AA2", { 0.22, 1.2, 0, "4A4A52", "101014" }, { "F2F2F6", -0.55, 0.15 } }, -- grey, as the panels are
 	lomax = { 1, 2.6, 0, "6A8A72", "7A9A82", { 0.12, 1.4, 0, "2A1A4A", "0A0614" }, { "F0FFF4", 0.15, 0.14 } }, -- green under purple
 	lotak = { 1, 2.6, 0, "6A9A82", "7AAA92", { 0.12, 1.4, 0.2, "1E5A34", "0A1A10" }, { "F0FFF4", 0.1, 0.16 } }, -- the storm's green
@@ -436,6 +439,34 @@ function BUILD.dirkapt() -- the block on its girders, standing alone in the sea,
 		e.Transparency = 0.2
 	end
 	flock(18, hex("F4F6F8"), hex("C8CDD4"), 40, 160) -- seagulls
+end
+
+function BUILD.dirkroom() -- the same sky and sea, seen over the walls that aren't drawn; and the two things in the room that move
+	sky("2AC8D8", "1AA8C0", "48D8E8")
+	P(V(4000, 4, 4000), CF(0, -200, 0), hex("0A4AF0"))
+	P(V(100, 34, 88), CF(0, -21.5, 0), hex("B89A78"), "Concrete")
+	flock(9, hex("F4F6F8"), hex("C8CDD4"), 90, 200)
+	local floor
+	for _, m in workspace.World:GetChildren() do if m.Name == "Floor_dirkroom" and m:GetAttribute("Center") == C.Position then floor = m end end
+	if not floor then return end
+	local hub = C:ToObjectSpace(floor:GetAttribute("Fan"))
+	for i = 0, 2 do
+		local blade = P(V(1.5, 2.4, 0.1), CF(), hex("B8B8C0"), nil, NEON)
+		table.insert(steps, function(t) blade.CFrame = C * hub * A(0, 0, t * 9 + i * math.pi * 2 / 3) * CF(0, 1.4, 0) * A(0, 0.35, 0) end)
+	end
+	local cal, nextT = nil, 0
+	table.insert(steps, function(t) -- Lil Cal, sat where he was left, facing the room
+		if t < nextT then return end
+		nextT = t + 1
+		if not cal then
+			if not Creatures.built("lilcal", 1) then return end
+			cal = U.new("lilcal", 1)
+			for _, p in cal:GetDescendants() do if p:IsA("BasePart") then p.CanCollide, p.CanQuery, p.CanTouch = false, false, false end end
+			cal:PivotTo(floor:GetAttribute("Cal") * A(0, math.pi, 0))
+			cal.Parent = F
+		end
+		U.play(cal, "limp") -- he holds it a few seconds at a time (Underlings calPose)
+	end)
 end
 
 -- Bolts across a storm, one every few seconds, gone in a blink (LOMAX, LOTAK).

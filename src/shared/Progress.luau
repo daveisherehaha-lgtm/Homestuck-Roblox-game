@@ -86,6 +86,7 @@ function P.stat(p, key) -- lifetime value of a goal's stat
 	elseif key == "companions" then return count(p.Comps)
 	elseif key == "depth" then return p.Depth
 	elseif key == "memories" then return count(p.Memories or {}) -- server/Dreams
+	elseif key == "rooms" then return (p.Bots or {}).best or 0 -- shared/Bots: the furthest room cleared
 	elseif key == "cards" then return count((p.Crew or {}).cards or {}) -- server/Story
 	elseif key == "quests" then -- server/Adventure and server/Story
 		local a, c = p.Adventure or {}, p.Crew or {}
@@ -117,6 +118,7 @@ P.milestones = {
 	{ id = "floors", stat = "floors", text = "Clear %d floors", steps = { 5, 25, 100, 300 }, rewards = { 250, 700, 2000, 5000 } },
 	{ id = "wins", stat = "wins", text = "Win %d sessions", steps = { 1, 5, 20, 60 }, rewards = { 400, 1000, 3000, 8000 } },
 	{ id = "depth", stat = "depth", text = "Open depth %d", steps = { 2, 4, 6, 8 }, rewards = { 500, 1500, 3500, 8000 } },
+	{ id = "rooms", stat = "rooms", text = "Clear room %d in PvBots", steps = { 5, 10, 20, 30 }, rewards = { 500, 1200, 3500, 8000 } },
 	{ id = "primes", stat = "primes", text = "Defeat %d Primes", steps = { 5, 30, 120 }, rewards = { 300, 1000, 3500 } },
 	{ id = "characters", stat = "characters", text = "Own %d characters", steps = { 6, 10, 16, 22, 36 }, rewards = { 300, 800, 2000, 6000, 15000 } },
 	{ id = "godtiers", stat = "godtiers", text = "Ascend %d of your characters", steps = { 1, 4, 10 }, rewards = { 800, 2500, 8000 } },

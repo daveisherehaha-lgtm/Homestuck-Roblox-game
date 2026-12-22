@@ -2313,6 +2313,12 @@ function H.results(d)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local function show() FX.ui.results(d) end
+	if d.bots then -- a run of rooms ends when you do
+		Strife.page({ big = d.win and "Logged off" or "Run over", small = d.floors == 1 and "1 room cleared" or d.floors .. " rooms cleared", color = B.hex(d.win and "F2740A" or "BD2438"), hold = 1.7 })
+		Strife.sound("bass", 0.7, d.win and 1 or 0.6)
+		task.delay(1.6, show)
+		return
+	end
 	if not d.win then
 		Strife.page({ big = d.pvp and "Strife lost" or "Session lost", small = d.pvp and (d.mode .. " · place " .. d.floors .. " of " .. d.total) or ("Floor " .. d.floors + 1 .. " of " .. d.total), color = B.hex("BD2438"), hold = 1.7 })
 		Strife.sound("bass", 0.7, 0.6)

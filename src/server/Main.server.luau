@@ -61,6 +61,7 @@ lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 -- The lobby gates (server/Pvp) start every mode; these are the ones that live outside Pvp.
 local function each(enter) return function(list) for _, pl in list do task.spawn(enter, pl) end end end
 Pvp.setStart("session", Runs.startParty)
+Pvp.setStart("pvbots", Runs.startBots)
 Pvp.setStart("adventure", each(Adventure.enter))
 Pvp.setStart("dreams", each(Dreams.enter))
 Pvp.setStart("training", each(Training.enter))

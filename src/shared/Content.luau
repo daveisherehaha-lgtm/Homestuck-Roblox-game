@@ -220,6 +220,9 @@ C.floors = {
 	-- Dirk's apartment: Dave's block, generations on, on its girders in the sea that covers the world (act6_04840-04841).
 	dirkapt = { name = "Dirk's Apartment", ground = "8C8274", accent = "F2A400", mat = "Concrete", fog = "40C8D8", fogEnd = 520,
 		ambient = "80A8B0", props = "dirk", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Garnet" } },
+	-- Inside it: where PvBots begins (shared/Bots). server/DirkRoom builds it, so there are no props to scatter, and nothing here is on a route.
+	dirkroom = { name = "Dirk's Room", ground = "F2F2F4", accent = "F2740A", mat = "SmoothPlastic", fog = "40C8D8", fogEnd = 520,
+		ambient = "C8CCD0", props = "dirk", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Garnet" } },
 	-- The alpha Lands (act 6). Roxy's, the Land of Rays and Sharks, is never shown in the comic, so it isn't built.
 	-- Crypts and Helium: grey, night, white trees, giant skeletons; the helium makes everything float (act6_05543).
 	locah = { name = "Land of Crypts and Helium", ground = "5A5A60", accent = "00D5F2", mat = "Slate", fog = "3A3A40", fogEnd = 360,
