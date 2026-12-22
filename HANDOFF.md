@@ -1456,7 +1456,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-f
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): Stitch arriving by himself; healing 517 to 662 when left alone, losing health and not healing while the effigy is hit, a stun ending it; Doze's hits landing between 1.9 and 2.9 seconds late, the last one too; standing in his circle costs 40, walking out costs nothing; both beaten, Discovery messages; leaving with both in the middle of something leaves nothing behind; 60 fps (worst frame 22 ms); no script errors. Sawbuck's trick again after the `halt` fix. Sheet: `references/felt/doze-stitch-sheet.jpg` (this PC only).
 **Not checked:** Doze arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place.
 
-## 2026-12-22 (the Felt): Matchsticks and Quarters (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Matchsticks and Quarters
 
 Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-doze-stitch-done`. All fifteen of the Felt now have a model and a fight (Snowman is in `client/Underlings`).
 
@@ -1468,3 +1468,17 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-d
 
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): both arriving by themselves; Matchsticks hitting somebody who stands still on each of his three exits, missing somebody who runs, burning somebody in the fire; Quarters hitting somebody who stands still and missing somebody who sidesteps; a stun ending either; both beaten; leaving with both in the middle of something leaves nothing behind; 59 fps with both of them and Bro there (worst frame 63 ms); no script errors. Sheet: `references/felt/matchsticks-quarters-sheet.jpg` (this PC only).
 **Not checked:** a full fight by hand; how fair the numbers feel; two players; phones; the published place.
+
+## 2026-12-22 (Phase 1): the Trophy Hall (newest: overrides the sections above)
+
+Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-felt-done`.
+
+- **What it is**: the plan's character and enemy gallery, modelled on Grandpa Harley's hall in Act 3 (panels 00851 to 00854, 00911 to 00917). The way in is a mantelpiece at the edge of the lobby (E); the pad in the middle leads out.
+- **Rooms**: the main hall (imp, ogre, basilisk, lich), Derse (Black King, Jack, the Crew), the Striders (Bro, Lil Cal, Squarewave, Sawtooth), the Felt racked like pool balls with Snowman as the eight, the cast (all 36 in five groups; Next turns the plinth), a reading room (14 documents and the companions), and a secret room behind the fireplace.
+- **Unlocking**: never met = a dust sheet and "?????". Met = a black shape. Beaten = the full moving sculpt, a win count and a longer note. A board over the fireplace keeps the totals. Lil Cal changes places when nobody is looking.
+- **Saved in** the existing `Discoveries`, `Lore`, `Secrets`, `Memories` and `Crew` fields. Wins now count in sessions, in the village and in the rooftop drill. Training dummies don't. Kills made before this update weren't counted anywhere, so those plinths start empty (the Black King, Crew and biscuits read older records).
+- **Code**: `shared/Exhibits` (who, where, what is known), `server/Gallery` (building, door, leaving), `client/Gallery` (bodies, plates, prompts). How many bodies are out follows the frame rate, between 4 and 22.
+- **Also fixed: a stuck camera.** If you respawned while a cinematic had the camera (a boss intro, an arrival), it stayed on your old body until the next death. `client/Spectate` now waits for the new body.
+
+**Checked in Studio** (muted, Play solo): going in and out by the door, the pad and the SBURB GATE button; walking through every arch and the fireplace; dying inside; an empty, a half-full and a full save; Read, Next, and all 14 documents; a locked document being refused; Lil Cal moving; an imp, an invader and the Black King being recorded; the hall after a session; 60 fps with all fifteen of the Felt out (this PC); the camera after respawning mid-cinematic, in the lobby and in a session.
+**Not checked:** two players in the hall; phones; a real save across servers (needs the published place); the rooftop drill's wins; the main menu's Database opened from inside. Some companion portraits showed blank in the first look and were not looked at again.

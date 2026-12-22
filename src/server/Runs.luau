@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
+local Exhibits = require(Shared.Exhibits)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
@@ -231,6 +232,13 @@ local function discover(pl, inv, field) -- counts a sighting or a win; true the 
 	return d[field] == 1
 end
 
+local function record(list, e, field) -- the Trophy Hall (shared/Exhibits) keeps everyone these players have met and beaten, wherever it was
+	if not Exhibits.byId[e.id] or e.invasion or e.copyOf or e.dummy then return end
+	for _, pl in list do
+		if discover(pl, e, field) and field == "beaten" then Data.toast(pl, "NEW IN THE TROPHY HALL · " .. e.def.name:upper(), "E7C94B") end
+	end
+end
+
 local function invade(run, idx, inv)
 	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
 	local n, d = count(run), Progress.depth(run.depth)
@@ -300,6 +308,7 @@ local function loadFloor(run, idx)
 			if run.floorIdx ~= idx or not runs[run.id] then return end
 			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
 				{ hpScale = (1 + 0.6 * (n - 1)) * Progress.depth(run.depth).hp, dmgScale = (1 + 0.1 * (n - 1)) * Progress.depth(run.depth).dmg, grist = Content.grist[16] })
+			record(members(run), run.boss, "seen")
 			local i = 0
 			for pl in run.players do -- after the boss intro, one at a time
 				task.delay(4 + i * 1.8, Pester.say, pl, "boss", true)
@@ -438,8 +447,12 @@ end
 
 Enemies.onKilled = function(e)
 	local run = runs[e.runId]
-	if not run then return end
+	if not run then -- the village's imps and the rooftop drill
+		if e.lastAttacker then record({ e.lastAttacker }, e, "beaten") end
+		return
+	end
 	run.kills += 1
+	record(members(run), e, "beaten")
 	if e.lastAttacker then
 		local p = Data.get(e.lastAttacker)
 		if p then
@@ -627,7 +640,8 @@ task.spawn(function()
 			if run.event == "guardian" and not run.guardianDone and t - run.floorStart > 15 then
 				run.guardianDone = true
 				local hp = scale(run)
-				Enemies.spawn("bro", CFrame.new(run.origin + V(0, 6, 0)), run.id, { hpScale = hp, grist = Content.grist[1] })
+				local bro = Enemies.spawn("bro", CFrame.new(run.origin + V(0, 6, 0)), run.id, { hpScale = hp, grist = Content.grist[1] })
+				record(members(run), bro, "seen")
 			end
 			if run.event == "reckoning" and t - run.lastMeteor > 6 then
 				run.lastMeteor = t

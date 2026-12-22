@@ -102,7 +102,7 @@ local MEMORIES = {
 -- Not on any path: below the missing step on the way to the Battlefield.
 local HIDDEN = { id = "felt", title = "A ROOM THAT SHOULD NOT BE HERE", color = "6ACB6A",
 	text = "Green felt, a white cue ball, and a black eight ball that nobody is allowed to touch. Somewhere a clock is keeping very careful count." }
-Dreams.MEMORIES = MEMORIES
+Dreams.MEMORIES, Dreams.HIDDEN = MEMORIES, HIDDEN
 
 local fragments = {} -- prompt -> memory
 local function fragment(mem, cf)

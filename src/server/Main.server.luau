@@ -18,6 +18,7 @@ local Dreams = require(script.Parent.Dreams)
 local Adventure = require(script.Parent.Adventure)
 local Story = require(script.Parent.Story)
 local Training = require(script.Parent.Training)
+local Gallery = require(script.Parent.Gallery)
 
 World.setupLighting()
 local lobby = World.buildLobby()
@@ -26,6 +27,7 @@ Dreams.build()
 Adventure.build()
 Adventure.spawnImps()
 Story.build()
+Gallery.build()
 
 Training.build() -- the practice dummies moved up to the rooftop
 
@@ -228,11 +230,14 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Dreams.wake(pl, true)
 		Adventure.leave(pl, true)
 		Training.leave(pl, true)
+		Gallery.leave(pl, true)
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
 		Pvp.ready(pl)
 		return true
+	elseif cmd == "document" then
+		return Gallery.read(pl, a, b)
 	elseif cmd == "emote" then
 		local e, p = Progress.emote(a), Data.get(pl)
 		if not (e and p and e.has(p) and pl.Character) then return false, "Locked." end

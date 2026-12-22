@@ -23,6 +23,7 @@ local Menu = require(script.Parent.Menu)
 local Arena = require(script.Parent.Arena)
 local AdventureClient = require(script.Parent.Adventure)
 require(script.Parent.Spectate) -- watching a strife (server/Pvp)
+require(script.Parent.Gallery) -- the Trophy Hall's exhibits
 
 local player = Players.LocalPlayer
 local V = Vector3.new

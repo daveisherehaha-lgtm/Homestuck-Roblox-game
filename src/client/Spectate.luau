@@ -54,6 +54,8 @@ player:GetAttributeChangedSignal("Watch"):Connect(function()
 	if not player:GetAttribute("Watch") then ownSubject() end
 	index = 1
 end)
-player.CharacterAdded:Connect(function() if not player:GetAttribute("Watch") then task.defer(ownSubject) end end)
+player.CharacterAdded:Connect(function(char) -- Roblox does this itself, except when a cinematic has the camera: then it would stay on the old body
+	if char:WaitForChild("Humanoid", 15) and player.Character == char and not player:GetAttribute("Watch") then ownSubject() end
+end)
 
 return {}

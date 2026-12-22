@@ -106,6 +106,12 @@ local function rigOf(model)
 	return r
 end
 
+-- Whether a kind's sculpted body can be copied yet; asking for one that can't puts it next in line (client/Gallery).
+function Creatures.built(kind, v)
+	local key = kind .. ":" .. v
+	if ready[key] == nil and not asked[key] then asked[key] = true table.insert(wanted, 1, key) end
+	return ready[key] == true
+end
 -- The sculpted body standing in for a model, and its kind.
 function Creatures.body(model)
 	local b = model and bodies[model]
