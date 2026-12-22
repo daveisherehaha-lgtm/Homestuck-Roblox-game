@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
+local Strikes = require(Shared.Strikes)
 local Data = require(script.Parent.Data)
 
 local Combat = {}
@@ -124,6 +125,12 @@ local function markCombat(player)
 end
 
 ------------------------------------------------------------------ damage
+-- How hard a hit looks (client/Creatures.flinch): 1 a light one, 2 a heavy one. A style says so itself; anything else goes by its knock.
+local function weightOf(opts)
+	local k = opts.knock or 0
+	return opts.weight or (k >= 50 and 2 or k >= 30 and 1.5 or 1)
+end
+
 -- A rival's hit in a Strife match. No rung, upgrades, boons or crits: both sides fight on the same numbers.
 local PVP_SCALE = 0.6 -- abilities are tuned against underlings; players have Pvp.HP
 local function pvpHit(e, amount, attacker, opts)
@@ -147,7 +154,7 @@ local function pvpHit(e, amount, attacker, opts)
 	vs.aspect = math.min(100, vs.aspect + real * 0.2)
 	pushAspect(victim, vs)
 	Net.FX:FireClient(victim, "phit", { n = real, blocked = vs.blocking })
-	Combat.fx("hit", { pos = e.root.Position, n = real, model = e.model, by = attacker, melee = opts.melee })
+	Combat.fx("hit", { pos = e.root.Position, n = real, model = e.model, by = attacker, melee = opts.melee, weight = weightOf(opts), dir = opts.dir })
 	if Combat.onHurt then Combat.onHurt(victim, real, e.hum) end
 	if not attacker then return end
 	Data.tally(attacker, "dmg", real)
@@ -202,7 +209,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	local mod = function(key) return attacker and Data.mod(attacker, key) or 0 end
 	if st then
 		mult *= (1 + (Data.rung(attacker) - 1) * 0.04) * buff(st, "dmg") * (1 + mod("dmg"))
-		if st.luck and st.luck.hits > 0 then
+		if st.luck and st.luck.hits > 0 and not opts.echo then -- an echo is too small to spend luck on
 			crit, mult = true, mult * (st.luck.mult + mod("critMult"))
 			st.luck.hits -= 1
 		elseif math.random() < 0.1 + mod("crit") then
@@ -221,7 +228,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		end
 	end
 	e.hum:TakeDamage(dmg)
-	Combat.fx("hit", { pos = e.root.Position, n = dmg, crit = crit, model = e.model, by = attacker, melee = opts.melee })
+	Combat.fx("hit", { pos = e.root.Position, n = dmg, crit = crit, model = e.model, by = attacker, melee = opts.melee, weight = weightOf(opts), dir = opts.dir })
 	if attacker and not opts.proc then Combat.procs(e, dmg, attacker, mod) end
 	if opts.knock and not e.def.boss then
 		local dir = opts.dir or (attacker and attacker.Character and (e.root.Position - attacker.Character:GetPivot().Position)) or V(0, 0, 0)
@@ -343,7 +350,8 @@ function Combat.projectile(s)
 					if e.alive and not hit[e] and foe(e, s.owner) and segDist(pos, nextPos, e.root.Position) <= s.radius + e.radius then
 						hit[e] = true
 						if e.guardUntil and e.guardUntil > now() then parry(e, s, nextPos) done = true break end
-						Combat.damageEnemy(e, s.dmg, s.owner, { knock = s.knock, dir = s.dir })
+						local far = s.far and 1 + s.far.up * math.clamp((traveled + step - s.far.at) / (s.far.to - s.far.at), 0, 1) or 1
+						Combat.damageEnemy(e, s.dmg * far, s.owner, { knock = s.knock, stun = s.stun, weight = s.weight, dir = s.dir })
 						if not s.pierce then done = true break end
 					end
 				end
@@ -664,18 +672,199 @@ local LIGHT = { 10, 12, 18 }
 local GUN = { rifle = { mag = 6, reload = 1.4, range = 70, speed = 260 }, pistols = { mag = 12, reload = 1.2, range = 50, speed = 240 } }
 local wallParams = RaycastParams.new()
 wallParams.FilterType = Enum.RaycastFilterType.Exclude
-local function shoot(player, char, root, aim, gun, dmg, knock, heavy, color, left)
-	local from = root.Position + V(0, 1.1, 0) + aim * 1.2
+local function clear(from, aim, range) -- how far along `aim` before the first wall
 	local skip = {}
 	for _, pl in Players:GetPlayers() do if pl.Character then table.insert(skip, pl.Character) end end
 	for e in Combat.enemies do if e.model then table.insert(skip, e.model) end end
 	wallParams.FilterDescendantsInstances = skip
-	local range = heavy and gun.range * 1.15 or gun.range
 	local wall = workspace:Raycast(from, aim * range, wallParams)
-	Combat.projectile({ from = from, dir = aim, speed = gun.speed, range = wall and wall.Distance or range, radius = heavy and 1.2 or 0.5,
-		dmg = dmg, owner = player, knock = knock, pierce = heavy, color = color, bullet = true, char = char, left = left })
+	return wall and wall.Distance or range
+end
+local function shoot(player, char, root, aim, gun, dmg, knock, heavy, color, left, o) -- o: what a style adds (range, far, stun, weight)
+	o = o or {}
+	local from = root.Position + V(0, 1.1, 0) + aim * 1.2
+	Combat.projectile({ from = from, dir = aim, speed = gun.speed, range = clear(from, aim, o.range or (heavy and gun.range * 1.15 or gun.range)), radius = heavy and 1.2 or 0.5,
+		dmg = dmg, owner = player, knock = knock, pierce = heavy, color = color, bullet = true, char = char, left = left, far = o.far, stun = o.stun, weight = o.weight })
 end
 Combat.GUN = GUN
+
+local function quake(player, root, color)
+	local q = Data.mod(player, "quake")
+	if q <= 0 then return end
+	Combat.fx("burst", { pos = root.Position, radius = 18, color = color })
+	for _, e in Combat.enemiesNear(root.Position, 18, player) do Combat.damageEnemy(e, 16 * q, player, { proc = true, knock = 50 }) end
+end
+
+------------------------------------------------------------------ fighting styles (shared/Strikes)
+local function struck(player, root, aim, b) -- everyone one blow touches
+	local out, at = {}, root.Position + aim * (b.ahead or 0)
+	local line = b.line and clear(root.Position, aim, b.line)
+	for e in Combat.enemies do
+		if not (e.alive and foe(e, player)) then continue end
+		local off = e.root.Position - at
+		if math.abs(off.Y) > 10 + e.radius then continue end
+		local flat = V(off.X, 0, off.Z)
+		local d, hit = flat.Magnitude, false
+		if line then
+			local along = flat:Dot(aim)
+			hit = along > -1 and along <= line + e.radius and (flat - aim * along).Magnitude <= b.width / 2 + e.radius
+		elseif b.ring then
+			hit = d <= b.ring + e.radius
+		else
+			hit = d <= b.reach + e.radius and (d < 3 or flat.Unit:Dot(aim) > (b.arc or 0.25))
+		end
+		if hit then table.insert(out, e) end
+	end
+	return out
+end
+
+local function land(player, st, root, aim, b, color) -- one blow arrives
+	if states[player] ~= st or rootOf(player) ~= root or (st.stunUntil or 0) > now() then return end -- gone, or knocked out of it by a rival
+	local hit = struck(player, root, aim, b)
+	if b.unpick then -- every stitch still in comes out, wherever its foe has got to
+		local pulled = {}
+		for e, s in st.stitches or {} do
+			if s.untilT > now() and e.alive and foe(e, player) and (e.root.Position - root.Position).Magnitude <= b.unpick.range + e.radius then
+				pulled[e] = s.n
+				if not table.find(hit, e) then table.insert(hit, e) end
+			end
+		end
+		st.stitches = nil
+		local models = {}
+		for e in pulled do table.insert(models, e.model) end
+		if #models > 0 then Combat.fx("unpick", { char = root.Parent, models = models }) end
+		for _, e in hit do Combat.damageEnemy(e, b.dmg + b.unpick.per * (pulled[e] or 0), player, { knock = b.knock, stun = b.stun, weight = b.weight }) end
+		return
+	end
+	for _, e in hit do
+		local stun = b.stun
+		if b.again and b.again.stop and not e.pvp then stun = b.again.after + 0.1 end -- a rival is held only for b.stun, and has time to dodge what is coming
+		Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = stun, dir = not b.ring and aim or nil, melee = not b.stitch, weight = b.weight })
+		if b.stitch and e.alive and e.hum.Health > 0 then
+			st.stitches = st.stitches or {}
+			local s = st.stitches[e]
+			local n = math.min((s and s.untilT > now() and s.n or 0) + 1, 4)
+			st.stitches[e] = { n = n, untilT = now() + 3 }
+			Combat.fx("stitch", { model = e.model, n = n, dur = 3 })
+		end
+		local a = b.again
+		if a and e.alive and e.hum.Health > 0 then
+			if a.stop then Combat.fx("stopped", { model = e.model, dur = a.after, char = root.Parent }) end
+			task.delay(a.after, function()
+				if not (e.alive and player.Parent and foe(e, player)) then return end
+				Combat.damageEnemy(e, a.dmg, player, { knock = a.knock, dir = aim, weight = a.weight or 0.5, proc = not a.stop, echo = not a.stop })
+			end)
+		end
+	end
+end
+
+local function step(player, root, aim, b, heavy) -- how far this blow carries them: a light closes on a foe in front, and stays put without one
+	if not b.step or heavy or b.step < 0 then return b.step end
+	local near
+	for e in Combat.enemies do
+		if e.alive and foe(e, player) then
+			local off = (e.root.Position - root.Position) * V(1, 0, 1)
+			local gap = off.Magnitude - e.radius - 3
+			if off.Magnitude > 0.1 and off.Unit:Dot(aim) > 0.6 and gap < b.step + 8 then near = math.min(near or gap, gap) end
+		end
+	end
+	return near and math.clamp(near, 0, b.step) or nil
+end
+
+local function sighted(player, root, aim, range, cone) -- the foe nearest the line of fire, with no wall between
+	local best, target = cone, nil
+	for e in Combat.enemies do
+		if not (e.alive and not e.pvp and foe(e, player)) then continue end -- a rival has to be aimed at
+		local off = (e.root.Position - root.Position) * V(1, 0, 1)
+		local d = off.Magnitude
+		if d < 1 or d > range or off.Unit:Dot(aim) < best then continue end
+		if clear(root.Position + V(0, 1.1, 0), off.Unit, d) >= d - 0.1 then best, target = off.Unit:Dot(aim), e end
+	end
+	return target
+end
+local function toward(root, e, aim)
+	local off = e and e.alive and e.root.Parent and (e.root.Position - root.Position) * V(1, 0, 1)
+	return off and off.Magnitude > 0.5 and off.Unit or aim
+end
+
+local function furthest(root, hit) -- where a thread has to reach to go through all of them
+	local best, at = 0, nil
+	for _, e in hit do
+		local d = (e.root.Position - root.Position).Magnitude
+		if d > best then best, at = d, e.root.Position end
+	end
+	return at
+end
+
+local EARLY = 0.25 -- a press this much too soon waits its turn instead of being lost
+local function styled(player, st, char, root, aim, aimIn, heavy, style, color, gun)
+	local t = now()
+	local B = st.bounce
+	if B and t > B.close then B, st.bounce = nil, nil end
+	local bouncing = heavy and B ~= nil
+	local ready = math.max(st.busy or 0, bouncing and B.open or heavy and (st.heavyAt or 0) or (st.lightAt or 0), gun and st.reloadUntil or 0)
+	if t < ready then
+		if ready - t <= EARLY and not st.queued then
+			st.queued = true
+			task.delay(ready - t + 0.01, function()
+				st.queued = nil
+				if states[player] == st and player.Parent then Combat.handleAction(player, heavy and "heavy" or "light", aimIn) end
+			end)
+		end
+		return
+	end
+	markCombat(player)
+	if heavy then
+		local n = bouncing and B.n or 1
+		local b = style.heavy[n]
+		st.busy, st.heavyAt = t + b.delay, t + b.cd
+		st.bounce = style.heavy[n + 1] and { n = n + 1, open = t + b.delay + style.bounce.open, close = t + b.delay + style.bounce.close } or nil
+		if gun then
+			local target = sighted(player, root, aim, b.range, b.track)
+			Combat.fx("shot", { char = char, heavy = true, rifle = gun == GUN.rifle, color = color, dir = toward(root, target, aim), wait = b.delay, at = target and target.model, turn = true })
+			task.delay(b.delay, function()
+				if states[player] ~= st or rootOf(player) ~= root or (st.stunUntil or 0) > now() then return end
+				shoot(player, char, root, toward(root, target, aim), gun, b.dmg, b.knock, true, color, false, b)
+				quake(player, root, color)
+			end)
+		else
+			Combat.fx("swing", { char = char, heavy = true, combo = n, color = color, dir = aim, turn = true, step = step(player, root, aim, b, true), over = b.delay,
+				beat = st.bounce and style.bounce or nil })
+			task.delay(b.delay, function()
+				land(player, st, root, aim, b, color)
+				if rootOf(player) == root then quake(player, root, color) end
+			end)
+		end
+		return
+	end
+	st.combo = t - st.lastLight < style.window and st.combo % #style.light + 1 or 1
+	st.lastLight, st.lightAt = t, t + style.gap
+	local b = style.light[st.combo]
+	if gun then
+		st.ammo = (st.ammo or gun.mag) - 1
+		local last = st.ammo <= 0
+		local target = last and style.fold and sighted(player, root, aim, style.fold.range, style.fold.cone)
+		if target then -- in at the muzzle, out of thin air a few studs short of whoever it is for
+			local f = style.fold
+			local dir = toward(root, target, aim)
+			local exit = target.root.Position - dir * (target.radius + 5)
+			Combat.fx("shot", { char = char, rifle = gun == GUN.rifle, color = color, dir = aim, fold = exit, out = dir, turn = true })
+			task.delay(0.1, Combat.projectile, { from = exit, dir = dir, speed = gun.speed, range = 12, radius = 1, dmg = f.dmg, owner = player, knock = f.knock, weight = f.weight, color = color, bullet = true })
+		else
+			Combat.fx("shot", { char = char, rifle = gun == GUN.rifle, color = color, dir = aim, turn = true })
+			shoot(player, char, root, aim, gun, b.dmg, b.knock, false, color, false, { far = style.far, weight = b.weight })
+		end
+		if last then
+			st.ammo, st.reloadUntil = gun.mag, t + gun.reload
+			Combat.fx("reload", { char = char, dur = gun.reload, rifle = gun == GUN.rifle })
+		end
+		return
+	end
+	Combat.fx("swing", { char = char, combo = st.combo, color = color, dir = aim, turn = true, step = step(player, root, aim, b), over = 0.1,
+		len = b.line and clear(root.Position, aim, b.line), to = b.stitch and furthest(root, struck(player, root, aim, b)) })
+	task.delay(b.delay, land, player, st, root, aim, b, color)
+end
+
 function Combat.handleAction(player, kind, aimIn, extra)
 	local char = player.Character
 	local root, hum = rootOf(player)
@@ -693,6 +882,8 @@ function Combat.handleAction(player, kind, aimIn, extra)
 	local who = Characters.list[char:GetAttribute("CharId") or "john"]
 	local color = who.color
 	local gun = GUN[who.weapon]
+	local style = Strikes[char:GetAttribute("CharId") or "john"]
+	if style and (kind == "light" or kind == "heavy") then return styled(player, st, char, root, aim, aimIn, kind == "heavy", style, color, gun) end
 
 	if kind == "light" then
 		if t - st.lastLight < 0.3 then return end
@@ -722,11 +913,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 		task.delay(0.22, function()
 			if not root.Parent then return end
 			if gun then shoot(player, char, root, aim, gun, 28, 60, true, color) else melee(player, root, aim, 10, 28, 60, 0.4) end
-			local quake = Data.mod(player, "quake")
-			if quake > 0 then
-				Combat.fx("burst", { pos = root.Position, radius = 18, color = color })
-				for _, e in Combat.enemiesNear(root.Position, 18, player) do Combat.damageEnemy(e, 16 * quake, player, { proc = true, knock = 50 }) end
-			end
+			quake(player, root, color)
 		end)
 	elseif kind == "block" then
 		st.blocking = extra == true

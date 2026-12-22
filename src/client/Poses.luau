@@ -183,6 +183,10 @@ P.dave2 = clip({ 0.1, squat({ RightShoulder = A(0.5, 0, 1.2), RightElbow = A(0.6
 	{ 0.64, { Root = CFrame.new(0, 0.15, 0), RightShoulder = A(2.6, 0, -0.6), LeftShoulder = A(0.1, 0, -0.5), Waist = A(-0.2, 0.6, 0), Neck = A(0.1, -0.45, 0) } })
 P.dave3 = clip({ 0.08, squat({ Root = A(0, 0.4, 0), RightShoulder = A(1.4, 0, 1.3), Waist = A(0, -0.5, 0) }, 0.3, 0.2) },
 	spinKeys(0.12, 0.86, 1, 0.3, { RightShoulder = A(1.5, 0, 1.5), LeftShoulder = A(0.6, 0, -1.2), RightKnee = A(-0.4, 0, 0), LeftKnee = A(-0.4, 0, 0) }))
+-- the thrust: everything in one line from the back foot to the point
+P.dave_thrust = clip({ 0.1, squat({ RightShoulder = A(0.2, 0, 0.3), RightElbow = A(1.8, 0, 0), LeftShoulder = A(1.0, 0, 0.2), Waist = A(0, -0.8, 0), Neck = A(0, 0.6, 0) }, 0.35, -0.2) },
+	{ 0.3, squat({ Root = CFrame.new(0, 0, -0.6), RightShoulder = A(1.6, 0, -0.1), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.9, 0, -0.5), Waist = A(-0.2, 0.9, 0), Neck = A(0.1, -0.8, 0) }, 0.5, 0.75) },
+	{ 0.66, squat({ Root = CFrame.new(0, 0, -0.5), RightShoulder = A(1.55, 0, -0.1), LeftShoulder = A(-0.8, 0, -0.5), Waist = A(-0.15, 0.85, 0), Neck = A(0.1, -0.75, 0) }, 0.45, 0.7) })
 P.dave_heavy = clip({ 0.3, squat({ RightShoulder = A(0.2, 0, -0.5), RightElbow = A(1.3, 0, 0), LeftShoulder = A(0.5, 0, 0.6), LeftElbow = A(1.4, 0, 0), Waist = A(0.1, 1.0, 0), Neck = A(0, -0.9, 0) }, 0.55, 0.5) },
 	{ 0.42, squat({ RightShoulder = A(1.6, 0, 1.5), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.6, 0, -0.6), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.6, 0.6) },
 	{ 0.8, squat({ RightShoulder = A(1.5, 0, 1.55), LeftShoulder = A(-0.6, 0, -0.6), Waist = A(-0.2, -1.0, 0), Neck = A(0, 0.8, 0) }, 0.55, 0.6) })
@@ -206,6 +210,13 @@ P.john_heavy = clip({ 0.18, squat({ RightShoulder = A(0.4, 0, 0.3), LeftShoulder
 	{ 0.38, { Root = CFrame.new(0, 3.2, 0) * A(0.4, 0, 0), RightShoulder = A(3.0, 0, 0.2), LeftShoulder = A(3.0, 0, -0.2), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.5, 0, 0), Waist = A(0.4, 0, 0),
 		RightKnee = A(-1.4, 0, 0), LeftKnee = A(-1.4, 0, 0), RightHip = A(1.0, 0, 0), LeftHip = A(1.0, 0, 0) } },
 	{ 0.55, squat({ RightShoulder = A(0.6, 0, 0), LeftShoulder = A(0.6, 0, 0.1), Waist = A(-0.7, 0, 0), Neck = A(0.35, 0, 0) }, 0.7, 0.25) },
+	{ 0.8, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.5, 0, 0.1), Waist = A(-0.6, 0, 0), Neck = A(0.3, 0, 0) }, 0.6, 0.25) })
+-- the second and third bounces go higher: he tucks, and turns right over before he lands
+local TUCK = { RightShoulder = A(2.7, 0, 0.1), LeftShoulder = A(2.7, 0, -0.1), RightElbow = A(0.7, 0, 0), LeftElbow = A(0.7, 0, 0), RightHip = A(1.4, 0, 0), LeftHip = A(1.4, 0, 0), RightKnee = A(-1.7, 0, 0), LeftKnee = A(-1.7, 0, 0) }
+local function flip(lift, turn) local p = table.clone(TUCK) p.Root = CFrame.new(0, lift, 0) * A(turn, 0, 0) return p end
+P.john_bounce = clip({ 0.08, squat({ RightShoulder = A(0.6, 0, 0.2), LeftShoulder = A(0.6, 0, -0.2), Waist = A(-0.35, 0, 0) }, 0.65, 0) },
+	{ 0.18, flip(2.8, -0.8) }, { 0.27, flip(4.6, -2.6) }, { 0.36, flip(4.8, -4.4) }, { 0.45, flip(3, -5.9) },
+	{ 0.55, squat({ RightShoulder = A(0.6, 0, 0), LeftShoulder = A(0.6, 0, 0.1), Waist = A(-0.75, 0, 0), Neck = A(0.35, 0, 0) }, 0.8, 0.25) },
 	{ 0.8, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.5, 0, 0.1), Waist = A(-0.6, 0, 0), Neck = A(0.3, 0, 0) }, 0.6, 0.25) })
 P.john_ult = clip({ 0.08, squat({ RightShoulder = A(1.5, 0, 1.5), Waist = A(0, -0.4, 0) }, 0.45, 0) },
 	spinKeys(0.1, 0.72, 4, 4, { RightShoulder = A(1.6, 0, 1.6), LeftShoulder = A(1.4, 0, -1.6), RightKnee = A(-0.8, 0, 0), LeftKnee = A(-1.0, 0, 0), RightHip = A(0.4, 0, 0), LeftHip = A(0.5, 0, 0) }),

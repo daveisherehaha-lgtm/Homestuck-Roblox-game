@@ -71,6 +71,7 @@ local function attach(model)
 	return b
 end
 
+local shoved
 RunService.PreRender:Connect(function()
 	local folder = workspace:FindFirstChild("Enemies")
 	if not folder then return end
@@ -85,7 +86,9 @@ RunService.PreRender:Connect(function()
 		local down = root.Size.Y / 2 + b.hum.HipHeight -- U.new's root is at the feet; the server's is mid-body
 		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 		b.hid = model:GetAttribute("Hid") and AWAY or nil -- in his oven (client/FX H.oven)
-		b.body.PrimaryPart.CFrame = CFrame.lookAlong(root.Position - Vector3.new(0, down, 0) + (b.hid or Vector3.zero), look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
+		local at = root.Position - Vector3.new(0, down, 0) + (b.hid or Vector3.zero)
+		local push = shoved(b, s)
+		b.body.PrimaryPart.CFrame = CFrame.new(at) * push * CFrame.lookAlong(Vector3.zero, look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
 		if b.bar then b.bar.StudsOffsetWorldSpace = Vector3.new(0, b.h * s - down + 0.6, 0) end
 	end
 	for model in bodies do
@@ -133,10 +136,26 @@ function Creatures.windup(model, dur)
 	if r then r.windT, r.windDur = os.clock(), dur end
 	return r ~= nil
 end
-function Creatures.flinch(model)
+-- weight: 1 for a light hit, 2 for a heavy one (server/Combat). A sculpted body plays its own hurt move, and is shoved and tipped the way the blow
+-- went as well: how far goes by the weight, and by how big it is.
+function Creatures.flinch(model, weight, dir)
+	weight = weight or 1
 	local b = bodies[model]
-	if b then U.hurt(b.body) return end
-	local r = rigOf(model) if r then r.hitT = os.clock() end
+	if b then
+		if weight >= 0.7 then U.hurt(b.body) end
+		local flat = dir and dir * Vector3.new(1, 0, 1) or -b.root.CFrame.LookVector
+		if flat.Magnitude > 0.01 then b.shove = { t = os.clock(), dir = flat.Unit, w = weight, dur = 0.16 + 0.12 * weight } end
+		return
+	end
+	local r = rigOf(model) if r then r.hitT, r.hitW = os.clock(), weight end
+end
+function shoved(b, s) -- where the shove has the body now, as a move in world space about its feet
+	local v = b.shove
+	if not v then return CFrame.identity end
+	local k = (os.clock() - v.t) / v.dur
+	if k >= 1 then b.shove = nil return CFrame.identity end
+	local h = (k < 0.15 and k / 0.15 or (1 - (k - 0.15) / 0.85) ^ 2) * v.w * math.clamp(6 / (b.h * s), 0.25, 1)
+	return CFrame.new(v.dir * 0.55 * h) * CFrame.fromAxisAngle(Vector3.yAxis:Cross(v.dir), 0.13 * h)
 end
 function Creatures.die(model)
 	local b = bodies[model]
@@ -185,7 +204,8 @@ RunService.PreSimulation:Connect(function(dt)
 		local body = N(0, lift, 0) * A(lean, 0, s * 0.09 * go)
 		if r.hitT then
 			local k = (t - r.hitT) / 0.25
-			if k < 1 then body *= N(0, 0, 0.5 * (1 - k) * scale) * A(0.5 * (1 - k), 0, 0) else r.hitT = nil end
+			local w = r.hitW or 1
+			if k < 1 then body *= N(0, 0, 0.5 * w * (1 - k) * scale) * A(0.5 * w * (1 - k), 0, 0) else r.hitT = nil end
 		end
 		if r.dieT then
 			local k = math.min(1, (t - r.dieT) / 0.45)

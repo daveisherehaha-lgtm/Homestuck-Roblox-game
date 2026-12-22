@@ -276,29 +276,56 @@ local function drawn(model)
 end
 
 function H.hit(d)
+	local w = d.weight or 1
 	local char = d.by and d.by.Character
 	local who = char and Characters.list[char:GetAttribute("CharId") or ""]
 	local aspect, color = Strife.aspect(char), who and who.color or "FFC94D"
 	local anchor = fxPart({ Size = V(0.1, 0.1, 0.1), Transparency = 1, CFrame = CFrame.new(d.pos) })
 	Strife.number(anchor, d.n, d.crit, B.hex(color))
 	Debris:AddItem(anchor, 0.8)
-	Strife.play(aspect, d.pos, B.hex(color), d.crit and 5 or 2.6, d.crit and 0.8 or 0.45, d.crit and 1 or 0.5)
+	Creatures.flinch(d.model, d.crit and w + 0.4 or w, d.dir)
+	if w < 0.7 and not d.crit then -- an echo: the number, a flicker, nothing more
+		sparks(d.pos, color, 4, 18)
+		if d.by == player then FX.ui.comboHit(false) end
+		return
+	end
+	local big = math.clamp(w, 1, 2.6)
+	Strife.play(aspect, d.pos, B.hex(color), d.crit and 5 or 2.6 * (0.6 + big * 0.4), d.crit and 0.8 or 0.45, d.crit and 1 or 0.5)
 	if d.by == player then Strife.voice(aspect, "hit", d.crit and 0.4 or 0.2) end
-	highlight(d.model, "FFFFFF", 0.08, 0.3)
-	Creatures.flinch(d.model)
-	if not (drawn(d.model) and Ink.hit(d.pos, d.crit and 2.6 or 1.5)) then
-		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or 9, d.crit and 45 or 28)
+	highlight(d.model, "FFFFFF", 0.05 + 0.03 * big, 0.3)
+	if not (drawn(d.model) and Ink.hit(d.pos, d.crit and 2.6 or 1.1 + 0.4 * big)) then
+		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or math.floor(9 * big), d.crit and 45 or 28)
 	end
 	if d.crit then punch(3) end
 	if d.by == player then
 		FX.ui.comboHit(d.crit)
-		if d.melee then FX.poses.hitstop(player.Character, d.crit and 0.09 or 0.05) end
+		if d.melee then FX.poses.hitstop(player.Character, d.crit and 0.09 or 0.025 + 0.025 * big) end
 	end
-	FX.sound("hit", d.crit and 0.6 or 0.35)
+	FX.sound("hit", d.crit and 0.6 or 0.25 + 0.1 * big)
+end
+
+-- A fighting style (shared/Strikes) turns whoever is swinging to face their aim and carries them a step with the blow, so the hit goes where it looks
+-- like it goes. Only for the one doing it: their own client moves their body.
+local turned = 0
+local function carry(d)
+	local char = player.Character
+	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+	if d.char ~= char or not (d.turn and d.dir and root and hum) or hum.Health <= 0 or hum.SeatPart or char:GetAttribute("Flying") then return end
+	root.CFrame = CFrame.lookAlong(root.Position, d.dir)
+	hum.AutoRotate = false
+	turned += 1
+	local mine = turned
+	task.delay(math.max(d.wait or 0, d.over or 0, 0.2) + 0.05, function() if turned == mine then hum.AutoRotate = true end end)
+	if d.step and math.abs(d.step) > 0.2 then
+		local dur = d.over or 0.1
+		FX.impulse(d.dir * math.sign(d.step), math.abs(d.step) / dur, dur)
+	end
 end
 
 function H.swing(d)
-	if not d.char or Kits.swing(d) then return end
+	if not d.char then return end
+	carry(d)
+	if Kits.swing(d) then return end
 	local who = Characters.list[d.char:GetAttribute("CharId") or ""]
 	FX.poses.play(d.char, FX.poses.attack(who and who.weapon, d.combo, d.heavy), d.heavy and 0.55 or (d.combo == 3 and 0.5 or 0.36))
 	local trailed = weaponTrail(d.char, d.color, d.heavy and 0.4 or 0.25)
@@ -323,12 +350,14 @@ end
 
 function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kicks, and the muzzle flashes
 	if not d.char then return end
+	carry(d)
+	local wait = d.wait or 0.22 -- from the press to the shot, for a heavy
 	-- the gun swings off the hanging hand onto the aim for the shot and back (Builders pivot): avatars' own idle packs bend
 	-- the arm their own way, so the barrel is aimed directly instead of trusting the arm pose to line it up
 	local pv = d.dir and d.char:FindFirstChild("Weapon") and d.char.Weapon:FindFirstChild(d.left and "PivotL" or "Pivot")
 	local weld = pv and pv:FindFirstChild("Aim")
 	if weld then
-		local rest, t0, dur = weld:GetAttribute("Rest") or weld.C0, os.clock(), d.heavy and 0.55 or 0.34
+		local rest, t0, dur = weld:GetAttribute("Rest") or weld.C0, os.clock(), d.heavy and wait + 0.33 or 0.34
 		weld:SetAttribute("Rest", rest)
 		weld:SetAttribute("Shot", t0)
 		local conn
@@ -346,9 +375,10 @@ function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kic
 		end)
 	end
 	local pose = d.heavy and "shot_heavy" or (d.rifle and "shot_rifle") or (d.left and "shot_l") or "shot_r"
-	FX.poses.play(d.char, pose, d.heavy and 0.5 or 0.32)
-	if d.char == player.Character then Strife.sound("shot", d.heavy and 0.32 or 0.22, (d.heavy and 0.75 or 1.0) * (d.rifle and 0.9 or 1.15)) end
-	task.delay(d.heavy and 0.22 or 0.05, function() -- once the arm is up (the clip's kick key)
+	FX.poses.play(d.char, pose, d.heavy and wait * 2.27 or 0.32)
+	local function bang() if d.char == player.Character then Strife.sound("shot", d.heavy and 0.32 or 0.22, (d.heavy and 0.75 or 1.0) * (d.rifle and 0.9 or 1.15)) end end
+	if d.wait then task.delay(wait, bang) else bang() end
+	task.delay(d.heavy and wait or 0.05, function() -- once the arm is up (the clip's kick key)
 		local w = d.char:FindFirstChild("Weapon")
 		local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
 		if not m then return end
@@ -359,6 +389,10 @@ function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kic
 	end)
 	Kits.shot(d)
 end
+-- What the Beta Kids' styles leave on a foe (server/Combat land): Rose's stitches and their pulling out, Dave's stopped time.
+function H.stitch(d) Kits.stitch(d) end
+function H.unpick(d) Kits.unpick(d) end
+function H.stopped(d) Kits.stopped(d) end
 function H.reload(d)
 	if not d.char then return end
 	FX.poses.play(d.char, "reload", d.dur)

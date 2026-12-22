@@ -398,21 +398,59 @@ local function daveSwing(d)
 			end
 			snd(char, "slash", 0.3, 0.85)
 			snd(char, "tick", 0.3, 1.7, 0.05)
-			snd(char, "glass", 0.18, 1.4, 0.3)
 			if mine(char) then api.shake(0.2, 0.15) api.punch(3) end
 		end)
 		return
 	end
-	local combo = d.combo or 1
-	pose(char, "dave" .. combo, combo == 3 and 0.48 or 0.36)
+	local combo = d.combo or 1 -- two cuts, a thrust, a spin
+	pose(char, combo == 3 and "dave_thrust" or combo == 4 and "dave3" or "dave" .. combo, combo == 4 and 0.48 or 0.36)
 	snd(char, "slash", 0.2, 1.0 + combo * 0.08)
 	if combo == 1 then
 		task.delay(0.06, cut, char, root, 0.35, math.pi - 0.3, TAU + 0.4, 4.4, 0.6, true)
 	elseif combo == 2 then
 		task.delay(0.06, cut, char, root, -0.5, 0.3, -math.pi - 0.3, 4.4, 0.6, true)
+	elseif combo == 3 then
+		local function lunge(color, w, r) -- the line of the point, with the hours marked off along it
+			if not root.Parent then return end
+			local o = flat(root) * CF(0, 0.6, 0)
+			stroke((o * CF(0, 0, -1.5)).Position, (o * CF(0, 0, -r)).Position, color, w, 0.22, 0.05)
+			for i = 1, 4 do
+				local p = o * CF(0, 0, -1 - i * (r - 1) / 4)
+				stroke((p * CF(-0.5, 0, 0)).Position, (p * CF(0.5, 0, 0)).Position, color, w * 0.3, 0.26, 0.1)
+			end
+		end
+		task.delay(0.06, function() lunge(RED, 0.7, 10) lunge(WHITE, 0.2, 10) end)
+		task.delay(0.26, function() lunge(ORANGE, 0.35, 11) snd(char, "tick", 0.18, 1.5) end)
 	else
 		task.delay(0.08, cut, char, root, 0.05, 0, -TAU, 4.8, 0.7, false)
 		for i = 1, 3 do task.delay(0.06 + i * 0.08, function() if root.Parent then ghost(char, i == 2 and ORANGE or RED, 0.35, 0.45 + i * 0.1) end end) end
+	end
+end
+
+-- A foe his heavy has caught (server/Combat again.stop): a clock over them runs out its last seconds, they are the wrong colour until it does, and
+-- then every cut lands at once.
+local function daveStopped(d)
+	local root = d.model and d.model:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local r = math.clamp(root.Size.Y * 0.9, 1.6, 5)
+	local at = root.Position
+	local towards = workspace.CurrentCamera.CFrame.Position - at
+	local cf = CFrame.lookAt(at, at - towards * V(1, 0, 1)) * CF(0, 0, r * 0.7)
+	local face = dial(cf, r, ORANGE, 0.15)
+	local still = Instance.new("Highlight")
+	still.FillColor, still.OutlineColor, still.FillTransparency, still.DepthMode, still.Parent = hex("9A8478"), hex(ORANGE), 0.35, Enum.HighlightDepthMode.Occluded, d.model
+	Debris:AddItem(still, d.dur)
+	every(d.dur, function(t) face.set(-math.pi / 2 * (1 - t / d.dur) * 3, -0.5 * (1 - t / d.dur)) end, function()
+		face.fade(0.3, 2.5)
+		for i, a in { 0.6, -0.6, 1.5 } do
+			local off = V(math.cos(a), math.sin(a), 0) * r * 1.5
+			task.delay((i - 1) * 0.03, stroke, (cf * CF(-off)).Position, (cf * CF(off)).Position, i == 3 and WHITE or RED, 0.6, 0.22, 0)
+		end
+	end)
+	if d.char then
+		for i = 1, 3 do snd(d.char, "tick", 0.2, 1.1 + i * 0.12, (i - 1) * d.dur / 3) end
+		snd(d.char, "glass", 0.22, 1.4, d.dur)
+		snd(d.char, "slash", 0.25, 0.8, d.dur)
 	end
 end
 
@@ -561,8 +599,23 @@ local function johnSwing(d)
 	if not root then return end
 
 	if d.heavy then
-		pose(char, "john_heavy", 0.5)
-		snd(char, "spring", 0.3, 1.0, 0.05)
+		local n = d.combo or 1
+		local size = ({ 7, 8, 10 })[n]
+		pose(char, n == 1 and "john_heavy" or "john_bounce", 0.5)
+		snd(char, "spring", 0.3, 0.85 + n * 0.17, 0.05)
+		if d.beat and mine(char) then -- the ring closes on him: press again while it does and he goes straight back up
+			local b, land = d.beat, d.over or 0.27
+			task.delay(land + b.open, function()
+				if not root.Parent then return end
+				local ring = hoop(CF(root.Position + V(0, FEET + 0.2, 0)), 6, "4AC925", 0.4, 0.05) -- the pogo ride's own green
+				local from = char:GetAttribute("Bounce")
+				every(b.close - b.open, function(t)
+					if char:GetAttribute("Bounce") ~= from or not root.Parent then return false end
+					ring:set(CF(root.Position + V(0, FEET + 0.2, 0)), 6 - 4.6 * t / (b.close - b.open))
+				end, function() ring:fade(0.08) end)
+			end)
+		end
+		if mine(char) then char:SetAttribute("Bounce", (char:GetAttribute("Bounce") or 0) + 1) end
 		task.delay(0.07, function() -- the updraft he rides up on
 			for i = 1, 6 do
 				local a = i / 6 * TAU
@@ -572,8 +625,8 @@ local function johnSwing(d)
 		end)
 		task.delay(0.27, function()
 			if not root.Parent then return end
-			bonk(char, (flat(root) * CF(0, FEET, -2.5)).Position, 10)
-			if mine(char) then api.shake(0.35, 0.25) api.punch(4) end
+			bonk(char, (flat(root) * CF(0, FEET, -4)).Position, size)
+			if mine(char) then api.shake(0.25 + n * 0.08, 0.25) api.punch(2 + n) end
 		end)
 		return
 	end
@@ -756,7 +809,7 @@ local function roseSwing(d)
 			if not root.Parent then return end
 			for i = -2, 2 do
 				local dir = (cf * A(0, i * 0.12, 0)).LookVector
-				stroke(cf.Position, cf.Position + dir * 14, i == 0 and PALE or GOLD, i == 0 and 0.35 or 0.2, 0.3, 0.05)
+				stroke(cf.Position, cf.Position + dir * math.max((d.len or 20) - 4.5, 2), i == 0 and PALE or GOLD, i == 0 and 0.35 or 0.2, 0.3, 0.05)
 			end
 			api.flash(cf.Position, PALE, 3)
 			e.fade(0.25)
@@ -767,7 +820,12 @@ local function roseSwing(d)
 	local combo = d.combo or 1
 	if combo < 3 then
 		pose(char, "rose" .. combo, 0.32)
-		task.delay(0.1, function() if root.Parent then thread(char, root, combo == 2, look, 8) end end)
+		task.delay(0.08, function()
+			if not root.Parent then return end
+			local from = hand(char, combo == 2) or root.Position
+			local reach = d.to and d.to - from -- through whoever is there, however short; straight out if nobody is
+			if reach and reach.Magnitude > 1 then thread(char, root, combo == 2, reach.Unit, reach.Magnitude + 1) else thread(char, root, combo == 2, look, d.len or 16) end
+		end)
 		snd(char, "ping", 0.16, 1.65 + combo * 0.1)
 		snd(char, "glass", 0.1, 1.6, 0.05)
 	else
@@ -778,12 +836,53 @@ local function roseSwing(d)
 		every(0.3, function(t) if t > 0.18 then ring:set(cf * UPRIGHT, 1.8 * (1 - ease((t - 0.18) / 0.12))) end end, function()
 			ring:destroy()
 			for i = 1, 8 do local th = i / 8 * TAU stroke(cf.Position, (cf * CF(math.cos(th) * 3.5, math.sin(th) * 3.5, 0)).Position, GOLD, 0.12, 0.25, 0.05) end
-			stroke(cf.Position, cf.Position + look * 10, PALE, 0.3, 0.25, 0)
+			stroke(cf.Position, cf.Position + look * math.max((d.len or 16) - 4, 1), PALE, 0.3, 0.25, 0)
 			api.flash(cf.Position, PALE, 2)
 		end)
 		snd(char, "glass", 0.18, 1.3)
 		snd(char, "ping", 0.2, 2.0, 0.3)
 	end
+end
+
+-- Her stitches stay in whoever they are in, and move with them, until she pulls them or they work loose.
+local stitches = setmetatable({}, { __mode = "k" }) -- model -> { a stitch's beams and their ends }
+local function unstitch(model)
+	for _, x in stitches[model] or {} do x:Destroy() end
+	stitches[model] = nil
+end
+local function roseStitch(d)
+	local root = d.model and d.model:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	if d.n == 1 then unstitch(d.model) end
+	local set = stitches[d.model] or {}
+	stitches[d.model] = set
+	local h = root.Size.Y
+	local y = (d.n - 1.5) * 0.55
+	for _, s in { 1, -1 } do -- a cross-stitch, on both sides of them so it is seen from anywhere
+		for _, z in { -0.62, 0.62 } do
+			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+			a0.Position, a1.Position = V(-0.45 * s, y - 0.3, 0) * h * 0.5 + V(0, 0, z * h), V(0.45 * s, y + 0.3, 0) * h * 0.5 + V(0, 0, z * h)
+			a0.Parent, a1.Parent = root, root
+			local b = beam(a0, a1, s == 1 and GOLD or PURPLE, 0.16)
+			for _, x in { b, a0, a1 } do table.insert(set, x) Debris:AddItem(x, d.dur) end
+		end
+	end
+end
+local function roseUnpick(d)
+	local from = hand(d.char, false)
+	for _, model in d.models do
+		local root = model and model:FindFirstChild("HumanoidRootPart")
+		if model then unstitch(model) end
+		if not (root and from) then continue end
+		local at = root.Position
+		stroke(from, at, GOLD, 0.28, 0.3, 0) -- the thread goes taut, and everything comes out along it
+		local back = (from - at).Magnitude > 0.1 and (from - at).Unit or V(0, 1, 0)
+		for i = 1, 6 do
+			local out = (back + V(math.random() - 0.5, math.random() - 0.2, math.random() - 0.5) * 1.6).Unit
+			stroke(at, at + out * (3 + math.random() * 2.5), i % 2 == 0 and PURPLE or GOLD, 0.16, 0.3, 0.05)
+		end
+	end
+	snd(d.char, "snap", 0.22, 1.5)
 end
 
 local roseCast = {
@@ -934,12 +1033,41 @@ end
 
 local function jadeShot(d)
 	local char = d.char
-	task.delay(d.heavy and 0.22 or 0.05, function()
+	if d.wait then -- the aimed shot: she drops to one knee, and rings draw in along the barrel's line until it goes
+		pose(char, "jade_kneel", d.wait + 0.25)
+		snd(char, "tick", 0.2, 1.7)
+		snd(char, "bass", 0.18, 1.2, 0.05)
+		local target = d.at and d.at:FindFirstChild("HumanoidRootPart")
+		local ring
+		every(d.wait, function(t)
+			local w = char:FindFirstChild("Weapon")
+			local m = w and w:FindFirstChild("Muzzle")
+			if not m then return end
+			local to = target and target.Parent and target.Position or m.Position + d.dir * 30
+			if (to - m.Position).Magnitude < 0.5 then return end
+			local k = t / d.wait
+			local cf = CFrame.lookAt(to, m.Position)
+			if target then cf *= CF(0, 0, -target.Size.Z) end
+			ring = ring or hoop(cf * UPRIGHT, 4, GREEN, 0.16, 0.05)
+			ring:set(cf * UPRIGHT, 4 - 3 * ease(k))
+		end, function() if ring then ring:fade(0.15) end end)
+	end
+	if d.fold and d.out then -- the last round: in through one ring, out through another
+		task.delay(0.08, function()
+			portal(d.fold, d.out, 1.9, GREEN, 0.3)
+			portal(d.fold + d.out * 0.4, d.out, 1.2, STAR, 0.26)
+			fold(cube(CF(d.fold), 2.6, hex(GREEN)), d.fold, 0.28, 1, 0.02, 2.4)
+		end)
+		snd(char, "kerplunk", 0.25, 0.9)
+		snd(char, "bass", 0.2, 1.5, 0.05)
+	end
+	task.delay(d.heavy and (d.wait or 0.22) or 0.05, function()
 		local w = char:FindFirstChild("Weapon")
 		local m = w and w:FindFirstChild("Muzzle")
 		if not m or not d.dir then return end
 		local dir = d.dir.Unit
-		portal(m.Position + dir * 0.5, dir, d.heavy and 1.6 or 0.8, GREEN, 0.2)
+		portal(m.Position + dir * 0.5, dir, (d.heavy or d.fold) and 1.6 or 0.8, GREEN, 0.2)
+		if d.fold then return end -- it isn't going that way
 		portal(m.Position + dir * 5, dir, d.heavy and 1.1 or 0.55, STAR, 0.18)
 		if d.heavy then
 			portal(m.Position + dir * 10, dir, 0.8, GREEN, 0.18)
@@ -1118,6 +1246,7 @@ function Kits.shot(d) -- on top of the shared gun handling, which aims the barre
 	local k = kitOf(d.char)
 	if k and k.shot then k.shot(d) end
 end
+Kits.stitch, Kits.unpick, Kits.stopped = roseStitch, roseUnpick, daveStopped
 function Kits.cast(d)
 	local k = kitOf(d.char)
 	if not k then return false end

@@ -417,6 +417,10 @@ showChar = function(id, form)
 		text({ Text = "GOD TIER: FLIGHT (" .. Settings.label("fly") .. ") AND AN ASPECT ULTIMATE.", Size = UDim2.new(1, 0, 0, 16), FontFace = S.BOLD, TextSize = SZ.caption,
 			TextColor3 = C.frame, LayoutOrder = 0, Parent = abil })
 	end
+	local style = require(Shared.Strikes)[id] -- how their basic attacks work, for those who have their own
+	if style then
+		text({ Text = style.how, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 12, TextWrapped = true, TextColor3 = C.ink, LayoutOrder = 0, Parent = abil })
+	end
 	for i, a in f.abilities do abilityRow(i, a, c) end
 	cMsg.Text = ""
 	local p = UI.profile

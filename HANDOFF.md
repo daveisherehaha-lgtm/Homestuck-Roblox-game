@@ -1606,7 +1606,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   and waking as the dream self; on to the Battlefield; switching floors while the city is half built; Vriska to Prospit, Nepeta and Aradia to Derse. No script errors.
 - **Not checked:** two players, phones and slower computers (about 490,000 to 580,000 triangles drawn on this PC, of which the city is about 85,000), pylons on Prospit, the plain stones on a device without meshes, and Terezi's and Gamzee's new routes.
 
-## Update, 22 December 2026 (later): Alternia and the Veil (newest: overrides the sections above)
+## Update, 22 December 2026 (later): Alternia and the Veil
 
 - **Alternia:** all twelve trolls' home floors are drawn from their own panels in `client/Alternia.luau` (panels listed in its header): each troll's hive, sky, two moons, land and neighbours. Nepeta's is the inside of her cave.
   The server puts down plain solid shapes (`dressed` in `server/World`, tag `MoonPiece`) and each player's own game dresses them, the same way as Prospit and Derse. The windmills turn.
@@ -1618,3 +1618,22 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** all thirteen floors looked at next to their panels; every hive and the lab is solid; the landing is clear and a pylon can always be reached; the Veil at 59 fps; Kanaya's route to Prospit through all three pylons and the gate;
   Eridan's route to the Battlefield; the Veil in random sessions; low gravity; dying in the Veil and waking as the dream self; changing floors faster than they build; back to the lobby; Karkat's Land; three floors with meshes switched off. No script errors.
 - **Not checked:** two players, phones and slower computers, the other nine troll Lands after this change, a boss or invader on these floors.
+
+## Update, 22 December 2026 (later still): the Beta Kids' combat (newest: overrides the sections above)
+
+First part of Phase 2 A. John, Rose, Dave and Jade each have their own light and heavy attacks, in both forms. The other 32 characters still use the shared attacks, and nobody's Q/E/R abilities changed.
+
+- **Where it is:** the numbers and rules are data in `shared/Strikes.luau` (its header explains every field). `Combat.styled` on the server runs them for any character listed there; `FX`, `Kits` and `Poses` draw them.
+  To give another character a style, add an entry to `Strikes` and its look to `Kits`.
+- **Numbers (base damage, before upgrades):**
+  - **John**, slow and wide, .45 s a swing: 15, 18, 30. Heavy is a slam he can bounce out of twice: 26, 26, 34. The next press counts from .12 to .7 s after he lands; the ring closing on the ground shows when.
+  - **Dave**, quick, .22 s a cut: 6, 6, 9 (a thrust), 13 (a spin). The first three land again .2 s later for 2, 2, 3. Heavy cuts for 10, stops the foe, then hits for 18 after .45 s.
+  - **Rose**, ranged, .34 s: two threads of 9 that stitch every foe in a 16 stud line, then 10 plus 5 for each stitch. Heavy is a beam for 28, 20 studs long.
+  - **Jade**, rifle, .42 s: 16 a shot, up to a quarter more from 15 to 45 studs away; the sixth round folds space to the nearest foe for 24. Heavy is an aimed shot for 40 that goes through foes.
+  - Most damage a second on one foe, on paper: about 64 John, 62 Dave, 53 Rose, 44 Jade. The shared attacks give about 72 up close; Jade had about 41.
+- **Against players:** the same numbers x0.6 as before. Jade gets no aim help on a rival, and Dave holds a rival for only .3 s so they can dodge the second blow.
+- **For everyone:** foes are now knocked and tipped in the direction of the blow, by its weight and their size. For the four kids, a press up to .25 s early is kept for the next attack.
+- The character page says in a line or two how each of the four fights.
+- **Checked in Studio (muted):** every light and heavy of all four, with damage and timing read from the server and the moves watched on video; the God Tier forms against a Black King standing still; John's lights from real mouse clicks on live foes; John flying and sitting;
+  a 1 v 1 with two players for all four, including dodging Dave's second blow and stunning John out of a slam; the whole of `tests/two-players` part 1; Karkat and Jake keep their old numbers. No script errors.
+- **Not checked:** John's three bounces from the real V key (they work when sent quickly by script), Dave, Rose and Jade from real mouse clicks, a boss that fights back, the character page for Rose, Dave and Jade, `tests/two-players` part 2, phones, controller, slower computers, sound by ear.
