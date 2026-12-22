@@ -16,6 +16,7 @@ local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
 local CS = require(script.Parent.CompanionsServer)
 local Pester = require(script.Parent.Pester)
+local Research = require(script.Parent.Research)
 
 local Runs = {}
 local runs, slots, nextId = {}, {}, 0
@@ -112,6 +113,7 @@ function Runs.reroll(pl)
 	return true
 end
 local function endBoons(pl) -- the session is over for this player
+	Research.left(pl)
 	offers[pl] = nil
 	Data.clearBoons(pl)
 	Data.refreshBody(pl)
@@ -191,6 +193,7 @@ end
 
 local function endRun(run)
 	clearFloor(run)
+	Research.over(run)
 	for _, pl in members(run) do toLobby(pl) end
 	slots[run.slot] = nil
 	runs[run.id] = nil
@@ -247,12 +250,14 @@ local function clearRoom(run) -- a PvBots room is done: it counts from here, and
 		Data.checkUnlocks(pl)
 		Data.earn(pl, grist)
 		Data.addXP(pl, xp)
+		Research.check(pl)
 	end
 end
 
 local function openGate(run)
 	if run.gateOpen then return end
 	run.gateOpen = true
+	Research.cleared(run)
 	run.gateFrom = now() + (run.boss and 3 or 0) -- time to pick up what a boss dropped, for whoever beat him standing here
 	if run.bots then clearRoom(run) end
 	run.gatePos = run.origin + V(0, 0, 0)
@@ -452,6 +457,7 @@ local function loadFloor(run, idx)
 			table.insert(run.pylons, { pos = pos, charge = 0 })
 		end
 	end
+	Research.furnish(run)
 	for _, pl in members(run) do
 		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = run.bots and run.bots.room or idx, total = not run.bots and #run.floors or nil, rest = obj == "rest", objective = run.objText,
 			event = run.event and Content.events[run.event], origin = run.origin, spawn = run.floor.spawn })
@@ -504,6 +510,7 @@ local function start(list)
 	local pool = #homes > 0 and homes or all
 	local route = pool[rng:NextInteger(1, math.max(#pool, 1))]
 	if route and rng:NextNumber() < (#homes > 0 and route.chance or route.anyone) then floors = table.clone(route.floors) end
+	floors = Research.route(list, floors) or floors -- somebody is following a character's file: that is where this goes
 	local depth = Progress.MAX_DEPTH -- a party plays at the depth of whoever picked the gentlest one
 	for _, pl in list do
 		local p = Data.get(pl)
@@ -541,6 +548,7 @@ local function victory(run)
 	local king = run.boss and run.boss.id == "blackking"
 	run.opened = {}
 	sweep(run)
+	Research.cleared(run)
 	for _, pl in members(run) do
 		local p = Data.get(pl)
 		if p then
@@ -583,6 +591,7 @@ local function nextFloor(run)
 		end
 		Data.earn(pl, 60 * run.floorIdx * Progress.depth(run.depth).grist)
 		Data.addXP(pl, 80 * run.floorIdx)
+		Research.check(pl)
 	end
 	loadFloor(run, run.floorIdx + 1)
 end
@@ -594,6 +603,7 @@ Enemies.onKilled = function(e)
 		return
 	end
 	run.kills += 1
+	Research.killed(run, e, e.lastAttacker)
 	record(members(run), e, "beaten")
 	if e.lastAttacker then
 		local p = Data.get(e.lastAttacker)
@@ -648,6 +658,7 @@ function Runs.onDeath(pl)
 	local run = Runs.get(pl)
 	if not run then return end
 	Data.tally(pl, "falls", 1)
+	Research.count(pl, "falls", 1)
 	if run.lives > 0 then
 		run.lives -= 1
 		Data.toast(pl, "You wake as your dream self. Dream selves left: " .. run.lives, "B07AFF")

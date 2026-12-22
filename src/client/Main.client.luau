@@ -15,6 +15,7 @@ local UI = require(script.Parent.UI)
 local FX = require(script.Parent.FX)
 local Comps = require(script.Parent.CompanionsClient)
 require(script.Parent.Pester) -- unprompted Pesterchum chatter
+require(script.Parent.Files) -- character files, and the echoes on a floor
 local Poses = require(script.Parent.Poses)
 local Prefs = require(Shared.Prefs)
 local Settings = require(script.Parent.Settings)

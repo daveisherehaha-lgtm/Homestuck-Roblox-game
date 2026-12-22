@@ -22,6 +22,7 @@ local Gallery = require(script.Parent.Gallery)
 local Denizens = require(script.Parent.Denizens)
 local Exiles = require(script.Parent.Exiles)
 local Hangout = require(script.Parent.Hangout)
+local Research = require(script.Parent.Research)
 
 World.setupLighting()
 local lobby = World.buildLobby()
@@ -57,6 +58,7 @@ local devCommands = game:GetService("RunService"):IsStudio() and {
 	next = Runs.devNext,
 	invade = Runs.devInvade,
 	ult = Combat.devFill,
+	file = Research.dev,
 }
 
 ------------------------------------------------------------------ lobby interactions
@@ -249,10 +251,18 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return true
 	elseif cmd == "document" then
 		return Gallery.read(pl, a, b)
+	elseif cmd == "track" then
+		return Research.track(pl, a)
+	elseif cmd == "answer" then
+		return Research.answer(pl, a, b)
+	elseif cmd == "title" then
+		local ok, msg = Research.title(pl, a)
+		if ok then Avatar.title(pl) end
+		return ok, msg
 	elseif cmd == "emote" then
 		local e, p = Progress.emote(a), Data.get(pl)
 		if not (e and p and e.has(p) and pl.Character) then return false, "Locked." end
-		Combat.fx("emote", { char = pl.Character, pose = e.pose, dur = e.dur })
+		Combat.fx("emote", { char = pl.Character, pose = e.pose or e.poseOf(p), dur = e.dur })
 		return true
 	elseif cmd == "unwatch" then
 		return Pvp.unwatch(pl)

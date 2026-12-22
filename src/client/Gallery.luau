@@ -19,6 +19,7 @@ local Sculpt = require(script.Parent.Sculpt)
 local U = require(script.Parent.Underlings)
 local Creatures = require(script.Parent.Creatures)
 local Dolls = require(script.Parent.Dolls)
+local Research = require(Shared.Research)
 local Database = require(script.Parent.Database)
 
 local Gallery = {}
@@ -183,11 +184,14 @@ local function seat(a, step) -- puts the next member of the group on its plinth
 	local own, gt = p.Owned[id .. "_O"] == true, p.Owned[id .. "_GT"] == true
 	local color = S.onColor(c.color) == S.C.white and S.hex(c.color):Lerp(P.paper, 0.35) or S.hex(c.color)
 	a.name.Text, a.name.TextColor3 = c.name:upper(), color
-	a.sub.Text = own and (c.classpect .. (gt and " · GOD TIER" or "")):upper() or "NOT ALCHEMIZED YET"
+	local whole = Research.percent(p, id) >= 100
+	a.sub.Text = whole and Research.files[id].title or own and (c.classpect .. (gt and " · GOD TIER" or "")):upper() or "NOT ALCHEMIZED YET"
+	a.sub.TextColor3 = whole and P.gold or P.paper
+	a.gold.Transparency = whole and 0 or 1 -- a finished file earns them a gold plinth
 	for i, t in a.names do
 		local have = p.Owned[a.def.ids[i] .. "_O"]
 		t.Text = (i == a.i and "> " or "") .. Characters.list[a.def.ids[i]].name:upper()
-		t.TextColor3 = i == a.i and P.green or have and P.paper or S.C.dim
+		t.TextColor3 = i == a.i and P.green or Research.percent(p, a.def.ids[i]) >= 100 and P.gold or have and P.paper or S.C.dim
 	end
 	if a.doll then Dolls.remove(a.doll) a.doll = nil end
 	task.spawn(function()
@@ -209,6 +213,7 @@ local function alcove(def)
 	end
 	local panel, part = sign(V(7, 2.2, 0.25), CF(O + V(def.x, 1.8, 86.4)) * A(0.5, 0, 0), 50)
 	a.name, a.sub = line(panel, 0.08, 0.54, S.COMIC, P.paper), line(panel, 0.64, 0.26, S.BOLD, P.paper)
+	a.gold = K.cyl(0.34, 9.6, CF(O + V(def.x, 1, 92)), P.gold, "Neon", hall.folder, { Transparency = 1 })
 	prompt(part, "Next", def.title, 10, function() seat(a, 1) end)
 	return a
 end

@@ -1,0 +1,254 @@
+--[[ Character files on this side: the window you read a file in and talk to its owner from (opened from the lobby menu, the Alchemiter and the
+main menu's Character Database), the slip under the objective that says what a followed file still needs here, and the echoes, which are the
+database's black outlines standing on a floor. What a file holds is shared/Research; the server decides what has been found. ]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Net = require(Shared.Net)
+local Characters = require(Shared.Characters)
+local Content = require(Shared.Content)
+local Keepsakes = require(Shared.Keepsakes)
+local R = require(Shared.Research)
+local S = require(script.Parent.Style)
+local Kit = require(script.Parent.Kit)
+local UI = require(script.Parent.UI)
+local Audio = require(script.Parent.Audio)
+local Dolls = require(script.Parent.Dolls)
+
+local me = Players.LocalPlayer
+local C, P, new, text, hex, SZ = S.C, S.P, S.new, S.text, S.hex, S.SIZE
+local CENTER, TOP = Enum.TextXAlignment.Center, Enum.TextYAlignment.Top
+local U, O = UDim2.new, UDim2.fromOffset
+local W, H = 980, 604
+local Files = {}
+
+local function firstName(id) return Characters.list[id].name:match("^%S+"):upper() end
+local function ink(c) c = hex(c) return S.onColor(c) == C.ink and c:Lerp(C.ink, 0.45) or c end -- readable on paper
+
+local gui = new("ScreenGui", { Name = "Files", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 8, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
+local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "CHARACTER FILES", C.sylladex, function() UI.close() end)
+window.Name, body.Name = "File", "Body"
+Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
+UI.adopt("files", window)
+
+------------------------------------------------------------------ left: everybody's file, and what was found of theirs
+local sel = "john"
+local show
+local tiles = {}
+local grid = new("Frame", { Size = O(300, 306), Position = O(14, 12), BackgroundTransparency = 1, Parent = body },
+	{ new("UIGridLayout", { CellSize = O(46, 47), CellPadding = O(4, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+for i, id in Characters.order do
+	local b = S.button({ Name = id, Text = "", LayoutOrder = i }, function() show(id) end)
+	b.Parent = grid
+	tiles[id] = { b = b, init = text({ Text = Characters.list[id].initials, Size = U(1, 0, 0, 30), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, Parent = b }),
+		back = new("Frame", { Size = U(1, -8, 0, 6), Position = U(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
+	tiles[id].fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = tiles[id].back })
+end
+local view = new("ViewportFrame", { Size = O(300, 206), Position = O(14, 328), BackgroundColor3 = P.dusk, BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
+	LightDirection = Vector3.new(-0.5, -1, 0.8), Parent = body }, { S.border() })
+view.CurrentCamera = new("Camera", { FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero), Parent = view })
+local viewName = text({ Text = "", Size = U(1, -16, 0, 18), Position = U(0, 8, 1, -24), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 12, TextColor3 = P.paper, ZIndex = 2, Parent = view })
+local viewLost = text({ Text = "?", Size = UDim2.fromScale(1, 0.9), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 110, TextColor3 = P.dream, ZIndex = 2, Parent = view })
+local thing
+local tally = text({ Text = "", Size = O(300, 20), Position = O(14, 542), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = body })
+
+------------------------------------------------------------------ right: the file
+local X, WIDE = 330, W - 330 - 16
+local name = text({ Name = "Who", Text = "", Size = O(WIDE - 330, 36), Position = O(X, 8), FontFace = S.COMIC, TextSize = 32, Parent = body })
+local under = text({ Text = "", Size = O(WIDE - 330, 16), Position = O(X, 44), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
+local msg = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 560), FontFace = S.BOLD, TextSize = 12, Parent = body })
+local function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and C.health or C.danger end
+local follow = S.button({ Name = "Follow", Text = "", Size = O(158, 36), Position = O(W - 16 - 324, 12) }, function()
+	local p = UI.profile
+	if p then tell(UI.request("track", p.Track ~= sel and sel)) end
+end)
+follow.Parent = body
+local wear = S.button({ Name = "Wear", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
+	local p = UI.profile
+	if p then tell(UI.request("title", p.Title ~= sel and sel)) end
+end)
+wear.Parent = body
+local bar = new("Frame", { Size = O(WIDE - 70, 16), Position = O(X, 68), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = body }, { S.border() })
+local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.sylladex, BorderSizePixel = 0, Parent = bar })
+for _, step in R.STEPS do
+	if step.at < 100 then new("Frame", { Size = U(0, 2, 1, 0), Position = UDim2.fromScale(step.at / 100, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 2, Parent = bar }) end
+end
+local pctL = text({ Text = "", Size = O(62, 24), Position = O(W - 16 - 62, 63), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.COMIC, TextSize = 24, Parent = body })
+local opens = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 88), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = body })
+
+local list = new("ScrollingFrame", { Name = "Pieces", Size = O(WIDE + 8, 444), Position = O(X - 2, 110), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body },
+	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }), new("UIPadding", { PaddingLeft = UDim.new(0, 2), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4) }) })
+local rows = {}
+for i, d in R.pieces do
+	local f = new("Frame", { Name = d.id, Size = U(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.white, BorderSizePixel = 0, LayoutOrder = i * 2, Parent = list },
+		{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 7) }) })
+	local hole = new("Frame", { Size = O(18, 18), Position = O(9, 8), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = f }, { S.border() }) -- a card is punched as it is filled in
+	rows[d.id] = { f = f, hole = hole, name = text({ Text = d.name, Size = U(1, -110, 0, 18), Position = O(38, 7), FontFace = S.BOLD, TextSize = SZ.body, Parent = f }),
+		worth = text({ Text = d.worth .. "%", Size = O(50, 18), Position = U(1, -60, 0, 7), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = f }),
+		body = text({ Text = "", Size = U(1, -52, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(38, 26), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
+end
+-- the conversation, under its row while there is one to be had
+local talk = new("Frame", { Name = "Talk", Size = U(1, -14, 0, 82), BackgroundColor3 = C.pester, BorderSizePixel = 0, Visible = false, LayoutOrder = 11, Parent = list }, { S.border() })
+local asks = text({ Text = "", Size = U(1, -24, 0, 34), Position = O(12, 5), FontFace = S.BOLD, TextSize = SZ.body, TextWrapped = true, Parent = talk })
+local says = {}
+for i = 1, 3 do
+	says[i] = S.button({ Name = "Say" .. i, Text = "", Size = O(196, 32), Position = O(10 + (i - 1) * 204, 43), TextSize = 12, TextWrapped = true }, function()
+		local id = sel
+		local ok, m = UI.request("answer", id, i)
+		Audio.play(ok and "select" or "deny")
+		if sel == id then tell(ok, m) end
+	end)
+	says[i].Parent = talk
+end
+
+local function where(floorId) return floorId == R.DREAMS and "the Dream Bubbles, in the ring round the meeting place" or Content.floors[floorId].name end
+local function hint(p, id, piece) -- what to do about a piece that is missing
+	local f = R.files[id]
+	local few = " with at least 10 foes beaten"
+	if piece == "place" then return "Clear a floor at " .. where(f.home) .. "."
+	elseif piece == "item" then return "It's on the floor at " .. where(f.home) .. ". Look for a thread of light."
+	elseif piece == "echo" then return "An outline of them is still fighting at " .. where(f.home) .. ". Beat " .. R.ECHO_KILLS .. " foes near it."
+	elseif piece == "page" then return "It blew away to " .. where(f.second) .. "."
+	elseif piece == "talk" then return R.has(p, id, "item") and "They want to know if you were paying attention." or "They'll talk once you've found something of theirs."
+	elseif piece == "trial" then return f.trial.text .. (f.trial.kind == "clean" and few or "") .. (p.Track == id and "." or ". Counts while you're following this file.")
+	elseif piece == "play" then return string.format("Clear %d floors as them (%d/%d).", R.PLAY, math.min((p.Files[id] or {}).play or 0, R.PLAY), R.PLAY)
+	else return f.master.text .. (f.master.kind == "clean" and few or "") .. "." end
+end
+local function known(id, piece) -- what a piece says once it is there
+	local f = R.files[id]
+	if piece == "place" then return "You've been to " .. where(f.home) .. "."
+	elseif piece == "item" then return f.item[1] .. ". " .. f.item[2]
+	elseif piece == "echo" then return "You fought beside it until it settled."
+	elseif piece == "page" then return f.page
+	elseif piece == "talk" then return R.quirk(id, f.good)
+	elseif piece == "trial" then return f.trial.text .. ". Done."
+	elseif piece == "play" then return "You know what it's like, being them."
+	else return f.master.text .. ". Done." end
+end
+
+local function paint()
+	local p = UI.profile
+	if not p or not p.Files then return end
+	for id, t in tiles do
+		local pct, own = R.percent(p, id), p.Owned[id .. "_O"]
+		local col = own and hex(Characters.list[id].color) or C.paper
+		t.b.BackgroundColor3 = col
+		t.b:SetAttribute("Base", col:ToHex())
+		t.init.TextColor3 = own and S.onColor(col) or ink(Characters.list[id].color)
+		t.fill.Size, t.fill.BackgroundColor3 = UDim2.fromScale(pct / 100, 1), pct >= 100 and C.gold or C.ink
+		t.b.UIStroke.Thickness, t.b.UIStroke.Color = (id == sel or p.Track == id) and 4 or 2, p.Track == id and C.danger or C.ink
+	end
+	tally.Text = string.format("%d OF %d FILES COMPLETE · RED EDGE = FOLLOWING", R.complete(p), #Characters.order)
+	local id, c, f = sel, Characters.list[sel], R.files[sel]
+	local pct = R.percent(p, id)
+	name.Text, name.TextColor3 = c.name:upper(), ink(c.color)
+	under.Text = c.classpect:upper() .. (pct >= 100 and " · " .. f.title or "")
+	pctL.Text = pct .. "%"
+	fill.BackgroundColor3 = pct >= 100 and C.gold or C.sylladex
+	S.tween(fill, 0.4, { Size = UDim2.fromScale(pct / 100, 1) })
+	local lock = R.lock(p, id, "O")
+	opens.Text = p.Owned[id .. "_O"] and (c.forms.GT and not p.Owned[id .. "_GT"] and "GOD TIER: " .. (R.lock(p, id, "GT") or "their file is ready") or "ALCHEMIZED"):upper()
+		or ((lock and "TO ALCHEMIZE THEM: " .. lock or "READY TO ALCHEMIZE") .. (c.need and " · " .. c.need.text or "")):upper()
+	follow.Visible = pct < 100
+	follow.Text = p.Track == id and "STOP FOLLOWING" or "FOLLOW THIS FILE"
+	wear.Visible = pct >= 100
+	wear.Text = p.Title == id and "TAKE TITLE OFF" or "WEAR THEIR TITLE"
+	for _, d in R.pieces do
+		local r, has = rows[d.id], R.has(p, id, d.id)
+		r.hole.BackgroundColor3 = has and C.ink or C.page
+		r.f.BackgroundColor3 = has and C.white or C.paper
+		r.name.TextColor3 = has and C.ink or C.dim
+		r.body.Text = has and known(id, d.id) or hint(p, id, d.id)
+		r.body.TextColor3 = has and (d.id == "talk" and ink(c.color) or C.ink) or C.dim
+	end
+	local ask = R.has(p, id, "item") and not R.has(p, id, "talk")
+	talk.Visible = ask
+	if ask then
+		asks.Text = c.initials .. ": " .. R.quirk(id, f.ask[1])
+		local answers = R.choices(id)
+		for i, b in says do b.Text = answers[i] end
+	end
+	local found = R.has(p, id, "item")
+	viewLost.Visible, viewName.Text = not found, found and f.item[1] or "NOT FOUND YET"
+	if thing and (thing.id ~= id or not found) then thing.m:Destroy() thing = nil end
+	if found and not thing then thing = { id = id, m = Keepsakes.build(id, CFrame.new(), view) } end
+end
+show = function(id)
+	sel = id
+	msg.Text = ""
+	list.CanvasPosition = Vector2.zero
+	paint()
+end
+function Files.open(id)
+	local p = UI.profile
+	show(id or p and (p.Track or p.Selected) or "john")
+	UI.present(window)
+	Audio.play("select", 0.7)
+end
+function Files.isOpen() return window.Visible end
+UI.openFile = Files.open
+RunService.RenderStepped:Connect(function()
+	if window.Visible and thing then thing.m:PivotTo(CFrame.Angles(0.12, math.sin(os.clock() * 0.7) * 0.9, 0)) end
+end)
+
+------------------------------------------------------------------ the slip under the objective
+local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), Position = U(0.5, -270, 0, 96), BackgroundColor3 = P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = UI.gui }, { S.border(P.cyan, 2) })
+local slipT = text({ Text = "", Size = U(1, -16, 1, 0), Position = O(8, 0), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 11, TextColor3 = P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = slip })
+local function note()
+	local s = me:GetAttribute("FileNote")
+	slip.Visible, slipT.Text = s ~= nil, s or ""
+end
+me:GetAttributeChangedSignal("FileNote"):Connect(note)
+note()
+
+------------------------------------------------------------------ echoes
+local function echo(mark)
+	local id = mark:GetAttribute("Id")
+	local d = Dolls.get(id, "O")
+	if not d or not mark.Parent then return end
+	local function place() if mark.Parent then Dolls.put(d, mark.CFrame, workspace) end end
+	place()
+	Dolls.silhouette(d, true, P.void, P.cyan)
+	local tag = new("BillboardGui", { Name = "EchoTag", Size = O(230, 34), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90, LightInfluence = 0, Adornee = mark, Parent = gui },
+		{ text({ Name = "T", Text = "", Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, TextColor3 = P.cyan }) })
+	new("UIStroke", { Color = P.void, Thickness = 2.5, Parent = tag.T })
+	local function count() tag.T.Text = mark:GetAttribute("Settled") and Characters.list[id].name:upper() or string.format("%s'S ECHO %d/%d", firstName(id), mark:GetAttribute("Near") or 0, R.ECHO_KILLS) end
+	count()
+	local combo = 0
+	mark:GetAttributeChangedSignal("Near"):Connect(count)
+	mark:GetAttributeChangedSignal("Strike"):Connect(function()
+		place()
+		combo = combo % 3 + 1
+		Dolls.pose(d, require(script.Parent.Poses).attack(Characters.list[id].weapon, combo), 0.5)
+	end)
+	mark:GetAttributeChangedSignal("Settled"):Connect(function() -- the outline goes, and there they are
+		count()
+		tag.T.TextColor3 = P.paper
+		Dolls.silhouette(d, false)
+		Dolls.pose(d, "show_" .. Characters.list[id].idle, 5)
+		Audio.play("select")
+	end)
+	mark.AncestryChanged:Connect(function()
+		if mark.Parent then return end
+		tag:Destroy()
+		Dolls.silhouette(d, false)
+		if d.model.Parent == workspace then Dolls.remove(d) end
+	end)
+end
+CollectionService:GetInstanceAddedSignal("FileEcho"):Connect(function(m) task.spawn(echo, m) end)
+for _, m in CollectionService:GetTagged("FileEcho") do task.spawn(echo, m) end
+
+------------------------------------------------------------------ a finished file
+Net.FX.OnClientEvent:Connect(function(kind, d)
+	if kind ~= "fileDone" then return end
+	local c = Characters.list[d.id]
+	Audio.play("impact", 0.7)
+	UI.title(c.name:upper() .. "'S FILE IS COMPLETE", R.files[d.id].title, c.color, 4)
+end)
+
+UI.onFiles = paint -- UI calls it with every new profile
+paint()
+return Files

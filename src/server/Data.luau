@@ -13,6 +13,7 @@ local Characters = require(Shared.Characters)
 local Companions = require(Shared.Companions)
 local Progress = require(Shared.Progress)
 local Prefs = require(Shared.Prefs)
+local Research = require(Shared.Research)
 
 local Data = {}
 local profiles = {}
@@ -36,7 +37,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -104,6 +105,9 @@ function Data.load(player)
 			for key in table.clone(p.Owned) do -- characters that have left the roster
 				if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
 			end
+			for id in table.clone(p.Files) do if not Research.files[id] then p.Files[id] = nil end end
+			if not Research.files[p.Track or ""] then p.Track = nil end
+			if not Research.files[p.Title or ""] then p.Title = nil end
 			if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
 			if not player.Parent then letGo(player, id) end
 		else -- never overwrite a save we failed to read
@@ -213,6 +217,7 @@ function Data.bump(player, stat, n)
 	if not p then return end
 	n = n or 1
 	if not OWN_TOTAL[stat] then p.Stats[stat] = (p.Stats[stat] or 0) + n end
+	if Data.onBump then Data.onBump(player, stat, n) end -- set by Research
 	local d = daily(p)
 	local was = d.prog[stat] or 0
 	d.prog[stat] = was + n
@@ -328,6 +333,8 @@ local function buyCheck(p, id, form)
 		if Content.rung(p.XP) < c.gtRung then return nil, "Reach Echeladder rung " .. c.gtRung .. " to ascend." end
 	end
 	if form == "O" and c.need and Progress.stat(p, c.need.stat) < c.need.n then return nil, c.need.text .. " first." end
+	local lock = Research.lock(p, id, form)
+	if lock then return nil, lock .. " first." end
 	local cost = form == "O" and c.price or c.gtPrice
 	if p.Grist < cost then return nil, "Not enough grist." end
 	return cost
@@ -350,14 +357,24 @@ do -- self-check of the purchase rules; errors at server start if a rule breaks
 	p.Grist = 5000
 	local K = Characters.list
 	assert(buyCheck(p, "john", "O") == nil, "starter already owned")
-	assert(buyCheck(p, "karkat", "O") == K.karkat.price, "troll purchasable")
+	local function know(id) -- everything there is to find out as somebody else
+		p.Clears[Research.files[id].home] = 1
+		p.Files[id] = { item = true, echo = true, page = true, talk = true, trial = true }
+	end
+	assert(buyCheck(p, "karkat", "O") == nil, "grist alone never buys a troll")
+	know("karkat")
+	assert(buyCheck(p, "karkat", "O") == K.karkat.price, "troll purchasable once their file is repaired")
 	assert(buyCheck(p, "karkat", "GT") == nil, "no invented God Tier")
 	assert(buyCheck(p, "john", "GT") == nil, "God Tier needs the rung")
 	p.XP = Content.rungXP(K.john.gtRung)
+	assert(buyCheck(p, "john", "GT") == nil, "God Tier needs the file")
+	know("john")
 	assert(buyCheck(p, "john", "GT") == K.john.gtPrice, "God Tier at the rung")
 	assert(buyCheck(p, "aradia", "GT") == nil, "God Tier needs the original form")
 	p.Grist = K.bro.price
 	assert(buyCheck(p, "bro", "O") == nil, "grist alone never buys a guardian")
+	know("bro")
+	assert(buyCheck(p, "bro", "O") == nil, "nor does knowing him")
 	p.Clears.battlefield = K.bro.need.n
 	assert(buyCheck(p, "bro", "O") == K.bro.price, "a guardian once the goal is met")
 	p.Grist = K.karkat.price - 1

@@ -2,6 +2,10 @@
 (harder sessions that pay more). Pure data and rules, shared so menus show exactly what the server enforces.
 Nothing here is sold for Robux, and boon rolls are free. ]]
 
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Research = require(Shared.Research)
+
 local P = {}
 
 ------------------------------------------------------------------ permanent upgrades (bought with grist)
@@ -86,6 +90,7 @@ function P.stat(p, key) -- lifetime value of a goal's stat
 	elseif key == "companions" then return count(p.Comps)
 	elseif key == "depth" then return p.Depth
 	elseif key == "memories" then return count(p.Memories or {}) -- server/Dreams
+	elseif key == "files" then return Research.complete(p)
 	elseif key == "rooms" then return (p.Bots or {}).best or 0 -- shared/Bots: the furthest room cleared
 	elseif key == "cards" then return count((p.Crew or {}).cards or {}) -- server/Story
 	elseif key == "quests" then -- server/Adventure and server/Story
@@ -123,6 +128,7 @@ P.milestones = {
 	{ id = "characters", stat = "characters", text = "Own %d characters", steps = { 6, 10, 16, 22, 36 }, rewards = { 300, 800, 2000, 6000, 15000 } },
 	{ id = "godtiers", stat = "godtiers", text = "Ascend %d of your characters", steps = { 1, 4, 10 }, rewards = { 800, 2500, 8000 } },
 	{ id = "companions", stat = "companions", text = "Befriend %d companions", steps = { 3, 5, 7 }, rewards = { 300, 800, 2000 } },
+	{ id = "files", stat = "files", text = "Complete %d character files", steps = { 1, 5, 15, 36 }, rewards = { 500, 2000, 6000, 15000 } },
 	{ id = "sgrades", stat = "sgrades", text = "Earn %d S grades", steps = { 1, 5, 20 }, rewards = { 500, 1500, 5000 } },
 	{ id = "pvpwins", stat = "pvpwins", text = "Win %d strifes", steps = { 1, 10, 50 }, rewards = { 400, 1500, 5000 } },
 	{ id = "memories", stat = "memories", text = "Remember %d things in the Dream Bubbles", steps = { 3, 7 }, rewards = { 300, 900 } },
@@ -142,6 +148,9 @@ P.emotes = {
 		has = function(p) return (p.Secrets or {}).dreamer == true end },
 	{ id = "encore", name = "ENCORE", pose = "emote_encore", dur = 2.2, hint = "Find out what Dad keeps locked up.",
 		has = function(p) return (p.Secrets or {}).safe == true end },
+	{ id = "signature", name = "SIGNATURE", dur = 2.6, hint = "Complete the file of whoever you are being.", -- their own entrance
+		poseOf = function(p) return p.Form == "GT" and "show_bouncy" or "show_" .. Characters.list[p.Selected].idle end,
+		has = function(p) return Research.percent(p, p.Selected) >= 100 end },
 }
 function P.emote(id) for _, e in P.emotes do if e.id == id then return e end end end
 

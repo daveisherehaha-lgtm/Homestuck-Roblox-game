@@ -17,7 +17,7 @@ local Poses = require(script.Parent.Poses)
 local Settings = require(script.Parent.Settings)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
-local UI = { menuOpen = false, profile = nil, showcase = function() end,
+local UI = { menuOpen = false, profile = nil, showcase = function() end, openFile = function() end, onFiles = function() end, -- the last two are Files'
 	settings = Settings.values, mainMenu = function() end } -- mainMenu is wired by Main
 local player = Players.LocalPlayer
 
@@ -308,6 +308,8 @@ local vcam = new("Camera", { FieldOfView = 34, Parent = view })
 view.CurrentCamera = vcam
 local stageNote = text({ Text = "", Size = UDim2.new(1, -16, 0, 14), Position = UDim2.new(0, 8, 1, -22), FontFace = S.BOLD, TextSize = SZ.caption,
 	TextColor3 = C.white, ZIndex = 3, Parent = stage })
+local fileBtn = button({ Name = "FileBtn", Text = "FILE", Size = UDim2.fromOffset(112, 28), Position = UDim2.new(1, -120, 0, 8), ZIndex = 4 }, function() UI.openFile(selId) end)
+fileBtn.Parent = stage
 local stageClass = text({ Text = "", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 8), FontFace = S.BOLD, TextSize = SZ.caption,
 	ZIndex = 3, Parent = stage })
 
@@ -425,6 +427,7 @@ showChar = function(id, form)
 	view.LightColor = C.white:Lerp(col, 0.1)
 	stageClass.Text = (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
 	stageClass.TextColor3 = S.onColor(stage.BackgroundColor3)
+	fileBtn.Text = UI.profile and "FILE · " .. require(Shared.Research).percent(UI.profile, id) .. "%" or "FILE"
 	iName.Text = c.name:upper()
 	iHandle.Text, iHandle.TextColor3 = string.format("%s [%s]", c.handle, c.initials), ink(col)
 	iClass.Text = c.classpect:upper() .. " · " .. c.specibus:upper()
@@ -465,6 +468,9 @@ showChar = function(id, form)
 		S.setCommand(cAction, "BE " .. c.name:match("^(%S+)"):upper())
 	elseif form == "O" and c.need and require(Shared.Progress).stat(p, c.need.stat) < c.need.n then
 		S.setCommand(cAction, string.format("%s (%d/%d)", c.need.text:upper(), require(Shared.Progress).stat(p, c.need.stat), c.need.n))
+	elseif (form == "O" or p.Rung >= c.gtRung) and require(Shared.Research).lock(p, id, form) then
+		S.setCommand(cAction, "SEE THEIR FILE")
+		cMsg.Text, cMsg.TextColor3 = require(Shared.Research).lock(p, id, form):upper(), C.danger
 	elseif form == "O" then
 		S.setCommand(cAction, "ALCHEMIZE · " .. c.price .. " GRIST")
 	else
@@ -486,6 +492,8 @@ cAction = button({ Text = "", Size = UDim2.new(1, 0, 0, 46), Position = UDim2.ne
 	if owned(selId, selForm) then
 		ok, msg = request("select", selId, selForm, UI.settings.cinematics == "Short")
 		if ok then UI.close() end
+	elseif (selForm == "O" or p.Rung >= Characters.list[selId].gtRung) and require(Shared.Research).lock(p, selId, selForm) then
+		return UI.openFile(selId)
 	else
 		local id, form = selId, selForm
 		ok, msg = request("buy", id, form)
@@ -1123,7 +1131,7 @@ function UI.open(name, tab)
 end
 
 -- Main menu: the lobby's command list
-local side = new("Frame", { Size = UDim2.fromOffset(210, 420), Position = UDim2.new(0, 22, 0.5, -262), BackgroundTransparency = 1, Parent = gui },
+local side = new("Frame", { Size = UDim2.fromOffset(210, 460), Position = UDim2.new(0, 22, 0.5, -262), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
 local function sideBtn(label, order, fn, kind)
 	local b = button({ Text = kind == "command" and label or ("==> " .. label), Size = UDim2.new(1, order % 2 * 14, 0, 40), LayoutOrder = order,
@@ -1135,25 +1143,26 @@ local function sideBtn(label, order, fn, kind)
 end
 Hud.place(side)
 sideBtn("CHARACTERS", 1, function() UI.open("characters") end)
-sideBtn("COMPANIONS", 2, function() UI.open("companions") end)
-local upBtn = sideBtn("UPGRADES", 3, function() UI.open("upgrades") end)
-local goalBtn = sideBtn("GOALS", 4, function() UI.open("goals") end)
-sideBtn("PROFILE", 5, function() UI.open("profile") end)
-sideBtn("EMOTES", 6, function() UI.open("emotes") end)
-sideBtn("SETTINGS", 7, function() UI.open("settings") end)
+sideBtn("FILES", 2, function() UI.openFile() end)
+sideBtn("COMPANIONS", 3, function() UI.open("companions") end)
+local upBtn = sideBtn("UPGRADES", 4, function() UI.open("upgrades") end)
+local goalBtn = sideBtn("GOALS", 5, function() UI.open("goals") end)
+sideBtn("PROFILE", 6, function() UI.open("profile") end)
+sideBtn("EMOTES", 7, function() UI.open("emotes") end)
+sideBtn("SETTINGS", 8, function() UI.open("settings") end)
 sideBtn("MAIN MENU", 0, function()
 	UI.close()
 	request("leavegate") -- or the countdown would start a session behind the menu
 	UI.mainMenu()
 end)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") end -- a session or a Strife match (server/Pvp)
-local sessionBtn = sideBtn("SBURB GATE", 8, function()
+local sessionBtn = sideBtn("SBURB GATE", 9, function()
 	if busy() then request("leave") else request("enter") end
 end, "command")
 local function onBusy()
 	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
-		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 7 end
+		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 8 end
 	end
 	if busy() then
 		UI.close()
@@ -1172,6 +1181,7 @@ function UI.setProfile(p)
 	if proMenu.Visible then showStats(false) end
 	if lobbyW.Visible then showDepth() end
 	UI.refreshProgress(p, goalBtn, upBtn)
+	UI.onFiles()
 	if UI.onProfile then UI.onProfile() end -- the main menu shows the same numbers
 end
 

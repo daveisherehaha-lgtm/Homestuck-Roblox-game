@@ -319,7 +319,9 @@ function Combat.damagePlayer(player, amount)
 	local root, hum = rootOf(player)
 	if not root then return end
 	local st = Combat.state(player)
+	local feat = Combat.onFeat -- set by Research
 	if st.iframe > now() then
+		if feat then feat(player, "dodge", 1) end
 		Net.FX:FireClient(player, "toast", { text = "DODGED", color = "9FD8FF", small = true })
 		return
 	end
@@ -339,6 +341,10 @@ function Combat.damagePlayer(player, amount)
 	hum:TakeDamage(amount)
 	markCombat(player)
 	if Combat.onHurt then Combat.onHurt(player, amount, hum) end -- set by Pester
+	if feat then
+		feat(player, "hurt", amount)
+		if st.blocking then feat(player, "block", 1) end
+	end
 	player:SetAttribute("HitT", workspace:GetServerTimeNow())
 	bail(player, st)
 	st.aspect = math.min(100, st.aspect + amount * 0.2)

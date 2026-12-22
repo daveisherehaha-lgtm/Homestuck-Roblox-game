@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
 local Builders = require(Shared.Builders)
 local Net = require(Shared.Net)
+local Research = require(Shared.Research)
 local Data = require(script.Parent.Data)
 
 local Avatar = {}
@@ -86,6 +87,17 @@ function Avatar.preview(player, id, form)
 	return true, model
 end
 
+local function under(p, c, form) -- the line under a name: the title they chose to wear (shared/Research), or their classpect
+	local worn = p.Title and Research.files[p.Title]
+	return worn and "- " .. worn.title .. " -" or (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
+end
+function Avatar.title(player) -- after choosing a title
+	local p, head = Data.get(player), player.Character and player.Character:FindFirstChild("Head")
+	local tag = head and head:FindFirstChild("HSTag")
+	local label = tag and tag:FindFirstChild("Under")
+	if p and label then label.Text = under(p, Characters.list[p.Selected], player.Character:GetAttribute("Form")) end
+end
+
 function Avatar.apply(player)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -123,8 +135,8 @@ function Avatar.apply(player)
 		gui("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), BackgroundTransparency = 1, Font = Enum.Font.Code,
 			Text = c.handle .. " [" .. c.initials .. "]", TextColor3 = color, TextStrokeTransparency = 0.4,
 			TextStrokeColor3 = Color3.new(1, 1, 1), TextScaled = true }, bb)
-		gui("TextLabel", { Size = UDim2.new(1, 0, 0.4, 0), Position = UDim2.fromScale(0, 0.6), BackgroundTransparency = 1,
-			Font = Enum.Font.Code, Text = (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper(),
+		gui("TextLabel", { Name = "Under", Size = UDim2.new(1, 0, 0.4, 0), Position = UDim2.fromScale(0, 0.6), BackgroundTransparency = 1,
+			Font = Enum.Font.Code, Text = under(p, c, form),
 			TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextScaled = true }, bb)
 	end
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None

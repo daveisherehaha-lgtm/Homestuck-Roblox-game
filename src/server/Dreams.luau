@@ -11,6 +11,7 @@ local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
+local Research = require(script.Parent.Research)
 
 local Dreams = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -157,6 +158,7 @@ function Dreams.build()
 		end
 	end
 
+	Research.dreams(m) -- a page about each of the trolls who live here
 	-- the bubble nobody walks to
 	local h = CF(HIDDEN.under + V(0, -34, 0))
 	Dreams.hidden = h -- server/Story: the Felt's room, where the eight ball sits

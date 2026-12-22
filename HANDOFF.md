@@ -1866,7 +1866,7 @@ The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4
 
 ## In progress, 22 December 2026: character files, Phase 3 (newest: overrides the sections above)
 
-**Built so far: nothing.** This is the design, so whoever picks it up doesn't have to work it out again.
+**Built so far (work in progress, not tested): the 36 files (`shared/Research`), their objects (`shared/Keepsakes`), the server side (`server/Research`) and the window (`client/Files`).** This is the design, so whoever picks it up doesn't have to work it out again.
 
 The main menu's Character Database already shows anyone you don't own as a corrupted file. Research is what repairs it. Every character has a **file** of eight pieces (`shared/Research`), kept in `profile.Files[id]`, and one file can be **tracked** (`profile.Track`): the next session goes to that character's floors.
 
