@@ -1,12 +1,20 @@
 --[[ How a character fights with their basic attacks. Anyone listed here has their own rhythm, reach and trick; everyone else
 still uses the shared numbers in server/Combat (LIGHT, GUN). The server reads the numbers and decides every hit; client/Kits
-draws the same moves and reads only what it is sent. The Beta Kids so far.
+draws the same moves and reads only what it is sent. The Beta and Alpha Kids so far.
 
   John  - the pogo hammer (page 2537: a rhythmic, bouncing combo). Slow, wide and heavy. Press heavy again as he lands and he bounces.
   Dave  - four quick cuts, each echoed a beat later. His heavy stops a foe in time; the blow arrives when time does.
   Rose  - a needle in each hand (page 3712). Threads that reach where a blade can't: two stitch, the third pulls every stitch out.
   Jade  - a marksman: a shot hits harder the further it goes, the last round in the rifle folds space to the nearest foe, and
           her heavy is an aimed shot that follows its target.
+  Jane  - a fork as tall as she is. Long thrusts that hurt most at the points, a heave that mends her a little, and she lets
+          the fork sail, straight and true (page 9172). It comes back through everyone it went through.
+  Roxy  - a laser: every shot goes through the whole line, and each one that lands steals some nothing (page 8193). Her heavy
+          makes something of it: perfectly generic objects (8195), one and one more for each piece she holds.
+  Dirk  - one clean stroke at a time. Rested, or straight after a flash step (6368), the first is a draw cut: longer and harder.
+          His heavy goes through them to the other side, and they find out a moment later.
+  Jake  - a pistol in each hand, and fisticuffs (6091, 9414) for anyone who gets close or catches him reloading. His heavy is
+          flying through the air shooting two guns at once (6130).
 
 A blow:
   dmg, knock (studs/s), stun (s)   what it does          delay   seconds from the press to the hit
@@ -14,8 +22,13 @@ A blow:
   step          studs moved: up to a foe in front for a light, always for a heavy; negative steps back
   weight        how hard a foe is seen to take it (client/Creatures.flinch): 1 a light hit, 2 a heavy one
   again         the same foes are hit once more: { after, dmg, stop = held still until then, unless it is a rival }
+  tip           foes at least `from` studs off (to their near side) take `more`      mend   share of full health a landed blow gives back
+  flash         he goes the whole line, and the blow lands `delay` after the press     throw   it flies out and back: { speed, hold, back = damage coming home }
+  drop          it falls on the nearest foe near the aim: { more = damage of each extra one, max, every }     leap   { shots, every }: fired from the air
+  busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
-gap: seconds between lights. window: how long a combo waits. how: the line the character page shows. ]]
+gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
+draw: the blow that replaces the first light after `after` seconds without one. fists: { within, gap, light }: used instead of the gun on anyone that close. ]]
 
 local Strikes = {
 	john = {
@@ -63,9 +76,48 @@ local Strikes = {
 		heavy = { { dmg = 40, knock = 55, stun = 0.5, range = 110, delay = 0.45, weight = 2.4, cd = 1.6, track = 0.98 } },
 		how = "Shots hit harder from far away, and her last round folds space to a foe. HEAVY is an aimed shot that pierces.",
 	},
+	jane = {
+		gap = 0.42, window = 1.1,
+		light = {
+			{ dmg = 13, knock = 5, line = 11, width = 3.5, delay = 0.13, weight = 1, step = 2, tip = { from = 5, more = 5 } },
+			{ dmg = 13, knock = 5, line = 11, width = 3.5, delay = 0.13, weight = 1, step = 2, tip = { from = 5, more = 5 } },
+			{ dmg = 22, knock = 42, stun = 0.25, reach = 9, arc = 0.2, delay = 0.17, weight = 1.7, mend = 0.01 }, -- the heave
+		},
+		heavy = { { dmg = 26, knock = 6, line = 32, width = 3.5, delay = 0.24, weight = 1.8, cd = 1.5, throw = { speed = 95, hold = 0.14, back = 14 } } },
+		how = "Long thrusts that hurt most at the tip of the fork. HEAVY throws it, and it hits again on the way back.",
+	},
+	roxy = {
+		gap = 0.36, window = 1.1,
+		light = { { dmg = 14, knock = 5, line = 48, width = 1.5, delay = 0.05, weight = 1, steal = 3 } }, -- steal: the most nothing she can hold
+		heavy = { { dmg = 20, knock = 18, stun = 0.35, ring = 6, range = 48, cone = 0.8, ahead = 16, delay = 0.5, weight = 2, cd = 1.6, busy = 0.3,
+			drop = { more = 8, max = 3, every = 0.12 } } },
+		how = "Her laser goes through everyone and steals nothing, up to three times. HEAVY turns it into cubes and drops them.",
+	},
+	dirk = {
+		gap = 0.48, window = 1.2,
+		draw = { after = 1.2, dmg = 26, knock = 20, line = 13, width = 6, delay = 0.16, weight = 1.8, step = 4 },
+		light = {
+			{ dmg = 17, knock = 5, reach = 9.5, arc = 0.1, delay = 0.18, weight = 1.2, step = 3 },
+			{ dmg = 17, knock = 5, reach = 9.5, arc = 0.1, delay = 0.18, weight = 1.2, step = 3 },
+			{ dmg = 26, knock = 34, line = 11, width = 6, delay = 0.24, weight = 1.7, step = 3 }, -- the cross
+		},
+		heavy = { { dmg = 28, knock = 14, stun = 0.4, line = 18, width = 5, delay = 0.46, weight = 2, cd = 1.2, busy = 0.26, flash = true } },
+		how = "One clean cut at a time; the first after a rest is stronger. HEAVY flash steps through foes, and they feel it late.",
+	},
+	jake = {
+		gap = 0.24, window = 0.9,
+		light = { { dmg = 10, knock = 4, weight = 0.8 }, { dmg = 10, knock = 4, weight = 0.8 } }, -- right hand, left hand
+		fists = { within = 4, gap = 0.3, light = {
+			{ dmg = 12, knock = 3, reach = 7.5, delay = 0.08, weight = 1, step = 2 },
+			{ dmg = 12, knock = 3, reach = 7.5, delay = 0.08, weight = 1, step = 2 },
+			{ dmg = 22, knock = 46, stun = 0.2, reach = 7.5, delay = 0.11, weight = 1.8 }, -- the uppercut
+		} },
+		heavy = { { dmg = 7, knock = 5, weight = 0.9, range = 60, cone = 0.8, delay = 0.12, cd = 1.4, busy = 0.62, step = 15, leap = { shots = 6, every = 0.08 } } },
+		how = "Two pistols, and fists for anyone close, even while he reloads. HEAVY leaps the way he is moving, firing both.",
+	},
 }
 for id, s in Strikes do
-	for _, list in { s.light, s.heavy } do
+	for _, list in { s.light, s.heavy, s.fists and s.fists.light or {}, { s.draw } } do
 		for _, b in list do assert(b.dmg, "a blow with no damage: " .. id) end
 	end
 	for _, b in s.heavy do assert(b.cd and b.delay, "a heavy needs a cooldown and a delay: " .. id) end

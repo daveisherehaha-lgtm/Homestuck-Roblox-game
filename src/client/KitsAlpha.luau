@@ -1,9 +1,11 @@
 --[[ The Alpha Kids' own combat presentation (loaded by client/Kits, drawn with its tools). Presentation only.
 
   Jane  - Maid of Life. Every fork stroke is three tines at once: three parallel lines, three holes. Life grows where she
-          strikes: green shoots and leaves. She heals with baking (a tiered cake that rises out of the ground).
+          strikes: green shoots and leaves. She heals with baking (a tiered cake that rises out of the ground). Thrusts, a
+          heave, and the fork thrown and caught (9172).
   Roxy  - Rogue of Void. She shoots through windows: square pink frames hang at the muzzle and shatter. The Void is a
-          hole with a blue rim that things fall into, and her Something from Nothing pops objects out of thin air.
+          hole with a blue rim that things fall into, and her Something from Nothing pops objects out of thin air. Her laser
+          steals nothing: small dark squares that circle her until she makes them into green cubes (8197).
   Dirk  - Prince of Heart. Long, perfectly straight cuts that appear a beat after the sword has passed, then split apart.
           His copies (the auto-responder in red pixels, splinters in pink) step out of him. The heart is cut, not burst.
   Jake  - Page of Hope. Pulp adventure: pistols twirled, brass casings flying, four-point gold glints, and a gold
@@ -93,6 +95,21 @@ return function(T, add)
 	P.jane3 = clip({ 0.16, squat({ RightShoulder = A(0.6, 0, 0.2), LeftShoulder = A(0.9, 0, -0.1), RightElbow = A(1.6, 0, 0), LeftElbow = A(1.3, 0, 0), Waist = A(0.15, 0, 0) }, 0.3, 0.4) },
 		{ 0.38, squat({ RightShoulder = A(1.6, 0, 0.1), LeftShoulder = A(1.6, 0, -0.15), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.35, 0, 0) }, 0.45, 0.6) },
 		{ 0.7, squat({ RightShoulder = A(1.5, 0, 0.1), LeftShoulder = A(1.5, 0, -0.15), Waist = A(-0.3, 0, 0) }, 0.4, 0.55) })
+	local grip = { RightShoulder = A(0.3, 0, 0.35), LeftShoulder = A(1.0, 0, -0.3), RightElbow = A(1.9, 0, 0), LeftElbow = A(0.9, 0, 0), Waist = A(0, -0.75, 0), Neck = A(0, 0.6, 0) }
+	P.jane_thrust1 = clip({ 0.14, squat(table.clone(grip), 0.35, -0.35) },
+		{ 0.34, squat({ RightShoulder = A(1.55, 0, -0.05), LeftShoulder = A(1.45, 0, -0.35), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.25, 0.65, 0), Neck = A(0.15, -0.5, 0) }, 0.45, 0.6) },
+		{ 0.62, squat({ RightShoulder = A(1.45, 0, -0.05), LeftShoulder = A(1.3, 0, -0.35), Waist = A(-0.2, 0.6, 0), Neck = A(0.1, -0.45, 0) }, 0.4, 0.55) })
+	P.jane_thrust2 = clip({ 0.14, squat({ RightShoulder = A(2.5, 0, 0.35), LeftShoulder = A(2.0, 0, -0.3), RightElbow = A(1.3, 0, 0), LeftElbow = A(1.1, 0, 0), Waist = A(0.15, -0.5, 0), Neck = A(0, 0.4, 0) }, 0.2, 0.4) },
+		{ 0.34, squat({ RightShoulder = A(1.25, 0, 0), LeftShoulder = A(1.15, 0, -0.35), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.4, 0.4, 0), Neck = A(0.3, -0.3, 0) }, 0.45, -0.5) },
+		{ 0.62, squat({ RightShoulder = A(1.15, 0, 0), LeftShoulder = A(1.05, 0, -0.35), Waist = A(-0.35, 0.4, 0), Neck = A(0.25, -0.3, 0) }, 0.4, -0.45) })
+	P.jane_heave = clip({ 0.2, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.6, 0, -0.4), Waist = A(-0.55, 0.4, 0), Neck = A(0.4, -0.3, 0) }, 0.75, 0.3) },
+		{ 0.42, squat({ RightShoulder = A(2.75, 0, 0.2), LeftShoulder = A(2.6, 0, -0.2), Waist = A(0.3, -0.3, 0), Neck = A(-0.1, 0.2, 0) }, 0.1, 0.3) },
+		{ 0.7, squat({ RightShoulder = A(2.9, 0, 0.3), LeftShoulder = A(2.8, 0, -0.1), Waist = A(0.35, -0.35, 0), Neck = A(-0.1, 0.25, 0) }, 0.12, 0.3) })
+	P.jane_throw = clip({ 0.2, squat({ RightShoulder = A(2.9, 0, 0.9), RightElbow = A(1.0, 0, 0), LeftShoulder = A(1.6, 0, -0.2), Waist = A(0.3, -0.8, 0), Neck = A(0, 0.7, 0) }, 0.35, -0.4) },
+		{ 0.34, squat({ RightShoulder = A(1.4, 0, -0.35), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.5, 0, -0.5), Waist = A(-0.5, 0.8, 0), Neck = A(0.3, -0.5, 0) }, 0.5, 0.7) },
+		{ 0.8, squat({ RightShoulder = A(1.6, 0, -0.1), RightElbow = A(0.1, 0, 0), LeftShoulder = A(-0.3, 0, -0.5), Waist = A(-0.2, 0.5, 0), Neck = A(0.1, -0.4, 0) }, 0.35, 0.5) })
+	P.jane_catch = clip({ 0.2, squat({ RightShoulder = A(1.8, 0, 0.2), RightElbow = A(0.8, 0, 0), Waist = A(0.15, -0.5, 0), Neck = A(0, 0.4, 0) }, 0.35, -0.4) },
+		{ 0.5, squat({ RightShoulder = A(1.0, 0, 0.6), RightElbow = A(1.0, 0, 0), LeftShoulder = A(1.0, 0, -0.1), LeftElbow = A(1.0, 0, 0), Waist = A(0, -0.4, 0) }, 0.25, -0.2) })
 	P.jane_heavy = clip({ 0.3, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(3.0, 0, 0.15), LeftShoulder = A(3.0, 0, -0.15), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.5, 0, 0), Waist = A(0.3, 0, 0), Neck = A(0.25, 0, 0) } },
 		{ 0.46, squat({ RightShoulder = A(0.6, 0, 0.1), LeftShoulder = A(0.6, 0, -0.1), Waist = A(-0.75, 0, 0), Neck = A(0.4, 0, 0) }, 0.7, 0.35) },
 		{ 0.8, squat({ RightShoulder = A(0.55, 0, 0.1), LeftShoulder = A(0.55, 0, -0.1), Waist = A(-0.65, 0, 0), Neck = A(0.35, 0, 0) }, 0.6, 0.35) })
@@ -107,40 +124,124 @@ return function(T, add)
 		return squat({ RightShoulder = A(1.0, 0, 0.5), RightElbow = A(0.8, 0, 0), LeftShoulder = A(1.1, 0, -0.1), LeftElbow = A(1.0, 0, 0), Waist = A(0, -0.3, 0), Neck = A(0.05, 0.25, 0) }, 0.18 + math.sin(t * 2) * 0.03, 0.2)
 	end
 
+	-- The fork itself, off her hand: a copy that flies along a line while the one she holds is out of sight.
+	local away = setmetatable({}, { __mode = "k" }) -- char -> the copy
+	local function hold(char, shown) -- the fork in her hand, there or not
+		local w = char:FindFirstChild("Weapon")
+		for _, p in w and w:GetDescendants() or {} do if p:IsA("BasePart") then p.LocalTransparencyModifier = shown and 0 or 1 end end
+	end
+	local function home(char)
+		if away[char] then away[char]:Destroy() away[char] = nil end
+		hold(char, true)
+	end
+	local function loose(char, root, d) -- d.len out in d.out seconds, d.hold there, and back
+		local w, right = char:FindFirstChild("Weapon"), char:FindFirstChild("RightHand")
+		if not (w and right) then return end
+		home(char)
+		local copy, far, tip = Instance.new("Model"), 0, nil
+		for _, p in w:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency < 1 then
+				local c = p:Clone()
+				for _, x in c:GetChildren() do if not x:IsA("DataModelMesh") then x:Destroy() end end
+				c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.LocalTransparencyModifier = true, false, false, false, 0
+				c.Parent = copy
+				local r = (p.Position - right.Position).Magnitude
+				if r > far then far, tip = r, p.Position end
+			end
+		end
+		if not tip then return copy:Destroy() end
+		copy.WorldPivot = CFrame.lookAt(right.Position, tip) -- held at the grip, looking down the shaft
+		copy:ScaleTo(1.6) -- drawn bigger than it is, or it is too quick to see
+		far *= 1.6
+		copy.Parent = T.folder
+		away[char] = copy
+		hold(char, false)
+		local from = root.Position + V(0, 0.6, 0) + d.dir * 1.5
+		local reach, total = math.max(d.len - far - 1.5, 1), d.out * 2 + d.hold
+		local stuck = false
+		every(total, function(t)
+			if away[char] ~= copy or not root.Parent then return false end
+			if t < d.out then
+				copy:PivotTo(CFrame.lookAlong(from + d.dir * reach * (t / d.out), d.dir))
+			elseif t < d.out + d.hold then
+				if not stuck then -- as far as it goes: it stands there humming, and things grow
+					stuck = true
+					local at = from + d.dir * (reach + far)
+					local floor = V(at.X, root.Position.Y + FEET + 0.1, at.Z)
+					for i = 1, 5 do local a = i / 5 * TAU sprout(floor + V(math.cos(a) * 1.6, 0, math.sin(a) * 1.6), 0.7 + math.random() * 0.7, i * 0.02) end
+					glint(at, 2, LIFE, 0.3)
+					snd(char, "kerplunk", 0.25, 1.2)
+				end
+				copy:PivotTo(CFrame.lookAlong(from + d.dir * reach, d.dir) * A(0, 0, math.sin(t * 70) * 0.08))
+			else -- home again, butt first, to wherever she is now
+				local k = (t - d.out - d.hold) / d.out
+				local to = right.Parent and right.Position or root.Position
+				copy:PivotTo(CFrame.lookAlong((from + d.dir * reach):Lerp(to, k), d.dir))
+			end
+		end, function()
+			if away[char] ~= copy then return end
+			home(char)
+			pose(char, "jane_catch", 0.3)
+			snd(char, "snap", 0.2, 1.1)
+			glint(right.Position, 1.2, CYAN, 0.2)
+		end)
+		for i = -1, 1 do -- three tines, three lines through the air
+			local side = d.dir:Cross(V(0, 1, 0)).Unit * i * 0.4
+			stroke(from + side, from + side + d.dir * d.len, i == 0 and CYAN or CREAM, 0.16, d.out + 0.2, 0.35, 0.04)
+		end
+	end
+
 	local function janeSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
 		if d.heavy then
-			pose(char, "jane_heavy", 0.6)
-			snd(char, "whoosh", 0.22, 0.8)
-			task.delay(0.27, function()
+			pose(char, "jane_throw", 0.7)
+			snd(char, "whoosh", 0.22, 0.8, 0.08)
+			task.delay(d.over or 0.24, function()
 				if not root.Parent then return end
-				stab(root, 4.2)
-				local at = (flat(root) * CF(0, 0, -4.2)).Position + V(0, FEET + 0.15, 0)
-				local ring = hoop(CF(at), 0.5, LIFE, 0.35, 0.15)
-				every(0.35, function(t) ring:set(CF(at), 0.5 + t / 0.35 * 6) end, function() ring:fade(0.2) end)
-				for i = 1, 8 do local a = i / 8 * TAU sprout(at + V(math.cos(a) * 4.5, 0, math.sin(a) * 4.5), 0.6 + math.random() * 0.8, 0.1 + i * 0.02) end
-				snd(char, "kerplunk", 0.35, 0.8)
-				snd(char, "spring", 0.2, 1.3, 0.1)
-				if mine(char) then api().shake(0.22, 0.15) api().punch(3) end
+				loose(char, root, d)
+				snd(char, "lunge", 0.25, 1.3)
+				if mine(char) then api().punch(3) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, "jane" .. combo, combo == 3 and 0.48 or 0.36)
 		snd(char, "swoosh", 0.2, 1.0 + combo * 0.07)
-		if combo == 1 then task.delay(0.07, tines, root, 0.15, 0.2, -math.pi - 0.2, 4.4, 0.4)
-		elseif combo == 2 then task.delay(0.07, tines, root, -0.15, -math.pi - 0.2, 0.2, 4.4, 0.4)
-		else
+		if combo < 3 then
+			pose(char, "jane_thrust" .. combo, 0.4)
 			task.delay(0.12, function()
 				if not root.Parent then return end
-				local o = flat(root) * CF(0, 0.4, 0)
-				for i = -1, 1 do stroke((o * CF(i * 0.5, 0, -0.5)).Position, (o * CF(i * 0.5, 0, -6)).Position, i == 0 and CYAN or CREAM, 0.3, 0.25, 0.1) end
-				stab(root, 5.5)
-				snd(char, "kerplunk", 0.2, 1.1)
+				local o = flat(root) * CF(0, combo == 1 and 0.3 or 0.7, 0)
+				local len = d.len or 11
+				for i = -1, 1 do stroke((o * CF(i * 0.55, 0, -2)).Position, (o * CF(i * 0.55, 0, -len)).Position, i == 0 and CYAN or CREAM, 0.24, 0.2, 0.15) end
+			end)
+		else
+			pose(char, "jane_heave", 0.5)
+			task.delay(0.13, function()
+				if not root.Parent then return end
+				local o = flat(root)
+				for i = -1, 1 do -- up from the ground and over: three arcs side by side
+					arc(o * CF(i * 0.7, -0.5, -2) * A(0, 0, math.pi / 2), 5, -math.pi * 0.95, -math.pi * 0.35, i == 0 and CYAN or CREAM, 0.35, 0.15):fade(0.26)
+				end
+				stab(root, 4.5)
+				snd(char, "spring", 0.2, 1.2)
 			end)
 		end
 	end
+	local janeAct = {
+		tip = function(d) -- the points went in
+			glint(d.pos + V(0, 0.8, 0), 2, CREAM, 0.25)
+			snd(d.char, "ping", 0.16, 1.9)
+		end,
+		mend = function(_, root)
+			for i = 1, 4 do
+				local a = i / 4 * TAU
+				local leaf = bit(V(0.45, 0.05, 0.28), CF(root.Position + V(math.cos(a) * 1.8, -1.5, math.sin(a) * 1.8)) * A(math.random() * 6, a, 0), hex(LIFE), 0, "SmoothPlastic")
+				fadeOut(leaf, 0.7, { CFrame = leaf.CFrame + V(0, 3.5, 0) })
+			end
+		end,
+		dropped = function(d) home(d.char) end,
+	}
 
 	local janeCast = {
 		["Fork in the Road"] = function(char, root)
@@ -245,7 +346,7 @@ return function(T, add)
 			T.film(root, DUR, function(k) return T.shot(nil, T.ease(k), pts, looks), 60 + 14 * k, 8 end)
 		end
 	end
-	add("jane", { swing = janeSwing, cast = janeCast, ult = janeUlt, page = { line = "[S] JANE: SAY NOT TODAY.", hit = 1.55 } })
+	add("jane", { swing = janeSwing, act = janeAct, cast = janeCast, ult = janeUlt, page = { line = "[S] JANE: SAY NOT TODAY.", hit = 1.55 } })
 
 	------------------------------------------------------------------ ROXY, Rogue of Void
 	local PINK, VOIDB, NIGHT, STAR = "FF6FF2", "3B7FD9", "0A0A24", "FFE9FF"
@@ -294,24 +395,110 @@ return function(T, add)
 		return squat({ RightShoulder = A(1.3, 0, 0.1), RightElbow = A(0.3, 0, 0), LeftShoulder = A(1.4, 0, -0.6), LeftElbow = A(0.6, 0, 0), Waist = A(0, -0.3, 0), Neck = A(0.05, 0.3, 0) }, 0.15 + math.sin(t * 2.2) * 0.03, 0.1)
 	end
 
+	P.roxy_conjure = clip({ 0.2, squat({ RightShoulder = A(1.0, 0, -0.45), LeftShoulder = A(1.0, 0, 0.45), RightElbow = A(1.7, 0, 0), LeftElbow = A(1.7, 0, 0), Neck = A(-0.25, 0, 0) }, 0.3, 0.1) },
+		{ 0.42, squat({ RightShoulder = A(2.7, 0, 0.5), LeftShoulder = A(2.7, 0, -0.5), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), Neck = A(0.3, 0, 0), Waist = A(0.2, 0, 0) }, 0.1, 0.1) },
+		{ 0.62, squat({ RightShoulder = A(0.9, 0, 0.4), LeftShoulder = A(0.9, 0, -0.4), Waist = A(-0.35, 0, 0), Neck = A(0.2, 0, 0) }, 0.45, 0.2) })
+
 	local function roxyShot(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(d.heavy and 0.2 or 0.04, function()
+		task.delay(0.04, function()
+			if not root.Parent then return end
 			local w = char:FindFirstChild("Weapon")
 			local m = w and w:FindFirstChild("Muzzle")
 			local at = m and m.Position or root.Position + d.dir * 2
-			local cf = CFrame.lookAt(at + d.dir * 0.8, at + d.dir * 2)
-			window(cf, d.heavy and 2.6 or 1.1, PINK, d.heavy and 0.2 or 0.08)
-			if d.heavy then
-				window(cf * CF(0, 0, -2.5), 1.8, VOIDB, 0.24)
-				for i = 1, 6 do glint(at + d.dir * (3 + i * 2) + V((math.random() - 0.5) * 2, (math.random() - 0.5) * 2, 0), 0.9, i % 2 == 0 and PINK or STAR, 0.4, i * 0.03) end
-				snd(char, "glass", 0.25, 1.5)
-			else
-				glint(at + d.dir * 1.5, 0.6, STAR, 0.25)
+			window(CFrame.lookAt(at + d.dir * 0.8, at + d.dir * 2), 1.1, PINK, 0.08)
+			glint(at + d.dir * 1.5, 0.6, STAR, 0.25)
+			local to = d.to and at + (d.to - at) * 1.06 or root.Position + V(0, 0.3, 0) + d.dir * (d.len or 48) -- the laser: a white core in pink, there and gone, through whoever it hit
+			stroke(at, to, PINK, 0.55, 0.16, 0.25)
+			stroke(at, to, "FFFFFF", 0.2, 0.12, 0)
+			glint(to, 1.2, PINK, 0.2)
+			snd(char, "ping", 0.12, 2.2)
+		end)
+	end
+
+	-- the nothing she is holding: dark squares with a blue edge, going round her
+	local nothing = setmetatable({}, { __mode = "k" }) -- char -> { n, parts }
+	local function carryNothing(char, n)
+		local s = nothing[char]
+		local new = not s
+		if new and n == 0 then return end
+		s = s or { parts = {} }
+		nothing[char] = s
+		while #s.parts > n do for _, p in table.remove(s.parts) do p:Destroy() end end
+		while #s.parts < n do
+			local at = char:GetPivot()
+			table.insert(s.parts, { bit(V(0.62, 0.62, 0.62), at, hex(VOIDB), 0.45), bit(V(0.46, 0.46, 0.7), at, hex(NIGHT), 0, "SmoothPlastic") })
+		end
+		if not new then return end
+		local root = rootOf(char)
+		local conn
+		conn = game:GetService("RunService").RenderStepped:Connect(function()
+			if #s.parts == 0 or not (char.Parent and root.Parent) or char:GetAttribute("CharId") ~= "roxy" then
+				conn:Disconnect()
+				for _, p in s.parts do p[1]:Destroy() p[2]:Destroy() end
+				if nothing[char] == s then nothing[char] = nil end
+				return
+			end
+			local t = os.clock() * 2.4
+			for i, p in s.parts do
+				local th = t + i / 3 * TAU
+				local cf = CF(root.Position + V(math.cos(th) * 2.6, 0.6 + math.sin(t * 1.3 + i) * 0.4, math.sin(th) * 2.6)) * A(t, th, 0)
+				p[1].CFrame, p[2].CFrame = cf, cf
 			end
 		end)
 	end
+
+	local function roxySwing(d) -- her heavy
+		local char, root = d.char, rootOf(d.char)
+		if not root then return end
+		pose(char, "roxy_conjure", 0.65)
+		carryNothing(char, 0)
+		local over = root.Position + V(0, 4, 0)
+		for i = 1, 6 + (d.n or 0) * 3 do
+			local a = i * 2.4
+			local s = bit(V(0.22, 0.22, 0.22), CF(root.Position + V(math.cos(a) * 3, 1, math.sin(a) * 3)), hex(i % 3 == 0 and PINK or VOIDB), 0)
+			fadeOut(s, 0.3, { CFrame = CF(over), Size = V(0.05, 0.05, 0.05) })
+		end
+		snd(char, "spring", 0.2, 1.6)
+	end
+	local floorRay = RaycastParams.new()
+	local roxyAct = {
+		steal = function(d, root) -- a square of it comes off whoever was hit
+			local from, char = d.from, d.char
+			local p = bit(V(0.8, 0.8, 0.8), CF(from), hex(NIGHT), 0, "SmoothPlastic")
+			every(0.22, function(t) if root.Parent then p.CFrame = CF(from:Lerp(root.Position + V(0, 0.8, 0), t / 0.22)) * A(t * 14, t * 9, 0) end end, function()
+				p:Destroy()
+				if char.Parent then carryNothing(char, d.n) end
+			end)
+		end,
+		cube = function(d, root) -- a perfectly generic object
+			local char, s = d.char, d.big and 5 or 2.8
+			floorRay.FilterDescendantsInstances = { char, T.folder, workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("FX") }
+			local hit = workspace:Raycast(d.pos + V(0, 2, 0), V(0, -30, 0), floorRay)
+			local y = hit and hit.Position.Y or root.Position.Y + FEET
+			local top, rest = V(d.pos.X, y + 15, d.pos.Z), V(d.pos.X, y + s / 2, d.pos.Z)
+			local turn = A(0, math.random() * TAU, 0)
+			local c = bit(V(s, s, s) * 0.1, CF(top) * turn, hex("4BE24F"), 0, "SmoothPlastic")
+			c.CastShadow = true
+			glint(top, s * 0.9, STAR, 0.3)
+			local shade = hoop(CF(rest - V(0, s / 2 - 0.12, 0)), 0.5, VOIDB, 0.25, 0.15)
+			every(d.dur, function(t)
+				local k = t / d.dur
+				c.Size = V(s, s, s) * math.min(0.1 + k * 3, 1)
+				c.CFrame = CF(top:Lerp(rest, k * k)) * turn
+				shade:set(CF(rest - V(0, s / 2 - 0.12, 0)), 0.5 + k * (d.big and 5 or 2.5))
+			end, function()
+				shade:fade(0.15)
+				c.Size, c.CFrame = V(s * 1.15, s * 0.75, s * 1.15), CF(rest - V(0, s * 0.12, 0)) * turn
+				T.tw(c, 0.12, { Size = V(s, s, s), CFrame = CF(rest) * turn })
+				task.delay(0.35, fadeOut, c, 0.25, { Size = V(s, s, s) * 0.05 }) -- back to nothing
+				T.smoke(rest - V(0, s / 2 - 0.3, 0), "C9BCE0", d.big and 8 or 3, 2, 8, 0.5)
+				snd(char, "kerplunk", d.big and 0.4 or 0.2, d.big and 0.75 or 1.25)
+				if d.big and mine(char) then api().shake(0.3, 0.2) api().punch(3) end
+			end)
+		end,
+	}
 
 	local roxyCast = {
 		["Wizard Gun"] = function(char, root)
@@ -413,7 +600,7 @@ return function(T, add)
 			T.film(root, DUR, function(k) return T.shot(nil, T.ease(k), pts, looks), 70, 10 end)
 		end
 	end
-	add("roxy", { shot = roxyShot, cast = roxyCast, ult = roxyUlt, page = { line = "[S] ROXY: STEAL THE VOID.", hit = 2.0 } })
+	add("roxy", { shot = roxyShot, swing = roxySwing, act = roxyAct, cast = roxyCast, ult = roxyUlt, page = { line = "[S] ROXY: STEAL THE VOID.", hit = 2.0 } })
 
 	------------------------------------------------------------------ DIRK, Prince of Heart
 	local ORANGE, HEART, HAL, STEEL = "F2A400", "FF5FA2", "FF3B3B", "F4F6FA"
@@ -458,6 +645,10 @@ return function(T, add)
 		{ 0.66, squat({ RightShoulder = A(0.4, 0, -1.1), RightElbow = A(1.7, 0, 0), LeftShoulder = A(1.45, 0, 0.3), LeftElbow = A(1.5, 0, 0), Neck = A(0.2, -0.3, 0) }, 0.62, 0.6) },
 		{ 0.72, squat({ RightShoulder = A(1.57, 0, 1.65), LeftShoulder = A(-0.3, 0, -0.7), Waist = A(-0.15, -1.1, 0), Neck = A(0, 0.9, 0) }, 0.8, 0.8) },
 		{ 0.95, squat({ RightShoulder = A(1.5, 0, 1.65), LeftShoulder = A(-0.3, 0, -0.7), Waist = A(-0.15, -1.1, 0), Neck = A(0, 0.9, 0) }, 0.78, 0.8) })
+	P.dirk_flash = clip({ 0.06, squat({ RightShoulder = A(0.4, 0, -1.1), RightElbow = A(1.7, 0, 0), LeftShoulder = A(0.4, 0, 0.9), LeftElbow = A(1.6, 0, 0), Waist = A(-0.3, 0.9, 0), Neck = A(0.2, -0.8, 0) }, 0.7, 0.7) },
+		{ 0.18, squat({ RightShoulder = A(1.57, 0, 1.6), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.6, 0, -0.5), Waist = A(-0.4, -0.7, 0), Neck = A(0.3, 0.6, 0) }, 0.75, 0.95) },
+		{ 0.55, squat({ RightShoulder = A(1.5, 0, 1.5), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.3, -0.7, 0), Neck = A(0.2, 0.5, 0) }, 0.65, 0.8) }, -- held, until it lands
+		{ 0.78, squat({ RightShoulder = A(0.5, 0, -0.9), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.6, 0, 0.7), LeftElbow = A(1.5, 0, 0), Waist = A(0, 0.4, 0) }, 0.2, 0.2) }) -- and put away
 	IDLE.dirk = function(t) return { RightShoulder = A(0.55, 0, -0.55), RightElbow = A(1.8, 0, 0), LeftShoulder = A(0.55, 0, 0.55), LeftElbow = A(1.8, 0, 0), Neck = A(-0.05, 0.1 + math.sin(t * 0.4) * 0.05, 0) } end
 	IDLE.dirk_ready = function()
 		return squat({ RightShoulder = A(0.4, 0, -1.0), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.5, 0, 0.8), LeftElbow = A(1.5, 0, 0), Waist = A(0, 0.6, 0), Neck = A(0, -0.55, 0) }, 0.3, 0.4)
@@ -467,19 +658,44 @@ return function(T, add)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
 		local o = flat(root) * CF(0, 0.5, 0)
-		if d.heavy then
-			pose(char, "dirk_heavy", 0.7)
-			snd(char, "tick", 0.15, 0.6)
-			task.delay(0.24, function()
+		if d.heavy then -- the flash step: gone, there, silence, and then it lands
+			pose(char, "dirk_flash", 0.75)
+			local wait, up = d.wait or 0.46, V(0, 0.4, 0)
+			for i = 0, 3 do task.delay(i * 0.035, function() if root.Parent then ghost(char, i % 2 == 0 and ORANGE or STEEL, 0.4, 0.55) end end) end
+			stroke(d.from + up, d.from + up + d.dir * (d.step or 16), STEEL, 0.1, wait, 0.5) -- a hairline where he went
+			snd(char, "lunge", 0.25, 1.5)
+			task.delay(wait, function()
 				if not root.Parent then return end
-				local cf = flat(root) * CF(0, 0.5, 0)
-				line((cf * CF(-9, 0, -3)).Position, (cf * CF(9, 0, -3)).Position, 0.5, ORANGE, 0.12) -- a beat of silence, then the cut
-				ghost(char, ORANGE, 0.4, 0.55)
-				shades((cf * CF(0, 1.2, -0.6)).Position, STEEL)
-				snd(char, "slash", 0.35, 0.7, 0.12)
-				snd(char, "glass", 0.15, 1.8, 0.24)
-				if mine(char) then task.delay(0.12, function() api().shake(0.2, 0.12) api().punch(3) end) end
+				line(d.from + up, d.from + up + d.dir * (d.step or 16), 0.5, ORANGE, 0)
+				for i, m in d.models or {} do
+					local r = m.Parent and m:FindFirstChild("HumanoidRootPart")
+					if r then
+						local cf = CFrame.lookAt(r.Position, r.Position + d.dir)
+						for s = -1, 1, 2 do line((cf * CF(-3.5, s * 2, 0)).Position, (cf * CF(3.5, -s * 2, 0)).Position, 0.32, s < 0 and ORANGE or HEART, 0.02 * i) end
+					end
+				end
+				local head = char:FindFirstChild("Head")
+				if head then shades(head.Position + flat(root).LookVector * 0.7, STEEL) end
+				snd(char, "slash", 0.35, 0.7)
+				snd(char, "tick", 0.25, 1.6, 0.14) -- the sword going home
+				if mine(char) and #(d.models or {}) > 0 then api().shake(0.25, 0.14) api().punch(3) end
 			end)
+			return
+		end
+		if d.draw then -- the first cut, straight from the sheath: one long flat line
+			pose(char, "dirk_heavy", 0.45)
+			local len = d.len or 13
+			task.delay(0.14, function() -- from where the step has left him
+				if not root.Parent then return end
+				local at = flat(root) * CF(0, 0.5, 0)
+				line((at * CF(-3, 0, -1.5)).Position, (at * CF(3, 0.2, -len)).Position, 0.45, ORANGE)
+				line((at * CF(3, 0, -1.5)).Position, (at * CF(-3, 0.2, -len)).Position, 0.2, STEEL, 0.02)
+			end)
+			local head = char:FindFirstChild("Head")
+			if head then shades(head.Position + flat(root).LookVector * 0.7, STEEL) end
+			snd(char, "slash", 0.3, 0.85, 0.1)
+			snd(char, "glass", 0.12, 1.8, 0.2)
+			if mine(char) then task.delay(0.14, function() api().punch(2) end) end
 			return
 		end
 		local combo = d.combo or 1
@@ -621,6 +837,22 @@ return function(T, add)
 	P.jake_ult = clip({ 0.2, squat({ RightShoulder = A(0.7, 0, -0.6), LeftShoulder = A(0.7, 0, 0.6), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), Neck = A(0.4, 0, 0) }, 0.5) },
 		{ 0.5, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(2.9, 0, 0.45), LeftShoulder = A(2.9, 0, -0.45), Neck = A(-0.45, 0, 0), Waist = A(-0.15, 0, 0) } },
 		{ 0.9, { Root = CFrame.new(0, 0.3, 0), RightShoulder = A(2.8, 0, 0.5), LeftShoulder = A(2.8, 0, -0.5), Neck = A(-0.4, 0, 0) } })
+	local function jab(right) -- one fist out, the other up; the gun stays in it
+		local s = right and 1 or -1
+		local out, up = right and "Right" or "Left", right and "Left" or "Right"
+		return clip({ 0.12, squat({ [out .. "Shoulder"] = A(0.6, 0, 0.3 * s), [out .. "Elbow"] = A(1.9, 0, 0), [up .. "Shoulder"] = A(1.0, 0, 0.2 * s), [up .. "Elbow"] = A(1.8, 0, 0), Waist = A(0, -0.4 * s, 0) }, 0.3, 0.3 * s) },
+			{ 0.32, squat({ [out .. "Shoulder"] = A(1.6, 0, -0.12 * s), [out .. "Elbow"] = A(0, 0, 0), [up .. "Shoulder"] = A(0.8, 0, 0.2 * s), [up .. "Elbow"] = A(1.9, 0, 0), Waist = A(-0.1, 0.55 * s, 0), Neck = A(0, -0.4 * s, 0) }, 0.35, 0.4 * s) },
+			{ 0.55, squat({ [out .. "Shoulder"] = A(1.5, 0, -0.12 * s), [out .. "Elbow"] = A(0.2, 0, 0), [up .. "Shoulder"] = A(0.8, 0, 0.2 * s), [up .. "Elbow"] = A(1.9, 0, 0), Waist = A(-0.1, 0.45 * s, 0), Neck = A(0, -0.3 * s, 0) }, 0.32, 0.35 * s) })
+	end
+	P.jake_right, P.jake_left = jab(true), jab(false)
+	P.jake_upper = clip({ 0.2, squat({ RightShoulder = A(-0.2, 0, 0.3), RightElbow = A(1.4, 0, 0), LeftShoulder = A(1.0, 0, -0.2), LeftElbow = A(1.8, 0, 0), Waist = A(-0.35, -0.6, 0), Neck = A(0.2, 0.4, 0) }, 0.7, 0.2) },
+		{ 0.4, { Root = CFrame.new(0, 0.45, 0), RightShoulder = A(2.7, 0, -0.1), RightElbow = A(0.7, 0, 0), LeftShoulder = A(0.5, 0, -0.3), LeftElbow = A(1.6, 0, 0), Waist = A(0.2, 0.45, 0), Neck = A(0.15, -0.3, 0), LeftHip = A(0.5, 0, 0), LeftKnee = A(-0.9, 0, 0) } },
+		{ 0.65, { Root = CFrame.new(0, 0.25, 0), RightShoulder = A(2.8, 0, -0.1), RightElbow = A(0.6, 0, 0), LeftShoulder = A(0.4, 0, -0.3), LeftElbow = A(1.4, 0, 0), Waist = A(0.2, 0.4, 0), Neck = A(0.1, -0.3, 0) } })
+	local dive = { RightShoulder = A(2.75, 0, 0.15), LeftShoulder = A(2.75, 0, -0.15), RightElbow = A(0, 0, 0), LeftElbow = A(0, 0, 0), Neck = A(0.7, 0, 0), Waist = A(0.15, 0, 0),
+		RightHip = A(-0.25, 0, 0.1), LeftHip = A(0.35, 0, -0.1), RightKnee = A(-0.5, 0, 0), LeftKnee = A(-1.1, 0, 0), RightAnkle = A(-0.5, 0, 0), LeftAnkle = A(-0.5, 0, 0) }
+	local flatOut = table.clone(dive)
+	flatOut.Root = CFrame.new(0, 0.3, 0) * A(-1.15, 0, 0) -- flying through the air (6130)
+	P.jake_leap = clip({ 0.14, flatOut }, { 0.72, flatOut }, { 0.86, squat({ RightShoulder = A(1.4, 0, 0.15), LeftShoulder = A(1.4, 0, -0.15), Waist = A(-0.2, 0, 0) }, 0.6, 0.4) })
 	IDLE.jake = function(t)
 		local b = math.abs(math.sin(t * 3))
 		return { Root = CFrame.new(0, b * 0.07, 0), RightShoulder = A(0.2, 0, 0.35), LeftShoulder = A(0.2, 0, -0.35), Neck = A(0.05, math.sin(t * 1.3) * 0.25, 0) }
@@ -633,24 +865,46 @@ return function(T, add)
 	local function jakeShot(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(d.heavy and 0.2 or 0.05, function()
+		task.delay(0.05, function()
 			local w = char:FindFirstChild("Weapon")
-			local function at(left) local m = w and w:FindFirstChild(left and "MuzzleL" or "Muzzle") return m and m.Position end
-			if d.heavy then
-				for _, left in { false, true } do
-					local p = at(left) or root.Position
-					glint(p + d.dir * 0.6, 2.2, GOLD, 0.3)
-					casing(p - d.dir * 0.5, d.dir)
-				end
-				sunburst(CFrame.lookAt(root.Position + d.dir * 2 + V(0, 1, 0), root.Position + d.dir * 4 + V(0, 1, 0)), 3, 10, GOLD, 0.3)
-				snd(char, "ping", 0.2, 1.3)
-			else
-				local p = at(d.left) or root.Position
-				glint(p + d.dir * 0.5, 1.2, (d.combo or 1) == 3 and GOLD or WHITE, 0.2)
-				casing(p - d.dir * 0.4, d.dir)
-				snd(char, "tick", 0.1, 2.2, 0.15)
-			end
+			local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
+			local p = m and m.Position or root.Position
+			glint(p + d.dir * 0.5, 1.2, d.left and GOLD or WHITE, 0.2)
+			casing(p - d.dir * 0.4, d.dir)
+			snd(char, "tick", 0.1, 2.2, 0.15)
 		end)
+	end
+	local function jakeSwing(d)
+		local char, root = d.char, rootOf(d.char)
+		if not root then return end
+		if d.leap then -- both guns, all the way through the air
+			pose(char, "jake_leap", d.over + 0.12)
+			local wait, every_ = d.wait or 0.12, d.every or 0.08
+			for i = 0, 1 do api().aim(char, i == 1, d.dir, d.over + 0.1) end
+			for i = 0, (d.shots or 6) - 1 do
+				task.delay(wait + i * every_, function()
+					local w = char:FindFirstChild("Weapon")
+					local m = w and w:FindFirstChild(i % 2 == 1 and "MuzzleL" or "Muzzle")
+					if not m then return end
+					glint(m.Position + d.dir * 0.6, 1.7, i % 2 == 0 and GOLD or WHITE, 0.2)
+					casing(m.Position - d.dir * 0.4, d.dir)
+					snd(char, "shot", 0.2, 1.1 + (i % 2) * 0.08)
+				end)
+			end
+			snd(char, "whoosh", 0.2, 1.3)
+			sunburst(CFrame.lookAt(root.Position - d.dir * 1.5 + V(0, 1.5, 0), root.Position + d.dir * 4 + V(0, 1.5, 0)), 4, 12, GOLD, 0.35)
+			if mine(char) then api().punch(3) end
+			return
+		end
+		local combo = d.combo or 1 -- fisticuffs
+		pose(char, combo == 1 and "jake_right" or combo == 2 and "jake_left" or "jake_upper", combo == 3 and 0.42 or 0.3)
+		task.delay(combo == 3 and 0.11 or 0.08, function()
+			if not root.Parent then return end
+			pow((flat(root) * CF(combo == 1 and 0.7 or combo == 2 and -0.7 or 0.3, combo == 3 and 2 or 1, -3.4)).Position, combo == 3 and 3 or 1.8)
+			snd(char, "hit", 0.2, 0.9 + combo * 0.08)
+			if combo == 3 and mine(char) then api().punch(3) end
+		end)
+		snd(char, "swoosh", 0.15, 1.1 + combo * 0.1)
 	end
 
 	local jakeCast = {
@@ -743,5 +997,6 @@ return function(T, add)
 			T.film(root, DUR, function(k) return T.shot(nil, T.ease(k), pts, looks), 55 + 20 * k, 8 end)
 		end
 	end
-	add("jake", { shot = jakeShot, cast = jakeCast, ult = jakeUlt, page = { line = "[S] JAKE: BELIEVE.", hit = 1.7 } })
+	for _, name in { "jane_thrust1", "jane_thrust2", "jane_heave", "jane_throw", "roxy_conjure", "dirk_flash", "jake_right", "jake_left", "jake_upper", "jake_leap" } do Poses.solo[P[name]] = true end
+	add("jake", { shot = jakeShot, swing = jakeSwing, cast = jakeCast, ult = jakeUlt, page = { line = "[S] JAKE: BELIEVE.", hit = 1.7 } })
 end

@@ -237,7 +237,31 @@ local function cinematic(dur, step, onEnd)
 	return true
 end
 
-Kits.init({ part = fxPart, flash = flash, debris = debris, shake = shake, punch = punch, trail = weaponTrail, cinematic = cinematic, spline = spline, fx = FX })
+-- Swing the gun in one hand onto an aim for `dur` seconds, and back.
+local function aimGun(char, left, dir, dur)
+	local w = char:FindFirstChild("Weapon")
+	local pv = w and w:FindFirstChild(left and "PivotL" or "Pivot")
+	local weld = pv and pv:FindFirstChild("Aim")
+	if not weld then return end
+	local rest, t0 = weld:GetAttribute("Rest") or weld.C0, os.clock()
+	weld:SetAttribute("Rest", rest)
+	weld:SetAttribute("Shot", t0)
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local k = (os.clock() - t0) / dur
+		local hand = weld.Part0
+		if k >= 1 or weld:GetAttribute("Shot") ~= t0 or not hand or not hand.Parent then
+			conn:Disconnect()
+			if weld:GetAttribute("Shot") == t0 then weld.C0 = rest end
+			return
+		end
+		local at = hand.CFrame * rest.Position
+		local aimed = hand.CFrame:ToObjectSpace(CFrame.lookAt(at, at + dir))
+		weld.C0 = rest:Lerp(aimed, math.min(k / 0.12, 1, (1 - k) / 0.3))
+	end)
+end
+
+Kits.init({ aim = aimGun, part = fxPart, flash = flash, debris = debris, shake = shake, punch = punch, trail = weaponTrail, cinematic = cinematic, spline = spline, fx = FX })
 
 -- Arriving in the lobby: a swoop from high above it down to the player.
 function FX.arrive(onDone)
@@ -310,15 +334,29 @@ local turned = 0
 local function carry(d)
 	local char = player.Character
 	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
-	if d.char ~= char or not (d.turn and d.dir and root and hum) or hum.Health <= 0 or hum.SeatPart or char:GetAttribute("Flying") then return end
+	if d.char ~= char or not (d.turn and d.dir and root and hum) or hum.Health <= 0 or hum.SeatPart then return end
+	if char:GetAttribute("Flying") then
+		if d.flash then FX.impulse(d.dir, d.step / d.over, d.over) end -- the one step that is the attack itself
+		return
+	end
 	root.CFrame = CFrame.lookAlong(root.Position, d.dir)
 	hum.AutoRotate = false
 	turned += 1
 	local mine = turned
 	task.delay(math.max(d.wait or 0, d.over or 0, 0.2) + 0.05, function() if turned == mine then hum.AutoRotate = true end end)
+	if d.leap then -- off the ground the way he is moving, or back from them if he is standing
+		local way = hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection or -d.dir
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		FX.impulse(way, d.leap / 0.45, 0.45)
+		task.delay(0.03, function() -- the same height on a floor with less gravity (Main's lowGravity)
+			root.AssemblyLinearVelocity = V(way.X * d.leap / 0.45, math.sqrt(2 * workspace.Gravity * (root:FindFirstChildOfClass("VectorForce") and 0.45 or 1) * 4.5), way.Z * d.leap / 0.45)
+			task.delay(0.42, function() root.AssemblyLinearVelocity *= V(0.3, 1, 0.3) end)
+		end)
+	end
 	if d.step and math.abs(d.step) > 0.2 then
 		local dur = d.over or 0.1
 		FX.impulse(d.dir * math.sign(d.step), math.abs(d.step) / dur, dur)
+		if d.flash then task.delay(dur, function() root.AssemblyLinearVelocity *= V(0.1, 1, 0.1) end) end -- he stops dead
 	end
 end
 
@@ -354,26 +392,7 @@ function H.shot(d) -- a gun going off (server/Combat GUN): the arm comes up, kic
 	local wait = d.wait or 0.22 -- from the press to the shot, for a heavy
 	-- the gun swings off the hanging hand onto the aim for the shot and back (Builders pivot): avatars' own idle packs bend
 	-- the arm their own way, so the barrel is aimed directly instead of trusting the arm pose to line it up
-	local pv = d.dir and d.char:FindFirstChild("Weapon") and d.char.Weapon:FindFirstChild(d.left and "PivotL" or "Pivot")
-	local weld = pv and pv:FindFirstChild("Aim")
-	if weld then
-		local rest, t0, dur = weld:GetAttribute("Rest") or weld.C0, os.clock(), d.heavy and wait + 0.33 or 0.34
-		weld:SetAttribute("Rest", rest)
-		weld:SetAttribute("Shot", t0)
-		local conn
-		conn = RunService.RenderStepped:Connect(function()
-			local k = (os.clock() - t0) / dur
-			local hand = weld.Part0
-			if k >= 1 or weld:GetAttribute("Shot") ~= t0 or not hand or not hand.Parent then
-				conn:Disconnect()
-				if weld:GetAttribute("Shot") == t0 then weld.C0 = rest end
-				return
-			end
-			local at = hand.CFrame * rest.Position
-			local aimed = hand.CFrame:ToObjectSpace(CFrame.lookAt(at, at + d.dir))
-			weld.C0 = rest:Lerp(aimed, math.min(k / 0.12, 1, (1 - k) / 0.3))
-		end)
-	end
+	if d.dir then aimGun(d.char, d.left, d.dir, d.heavy and wait + 0.33 or 0.34) end
 	local pose = d.heavy and "shot_heavy" or (d.rifle and "shot_rifle") or (d.left and "shot_l") or "shot_r"
 	FX.poses.play(d.char, pose, d.heavy and wait * 2.27 or 0.32)
 	local function bang() if d.char == player.Character then Strife.sound("shot", d.heavy and 0.32 or 0.22, (d.heavy and 0.75 or 1.0) * (d.rifle and 0.9 or 1.15)) end end
@@ -393,6 +412,7 @@ end
 function H.stitch(d) Kits.stitch(d) end
 function H.unpick(d) Kits.unpick(d) end
 function H.stopped(d) Kits.stopped(d) end
+function H.kit(d) Kits.act(d) end -- anything else only one character does: d.act names it in their kit
 function H.reload(d)
 	if not d.char then return end
 	FX.poses.play(d.char, "reload", d.dur)

@@ -65,7 +65,7 @@ Read these before you change anything:
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
-  - `Strikes` holds each character's own light and heavy attacks as data (the Beta Kids so far); `Combat.styled` runs them. A character not listed there uses the shared attacks.
+  - `Strikes` holds each character's own light and heavy attacks as data (the Beta and Alpha Kids so far); `Combat.styled` runs them. A character not listed there uses the shared attacks.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 
 ## Testing in Studio

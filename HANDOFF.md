@@ -1619,7 +1619,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
   Eridan's route to the Battlefield; the Veil in random sessions; low gravity; dying in the Veil and waking as the dream self; changing floors faster than they build; back to the lobby; Karkat's Land; three floors with meshes switched off. No script errors.
 - **Not checked:** two players, phones and slower computers, the other nine troll Lands after this change, a boss or invader on these floors.
 
-## Update, 22 December 2026 (later still): the Beta Kids' combat (newest: overrides the sections above)
+## Update, 22 December 2026 (later still): the Beta Kids' combat
 
 First part of Phase 2 A. John, Rose, Dave and Jade each have their own light and heavy attacks, in both forms. The other 32 characters still use the shared attacks, and nobody's Q/E/R abilities changed.
 
@@ -1637,3 +1637,25 @@ First part of Phase 2 A. John, Rose, Dave and Jade each have their own light and
 - **Checked in Studio (muted):** every light and heavy of all four, with damage and timing read from the server and the moves watched on video; the God Tier forms against a Black King standing still; John's lights from real mouse clicks on live foes; John flying and sitting;
   a 1 v 1 with two players for all four, including dodging Dave's second blow and stunning John out of a slam; the whole of `tests/two-players` part 1; Karkat and Jake keep their old numbers. No script errors.
 - **Not checked:** John's three bounces from the real V key (they work when sent quickly by script), Dave, Rose and Jade from real mouse clicks, a boss that fights back, the character page for Rose, Dave and Jade, `tests/two-players` part 2, phones, controller, slower computers, sound by ear.
+
+## Update, 22 December 2026 (latest): the Alpha Kids' combat (newest: overrides the sections above)
+
+Jane, Roxy, Dirk and Jake each have their own light and heavy attacks, in both forms, built the same way as the Beta Kids'. The other 28 characters still use the shared attacks, and nobody's Q/E/R abilities changed.
+
+- **Where it is:** numbers in `shared/Strikes.luau` (its header has the comic pages), the new moves in `SPECIAL` in `server/Combat.luau`, the look in `client/KitsAlpha.luau`.
+- **Numbers (base damage, before upgrades):**
+  - **Jane**, long thrusts, .42 s: 13, 13, then a heave for 22 that heals her 1% of full health. A thrust does 5 more from 5 studs out, at the tip. Heavy throws the fork: 26 on the way out, 14 on the way back. She can't attack until it is back.
+  - **Roxy**, laser, .36 s: 14 to everyone in a 48 stud line. Each shot that lands steals a piece of nothing, up to three. Heavy drops a cube for 20, plus 8 for each piece. Six shots, 1.4 s to reload, as before.
+  - **Dirk**, one cut at a time, .48 s: 17, 17, 26. The first cut after 1.2 s of rest, or straight after a flash step, does 26. Heavy flash steps 18 studs through foes; they take 28 at .46 s.
+  - **Jake**, two pistols, .24 s: 10 a shot, twelve shots, 1.2 s to reload. Anyone within 4 studs gets fists instead, even while he reloads: 12, 12, 22. Heavy leaps the way he is moving (back if he is standing) and fires six shots of 7.
+  - Most damage a second on one foe, on paper: about 58 Dirk, 58 Jake, 46 Jane, 41 Roxy. Roxy and Jane hit everyone in the line.
+- **Against players:** the same numbers x0.6. Jake gets no aim help on a rival. Roxy's cubes do find one she is facing, but land half a second later where the rival was, so they can step out.
+- **Three older bugs fixed on the way, for everyone:**
+  - Dodging (or being pushed) while flying moved nobody: the flight force held them still. It works now (`FX.impulse` in `Main.client`).
+  - Bullets flew level, so a flying gunner shot over the head of anything small. A shot that would miss only because of height now tilts, up to about 10 studs, the same as other attacks reach. It never bends sideways, and shots on level ground are unchanged.
+  - A menu click could be ignored if it came within .15 s of another request, such as a character preview loading; a conversation window was then left with dead buttons. `request` in `UI` now tries once more. (`tests/two-players` part 2 found this.)
+- Aimed poses now replace the stance under them instead of adding to it; before, the guns pointed at the sky. This also straightens Jade's.
+- **Checked in Studio (muted):** every light and heavy of all four, sent by script and again with the real mouse and V key, with damage and timing read from the server and the moves watched on video; Jake's fists; Jane's healing; both forms; all four flying; Dirk sitting; about 9 seconds each against a live Black King, with the player kept from dying;
+  all four character pages; a 1 v 1 with two players for all four (Dirk's late cut and Jane's fork can be dodged, Roxy's cubes can be walked out of, a stun stops the leap and the throw); both parts of `tests/two-players`; John, Rose, Dave and Jade still work, and Karkat, Terezi and Vriska keep their old numbers. No script errors.
+- **Not checked:** Jake's fists in the middle of a reload (seen up close, and right after one), God Tier clicks by hand, phones, controller, slower computers, sound by ear, how they feel to play.
+- **Note for the two-player tests:** Studio overwrites `%LOCALAPPDATA%\Roblox\server.rbxl`. The owner's own file there is from 25 May 2024 and was put back afterwards.

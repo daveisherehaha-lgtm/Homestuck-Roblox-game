@@ -412,6 +412,9 @@ local function moveGear(char, s, vel, t)
 	end
 end
 
+Poses.solo = {} -- [clip] = true: the stance underneath gives way while it plays
+for _, name in { "shot_r", "shot_l", "shot_rifle", "shot_heavy" } do Poses.solo[P[name]] = true end
+
 local function approach(now, want, rate, dt) return now + (want - now) * (1 - math.exp(-rate * dt)) end
 
 local function animate(char, root, t, dt, seed, fighting)
@@ -452,10 +455,12 @@ local function animate(char, root, t, dt, seed, fighting)
 			w = s.action[1] and math.min(1, (t - s.actionT) / 0.04) or weight(k, s.hold) * math.min(1, (t - s.actionT) / 0.08)
 		end
 	end
+	local iw = s.idleW -- a clip that aims has to be the whole pose: added to a stance with its arms already up, it points at the sky
+	if w > 0 and Poses.solo[s.action] then iw *= 1 - w * math.clamp((1 - k) / 0.25, 0, 1) end
 	local pw = s.prev and s.prevW * math.max(0, 1 - (t - s.prevT) / 0.15) or 0
 	if s.prev and pw <= 0 then s.prev = nil end
 	for name, m in s.motors do
-		local c = idle[name] and I:Lerp(idle[name], s.idleW) or I
+		local c = idle[name] and I:Lerp(idle[name], iw) or I
 		if name == "Root" then
 			c *= A(s.lean.X, 0, s.lean.Z)
 			if flying then c *= CFrame.new(0, math.sin(t * 2.2 + seed) * 0.14, 0) end
@@ -464,8 +469,10 @@ local function animate(char, root, t, dt, seed, fighting)
 		end
 		if s.holdW > 0.01 and s.hold_ and s.hold_[name] then c *= I:Lerp(s.hold_[name], s.holdW) end
 		if s.airW > 0.01 and s.airPose and s.airPose[name] and not s.action then c *= I:Lerp(s.airPose[name], s.airW) end
-		if s.action then c *= I:Lerp(sample(s.action, name, k), w) end
-		if pw > 0 then c *= I:Lerp(sample(s.prev, name, s.prevK), pw) end
+		if s.action and pw > 0 and Poses.solo[s.action] then -- one shot straight after another: from arm to arm, not arm on arm
+			c *= sample(s.prev, name, s.prevK):Lerp(I:Lerp(sample(s.action, name, k), w), 1 - pw)
+		elseif s.action then c *= I:Lerp(sample(s.action, name, k), w) end
+		if pw > 0 and not (s.action and Poses.solo[s.action]) then c *= I:Lerp(sample(s.prev, name, s.prevK), pw) end
 		local cur = m.motor.Transform
 		if not (m.written and cur:FuzzyEq(m.written, 1e-3)) then m.base = cur end -- Animator wrote a fresh pose this frame (fuzzy: the engine rounds what it stores, and an exact test let poses pile up on models with no animation playing)
 		m.written = m.base * c

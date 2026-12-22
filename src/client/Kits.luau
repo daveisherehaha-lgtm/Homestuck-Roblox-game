@@ -1223,7 +1223,7 @@ Kits.tools = {
 	snd = snd, pose = pose, rootOf = rootOf, flat = flat, FEET = FEET, smoke = smoke, film = film, shot = shot, hand = hand,
 	folder = folder, api = function() return api end,
 }
-function Kits.add(id, k) -- k = { swing = fn(d), shot = fn(d), cast = { [ability name] = fn(char, root) }, ult = fn(d, root), page = { line, hit } }
+function Kits.add(id, k) -- k = { swing = fn(d), shot = fn(d), cast = { [ability name] = fn(char, root) }, ult = fn(d, root), act = { [name] = fn(d) }, page = { line, hit } }
 	k.cast = k.cast or {}
 	check(id, k)
 	KIT[id] = k
@@ -1245,6 +1245,11 @@ end
 function Kits.shot(d) -- on top of the shared gun handling, which aims the barrel
 	local k = kitOf(d.char)
 	if k and k.shot then k.shot(d) end
+end
+function Kits.act(d) -- a moment of a style that isn't a swing or a shot (server/Combat sends "kit")
+	local k = kitOf(d.char)
+	local f = k and k.act and k.act[d.act]
+	if f and rootOf(d.char) then f(d, rootOf(d.char)) end
 end
 Kits.stitch, Kits.unpick, Kits.stopped = roseStitch, roseUnpick, daveStopped
 function Kits.cast(d)

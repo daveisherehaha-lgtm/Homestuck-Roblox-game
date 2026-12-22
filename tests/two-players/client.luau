@@ -10,7 +10,11 @@ local errs, talks = {}, {}
 Log.MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError and not m:find("CoreGui", 1, true) and not m:find("StarterScript", 1, true) then table.insert(errs, m) end end)
 task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).FX.OnClientEvent:Connect(function(k, d) if k == "talk" and not d.close then table.insert(talks, d.name) end end) end)
 RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
-	if cmd == "req" then return RS:FindFirstChild("Request", true):InvokeServer(...)
+	if cmd == "req" then -- one more try if it came right behind another request, as the game's own menus do
+		local r = RS:FindFirstChild("Request", true)
+		local a, b = r:InvokeServer(...)
+		if not a and b == "Slow down." then task.wait(0.2) a, b = r:InvokeServer(...) end
+		return a, b
 	elseif cmd == "go" then pl.Character:PivotTo(CFrame.new((...)))
 	elseif cmd == "clear" then table.clear(talks)
 	elseif cmd == "talks" then return talks

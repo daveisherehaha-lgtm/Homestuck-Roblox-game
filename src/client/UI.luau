@@ -23,6 +23,10 @@ local player = Players.LocalPlayer
 
 local function request(...)
 	local ok, a, b = pcall(Net.Request.InvokeServer, Net.Request, ...)
+	if ok and not a and b == "Slow down." then -- turned away for coming right behind another request (a preview loading): nothing was done, so once more
+		task.wait(0.2)
+		ok, a, b = pcall(Net.Request.InvokeServer, Net.Request, ...)
+	end
 	if not ok then return false, "Couldn't reach the server." end
 	return a, b
 end

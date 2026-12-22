@@ -45,7 +45,7 @@ function FX.impulse(dir, speed, dur)
 	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
 	lv.PrimaryTangentAxis, lv.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
 	lv.PlaneVelocity = Vector2.new(dir.X * speed, dir.Z * speed)
-	lv.MaxForce = 1e6
+	lv.MaxForce = 1e7 -- stronger than setFly's hold, or a dash in the air goes nowhere
 	lv.Parent = root
 	Debris:AddItem(lv, dur)
 end
