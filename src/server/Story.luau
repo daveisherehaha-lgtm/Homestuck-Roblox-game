@@ -327,7 +327,8 @@ function Story.takeBall(pl)
 	pl:SetAttribute("Safe", o + V(0, 4, 16))
 	pl:SetAttribute("Zone", zone)
 	pl.Character:PivotTo(CFrame.lookAt(o + V(0, 4, 16), o + V(0, 4, 0)))
-	local e = Enemies.spawn("snowman", CFrame.lookAt(o + V(0, 6, 4), o + V(0, 6, 16)), zone, { quiet = true })
+	local e = Enemies.spawn("snowman", CFrame.lookAt(o + V(0, 6, 4), o + V(0, 6, 16)), zone, { quiet = true, floor = o })
+	e.table = V(55, 0, 32) -- to its rails (buildTable): the balls come back off them
 	e.hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false) -- she can't die: the universe goes with her
 	e.minHp = e.hum.MaxHealth * YIELD
 	local edge = Instance.new("Highlight")

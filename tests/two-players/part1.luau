@@ -144,6 +144,17 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 		e = crew("spades", "lastWit")
 		until_(6, function() return ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth end)
 		check("Slick's slice reaches both", seen.witcue and ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth, math.floor(ah.Health) .. "/" .. math.floor(bh.Health))
+		gone(e) task.wait(0.5)
+		-- Bro cuts through both of them; Lil Cal takes turns, and turning round on him is his trouble, not theirs
+		go(a, r.origin + Vector3.new(0, 4, 47.5)) go(b, r.origin + Vector3.new(30, 4, 47.5))
+		e = crew("bro", "lastCuts")
+		until_(5, function() return ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth end)
+		check("Bro's lines go through both", seen.cutall and ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth, math.floor(ah.Health) .. "/" .. math.floor(bh.Health))
+		gone(e) task.wait(0.5)
+		e = crew("lilcal", "lastHaunt")
+		until_(8, function() return seen.hauntoff or seen.caught end)
+		local whom = {} for _, d in seen.peek or {} do whom[d.who] = true end
+		check("Lil Cal turns up behind each of them", whom[a.Character] and whom[b.Character], #(seen.peek or {}))
 		gone(e)
 		Combat.fx = real
 		local wa, wb = pa.Clears.battlefield or 0, pb.Clears.battlefield or 0

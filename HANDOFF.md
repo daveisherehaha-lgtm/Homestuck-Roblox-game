@@ -1752,7 +1752,7 @@ The Black King and Jack Noir, the two a session ends with, had little to them: t
 - **Not checked:** three or four players, phones, controller, slower computers, sound by ear, and how hard they feel to a real player: the numbers may want tuning.
 - **Still plain:** the Midnight Crew, Bro, Lil Cal and Snowman. They are next, then PvBots.
 
-## Update, 22 December 2026 (late night): the Midnight Crew's fights (newest: overrides the sections above)
+## Update, 22 December 2026 (late night): the Midnight Crew's fights
 
 Spades Slick, Clubs Deuce, Hearts Boxcars and Diamonds Droog each have one trick of their own, out of the intermission, on top of the attacks they had. Their health, old attacks and blinks are unchanged. They still turn up only as rare invaders on the trolls' floors.
 
@@ -1766,3 +1766,25 @@ Spades Slick, Clubs Deuce, Hearts Boxcars and Diamonds Droog each have one trick
   two players, both parts, with three new checks in `tests/two-players/part1.luau`: Deuce throws at both, a clean place saves the one standing in it and not the other, Slick's slice reaches both. No script errors.
 - **Not checked:** the other three as real invaders on a troll floor, three or four players, a slow connection, phones, controller, slower computers, sound by ear, and how hard they feel to a real player.
 - **Still plain:** Bro, Lil Cal and Snowman. They are next, then PvBots.
+
+## Update, 22 December 2026 (night): Bro, Lil Cal and Snowman's fights (newest: overrides the sections above)
+
+Each has moves of their own now, on top of the attacks they had. Their health is unchanged. That was the last of the plain bosses.
+
+- **Where it is:** numbers in `shared/Content.luau` (`cuts`, `haunt`, `lash`, `rack`), the moves in `server/Enemies.luau` ("Bro, Lil Cal and Snowman"), the look in `client/FX.luau`, Cal's limp pose in `client/Underlings.luau`. Damage below is before an invader's own scaling.
+- **Bro**, every 9 s: he flash-steps through you along five lines, then stands with his back to you and sees to his shades for .8 s. Then all five lines cut at once for 29. Walk off them, dodge, or stun him first and none of it happens. He stands still for 1.8 s afterwards. Lil Cal sits where Bro was standing.
+- **Lil Cal**, every 9 s: he goes limp, then he is behind you. Turn to face him, or hit him, and he is only a puppet: dazed for 2.5 s and down 5% health. Otherwise he hits everyone within 9 studs for 27. Three goes, each shorter. With more than one player he takes turns.
+- **Snowman**: three cracks of the whip along a marked lane, 18 each (step aside). Under 75% health she also breaks: seven numbered balls roll about the table for 6 s and come back off its rails, 16 a touch. Jump them or keep clear. `Content.roll` works out where a ball is for both the server and the players' screens.
+- `Story.luau` now tells Snowman the size of her table (`e.table`), so the balls keep to it.
+
+### Checked in Studio (muted test copy)
+- Alone, standing still: every move hits. Walking off Bro's lines, facing Cal, running from Cal, and stepping aside within .3 s of each whip lane: no hits.
+- A stun stops Bro. Removing any of the three in the middle of a move leaves nothing behind.
+- Snowman in her own fight on the table: the balls keep inside the rails, and they go away when she gives in.
+- Lil Cal as a real invader and Bro put on Dave's roof in a real session. No script errors.
+- Two players, both parts of `tests/two-players`: all passed. Part 1 has two new checks (Bro's lines go through both; Cal turns up behind each).
+
+### NOT checked
+- Bro turning up by himself as the guardian event (he was put there by a test command). Jumping the balls by hand: a script that jumped at each one was still touched once in six seconds.
+- 3 or 4 players, phones, a controller, the sounds by ear, how hard the fights feel.
+- **Next:** PvBots (Phase 2 B), beginning in Dirk's room.

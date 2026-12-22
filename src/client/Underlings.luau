@@ -1014,6 +1014,7 @@ no painted light; clothing in relief. Spades Slick is Jack's
 size, with a sneer and a knife; Clubs Deuce is tiny, mostly head and hat; Hearts Boxcars is a big wide brute with an axe
 (act6 02442 has him with it); Diamonds Droog is tall and thin. Each is sculpted on his own, below; one look apiece. ]]
 U.CREW = { spades = { {} }, clubs = { {} }, hearts = { {} }, diamonds = { {} } }
+local PUPPET = { moves = { "limp", "rest" } } -- the same for Lil Cal (calPose)
 local CREW = { moves = { "wait", "lost", "aim", "rest" } } -- for U.play; crewPose has them
 
 --[[ A limb, Jack's way: a smooth tube through ctrl cut at the middle into an upper and a lower half that bend on a ball.
@@ -2290,7 +2291,7 @@ function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.cloc
 -- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro or U.CREW[r.kind] and CREW or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
+	local who = r.kind == "bro" and Bro or U.CREW[r.kind] and CREW or r.kind == "lilcal" and PUPPET or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -2883,6 +2884,16 @@ local function calPose(r, dt, t)
 		end
 	end
 	local body = CF(0, lift, back) * A(lean, 0, roll)
+	if r.act then -- "limp": let go of, sat where he was dropped, until "rest"
+		if r.act == "limp" then r.atkT, lead = nil, false end
+		r.hold = math.clamp((r.hold or 0) + (r.act == "limp" and t - r.actT < 5 and dt or -dt) / 0.16, 0, 1)
+		local w = ease(r.hold)
+		body = body:Lerp(CF(0, -2.38, 0), w)
+		leg.L, leg.R, shin.L, shin.R = leg.L * (1 - w) + 1.35 * w, leg.R * (1 - w) + 1.62 * w, shin.L * (1 - w) + 0.22 * w, shin.R * (1 - w) - 0.05 * w
+		slump, headX, turn, tip, jaw = slump * (1 - w) - 0.95 * w, headX * (1 - w) - 0.35 * w, turn * (1 - w) + 0.25 * w, tip * (1 - w) + 0.3 * w, jaw * (1 - w)
+		arm.L, arm.R = arm.L * (1 - w) + 0.75 * w, arm.R * (1 - w) + 0.6 * w
+		if r.act == "rest" and r.hold == 0 then r.act = nil end
+	end
 	if r.dieT then
 		local e = math.clamp((t - r.dieT) / 0.45, 0, 1) ^ 2
 		local f = ease((t - r.dieT - 0.35) / 0.4)

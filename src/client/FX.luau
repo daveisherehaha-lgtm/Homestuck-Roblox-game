@@ -10,6 +10,7 @@ local SoundService = game:GetService("SoundService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Characters = require(Shared.Characters)
+local Content = require(Shared.Content)
 local Transform = require(script.Parent.Transform)
 local Creatures = require(script.Parent.Creatures)
 local Strife = require(script.Parent.Strife)
@@ -492,7 +493,7 @@ Ink.add("oven", U.oven)
 Ink.add("ovendoor", U.ovendoor)
 Ink.add("desert", U.desert)
 Ink.add("moons", U.moons)
-for text, c in { ["1"] = { "F5DD00", "8A6A00" }, ["2"] = { "3F3FFF", "23239A" }, ["3"] = { "E8141E", "5E000A" }, ["5"] = { "FF6600", "8A3000" } } do Ink.add("ball" .. text, function() return U.ball(text, c[1], c[2]) end) end
+for text, c in { ["1"] = { "F5DD00", "8A6A00" }, ["2"] = { "3F3FFF", "23239A" }, ["3"] = { "E8141E", "5E000A" }, ["5"] = { "FF6600", "8A3000" }, ["4"] = { "7A2BC8", "3A0E6A" }, ["6"] = { "1FA03A", "0A4A18" }, ["7"] = { "8A1420", "3A0408" } } do Ink.add("ball" .. text, function() return U.ball(text, c[1], c[2]) end) end
 for i = 1, 4 do Ink.add("pin" .. i, function() return U.pin(i) end) end
 Ink.add("leaf", U.leaf)
 Ink.add("flame", U.flame)
@@ -618,6 +619,7 @@ function H.dodge(d)
 end
 
 function H.blink(d)
+	if d.model and d.model:GetAttribute("Kind") == "bro" then Creatures.built("lilcal", 1) end -- he will want Cal (H.flashstep), who takes a moment to sculpt
 	local body = d.to and drawn(d.model)
 	if body then
 		local down = V(0, d.model.HumanoidRootPart.Size.Y / 2 + d.model.Humanoid.HipHeight, 0)
@@ -1698,6 +1700,176 @@ function H.holesoff(d)
 	if shots[d.model] then shots[d.model]() end
 	Creatures.play(d.model, "rest")
 end
+
+------------------------------------------------------------------ Bro, Lil Cal and Snowman (server/Enemies cuts, haunt, lash, rack)
+local function lane(from, to, wide, dur, clear) -- a red strip along the floor, out from its near end
+	local len, at = (to - from).Magnitude, CFrame.lookAt(from, to)
+	local p = fxPart({ Size = V(wide, 0.1, 1), Color = "C01018", Material = "SmoothPlastic", Transparency = clear or 0.4, CFrame = at * CFrame.new(0, 0.1, -0.5) })
+	tween(p, dur, { Size = V(wide, 0.1, len), CFrame = at * CFrame.new(0, 0.1, -len / 2) })
+	return p
+end
+local scenes = {} -- model -> { parts, lines }: what he has put on the floor, until it is dealt with
+local function scene(model)
+	local s = scenes[model]
+	if not s then
+		s = { parts = {}, lines = {} }
+		scenes[model] = s
+		task.spawn(function()
+			local t0 = os.clock()
+			while scenes[model] == s and model.Parent and os.clock() - t0 < 8 do task.wait(0.2) end
+			for _, p in s.parts do p:Destroy() end
+			if scenes[model] == s then scenes[model] = nil end
+		end)
+	end
+	return s
+end
+local function clearScene(model)
+	local s = scenes[model]
+	scenes[model] = nil
+	for _, p in s and s.parts or {} do p:Destroy() end
+	return s
+end
+
+function H.flashstep(d) -- where he was: Lil Cal
+	clearScene(d.model)
+	local s = scene(d.model)
+	Ink.dust(d.pos, 5, 1, 3)
+	Strife.sound("spring", 0.35, 0.7)
+	if not Creatures.built("lilcal", 1) then return end
+	local cal = U.new("lilcal", 1)
+	for _, p in cal:GetDescendants() do if p:IsA("BasePart") then p.CanCollide, p.CanQuery, p.CanTouch = false, false, false end end
+	cal:PivotTo(CFrame.lookAlong(d.pos, d.look * V(1, 0, 1)))
+	cal.Parent = folder
+	table.insert(s.parts, cal)
+end
+function H.cutline(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	local s = scene(d.model)
+	table.insert(s.parts, lane(d.from, d.to, d.wide, 0.1, 0.5))
+	local len, at = (d.to - d.from).Magnitude, CFrame.lookAt(d.from, d.to)
+	table.insert(s.parts, fxPart({ Size = V(0.22, 0.12, len), Color = "FFB27A", Material = "Neon", CFrame = at * CFrame.new(0, 0.16, -len / 2) }))
+	table.insert(s.lines, d)
+	H.blink({ model = d.model, pos = d.was, to = d.to + (root.Position - feet(root)), color = "111111" })
+	Strife.sound("snap", 0.3, 1.6)
+end
+function H.cutwait(d) Creatures.play(d.model, "shades") end
+function H.cutall(d)
+	local s = clearScene(d.model)
+	for i, l in s and s.lines or {} do
+		local a, b = i % 2 == 0 and l.to or l.from, i % 2 == 0 and l.from or l.to
+		Ink.cut(a + V(0, 2 + i * 0.6, 0), b + V(0, 2 + i * 0.6, 0), 2.2)
+		local p = lane(l.from, l.to, l.wide, 0.01, 0)
+		p.Color, p.Material = B.hex("FFFFFF"), Enum.Material.Neon
+		tween(p, 0.22, { Size = V(0.1, 0.1, (b - a).Magnitude), Transparency = 1 })
+		Debris:AddItem(p, 0.25)
+	end
+	Strife.sound("snap", 0.7, 0.7)
+	FX.sound("slam", 0.45)
+	shake(0.4, 0.2)
+end
+function H.cutoff(d) clearScene(d.model) end
+
+local PINK = "FF6FA8"
+function H.haunt(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "limp")
+	Strife.sound("kerplunk", 0.4, 0.8)
+end
+function H.peek(d)
+	Ink.smoke(d.from, 2.2)
+	Ink.dust(d.to, 4, 0.7, 2)
+	Creatures.play(d.model, "rest")
+	local root, them = rootOf(d.model), rootOf(d.who)
+	if root then shout(root, 4.6, "HEE HEE", PINK, 1.7, d.dur) end
+	if them then shout(them, 5.5, "BEHIND YOU", "FF3030", d.who == player.Character and 2.8 or 2, d.dur * 0.8) end
+	Creatures.windup(d.model, d.dur)
+	Strife.sound("spring", 0.4, 0.6)
+end
+function H.hug(d)
+	Ink.hit(d.pos + V(0, 1, 0), 5)
+	FX.sound("slam", 0.5)
+	shake(0.3, 0.2)
+end
+function H.caught(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "limp")
+	shout(root, 5, "OH. JUST LIL CAL.", "FFFFFF", 2.6, 1.6)
+	Strife.sound("kerplunk", 0.5, 0.8)
+	task.delay(d.dur, function() if d.model.Parent then Creatures.play(d.model, "rest") end end)
+end
+function H.hauntoff(d) Creatures.play(d.model, "rest") end
+
+function H.lash(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	clearScene(d.model)
+	local s = scene(d.model)
+	table.insert(s.parts, lane(d.from, d.to, d.wide, d.dur * 0.6))
+	Creatures.windup(d.model, d.dur)
+	FX.sound("ui", 0.4)
+	task.delay(d.dur, function()
+		if scenes[d.model] ~= s then return end
+		clearScene(d.model)
+		Ink.cut(d.from + V(0, 3, 0), d.to + V(0, 1, 0), 1.8)
+		Ink.hit(d.to + V(0, 1, 0), 3)
+		Ink.dust(d.to, 4, 0.9, 3)
+		Strife.sound("snap", 0.7, 0.9)
+		shake(0.2, 0.12)
+	end)
+end
+function H.lashoff(d) clearScene(d.model) end
+
+local rolling = {} -- model -> what puts her balls away
+function H.rack(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	if rolling[d.model] then rolling[d.model]() end
+	Creatures.windup(d.model, d.warn)
+	shout(root, 9, "BREAK.", "FFFFFF", 3.4, d.warn)
+	if not Ink.ring(d.pos, d.radius * 4, d.warn) then H.zone({ pos = d.pos + V(0, 2.8, 0), radius = d.radius * 4, color = "C01018", dur = d.warn }) end
+	FX.sound("ui", 0.5)
+	local list = {}
+	for i, b in d.balls do
+		local parts, move = Ink.place("ball" .. i, CFrame.new(b.p), 0.01)
+		local p = not parts and fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1) * d.radius * 2, Color = "FFFFFF", Material = "SmoothPlastic", CFrame = CFrame.new(b.p) }) or nil
+		local shade = disc(b.p + V(0, 0.06, 0), d.radius * 1.15, "C01018", 0.55)
+		list[i] = { b = b, parts = parts, move = move or function(cf) p.CFrame = cf end, plain = p, shade = shade, turn = CFrame.Angles(0, i * 0.9, 0), was = b.p }
+	end
+	local t0, broke, conn = os.clock(), false, nil
+	local function stop()
+		conn:Disconnect()
+		for _, q in list do
+			if q.parts then Ink.clear(q.parts) else q.plain:Destroy() end
+			q.shade:Destroy()
+			Ink.dust(q.was, 3, 0.7, 1.5)
+		end
+		if rolling[d.model] == stop then rolling[d.model] = nil end
+	end
+	rolling[d.model] = stop
+	conn = RunService.PreRender:Connect(function()
+		local t = os.clock() - t0 - d.warn
+		if not d.model.Parent or t > d.dur + 0.5 then stop() return end
+		if t > 0 and not broke then
+			broke = true
+			Ink.hit(d.pos + V(0, d.radius, 0), 7)
+			Strife.sound("collide", 0.8, 0.9)
+			FX.sound("slam", 0.4)
+			shake(0.3, 0.2)
+		end
+		for _, q in list do
+			local at = t > 0 and Content.roll(q.b.p, q.b.dir, Content.rolled(q.b.speed, d.dur, math.min(t, d.dur)), d.mid, d.half) or q.b.p
+			local step = at - q.was
+			if step.Magnitude > 0.001 then q.turn = CFrame.fromAxisAngle(Vector3.yAxis:Cross(step.Unit), step.Magnitude / d.radius) * q.turn end
+			q.was = at
+			q.move(CFrame.new(at + V(0, d.radius, 0)) * q.turn, math.clamp((t + d.warn) / 0.25, 0.01, 1) * d.radius / 0.85) -- as built, a ball is 0.85 in radius (Felt F.ball)
+			q.shade.CFrame = CFrame.new(at + V(0, 0.06, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		end
+	end)
+end
+function H.rackoff(d) if rolling[d.model] then rolling[d.model]() end end
 
 ------------------------------------------------------------------ the Black King's board, Jack's ring (server/Enemies)
 function H.phase(d) -- the fight turns

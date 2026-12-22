@@ -1247,6 +1247,200 @@ local function holes(e, target)
 	end)
 end
 
+------------------------------------------------------------------ Bro, Lil Cal and Snowman (shared/Content has the pages)
+local function stand(mid, dir, far, rays) -- as far along dir from mid as there is floor, and nothing in the way
+	local wall = workspace:Raycast(mid + V(0, 3, 0), dir * far, rays)
+	if wall then far = wall.Distance - 2.5 end
+	while far > 3 do
+		local under = workspace:Raycast(mid + dir * far + V(0, 4, 0), V(0, -9, 0), rays)
+		if under and math.abs(under.Position.Y - mid.Y) < 3 then return under.Position end
+		far -= 4
+	end
+	return mid
+end
+local function from(p, a, b) -- how far p is from the line a to b, seen from above
+	local ab, ap = (b - a) * V(1, 0, 1), (p - a) * V(1, 0, 1)
+	return (ap - ab * math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)).Magnitude
+end
+local function foes(e) -- party(e), as a list of roots
+	local list = {}
+	for _, r in party(e) do table.insert(list, r) end
+	return list
+end
+
+--[[ Bro goes through where you are from five sides before you have seen the first, and stands there with his back to you. The lines are still on the floor.
+Be off them when he has done with his shades. A stun before that and none of it happened. ]]
+local function cuts(e)
+	local Q = e.def.cuts
+	e.busy = true
+	halt(e)
+	local rays, low = solid(e), V(0, e.hum.HipHeight + e.root.Size.Y / 2, 0)
+	Combat.fx("flashstep", { model = e.model, pos = footing(e), look = e.root.CFrame.LookVector })
+	task.spawn(function()
+		local ok, lines, spin = held(e, Q.wait, true), {}, math.random() * math.pi
+		for i = 1, Q.n do
+			local who = foes(e)
+			local r = who[(i - 1) % math.max(#who, 1) + 1]
+			if not ok or not r then break end
+			local floor = workspace:Raycast(r.Position, V(0, -14, 0), rays)
+			local a = spin + i * math.pi / Q.n + (i % 2) * math.pi
+			local dir = V(math.cos(a), 0, math.sin(a))
+			local mid = (floor and floor.Position or r.Position - V(0, 3, 0)) + V(-dir.Z, 0, dir.X) * (i > #who and (math.random() - 0.5) * 7 or 0)
+			local p, q = stand(mid, -dir, Q.reach, rays), stand(mid, dir, Q.reach, rays)
+			if (q - p).Magnitude > 6 then
+				table.insert(lines, { p, q })
+				Combat.fx("cutline", { model = e.model, from = p, to = q, wide = Q.wide, was = e.root.Position })
+				e.model:PivotTo(CFrame.lookAlong(q + low, dir))
+			end
+			ok = held(e, Q.gap, true)
+		end
+		if ok and #lines > 0 then
+			Combat.fx("cutwait", { model = e.model })
+			ok = held(e, Q.hang, true)
+		end
+		if ok then
+			Combat.fx("cutall", { model = e.model })
+			for pl, r in party(e) do
+				for _, l in lines do
+					if from(r.Position, l[1], l[2]) < Q.wide / 2 + 0.8 and math.abs(r.Position.Y - l[1].Y) < 9 then
+						Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale)
+						break
+					end
+				end
+			end
+			held(e, Q.rest)
+		elseif e.root.Parent then
+			Combat.fx("cutoff", { model = e.model })
+		end
+		if not e.root.Parent then return end
+		e.busy, e.lastCuts, e.lastBlink, e.nextAttack = false, now(), now(), now() + 0.3
+	end)
+end
+
+--[[ Lil Cal is only a puppet. He lies there. Then he isn't there, and he is behind you: turn round (or hit him) and he is only a puppet again. Don't, and he
+hugs you. Three goes, each shorter; with more than one of you he takes turns. ]]
+local function haunt(e)
+	local Q = e.def.haunt
+	e.busy = true
+	halt(e)
+	Combat.fx("haunt", { model = e.model })
+	local rays = solid(e)
+	task.spawn(function()
+		local ok, caught = held(e, Q.limp, true), false
+		for i, wait in Q.wait do
+			local who = foes(e)
+			local r = who[(i - 1) % math.max(#who, 1) + 1]
+			if not ok or not r then break end
+			local to = behind(e, r, Q.back)
+			local wall = workspace:Raycast(r.Position, (to - r.Position) * V(1, 0, 1), rays)
+			if wall then to = behind(e, r, math.max(wall.Distance - 1.5, 1.5)) end
+			if not workspace:Raycast(to, V(0, -12, 0), rays) then to = behind(e, r, 2) end -- not off the edge
+			Combat.fx("peek", { model = e.model, from = e.root.Position, to = to, who = r.Parent, dur = wait })
+			e.model:PivotTo(CFrame.lookAt(to, V(r.Position.X, to.Y, r.Position.Z)))
+			halt(e)
+			local t0, hp = now(), e.hum.Health
+			while ok and not caught and now() - t0 < wait do
+				RunService.Heartbeat:Wait()
+				ok = e.alive and e.root.Parent
+				if not ok then break end
+				local d = r.Parent and (e.root.Position - r.Position) * V(1, 0, 1)
+				caught = d and d.Magnitude > 0.5 and r.CFrame.LookVector:Dot(d.Unit) > 0.5 or e.hum.Health < hp or e.stunUntil > now()
+				faceTo(e, r.Position)
+			end
+			if caught or not ok then break end
+			Combat.fx("hug", { model = e.model, pos = e.root.Position })
+			for _, pl in Combat.playersNear(e.root.Position, Q.reach) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+			ok = held(e, 0.5)
+		end
+		if not e.root.Parent then return end
+		if caught and e.alive then
+			Combat.fx("caught", { model = e.model, dur = Q.daze })
+			e.stunUntil = math.max(e.stunUntil, now() + Q.daze)
+			Combat.damageEnemy(e, e.hum.MaxHealth * Q.share)
+		else
+			Combat.fx("hauntoff", { model = e.model })
+		end
+		e.busy, e.lastHaunt, e.lastBlink, e.nextAttack = false, now(), now(), now() + 0.6
+	end)
+end
+
+--[[ Snowman's whip, three times, each along a lane at where you are when it goes up: step aside. A stun stops it. ]]
+local function lash(e)
+	local Q = e.def.lash
+	e.busy = true
+	halt(e)
+	task.spawn(function()
+		local ok = true
+		for i = 1, Q.n do
+			local r = targetPlayer(e)
+			if not ok or not r then break end
+			faceTo(e, r.Position)
+			local p = footing(e)
+			local way = e.root.CFrame.LookVector * V(1, 0, 1)
+			local q = p + way.Unit * Q.reach
+			Combat.fx("lash", { model = e.model, from = p, to = q, wide = Q.wide, dur = Q.warn })
+			ok = held(e, Q.warn, true)
+			if not ok then
+				if e.root.Parent then Combat.fx("lashoff", { model = e.model }) end
+				break
+			end
+			task.delay(SEEN, function() -- when they see it land (as with the rings)
+				for pl, o in party(e) do
+					if from(o.Position, p, q) < Q.wide / 2 + 0.8 and math.abs(o.Position.Y - p.Y) < 9 then Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+				end
+			end)
+			ok = held(e, i < Q.n and Q.gap or Q.rest, true)
+		end
+		if not e.root.Parent then return end
+		e.busy, e.lastLash, e.lastBlink, e.nextAttack = false, now(), now(), now() + 0.4
+	end)
+end
+
+--[[ Snowman breaks. The seven balls that have to go in before her stand in front of her for a moment, then roll about the table, turned back by its rails, while
+she goes on fighting. Keep out of their way or jump them. e.table: half the size of the table round e.floor (server/Story); without one, a square round her. ]]
+local function rack(e, target)
+	local Q = e.def.rack
+	e.busy = true
+	halt(e)
+	faceTo(e, target.Position)
+	local low = footing(e)
+	local mid = e.table and V(e.floor.X, low.Y, e.floor.Z) or low
+	local half = (e.table or V(26, 0, 26)) - V(1, 0, 1) * Q.radius
+	local at = low + e.root.CFrame.LookVector * V(1, 0, 1) * 8
+	at = V(math.clamp(at.X, mid.X - half.X + 4, mid.X + half.X - 4), low.Y, math.clamp(at.Z, mid.Z - half.Z + 4, mid.Z + half.Z - 4))
+	local balls, spin = {}, math.random() * math.pi
+	for i = 1, 7 do
+		local a = spin + i * math.pi / 3
+		balls[i] = { p = i == 7 and at or at + V(math.cos(a), 0, math.sin(a)) * Q.radius * 2, dir = V(math.cos(a + (i == 7 and 0.5 or 0)), 0, math.sin(a + (i == 7 and 0.5 or 0))), speed = Q.speed * (0.75 + math.random() * 0.4) }
+	end
+	Combat.fx("rack", { model = e.model, pos = at, balls = balls, warn = Q.warn, dur = Q.dur, mid = mid, half = half, radius = Q.radius })
+	task.spawn(function()
+		local ok = held(e, Q.warn, true)
+		if not e.root.Parent then return end
+		e.busy, e.lastRack, e.nextAttack = false, now(), now() + 0.8
+		if not ok then Combat.fx("rackoff", { model = e.model, pos = at }) return end
+		e.lastEight, e.lastLash = now(), now() - e.def.lash.every + 2.5 -- the whip while they roll, but not at once
+		local t0, hurt = now(), {}
+		while e.alive and e.root.Parent and now() - t0 < Q.dur do
+			for pl, r in party(e) do
+				if (hurt[pl] or 0) > now() or r.Position.Y - low.Y > 4.6 then continue end
+				local t = now() - t0 - SEEN - math.clamp(pl:GetNetworkPing(), 0, 0.25)
+				if t < 0 then continue end
+				for _, b in balls do
+					local p = Content.roll(b.p, b.dir, Content.rolled(b.speed, Q.dur, t), mid, half)
+					if ((r.Position - p) * V(1, 0, 1)).Magnitude < Q.radius + 0.8 then
+						hurt[pl] = now() + Q.cd
+						Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale)
+						break
+					end
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		Combat.fx("rackoff", { model = e.model, pos = at })
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -1297,6 +1491,10 @@ local function bossThink(e, target)
 	if def.fires and target and not e.attacking and t - (e.lastFires or e.born) > def.fires.every and (target.Position - e.root.Position).Magnitude < 60 then kindle(e, target) return end
 	if def.rush and target and not e.attacking and t - (e.lastRush or e.born) > def.rush.every and (target.Position - e.root.Position).Magnitude < 50 then rush(e, target) return end
 	if def.hurl and target and not e.attacking and t - (e.lastHurl or e.born) > def.hurl.every and (target.Position - e.root.Position).Magnitude < 60 then hurl(e) return end
+	if def.cuts and target and not e.attacking and t - (e.lastCuts or e.born) > def.cuts.every and (target.Position - e.root.Position).Magnitude < 45 then cuts(e) return end
+	if def.haunt and target and not e.attacking and t - (e.lastHaunt or e.born) > def.haunt.every and (target.Position - e.root.Position).Magnitude < 60 then haunt(e) return end
+	if def.rack and target and not e.attacking and hpFrac < def.rack.at and t - (e.lastRack or e.born) > def.rack.every then rack(e, target) return end
+	if def.lash and target and not e.attacking and t - (e.lastLash or e.born) > def.lash.every and (target.Position - e.root.Position).Magnitude < def.lash.reach then lash(e) return end
 	if def.wit and target and not e.attacking and t - (e.lastWit or e.born) > def.wit.every and (target.Position - e.root.Position).Magnitude < 40 then wit(e) return end
 	if def.bombs and target and not e.attacking and t - (e.lastBombs or e.born) > def.bombs.every and (target.Position - e.root.Position).Magnitude < 60 then bombs(e) return end
 	if def.beat and target and not e.attacking and t - (e.lastBeat or e.born) > def.beat.every and (target.Position - e.root.Position).Magnitude < 34 then heartbeat(e) return end

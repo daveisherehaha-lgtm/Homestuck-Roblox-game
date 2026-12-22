@@ -67,7 +67,13 @@ C.enemies = {
 		phase = { at = 0.6, big = "The Red Miles", small = "Jump them, or be somewhere else" },
 		miles = { every = 15, wait = 1.2, n = 5, grow = 3, stay = 1.2, speed = 26, turn = 1.4, dmg = 0.6, cd = 0.8 },
 		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
+	-- On top of the eight shots in a ring (server/Enemies lash, rack). `every`: seconds between; `dmg`: times her damage.
+	--   lash: her whip, the black inches (3245), aimed at where you stand (how many, seconds of warning and between, how far it reaches, how wide, how long she stands there after).
+	--   rack: she breaks, and the seven balls that go in before her roll about the table off its rails (from this share of her health; seconds of warning and
+	--   of rolling; their speed at first and size; seconds between two hits on the same person).
 	snowman = { name = "Snowman", hp = 2200, dmg = 20, speed = 22, range = 9, windup = 0.5, cd = 1.6, blink = 6, eightball = true,
+		lash = { every = 7, n = 3, warn = 0.75, gap = 0.45, reach = 34, wide = 4, dmg = 0.9, rest = 0.9 },
+		rack = { every = 16, at = 0.75, warn = 1.2, dur = 6, speed = 30, radius = 1.8, dmg = 0.8, cd = 0.7 },
 		grist = 0, boss = true, title = "SNOWMAN", sub = "The Felt's eight ball. Last into the pocket.", hip = 0 },
 	-- The Midnight Crew, the trolls' session's Dersite agents: invaders only (Content.invasions). Each has one trick of his own out of the intermission
 	-- (server/Enemies wit, bombs, heartbeat, holes). `every`: seconds between; `dmg`: times his damage.
@@ -92,7 +98,10 @@ C.enemies = {
 		holes = { every = 10, warn = 1.8, dur = 1.3, radius = 24, n = 3, clear = 4, dmg = 0.5, cd = 0.45 },
 		grist = 450, boss = true, title = "DIAMONDS DROOG", sub = "The Midnight Crew's second. Cold, calm, well dressed.", hip = 0 },
 	-- Bro's puppet: barely walks, but every time you look away he is behind you (act 2, pages 2464-2499).
+	-- haunt: he is never where you left him, and always behind you (2498-2504). Seconds he lies limp first, how far behind you he turns up, how long you have to
+	-- turn round, each time; his reach and times his damage if you don't; seconds dazed and the share of his health it costs him if you do.
 	lilcal = { name = "Lil Cal", hp = 1100, dmg = 18, speed = 9, range = 7, windup = 0.5, cd = 1.5, blink = 2.6,
+		haunt = { every = 9, limp = 0.6, back = 5, wait = { 1.3, 1.05, 0.85 }, reach = 9, dmg = 1.5, daze = 2.5, share = 0.05 },
 		grist = 200, boss = true, title = "LIL CAL", sub = "Bro's puppet. He has been here the whole time.", hip = 0 },
 	-- Dirk's rapbots (act 6 act 2, page 6423): one keen and easily broken, one "unbeatable". client/Robots draws them and what they shoot.
 	squarewave = { name = "Squarewave", hp = 900, dmg = 12, speed = 20, range = 38, ranged = true, look = "bar", windup = 0.45, cd = 1.6,
@@ -156,7 +165,10 @@ C.enemies = {
 	condesce = { name = "The Condesce", hp = 4200, dmg = 24, speed = 17, range = 11, windup = 0.65, cd = 1.8,
 		hurl = { every = 10, n = 4, wait = 1.5, gap = 0.45, fly = 0.9, radius = 7, dmg = 1.1 },
 		grist = 700, boss = true, title = "THE CONDESCE", sub = "Empress of Alternia. Earth was next.", hip = 0 },
+	-- cuts: flash steps, with Lil Cal left where he was (2736, 2970). He goes through where you are from all sides, adjusts his shades, and only then does it hurt
+	-- (seconds before the first, how many, between them, from the last to the hurt, how wide, how far each side of you, times his damage, how long he stands there after).
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
+		cuts = { every = 9, wait = 0.35, n = 5, gap = 0.13, hang = 0.8, wide = 3.4, reach = 20, dmg = 1.3, rest = 1.8 },
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
 
@@ -416,5 +428,15 @@ C.lore = {
 	{ id = "grist", title = "GRIST", text = "The stuff underlings are made of. Spend it at the Alchemiter to make anything, including a new you." },
 	{ id = "godtier", title = "GOD TIER", text = "Die on your Quest Bed while dreaming and you wake as what your title always meant." },
 }
+
+-- Where something rolling about a table has got to: dist along dir from p, turned back by the rails half.X and half.Z either side of mid.
+local function fold(x, h)
+	x = (x + h) % (4 * h)
+	return (x > 2 * h and 4 * h - x or x) - h
+end
+function C.roll(p, dir, dist, mid, half)
+	return Vector3.new(mid.X + fold(p.X - mid.X + dir.X * dist, half.X), p.Y, mid.Z + fold(p.Z - mid.Z + dir.Z * dist, half.Z))
+end
+function C.rolled(speed, dur, t) return speed * (t - 0.375 * t * t / dur) end -- how far in t seconds, slowing down
 
 return C
