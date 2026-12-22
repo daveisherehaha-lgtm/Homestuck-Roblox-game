@@ -1,6 +1,6 @@
 --[[ How a character fights with their basic attacks. Anyone listed here has their own rhythm, reach and trick; everyone else
 still uses the shared numbers in server/Combat (LIGHT, GUN). The server reads the numbers and decides every hit; client/Kits
-draws the same moves and reads only what it is sent. The Beta and Alpha Kids so far.
+draws the same moves and reads only what it is sent. The Beta and Alpha Kids and the Alternian trolls so far.
 
   John  - the pogo hammer (page 2537: a rhythmic, bouncing combo). Slow, wide and heavy. Press heavy again as he lands and he bounces.
   Dave  - four quick cuts, each echoed a beat later. His heavy stops a foe in time; the blow arrives when time does.
@@ -15,6 +15,11 @@ draws the same moves and reads only what it is sent. The Beta and Alpha Kids so 
           His heavy goes through them to the other side, and they find out a moment later.
   Jake  - a pistol in each hand, and fisticuffs (6091, 9414) for anyone who gets close or catches him reloading. His heavy is
           flying through the air shooting two guns at once (6130).
+  Karkat   - the more he lands, the angrier he gets: faster and harder, until he misses for a while or lets it all out in one spin.
+  Terezi   - she wallops with the cane (3952) and hides the blade. Her heavy waits: she smells an attack coming and answers it.
+  Vriska   - the Fluorite Octet (4099, 4171): eight eight-sided dice, and what they roll is what they do. Every number comes up
+             once in eight throws, so nobody's luck is bad for long.
+  Kanaya   - a chainsaw (4224). It doesn't hit, it stays in: slow wide cuts that go on hurting whoever they catch.
 
 A blow:
   dmg, knock (studs/s), stun (s)   what it does          delay   seconds from the press to the hit
@@ -25,10 +30,15 @@ A blow:
   tip           foes at least `from` studs off (to their near side) take `more`      mend   share of full health a landed blow gives back
   flash         he goes the whole line, and the blow lands `delay` after the press     throw   it flies out and back: { speed, hold, back = damage coming home }
   drop          it falls on the nearest foe near the aim: { more = damage of each extra one, max, every }     leap   { shots, every }: fired from the air
+  temper        landing it makes him angrier, up to this much; vent: spends all of that: { dmg, ring } = extra for each step
+  guard         held still until an attack arrives, which does nothing and is answered: { dmg, ring, stun, knock }; none came: the blow itself
+  die           thrown at the nearest foe near the aim, `ring` round where it lands: { per = damage a pip, eight = one more blow on an 8 }
+  grind         it stays in whoever it caught: { n, every, dmg }, the knock comes with the last
   busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
 gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
-draw: the blow that replaces the first light after `after` seconds without one. fists: { within, gap, light }: used instead of the gun on anyone that close. ]]
+draw: the blow that replaces the first light after `after` seconds without one. fists: { within, gap, light }: used instead of the gun on anyone that close.
+temper: { dmg, gap = what each step adds to a light and takes off the wait, lose = seconds without landing one before it's gone }. ]]
 
 local Strikes = {
 	john = {
@@ -114,6 +124,46 @@ local Strikes = {
 		} },
 		heavy = { { dmg = 7, knock = 5, weight = 0.9, range = 60, cone = 0.8, delay = 0.12, cd = 1.4, busy = 0.62, step = 15, leap = { shots = 6, every = 0.08 } } },
 		how = "Two pistols, and fists for anyone close, even while he reloads. HEAVY leaps the way he is moving, firing both.",
+	},
+	karkat = {
+		gap = 0.34, window = 1,
+		temper = { dmg = 1.5, gap = 0.015, lose = 2.5 },
+		light = {
+			{ dmg = 9, knock = 3, reach = 7.5, delay = 0.09, weight = 0.9, step = 3, temper = 5 },
+			{ dmg = 9, knock = 3, reach = 7.5, delay = 0.09, weight = 0.9, step = 3, temper = 5 },
+			{ dmg = 15, knock = 22, reach = 8, arc = 0, delay = 0.13, weight = 1.4, step = 2, temper = 5 }, -- the overhead hook
+		},
+		heavy = { { dmg = 20, knock = 45, stun = 0.4, ring = 7.5, delay = 0.25, weight = 2, cd = 1.2, vent = { dmg = 5, ring = 0.6 } } },
+		how = "Every hit he lands makes him angrier: faster and harder. HEAVY is a spin that lets all of it out at once.",
+	},
+	terezi = {
+		gap = 0.3, window = 1,
+		light = {
+			{ dmg = 10, knock = 4, reach = 8.5, delay = 0.08, weight = 0.9, step = 3 },
+			{ dmg = 10, knock = 4, reach = 8.5, delay = 0.08, weight = 0.9, step = 3 },
+			{ dmg = 20, knock = 26, line = 12, width = 3, delay = 0.12, weight = 1.5, step = 4 }, -- the blade comes out
+		},
+		heavy = { { dmg = 26, knock = 40, stun = 0.4, line = 12, width = 4, delay = 0.6, weight = 2, cd = 1.6, guard = { dmg = 44, ring = 10, stun = 0.8, knock = 50 } } },
+		how = "Quick raps of the cane, then the hidden blade. HEAVY waits for an attack: it does nothing, and she answers it.",
+	},
+	vriska = {
+		gap = 0.34, window = 1,
+		light = { -- 7 to 21, 14 on average
+			{ dmg = 5, knock = 5, ring = 2.5, range = 20, cone = 0.8, ahead = 10, delay = 0.3, weight = 1, busy = 0.1, die = { per = 2 } },
+			{ dmg = 5, knock = 5, ring = 2.5, range = 20, cone = 0.8, ahead = 10, delay = 0.3, weight = 1, busy = 0.1, die = { per = 2 } },
+		},
+		heavy = { { dmg = 14, knock = 30, stun = 0.3, ring = 6, range = 26, cone = 0.8, ahead = 13, delay = 0.45, weight = 1.8, cd = 1.4, busy = 0.25, die = { per = 4, eight = 12 } } },
+		how = "Throws dice, and the number is the damage. All eight numbers come up in every eight throws. HEAVY is one big die.",
+	},
+	kanaya = {
+		gap = 0.52, window = 1.3,
+		light = {
+			{ dmg = 10, knock = 6, reach = 9.5, arc = 0, delay = 0.16, weight = 1.2, step = 2, grind = { n = 2, every = 0.1, dmg = 4 } },
+			{ dmg = 10, knock = 6, reach = 9.5, arc = 0, delay = 0.16, weight = 1.2, step = 2, grind = { n = 2, every = 0.1, dmg = 4 } },
+			{ dmg = 14, knock = 34, reach = 9.5, arc = 0.2, delay = 0.2, weight = 1.6, step = 2, grind = { n = 3, every = 0.1, dmg = 5 } }, -- straight down
+		},
+		heavy = { { dmg = 10, knock = 50, line = 11, width = 5, delay = 0.24, weight = 1.6, step = 6, cd = 1.8, busy = 1, grind = { n = 6, every = 0.11, dmg = 4, last = 12 } } },
+		how = "Slow, wide cuts, and the chainsaw keeps hurting whoever it catches. HEAVY drives it in and holds it there.",
 	},
 }
 for id, s in Strikes do

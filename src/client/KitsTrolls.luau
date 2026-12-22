@@ -505,6 +505,15 @@ return function(T, add)
 	P.karkat3 = clip({ 0.14, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(2.9, 0, 0.4), LeftShoulder = A(2.9, 0, -0.4), Waist = A(0.3, 0, 0), Neck = A(-0.1, 0, 0) } },
 		{ 0.34, squat({ RightShoulder = A(1.0, 0, -0.4), LeftShoulder = A(1.0, 0, 0.4), Waist = A(-0.6, 0, 0), Neck = A(0.1, 0, 0) }, 0.55, 0.2) },
 		{ 0.66, squat({ RightShoulder = A(0.9, 0, -0.4), LeftShoulder = A(0.9, 0, 0.4), Waist = A(-0.5, 0, 0) }, 0.5, 0.2) })
+	P.karkat_back = clip({ 0.12, { RightShoulder = A(1.2, 0, -1.2), RightElbow = A(1.0, 0, 0), LeftShoulder = A(0.5, 0, -0.5), Waist = A(0.05, 0.7, 0), Neck = A(-0.1, -0.3, 0) } },
+		{ 0.32, squat({ RightShoulder = A(1.4, 0, 1.1), RightElbow = A(0.1, 0, 0), LeftShoulder = A(0.3, 0, -0.7), Waist = A(-0.25, -0.6, 0), Neck = A(-0.1, 0.3, 0) }, 0.3, -0.3) },
+		{ 0.62, squat({ RightShoulder = A(1.3, 0, 1.2), LeftShoulder = A(0.3, 0, -0.7), Waist = A(-0.2, -0.6, 0) }, 0.25, -0.3) })
+	P.karkat_chop = clip({ 0.18, { Root = CFrame.new(0, 0.5, 0), RightShoulder = A(3.0, 0, 0.3), RightElbow = A(0.5, 0, 0), LeftShoulder = A(0.7, 0, -0.5), LeftElbow = A(1.2, 0, 0), Waist = A(0.3, -0.2, 0), Neck = A(-0.1, 0, 0) } },
+		{ 0.36, squat({ RightShoulder = A(0.9, 0, -0.3), RightElbow = A(0.2, 0, 0), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.6, 0.2, 0), Neck = A(0.2, 0, 0) }, 0.55, 0.3) },
+		{ 0.66, squat({ RightShoulder = A(0.7, 0, -0.4), RightElbow = A(0.6, 0, 0), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.5, 0.3, 0) }, 0.5, 0.3) })
+	P.karkat_thresh = clip({ 0.14, squat({ RightShoulder = A(1.3, 0, -1.2), RightElbow = A(0.8, 0, 0), Waist = A(-0.1, 0.8, 0) }, 0.4, 0.2) },
+		spinKeys(0.2, 0.62, 1, 0.5, { RightShoulder = A(1.57, 0, 1.4), LeftShoulder = A(1.2, 0, -1.3), Waist = A(-0.15, 0, 0), Neck = A(-0.2, 0, 0) }),
+		{ 0.78, squat({ RightShoulder = A(1.3, 0, 1.3), LeftShoulder = A(0.5, 0, -0.9), Waist = A(-0.35, -0.3, 0), Neck = A(-0.2, 0, 0) }, 0.55, 0.3) })
 	P.karkat_yell = clip({ 0.15, squat({ RightShoulder = A(0.3, 0, 0.9), LeftShoulder = A(0.3, 0, -0.9), RightElbow = A(1.4, 0, 0), LeftElbow = A(1.4, 0, 0), Waist = A(0.3, 0, 0), Neck = A(0.4, 0, 0) }, 0.35) },
 		{ 0.4, squat({ RightShoulder = A(0.6, 0, 1.3), LeftShoulder = A(0.6, 0, -1.3), Waist = A(-0.3, 0, 0), Neck = A(-0.3, 0, 0) }, 0.45) },
 		{ 0.8, squat({ RightShoulder = A(0.5, 0, 1.2), LeftShoulder = A(0.5, 0, -1.2), Waist = A(-0.25, 0, 0), Neck = A(-0.25, 0, 0) }, 0.4) })
@@ -516,25 +525,46 @@ return function(T, add)
 	local function karkatSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		if d.heavy then
-			pose(char, "karkat3", 0.6)
-			task.delay(0.22, function()
+		if d.heavy then -- everything he has been holding in, all the way round
+			local n = d.n or 0
+			pose(char, "karkat_thresh", 0.62)
+			snd(char, "whoosh", 0.22, 1.2)
+			task.delay(0.14, function()
 				if not root.Parent then return end
-				hook(root, 1, 1.2, 3.6) hook(root, -1, -1.2, 3.6)
-				scrawl(flat(root) * CF(0, 1, -3), 3, 7, CANDY, 0.3)
-				T.smoke(feetOf(root) + flat(root).LookVector * 3, "8A8A8A", 6, 2, 6, 0.4)
-				snd(char, "slash", 0.3, 0.8)
-				if mine(char) then api().shake(0.2, 0.12) api().punch(3) end
+				for i = 0, n >= 3 and 2 or 1 do
+					local o = flat(root) * CF(0, 0.6 + i * 0.35, 0) * A((i - 1) * 0.12, 0, 0)
+					arc(o, 7 + n * 0.6 - i * 0.7, 0, -TAU, i == 0 and GREY or CANDY, i == 0 and 0.5 or 0.25, 0.1):fade(0.28, i * 0.04)
+				end
+				snd(char, "slash", 0.3, 0.9 - n * 0.04)
+			end)
+			task.delay(0.25, function()
+				if not root.Parent then return end
+				if n > 0 then
+					scrawl(CFrame.lookAt(root.Position + V(0, 2.6, 0), workspace.CurrentCamera.CFrame.Position), 1.5 + n * 0.6, 4 + n * 2, CANDY, 0.35)
+					ring(feetOf(root), 1, 7.5 + n * 0.6, CANDY, 0.25, 0.3)
+					snd(char, "bass", 0.12 + n * 0.05, 1.2)
+				end
+				T.smoke(feetOf(root), "8A8A8A", 5 + n, 3, 6, 0.4)
+				if mine(char) then api().shake(0.14 + n * 0.03, 0.12) api().punch(2 + n * 0.5) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, "karkat" .. combo, combo == 3 and 0.45 or 0.32)
+		pose(char, combo == 1 and "karkat1" or combo == 2 and "karkat_back" or "karkat_chop", combo == 3 and 0.45 or 0.34)
 		snd(char, "slash", 0.18, 1.2 + combo * 0.06)
-		if combo == 1 then hook(root, 1, 0.25, 3.4, 0.06) hook(root, 1, -0.1, 3.0, 0.12)
-		elseif combo == 2 then hook(root, -1, -0.25, 3.4, 0.06) hook(root, -1, 0.1, 3.0, 0.12)
-		else hook(root, 1, 1.3, 3.6, 0.12) hook(root, -1, -1.3, 3.6, 0.12) end
+		if combo == 1 then hook(root, 1, 0.25, 3.4, 0.06) hook(root, 1, -0.1, 3.0, 0.1)
+		elseif combo == 2 then hook(root, -1, -0.25, 3.4, 0.06) hook(root, -1, 0.1, 3.0, 0.1)
+		else hook(root, 1, 1.3, 3.8, 0.1) hook(root, 1, 1.1, 3.2, 0.14) end
 	end
+	local karkatAct = {
+		temper = function(d, root) -- it shows: scribbles coming off his head, more each time
+			local head = d.char:FindFirstChild("Head")
+			if not head then return end
+			local at = head.Position + V(0, 1.2, 0)
+			scrawl(CFrame.lookAt(at, workspace.CurrentCamera.CFrame.Position), 0.7 + d.n * 0.2, 2 + d.n, d.n >= 5 and SCRAWL or CANDY, 0.25)
+			if d.n >= 5 then snd(d.char, "tick", 0.12, 0.7) end
+		end,
+	}
 
 	local karkatCast = {
 		["Sickle Sweep"] = function(char, root)
@@ -588,7 +618,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 1.6, -3.5), V(1.5, 1.4, -4), V(6, 5, -8), V(0, 24, -4), V(0, 26, 2) },
 			{ V(0, 1.7, 0), V(0, 1.8, 0), V(0, 3, 0), V(0, 0, 0), V(0, 0, 0) }, 65)
 	end
-	add("karkat", { swing = karkatSwing, cast = karkatCast, ult = karkatUlt, page = { line = "[S] KARKAT: LEAD.", hit = 1.6 } })
+	add("karkat", { swing = karkatSwing, act = karkatAct, cast = karkatCast, ult = karkatUlt, page = { line = "[S] KARKAT: LEAD.", hit = 1.6 } })
 
 	------------------------------------------------------------------ NEPETA, Rogue of Heart
 	local OLIVE, CATG, PAW, PINKH = "416600", "9EE05A", "2E4A10", "FF6FB5"
@@ -763,6 +793,12 @@ return function(T, add)
 	P.kanaya_heavy = clip({ 0.3, { RightShoulder = A(2.8, 0, 0.3), LeftShoulder = A(2.8, 0, -0.1), Waist = A(0.25, 0.2, 0), Neck = A(0.1, 0, 0) } },
 		{ 0.46, { RightShoulder = A(0.9, 0, 0.2), LeftShoulder = A(0.9, 0, -0.1), Waist = A(-0.4, 0, 0), Neck = A(0.1, 0, 0) } },
 		{ 0.8, { RightShoulder = A(0.8, 0, 0.2), LeftShoulder = A(0.8, 0, -0.1), Waist = A(-0.35, 0, 0) } })
+	P.kanaya_saw = clip({ 0.12, squat({ RightShoulder = A(1.0, 0, 0.5), RightElbow = A(1.3, 0, 0), LeftShoulder = A(1.0, 0, 0.2), LeftElbow = A(1.1, 0, 0), Waist = A(0.15, -0.5, 0) }, 0.25, 0.4) },
+		{ 0.22, squat({ RightShoulder = A(0.8, 0, -0.1), RightElbow = A(0.1, 0, 0), LeftShoulder = A(0.95, 0, 0.6), LeftElbow = A(0.3, 0, 0), Waist = A(-0.3, 0.1, 0), Neck = A(0.15, 0, 0) }, 0.45, 0.8) },
+		{ 0.4, squat({ RightShoulder = A(0.7, 0, -0.15), RightElbow = A(0.2, 0, 0), LeftShoulder = A(0.85, 0, 0.6), LeftElbow = A(0.4, 0, 0), Waist = A(-0.35, 0.15, 0) }, 0.5, 0.8) },
+		{ 0.55, squat({ RightShoulder = A(0.85, 0, -0.05), RightElbow = A(0.1, 0, 0), LeftShoulder = A(1.0, 0, 0.6), LeftElbow = A(0.3, 0, 0), Waist = A(-0.28, 0.05, 0) }, 0.45, 0.8) },
+		{ 0.74, squat({ RightShoulder = A(0.7, 0, -0.15), RightElbow = A(0.2, 0, 0), LeftShoulder = A(0.85, 0, 0.6), LeftElbow = A(0.4, 0, 0), Waist = A(-0.38, 0.15, 0) }, 0.5, 0.8) },
+		{ 0.86, { RightShoulder = A(2.7, 0, 0.4), LeftShoulder = A(2.4, 0, 0.1), Waist = A(0.25, -0.3, 0), Neck = A(0.1, 0, 0) } }) -- up and out
 	P.kanaya_ult = clip({ 0.3, { RightShoulder = A(0.3, 0, -0.4), LeftShoulder = A(0.3, 0, 0.4), RightElbow = A(1.6, 0, 0), LeftElbow = A(1.6, 0, 0), Neck = A(-0.2, 0, 0) } },
 		{ 0.6, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(1.1, 0, 1.0), LeftShoulder = A(1.1, 0, -1.0), Neck = A(-0.35, 0, 0), Waist = A(0.15, 0, 0) } },
 		{ 0.9, { Root = CFrame.new(0, 0.4, 0), RightShoulder = A(1.0, 0, 1.0), LeftShoulder = A(1.0, 0, -1.0), Neck = A(-0.3, 0, 0) } })
@@ -774,30 +810,48 @@ return function(T, add)
 	local function kanayaSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root) * CF(0, 0.7, 0)
-		if d.heavy then
-			pose(char, "kanaya_heavy", 0.6)
-			snd(char, "whoosh", 0.2, 0.8)
-			task.delay(0.28, function()
+		if d.heavy then -- in, and it stays in
+			pose(char, "kanaya_saw", 1.02)
+			snd(char, "lunge", 0.25, 0.8, 0.12)
+			task.delay(0.24, function()
 				if not root.Parent then return end
-				saw(flat(root) * CF(0, 0.7, 0) * A(0, math.pi / 2, math.pi / 2), 4.5, -0.3, -math.pi + 0.3, 0.35)
-				local at = feetOf(root) + flat(root).LookVector * 4.2
-				sparks(at, 16, V(0, 1, 0))
-				snd(char, "kerplunk", 0.3, 0.7)
-				if mine(char) then api().shake(0.2, 0.12) api().punch(3) end
+				local o = flat(root) * CF(0, 0.8, 0)
+				stroke((o * CF(0, 0, -1)).Position, (o * CF(0, 0, -7)).Position, JADE, 0.5, 0.3, 0.1)
+				snd(char, "kerplunk", 0.2, 0.7)
+			end)
+			task.delay(0.86, function()
+				if not root.Parent then return end
+				saw(flat(root) * CF(0, 0.7, 0) * A(0, math.pi / 2, math.pi / 2), 5, -math.pi * 0.75, -math.pi * 0.05, 0.3)
+				snd(char, "slash", 0.3, 0.7)
+				if mine(char) then api().shake(0.2, 0.14) api().punch(3) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 2 and "kanaya2" or "kanaya1", 0.36)
-		snd(char, "swoosh", 0.18, 1.0 + combo * 0.05)
-		task.delay(0.1, function()
+		pose(char, combo == 3 and "kanaya_heavy" or combo == 2 and "kanaya2" or "kanaya1", combo == 3 and 0.5 or 0.46)
+		snd(char, "swoosh", 0.18, 0.8 + combo * 0.05)
+		task.delay(combo == 3 and 0.18 or 0.13, function()
 			if not root.Parent then return end
-			if combo == 3 then saw(o * A(0, 0, 0.3), 4.6, 0, -TAU, 0.3) sparks((o * CF(0, 0, -4)).Position, 10, o.LookVector)
-			else saw(o * A(0, 0, combo == 1 and 0.15 or -0.15), 4.4, combo == 1 and -0.1 or -math.pi + 0.1, combo == 1 and -math.pi + 0.1 or -0.1, 0.25)
-				sparks((o * CF(combo == 1 and -3 or 3, 0, -3)).Position, 6, o.LookVector) end
+			local o = flat(root) * CF(0, 0.7, 0)
+			if combo == 3 then saw(o * A(0, math.pi / 2, math.pi / 2), 5, -0.3, -math.pi + 0.3, 0.3)
+			else saw(o * A(0, 0, combo == 1 and 0.15 or -0.15), 5, combo == 1 and -0.1 or -math.pi + 0.1, combo == 1 and -math.pi + 0.1 or -0.1, 0.28) end
 		end)
 	end
+	local kanayaAct = {
+		grind = function(d, root) -- sparks off whoever it is in, for as long as it is in them
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			for i = 0, d.n do
+				task.delay(i * d.every, function()
+					if not (r and r.Parent and root.Parent) then return end
+					local out = (root.Position - r.Position) * V(1, 0, 1)
+					out = out.Magnitude > 0.1 and out.Unit or V(0, 0, 1)
+					sparks(r.Position + out * 1.4 + V(0, 0.4, 0), 5, out + V(0, 0.8, 0))
+					snd(d.char, "tick", 0.12, 0.55 + (i % 2) * 0.1)
+					if mine(d.char) then api().shake(0.05, 0.06) end
+				end)
+			end
+		end,
+	}
 
 	local kanayaCast = {
 		["Chainsaw Lipstick"] = function(char, root)
@@ -853,5 +907,6 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(-1, 1.5, -5), V(-2.5, 2, -5.5), V(-3, 2.2, -6), V(-6, 4, -8), V(0, 5, -10) },
 			{ V(0, 1.8, 0), V(0, 1.8, 0), V(0, 1.8, 0), V(0, 1.5, 0), V(0, 1, 0) }, 55)
 	end
-	add("kanaya", { swing = kanayaSwing, cast = kanayaCast, ult = kanayaUlt, page = { line = "[S] KANAYA: DRINK THE RAINBOW.", hit = 1.2 } })
+	for _, name in { "karkat1", "karkat_back", "karkat_chop", "karkat_thresh", "kanaya1", "kanaya2", "kanaya_heavy", "kanaya_saw" } do Poses.solo[P[name]] = true end
+	add("kanaya", { swing = kanayaSwing, act = kanayaAct, cast = kanayaCast, ult = kanayaUlt, page = { line = "[S] KANAYA: DRINK THE RAINBOW.", hit = 1.2 } })
 end

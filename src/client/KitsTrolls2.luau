@@ -27,13 +27,14 @@ return function(T, add)
 	local CERU, LIGHT, PIP, STRING = "005682", "FFB92E", "FFFFFF", "7FD6FF"
 
 	-- a die thrown along a low hop from a to b, tumbling, with a cerulean trail; returns when it lands
-	local function die(a, b, s, color, land)
+	local function die(a, b, s, color, land, dur)
+		dur = dur or 0.32
 		local d = bit(V(s, s, s), CF(a), hex(color or CERU), 0, "SmoothPlastic")
 		local pip = bit(V(s * 0.35, s * 0.35, s * 1.02), CF(a), hex(PIP), 0)
 		local spin = V(math.random() * 10 + 8, math.random() * 6, math.random() * 10 + 8)
 		local prev = a
-		every(0.32, function(t)
-			local k = t / 0.32
+		every(dur, function(t)
+			local k = t / dur
 			local p = a:Lerp(b, k) + V(0, math.sin(k * math.pi) * (a - b).Magnitude * 0.18, 0)
 			local cf = CF(p) * A(spin.X * t, spin.Y * t, spin.Z * t)
 			d.CFrame, pip.CFrame = cf, cf
@@ -75,6 +76,9 @@ return function(T, add)
 	P.vriska_heavy = clip({ 0.25, squat({ RightShoulder = A(0.4, 0, 1.3), LeftShoulder = A(0.4, 0, -1.3), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), Waist = A(0.3, 0, 0), Neck = A(0.3, 0, 0) }, 0.45) },
 		{ 0.42, squat({ RightShoulder = A(1.6, 0, 0.9), LeftShoulder = A(1.6, 0, -0.9), Waist = A(-0.35, 0, 0), Neck = A(-0.2, 0, 0) }, 0.35) },
 		{ 0.8, squat({ RightShoulder = A(1.5, 0, 0.9), LeftShoulder = A(1.5, 0, -0.9), Waist = A(-0.3, 0, 0) }, 0.3) })
+	P.vriska_roll = clip({ 0.18, squat({ RightShoulder = A(-0.7, 0, 0.5), RightElbow = A(0.6, 0, 0), LeftShoulder = A(1.1, 0, -0.3), Waist = A(-0.1, -0.7, 0), Neck = A(0.1, 0.5, 0) }, 0.4, -0.4) }, -- underarm, like something that matters
+		{ 0.36, squat({ RightShoulder = A(1.9, 0, -0.1), RightElbow = A(0.1, 0, 0), LeftShoulder = A(-0.3, 0, -0.5), Waist = A(-0.2, 0.5, 0), Neck = A(0, -0.3, 0) }, 0.35, 0.5) },
+		{ 0.74, { RightShoulder = A(2.2, 0, -0.1), LeftShoulder = A(-0.2, 0, -0.5), Waist = A(-0.05, 0.45, 0), Neck = A(0, -0.3, 0) } })
 	P.vriska_ult = clip({ 0.3, { RightShoulder = A(3.0, 0, 0.2), RightElbow = A(0.3, 0, 0), LeftShoulder = A(0.3, 0, -0.5), Neck = A(-0.3, 0, 0), Waist = A(0.1, 0.3, 0) } },
 		{ 0.6, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(3.1, 0, 0.1), LeftShoulder = A(0.5, 0, -0.9), Neck = A(-0.45, 0, 0), Waist = A(0.2, 0.3, 0) } },
 		{ 0.68, { Root = CFrame.new(0, 0.3, 0), RightShoulder = A(1.3, 0, -0.6), LeftShoulder = A(0.4, 0, -0.9), Neck = A(0.1, 0, 0), Waist = A(-0.2, -0.3, 0) } },
@@ -84,29 +88,36 @@ return function(T, add)
 		return { RightShoulder = A(0.9, 0, 0.3), RightElbow = A(1.4 + math.sin(t * 4) * 0.15, 0, 0), LeftShoulder = A(0.5, 0, -0.5), Waist = A(0, -0.3, 0), Neck = A(0, 0.25, 0), Root = CFrame.new(0, math.sin(t * 2) * 0.05, 0) }
 	end
 
-	local function vriskaSwing(d)
+	local function vriskaSwing(d) -- out of her hand and onto whoever it is for; `rolled` says what came up
 		local char, root = d.char, rootOf(d.char)
-		if not root then return end
-		if d.heavy then
-			pose(char, "vriska_heavy", 0.6)
-			legs(root, 7, CERU, 0.35, 0.18)
-			task.delay(0.22, function() if root.Parent then snd(char, "slash", 0.25, 0.8) if mine(char) then api().shake(0.16, 0.12) api().punch(2) end end end)
-			return
-		end
-		local combo = d.combo or 1
-		pose(char, "vriska" .. combo, combo == 3 and 0.45 or 0.34)
-		snd(char, "swoosh", 0.16, 1.3)
-		task.delay(0.1, function()
+		if not root or not d.to then return end
+		local out = d.heavy and 0.13 or 0.08
+		pose(char, d.heavy and "vriska_roll" or "vriska" .. ((d.combo or 1) == 2 and 2 or 1), d.heavy and 0.55 or 0.34)
+		snd(char, "swoosh", d.heavy and 0.22 or 0.16, d.heavy and 0.9 or 1.3)
+		task.delay(out, function()
 			if not root.Parent then return end
 			local o = flat(root)
-			local from = (o * CF(combo == 2 and -0.8 or 0.8, 0.8, -1)).Position
-			local n = combo == 3 and 3 or 1
-			for i = 1, n do
-				local to = (o * CF((i - (n + 1) / 2) * 1.8, FEET + 0.5, -6 - math.random() * 1.5)).Position
-				die(from, to, 0.55, CERU, function(at) glint(at + V(0, 0.4, 0), 0.9, LIGHT, 0.3) snd(char, "tick", 0.15, 1.6) end)
-			end
+			local from = T.hand(char) or (o * CF(d.combo == 2 and -0.8 or 0.8, 0.8, -1)).Position
+			die(from, d.to + V(0, -0.6, 0), d.heavy and 1.7 or 0.8, CERU, nil, (d.wait or 0.3) - out)
 		end)
 	end
+	local vriskaAct = {
+		rolled = function(d) -- the number, and how much good it did
+			local n, big = d.n, d.big
+			local lucky = n == 8
+			letter(d.pos + V(0, big and 3.4 or 2.6, 0), tostring(n), lucky and LIGHT or "FFFFFF", (big and 3 or 1.5) + n * 0.18, big and 0.6 or 0.35, math.random(-12, 12))
+			local h = hoop(CF(d.pos + V(0, FEET + 0.3, 0)), 0.5, lucky and LIGHT or CERU, 0.25, 0.1)
+			every(0.16, function(t) h:set(CF(d.pos + V(0, FEET + 0.3, 0)), 0.5 + (big and 5.5 or 2) * t / 0.16) end, function() h:fade(0.15) end)
+			for i = 1, n do -- one ray a pip
+				local a = i / n * TAU + 0.3
+				local dir = V(math.cos(a), 0.35, math.sin(a))
+				stroke(d.pos + dir * 0.8, d.pos + dir * (big and 5 or 2.4), lucky and LIGHT or STRING, big and 0.3 or 0.18, 0.22, 0.05)
+			end
+			if lucky then glint(d.pos + V(0, 1, 0), big and 3.5 or 2, LIGHT, 0.4) snd(d.char, "ping", 0.25, 1.5) end
+			snd(d.char, big and "kerplunk" or "tick", big and 0.3 or 0.18, 0.9 + n * 0.08)
+			if big and mine(d.char) then api().shake(0.12 + n * 0.02, 0.12) api().punch(2) end
+		end,
+	}
 
 	local vriskaCast = {
 		["Fluorite Octet"] = function(char, root)
@@ -185,7 +196,8 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(1.5, 3.6, -2.5), V(2, 4, -3), V(7, 5, 2), V(10, 12, -4), V(9, 14, -6) },
 			{ V(0, 3.5, 0), V(0, 4, 0), V(0, 1, -12), V(0, 0, -12), V(0, 0, -12) }, 62)
 	end
-	add("vriska", { swing = vriskaSwing, cast = vriskaCast, ult = vriskaUlt, page = { line = "[S] VRISKA: ROLL THE 8IG ONE.", hit = 1.7 } })
+	for _, name in { "vriska1", "vriska2", "vriska_roll" } do Poses.solo[P[name]] = true end
+	add("vriska", { swing = vriskaSwing, act = vriskaAct, cast = vriskaCast, ult = vriskaUlt, page = { line = "[S] VRISKA: ROLL THE 8IG ONE.", hit = 1.7 } })
 
 	------------------------------------------------------------------ TEREZI, Seer of Mind
 	local TEAL, CHALK, CRED, MINT = "008282", "F0F0E6", "E0262A", "3CE0C8"
@@ -223,6 +235,13 @@ return function(T, add)
 	P.terezi3 = clip({ 0.14, squat({ RightShoulder = A(0.4, 0, 0.2), RightElbow = A(1.9, 0, 0), LeftShoulder = A(0.6, 0, -0.9), Waist = A(0.1, 0.5, 0), Neck = A(0.2, -0.3, 0) }, 0.35, 0.5) },
 		{ 0.3, squat({ RightShoulder = A(1.57, 0, 0), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.2, 0, -1.2), Waist = A(-0.2, 0.3, 0), Neck = A(0.2, 0, 0) }, 0.5, 0.9) },
 		{ 0.7, squat({ RightShoulder = A(1.5, 0, 0), LeftShoulder = A(-0.2, 0, -1.2), Waist = A(-0.15, 0.3, 0) }, 0.45, 0.9) })
+	P.terezi_wait = clip({ 0.1, squat({ RightShoulder = A(0.5, 0, 0.5), RightElbow = A(1.5, 0, 0), LeftShoulder = A(0.9, 0, 0.7), LeftElbow = A(1.1, 0, 0), Waist = A(0, -0.4, 0), Neck = A(-0.35, 0.3, 0) }, 0.3, 0.4) }, -- a hand on each end of the cane, nose up
+		{ 0.5, squat({ RightShoulder = A(0.55, 0, 0.5), RightElbow = A(1.5, 0, 0), LeftShoulder = A(0.95, 0, 0.7), LeftElbow = A(1.1, 0, 0), Waist = A(0, -0.45, 0), Neck = A(-0.4, -0.2, 0.1) }, 0.34, 0.4) },
+		{ 0.94, squat({ RightShoulder = A(0.5, 0, 0.5), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.9, 0, 0.7), LeftElbow = A(1.1, 0, 0), Waist = A(0, -0.5, 0), Neck = A(-0.3, 0.3, 0) }, 0.38, 0.4) })
+	P.terezi_answer = clip({ 0.1, squat({ RightShoulder = A(1.2, 0, -1.3), RightElbow = A(0.5, 0, 0), Waist = A(-0.1, 0.8, 0), Neck = A(0.1, -0.4, 0) }, 0.4, 0.3) },
+		spinKeys(0.14, 0.42, 1, 0.2, { RightShoulder = A(1.57, 0, 1.2), LeftShoulder = A(0.3, 0, -0.9), Neck = A(0.1, 0, 0) }),
+		{ 0.6, squat({ RightShoulder = A(1.4, 0, 1.4), LeftShoulder = A(0.2, 0, -1.0), Waist = A(-0.15, -0.5, 0), Neck = A(0.2, 0.4, 0) }, 0.5, 0.6) },
+		{ 0.82, squat({ RightShoulder = A(1.3, 0, 1.4), LeftShoulder = A(0.2, 0, -1.0), Waist = A(-0.1, -0.5, 0), Neck = A(0.2, 0.4, 0) }, 0.45, 0.6) })
 	P.terezi_ult = clip({ 0.25, { RightShoulder = A(0.3, 0, 0.3), RightElbow = A(1.4, 0, 0), Neck = A(-0.5, 0, 0), Waist = A(0.15, 0, 0) } }, -- she tilts her head up and sniffs
 		{ 0.55, { RightShoulder = A(2.9, 0, 0.2), RightElbow = A(0.2, 0, 0), Neck = A(-0.3, 0.2, 0), Waist = A(0.2, 0, 0) } },
 		{ 0.66, squat({ RightShoulder = A(1.0, 0, 0.2), Neck = A(0.2, 0, 0), Waist = A(-0.4, 0, 0) }, 0.45) },
@@ -232,35 +251,41 @@ return function(T, add)
 		return { RightShoulder = A(1.1, 0, 0.1), RightElbow = A(0.3, 0, 0), LeftShoulder = A(0.1, 0, -0.5), Waist = A(0, 0.6, 0), Neck = A(-0.1, -0.4 + math.sin(t * 1.6) * 0.15, 0), Root = CFrame.new(0, math.sin(t * 3) * 0.03, 0) }
 	end
 
+	local function dragon(char, root) -- a snaking chalk line forward with a jaw on the end
+		local o = flat(root)
+		local prev = (o * CF(0.5, 1, -1)).Position
+		for i = 1, 7 do
+			local p = (o * CF(math.sin(i * 1.4) * 1.2, 1 + math.cos(i) * 0.3, -1 - i * 1.6)).Position
+			chalk(prev, p, i % 2 == 0 and TEAL or CRED, 0.3, 0.4, i * 0.01)
+			prev = p
+		end
+		chevron(prev, o.LookVector, 1.2, CRED, 0.45)
+	end
 	local function tereziSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
-		if d.heavy then
-			pose(char, "terezi3", 0.6)
-			task.delay(0.22, function() -- the dragon: a snaking chalk line forward with a jaw on the end
-				if not root.Parent then return end
-				local prev = (o * CF(0.5, 1, -1)).Position
-				for i = 1, 6 do
-					local p = (o * CF(math.sin(i * 1.4) * 1.2, 1 + math.cos(i) * 0.3, -1 - i * 1.6)).Position
-					chalk(prev, p, i % 2 == 0 and TEAL or CRED, 0.3, 0.4, i * 0.02)
-					prev = p
-				end
-				chevron(prev, o.LookVector, 1.2, CRED, 0.45)
-				snd(char, "lunge", 0.25, 1.0)
-				if mine(char) then api().shake(0.14, 0.1) api().punch(2) end
-			end)
+		if d.heavy then -- she stands there, and smells it coming
+			pose(char, "terezi_wait", (d.over or 0.6) + 0.06)
+			local o = flat(root)
+			for i = 1, 6 do -- what is in the air, coming to her
+				local a = i / 6 * TAU
+				scent((o * CF(math.cos(a) * 4, FEET + 0.6, math.sin(a) * 4)).Position, i % 2 == 0 and MINT or CRED, 4, i * 0.05)
+			end
+			local h = hoop(CF(feetOf(root)), 4, TEAL, 0.18, 0.25)
+			every(d.over or 0.6, function(t) h:set(CF(feetOf(root)), 4 - 2.4 * t / (d.over or 0.6)) end, function() h:fade(0.1) end)
+			snd(char, "tick", 0.18, 1.2)
 			return
 		end
 		local combo = d.combo or 1
 		pose(char, "terezi" .. combo, combo == 3 and 0.45 or 0.32)
-		snd(char, "slash", 0.16, 1.4 + combo * 0.05)
+		snd(char, combo == 3 and "slash" or "swoosh", 0.16, 1.4 + combo * 0.05)
 		task.delay(0.08, function()
 			if not root.Parent then return end
+			local o = flat(root)
 			if combo == 3 then
-				local a, b = (o * CF(0.4, 0.9, -1)).Position, (o * CF(0.4, 0.9, -7)).Position
+				local a, b = (o * CF(0.4, 0.9, -1)).Position, (o * CF(0.4, 0.9, -9)).Position
 				chalk(a, b, TEAL, 0.25, 0.35)
-				chevron(b, o.LookVector, 0.8, CRED, 0.35)
+				chevron(b, o.LookVector, 0.9, CRED, 0.35)
 			else
 				local s = combo == 1 and 1 or -1
 				chalk((o * CF(s * 2.4, 2.4, -2.5)).Position, (o * CF(-s * 2.4, -0.4, -2.5)).Position, TEAL, 0.25, 0.3)
@@ -268,6 +293,32 @@ return function(T, add)
 			end
 		end)
 	end
+	local tereziAct = {
+		answer = function(d, root) -- there it is
+			local char = d.char
+			pose(char, "terezi_answer", 0.6)
+			local at = root.Position + V(0, 0.8, 0)
+			local prev
+			for i = 0, 14 do -- a chalk circle, all the way round her
+				local a = i / 14 * TAU
+				local p = at + V(math.cos(a) * 8, math.sin(a * 3) * 0.3, math.sin(a) * 8)
+				if prev then chalk(prev, p, i % 3 == 0 and CRED or TEAL, 0.4, 0.4, i * 0.008) end
+				prev = p
+			end
+			local f = flat(root)
+			for i = 0, 3 do local cf = f * A(0, i * math.pi / 2, 0) chevron((cf * CF(0, 0.8, -9.5)).Position, cf.LookVector, 1.4, CRED, 0.4) end
+			glint(at + V(0, 1.4, 0), 2.2, "FFFFFF", 0.3)
+			snd(char, "glass", 0.25, 1.5)
+			snd(char, "slash", 0.35, 0.85, 0.05)
+			if mine(char) then api().shake(0.25, 0.16) api().punch(4) end
+		end,
+		draw = function(d, root) -- nothing came, so she does
+			pose(d.char, "terezi3", 0.45)
+			dragon(d.char, root)
+			snd(d.char, "lunge", 0.25, 1.0)
+			if mine(d.char) then api().shake(0.14, 0.1) api().punch(2) end
+		end,
+	}
 
 	local tereziCast = {
 		["Dragon Cane Draw"] = function(char, root)
@@ -348,7 +399,8 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0.8, 2, -2.5), V(1, 2.1, -3), V(6, 6, -4), V(9, 10, -6), V(8, 9, -6) },
 			{ V(0, 2, 0), V(0, 2.4, 0), V(0, 6, -11), V(0, 3, -11), V(0, 2, -11) }, 62)
 	end
-	add("terezi", { swing = tereziSwing, cast = tereziCast, ult = tereziUlt, page = { line = "[S] TEREZI: P4SS JUDGM3NT. >:]", hit = 1.6 } })
+	for _, name in { "terezi1", "terezi2", "terezi3", "terezi_wait", "terezi_answer" } do Poses.solo[P[name]] = true end
+	add("terezi", { swing = tereziSwing, act = tereziAct, cast = tereziCast, ult = tereziUlt, page = { line = "[S] TEREZI: P4SS JUDGM3NT. >:]", hit = 1.6 } })
 
 	------------------------------------------------------------------ EQUIUS, Heir of Void
 	local NAVY, SWEAT, CRACK, SLAB, VOIDC = "000056", "8FD3FF", "141414", "6B6B70", "2A2A60"
