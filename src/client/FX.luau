@@ -1300,7 +1300,7 @@ function H.roar(d) -- this one next
 	if not Ink.ring(d.pos, d.radius, d.dur) then H.zone({ pos = d.pos + V(0, 2.8, 0), radius = d.radius, color = "FF7A1A", dur = d.dur }) end
 	FX.sound("ui", 0.35)
 end
-function H.burst(d)
+function H.outburst(d)
 	Creatures.play(d.model, "burst")
 	Ink.dust(d.pos, 5, 0.9, 5)
 	Ink.hit(d.pos + V(0, 5, 0), 4)
@@ -1404,6 +1404,157 @@ function H.hurlend(d) -- whatever she hasn't thrown falls where it was
 	local L = held[d.model]
 	for _, c in L and L.list or {} do
 		if not c.to then c.to, c.t, c.dur, c.dropped = c.from, os.clock(), 0.35, true end
+	end
+end
+
+------------------------------------------------------------------ the Black King's board, Jack's ring (server/Enemies)
+function H.phase(d) -- the fight turns
+	if (player:GetAttribute("Run") or player:GetAttribute("Zone")) ~= d.run then return end
+	Creatures.windup(d.model, 1.2)
+	Strife.page({ big = d.big, small = d.small, color = B.hex("BD2438"), hold = 1.7 })
+	Strife.sound("thunder", 0.6, 0.7)
+	FX.sound("slam", 0.8)
+	shake(0.6, 0.5)
+end
+
+local boards = {} -- model -> the squares that are red for him
+local function unboard(model)
+	for _, q in boards[model] or {} do q.p:Destroy() end
+	boards[model] = nil
+end
+H.boardoff = function(d) unboard(d.model) end
+function H.board(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	unboard(d.model)
+	Creatures.windup(d.model, d.dur)
+	shout(root, 12, d.side == 1 and "OFF THE BLACK!" or "OFF THE WHITE!", d.side == 1 and "BEBEC4" or "E8E4F0", 3.4, d.dur)
+	FX.sound("ui", 0.6)
+	local list, eye = {}, workspace.CurrentCamera.CFrame.Position
+	for i = -6, 5 do
+		for j = -6, 5 do
+			local at = d.floor + V((i + 0.5) * d.tile, 0, (j + 0.5) * d.tile)
+			if (i + j) % 2 == d.side and ((at - eye) * V(1, 0, 1)).Magnitude < 95 then
+				local p = fxPart({ Size = V(2, 0.1, 2), Color = "B01018", Material = "SmoothPlastic", Transparency = 0.25, CFrame = CFrame.new(at + V(0, 0.06, 0)) })
+				tween(p, d.dur * 0.94, { Size = V(d.tile - 0.6, 0.1, d.tile - 0.6) }, Enum.EasingStyle.Linear) -- full when it is time to be gone
+				table.insert(list, { p = p, at = at })
+			end
+		end
+	end
+	boards[d.model] = list
+	task.delay(d.dur, function()
+		if boards[d.model] ~= list then return end
+		boards[d.model] = nil
+		FX.sound("slam", 0.8)
+		shake(0.6, 0.3)
+		for _, q in list do -- the squares themselves jump
+			q.p.Color, q.p.Transparency = B.hex(d.side == 1 and "262434" or "DCDAE4"), 0
+			q.p.Material = Enum.Material.Marble
+			q.p.Size, q.p.CFrame = V(d.tile - 0.2, 4, d.tile - 0.2), CFrame.new(q.at - V(0, 1.9, 0))
+			local far = math.min((q.at - root.Position).Magnitude / 400, 0.15) -- the near ones first
+			task.delay(far, tween, q.p, 0.09, { CFrame = CFrame.new(q.at + V(0, 0.4, 0)) })
+			task.delay(far + 0.12, tween, q.p, 0.22, { CFrame = CFrame.new(q.at - V(0, 2.2, 0)) })
+			Debris:AddItem(q.p, 0.6)
+		end
+		Ink.dust(root.Position + root.CFrame.LookVector * 9, 6, 1.6, 9)
+	end)
+end
+function H.backfire(d) -- one of his own
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.flinch(d.model, 2)
+	shout(root, 13, "HIS OWN METEOR!", "FF9A3C", 3.6, 1.6)
+	Ink.hit(root.Position + V(0, 6, 0), 7)
+	Ink.dust(root.Position, 6, 1.6, 8)
+	FX.sound("slam", 0.9)
+end
+
+function H.stoop(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.windup(d.model, d.dur)
+	local len = (d.to - d.from).Magnitude
+	local at = CFrame.lookAt(d.from, d.to)
+	local lane = fxPart({ Size = V(d.wide * 1.7, 0.1, 1), Color = "A81414", Material = "SmoothPlastic", Transparency = 0.4, CFrame = at * CFrame.new(0, 0.1, -0.5) })
+	tween(lane, d.dur * 0.6, { Size = V(d.wide * 1.7, 0.1, len), CFrame = at * CFrame.new(0, 0.1, -len / 2) })
+	Debris:AddItem(lane, d.dur + d.run)
+	FX.sound("ui", 0.4)
+	task.delay(d.dur, function()
+		if not root.Parent then return end
+		Strife.sound("snap", 0.5, 0.7)
+		Ink.cut(d.from + V(0, 4, 0), d.to + V(0, 4, 0), 1.6)
+		Ink.dust(d.from, 5, 1, 4)
+	end)
+end
+
+-- The Red Miles: a root lying half in the ground, bright along the top and dark down the sides (panel 04946).
+local RED, REDDARK = "F00808", "5C0206"
+local grown = {} -- id -> its pieces
+local function vein(a, b, wide, dur, list)
+	local len = (b - a).Magnitude
+	if len < 0.05 then return end
+	local cf = CFrame.lookAt(a, b) * CFrame.Angles(0, math.pi / 2, 0) -- a cylinder lies along its X
+	for k, c in { RED, REDDARK } do
+		local w = wide * (k == 1 and 1 or 1.45)
+		local drop = V(0, k == 1 and 0.12 or -0.22, 0) * wide
+		local p = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, w, w), Color = c, Material = k == 1 and "Neon" or "SmoothPlastic", CFrame = cf + drop })
+		tween(p, dur, { Size = V(len + w * 0.5, w, w), CFrame = cf + (b - a) / 2 + drop }, Enum.EasingStyle.Linear)
+		table.insert(list, p)
+	end
+end
+function H.ringup(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.windup(d.model, d.dur)
+	shout(root, 9, "NO ONE CAN ESCAPE THE MILES", "FF2A2A", 3, d.dur + 0.8)
+	FX.sound("ui", 0.6)
+	local body = Creatures.body(d.model)
+	local hand = body and body:FindFirstChild("hand", true) or root
+	task.delay(d.dur * 0.35, function() -- out of the ring, up into the air
+		local list = {}
+		for i = 1, 5 do
+			local at, a, w = hand.Position, i / 5 * math.pi * 2 + math.random(), 0.5
+			for _ = 1, 4 do
+				if not root.Parent then break end
+				a += (math.random() - 0.5) * 1.6
+				local to = at + V(math.cos(a) * 1.6, 1.1 + math.random() * 1.2, math.sin(a) * 1.6)
+				vein(at, to, w, 0.12, list)
+				at, w = to, w * 0.75
+			end
+			task.wait(0.05)
+		end
+		task.delay(0.35, function() for _, p in list do tween(p, 0.2, { Transparency = 1 }) Debris:AddItem(p, 0.25) end end)
+	end)
+end
+function H.ringoff(d)
+	local root = rootOf(d.model)
+	if root then shout(root, 9, "NOT TODAY!", "BEBEC4", 2.6, 0.9) end
+	Creatures.flinch(d.model, 1)
+end
+function H.miles(d)
+	local list = grown[d.id]
+	if not list then
+		list = {}
+		grown[d.id] = list
+		Strife.sound("thunder", 0.5, 0.8)
+		FX.sound("slam", 0.7)
+		shake(0.5, 0.35)
+		task.delay(12, function() grown[d.id] = nil for _, p in list do p:Destroy() end end) -- however it ended
+	end
+	local n = d.new
+	for i = 1, #n, 5 do vein(V(n[i], d.y, n[i + 1]), V(n[i + 2], d.y, n[i + 3]), n[i + 4], d.dur, list) end
+end
+function H.milesend(d) -- they wither from the ends back
+	local list = grown[d.id]
+	if not list then return end
+	grown[d.id] = nil
+	local n = #list
+	for i, p in list do
+		task.delay(0.35 * (1 - i / n), function()
+			if not p.Parent then return end
+			tween(p, 0.3, { Size = V(p.Size.X, 0.05, 0.05) })
+			Debris:AddItem(p, 0.32)
+		end)
 	end
 end
 

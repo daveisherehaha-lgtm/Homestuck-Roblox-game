@@ -233,6 +233,7 @@ function Enemies.spawn(id, cf, runId, opts)
 		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now(),
 		leash = opts.leash, leashR = opts.leashR or 40, home = cf.Position, -- leash: only chase players this close to it
 		leaves = def.luck and def.luck.leaves, -- Clover's: how many big blows will still miss him (server/Combat lucky)
+		floor = opts.floor, -- the middle of the ground it fights on (server/Runs): the Black King needs to know his squares
 		copyOf = opts.copyOf, -- one of Eggs' (ringUp): not worth anything, and not counted
 		onDeath = opts.onDeath } -- a kill outside a session (server/Adventure): Runs owns onKilled
 	if not def.boss or opts.bar then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
@@ -771,7 +772,7 @@ local function kindle(e, target)
 				local look = target.Parent and V(target.Position.X, p.Y, target.Position.Z) or p + e.root.CFrame.LookVector
 				e.model:PivotTo((look - p).Magnitude > 0.5 and CFrame.lookAt(p, look) or CFrame.new(p) * e.root.CFrame.Rotation)
 				halt(e)
-				Combat.fx("burst", { model = e.model, pos = spots[at], radius = Q.radius })
+				Combat.fx("outburst", { model = e.model, pos = spots[at], radius = Q.radius })
 				for _, pl in Combat.playersNear(p, Q.radius) do Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
 				if not wait4(0.55) then break end
 			end
@@ -861,10 +862,215 @@ local function hurl(e)
 	end)
 end
 
+------------------------------------------------------------------ the two a session ends with
+local function held(e, secs, stun) -- wait, unless he is stopped: by his own meteor, or (stun) by any stun at all
+	local t0 = now()
+	while now() - t0 < secs do
+		if not e.alive or not e.root.Parent or (e.dazedUntil or 0) > now() or stun and e.stunUntil > now() then return false end
+		RunService.Heartbeat:Wait()
+	end
+	return true
+end
+local function party(e) -- who he is fighting: { [player] = root }
+	local out = {}
+	for _, pl in Players:GetPlayers() do
+		local r = (pl:GetAttribute("Run") or pl:GetAttribute("Zone")) == e.runId and Combat.rootOf(pl)
+		if r then out[pl] = r end
+	end
+	return out
+end
+local function faceTo(e, p)
+	local flat = V(p.X, e.root.Position.Y, p.Z)
+	if (flat - e.root.Position).Magnitude > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, flat) end
+end
+
+-- The fight turns: a page of it (client/FX H.phase), nobody can be hurt while it is up, and what comes next comes at once.
+local TURN = 2.2
+local function turn(e)
+	e.phase, e.busy = true, true
+	halt(e)
+	Combat.fx("phase", { model = e.model, run = e.runId, big = e.def.phase.big, small = e.def.phase.small })
+	for pl in party(e) do
+		local st = Combat.state(pl)
+		st.iframe = math.max(st.iframe, now() + TURN + 0.3)
+	end
+	task.delay(TURN, function()
+		e.busy, e.lastMeteor, e.lastMiles, e.nextAttack = false, 0, 0, now() + 1
+	end)
+end
+
+--[[ The Black King plays the board. The Battlefield is one: every square of a colour turns red, the sceptre comes down and they all jump, and then it is the
+other colour's turn. The first is whichever you are standing on. Stand on the other, or be off the ground. A stun doesn't stop him: his own meteor does. ]]
+local TILE = 19 -- server/World buildFloor: 12 by 12 of these about the middle
+local function dark(e, p) return (math.floor((p.X - e.floor.X) / TILE) + math.floor((p.Z - e.floor.Z) / TILE)) % 2 end -- 0: a pale square, 1: a dark one
+local function board(e, target)
+	local Q = e.def.board
+	e.busy = true
+	halt(e)
+	local side, n = dark(e, target.Position), Q.n + (e.phase and 1 or 0)
+	task.spawn(function()
+		for i = 1, n do
+			local _, near = next(party(e))
+			if near then faceTo(e, near.Position) end
+			local warn = i == 1 and Q.warn or Q.again
+			Combat.fx("board", { model = e.model, floor = e.floor, side = side, tile = TILE, dur = warn })
+			if not held(e, warn) then Combat.fx("boardoff", { model = e.model }) break end
+			for pl, r in party(e) do
+				if dark(e, r.Position) == side and r.Position.Y - e.floor.Y < 6 then Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+			end
+			if not held(e, Q.rest) then break end
+			side = 1 - side
+		end
+		e.busy, e.lastBoard, e.nextAttack = false, now(), now() + 0.8
+	end)
+end
+
+-- The Reckoning. It is his, but it doesn't care whose head it lands on.
+local function reckoning(e)
+	local Q = e.def.reck
+	for _, r in party(e) do
+		local at = r.Position - V(0, 2.5, 0)
+		Combat.meteor(at)
+		task.delay(1.4, function()
+			if not e.alive or not e.root.Parent or (e.dazedUntil or 0) > now() - 2 then return end
+			if ((e.root.Position - at) * V(1, 0, 1)).Magnitude > Q.near then return end
+			e.dazedUntil = now() + Q.daze
+			e.stunUntil = math.max(e.stunUntil, e.dazedUntil)
+			Combat.fx("backfire", { model = e.model })
+			Combat.damageEnemy(e, e.hum.MaxHealth * Q.share)
+		end)
+	end
+end
+
+--[[ Jack comes through you on the wing, sword first, three times (client/FX H.stoop draws each lane). He doesn't turn once he has started. Stunning him stops it. ]]
+local function stoop(e)
+	local Q = e.def.stoop
+	e.busy = true
+	halt(e)
+	local low = V(0, e.hum.HipHeight + e.root.Size.Y / 2, 0)
+	task.spawn(function()
+		for _ = 1, Q.n do
+			local target = targetPlayer(e)
+			if not target then break end
+			local from = e.root.Position
+			local way = (target.Position - from) * V(1, 0, 1)
+			local dir = way.Magnitude > 0.5 and way.Unit or e.root.CFrame.LookVector
+			local len = math.min(way.Magnitude + Q.past, 75)
+			if e.floor then -- not into the edge of the world
+				local to = from + dir * len - e.floor
+				to = V(math.clamp(to.X, -104, 104), 0, math.clamp(to.Z, -104, 104)) + V(e.floor.X, from.Y, e.floor.Z)
+				len = math.max((to - from).Magnitude, 4)
+				dir = (to - from).Magnitude > 0.5 and (to - from).Unit or dir
+			end
+			faceTo(e, from + dir)
+			Combat.fx("stoop", { model = e.model, from = from - low, to = from + dir * len - low, wide = Q.wide, dur = Q.warn, run = len / Q.speed })
+			if not held(e, Q.warn, true) then break end
+			local t0, hit = now(), {}
+			e.hum.WalkSpeed = Q.speed
+			while e.alive and e.root.Parent and e.stunUntil <= now() and now() - t0 < len / Q.speed + 0.35 and (e.root.Position - from):Dot(dir) < len - 2 do
+				e.hum:Move(dir)
+				for _, pl in Combat.playersNear(e.root.Position, Q.wide) do
+					if not hit[pl] then hit[pl] = true Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
+				end
+				RunService.Heartbeat:Wait()
+			end
+			if not e.root.Parent then return end
+			e.hum.WalkSpeed = e.def.speed
+			halt(e)
+			e.root.AssemblyLinearVelocity *= V(0, 1, 0)
+			if not held(e, Q.rest, true) then break end
+		end
+		if not e.root.Parent then return end
+		e.busy, e.lastStoop, e.nextAttack = false, now(), now() + 1.2
+	end)
+end
+
+--[[ "No one can escape the miles." (6850) He holds up the ring, and red comes out of the ground at his feet: branches that crawl after whoever is nearest, fork, and
+stay where they have been until they wither. Touching one hurts; they are low enough to jump. The branches are worked out here and sent as pieces
+(client/FX H.miles). While they are out he is busy with them: that is the moment to go for him. ]]
+local PIECE = 0.15 -- seconds of growing in each piece
+local milesId = 0
+local function miles(e)
+	local Q = e.def.miles
+	e.busy = true
+	halt(e)
+	milesId += 1
+	local id = milesId
+	Combat.fx("ringup", { model = e.model, dur = Q.wait })
+	task.spawn(function()
+		if not held(e, Q.wait, true) then
+			if not e.root.Parent then return end
+			Combat.fx("ringoff", { model = e.model })
+			e.busy, e.lastMiles, e.nextAttack = false, now() - Q.every + 6, now() + 0.6 -- he will try again
+			return
+		end
+		local y = e.root.Position.Y - e.root.Size.Y / 2 - e.hum.HipHeight
+		local middle = V(e.root.Position.X, y, e.root.Position.Z)
+		local heads, pieces, hurt = {}, {}, {}
+		for i = 1, Q.n do
+			local a = (i + math.random() * 0.4) / Q.n * math.pi * 2
+			heads[i] = { pos = middle, dir = V(math.cos(a), 0, math.sin(a)), wide = 1.7, wind = math.random() * 6 }
+		end
+		local t0, grown = now(), 0
+		while e.alive and e.root.Parent and now() - t0 < Q.grow + Q.stay do
+			if now() - t0 >= grown * PIECE and grown * PIECE < Q.grow then
+				grown += 1
+				local new, forks = {}, {}
+				for _, h in heads do
+					local near, bd
+					for _, r in party(e) do
+						local d = (r.Position - h.pos) * V(1, 0, 1)
+						if not bd or d.Magnitude < bd then near, bd = d, d.Magnitude end
+					end
+					local a = math.atan2(h.dir.Z, h.dir.X)
+					if near and bd > 1 and grown > 3 then -- straight out first, then after you
+						local off = (math.atan2(near.Z, near.X) - a + math.pi) % (2 * math.pi) - math.pi
+						a += math.clamp(off, -Q.turn * PIECE, Q.turn * PIECE)
+					end
+					a += math.sin(grown * 1.3 + h.wind) * 0.22 -- they never run straight
+					h.dir = V(math.cos(a), 0, math.sin(a))
+					local to = h.pos + h.dir * Q.speed * PIECE
+					if e.floor then to = V(math.clamp(to.X, e.floor.X - 112, e.floor.X + 112), y, math.clamp(to.Z, e.floor.Z - 112, e.floor.Z + 112)) end
+					table.insert(pieces, { h.pos, to, h.wide })
+					for _, v in { h.pos.X, h.pos.Z, to.X, to.Z, h.wide } do table.insert(new, v) end
+					h.pos, h.wide = to, math.max(h.wide - 0.055, 0.5)
+					if (grown == 6 or grown == 12) and #heads + #forks < 9 then
+						local b = a + (math.random() < 0.5 and 0.8 or -0.8)
+						table.insert(forks, { pos = to, dir = V(math.cos(b), 0, math.sin(b)), wide = h.wide * 0.75, wind = math.random() * 6 })
+					end
+				end
+				for _, h in forks do table.insert(heads, h) end
+				Combat.fx("miles", { pos = middle, id = id, y = y, new = new, dur = PIECE })
+			end
+			for pl, r in party(e) do
+				if now() < (hurt[pl] or 0) or r.Position.Y - y > 4.2 then continue end -- feet over the top of them
+				local p = V(r.Position.X, y, r.Position.Z)
+				for _, q in pieces do
+					local along = q[2] - q[1]
+					local k = math.clamp((p - q[1]):Dot(along) / math.max(along:Dot(along), 0.01), 0, 1)
+					if (q[1] + along * k - p).Magnitude < q[3] / 2 + 0.9 then
+						hurt[pl] = now() + Q.cd
+						Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale)
+						break
+					end
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		Combat.fx("milesend", { pos = middle, id = id })
+		if not e.root.Parent then return end
+		e.busy, e.lastMiles, e.nextAttack = false, now(), now() + 0.8
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
 	local hpFrac = e.hum.Health / e.hum.MaxHealth
+	if def.phase and not e.phase and not e.attacking and hpFrac < def.phase.at then turn(e) return end
+	if def.board and e.floor and target and not e.attacking and t - (e.lastBoard or e.born) > def.board.every then board(e, target) return end
+	if def.miles and e.phase and target and not e.attacking and t - (e.lastMiles or 0) > def.miles.every then miles(e) return end
+	if def.stoop and target and not e.attacking and t - (e.lastStoop or e.born) > def.stoop.every and (target.Position - e.root.Position).Magnitude < 70 then stoop(e) return end
 	if def.summon and t - e.lastSummon > 14 then
 		e.lastSummon = t
 		local count = 0
@@ -914,13 +1120,7 @@ local function bossThink(e, target)
 		local due = math.floor((1 - hpFrac) / def.skip.every + 1e-3) -- a big hit that takes him past two of them still only sets it off once
 		if due > (e.skips or 0) and not e.attacking then e.skips = due skip(e) return end
 	end
-	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
-		e.lastMeteor = t
-		for _, pl in Players:GetPlayers() do
-			local r = pl:GetAttribute("Run") == e.runId and Combat.rootOf(pl)
-			if r then Combat.meteor(r.Position - V(0, 2.5, 0)) end
-		end
-	end
+	if def.reck and e.phase and t - e.lastMeteor > def.reck.every then e.lastMeteor = t reckoning(e) end
 	if def.blink and target and t - e.lastBlink > def.blink then
 		e.lastBlink = t
 		local to = behind(e, target, 5)

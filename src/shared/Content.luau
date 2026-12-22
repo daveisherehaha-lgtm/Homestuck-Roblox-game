@@ -52,9 +52,20 @@ C.enemies = {
 	ogre = { name = "Ogre", hp = 240, dmg = 26, speed = 11, range = 11, aoe = 12, windup = 1.0, cd = 3, grist = 30, hip = 4.5 },
 	basilisk = { name = "Basilisk", hp = 100, dmg = 14, speed = 13, range = 55, ranged = true, windup = 0.6, cd = 2.5, grist = 15, hip = 1.4 },
 	lich = { name = "Lich", hp = 140, dmg = 18, speed = 12, range = 45, ranged = true, blink = 7, windup = 0.8, cd = 3, grist = 22, hip = 3 },
+	-- The two a session ends with have a turn in the fight (phase: the share of health it comes at, and what the page says; server/Enemies turn).
+	-- The Black King plays the board (board: seconds between, how many colours in a row, one more after his turn, warning for the first and for the rest,
+	-- seconds between them, times his damage) and then calls the Reckoning: a meteor for everybody every `reck.every` seconds. One that comes down within `reck.near` of
+	-- him hurts him by that share of his health and leaves him dazed: "the meteors from the king's own reckoning would be turned against him" (page 4495).
+	-- Jack flies through you (stoop: seconds between, passes, warning, speed, how far past you, how wide he is, times his damage, seconds between
+	-- passes; [S] Descend, 3840), and after his turn holds up the ring (miles: seconds between, seconds before they come and a stun stops them, how
+	-- many, seconds they grow and then stay, speed, how fast they turn, times his damage, seconds before they can hurt the same person again; 6849-6850).
 	blackking = { name = "The Black King", hp = 3600, dmg = 34, speed = 12, range = 16, aoe = 18, windup = 1.1, cd = 2.6,
-		grist = 600, boss = true, summon = true, meteors = true, title = "THE BLACK KING", sub = "Dersite monarch, sovereign of the Battlefield", hip = 0 },
+		grist = 600, boss = true, summon = true, board = { every = 13, n = 2, warn = 1.6, again = 1.25, rest = 1, dmg = 0.9 },
+		phase = { at = 0.5, big = "The Reckoning", small = "Lead his own meteors onto him" }, reck = { every = 7, near = 9, daze = 2.5, share = 0.03 }, title = "THE BLACK KING", sub = "Dersite monarch, sovereign of the Battlefield", hip = 0 },
 	jacknoir = { name = "Jack Noir", hp = 2700, dmg = 22, speed = 26, range = 8, windup = 0.4, cd = 1.4, blink = 4,
+		stoop = { every = 9, n = 3, warn = 0.6, speed = 100, past = 14, wide = 4, dmg = 0.9, rest = 0.2 },
+		phase = { at = 0.6, big = "The Red Miles", small = "Jump them, or be somewhere else" },
+		miles = { every = 15, wait = 1.2, n = 5, grow = 3, stay = 1.2, speed = 26, turn = 1.4, dmg = 0.6, cd = 0.8 },
 		grist = 800, boss = true, title = "JACK NOIR", sub = "Archagent of Derse. He has had enough.", hip = 0 },
 	snowman = { name = "Snowman", hp = 2200, dmg = 20, speed = 22, range = 9, windup = 0.5, cd = 1.6, blink = 6, eightball = true,
 		grist = 0, boss = true, title = "SNOWMAN", sub = "The Felt's eight ball. Last into the pocket.", hip = 0 },

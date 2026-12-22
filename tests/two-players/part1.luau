@@ -91,6 +91,26 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 	check("the last floor has its boss", until_(20, function() return r.boss and r.boss.alive end), r.boss and r.boss.id)
 	if r.boss then
 		task.wait(3)
+		-- the Black King's board: one of them on a pale square, one on a dark one, both standing still
+		local king = r.boss
+		if king.id ~= "blackking" then
+			king.stunUntil = os.clock() + 60
+			king = require(S.Enemies).spawn("blackking", CFrame.new(r.origin + Vector3.new(0, 6, -40)), r.id, { quiet = true, floor = r.origin })
+		end
+		go(a, r.origin + Vector3.new(9.5, 4, 47.5)) go(b, r.origin + Vector3.new(28.5, 4, 47.5))
+		local ah, bh = a.Character.Humanoid, b.Character.Humanoid
+		ah.Health, bh.Health = ah.MaxHealth, bh.MaxHealth
+		king.lastSummon, king.lastBoard, king.stunUntil = os.clock(), -1e3, 0
+		until_(6, function() return ah.Health < ah.MaxHealth or bh.Health < bh.MaxHealth end)
+		local la, lb = ah.Health < ah.MaxHealth, bh.Health < bh.MaxHealth
+		check("the board hits the one on that colour, not the other", la ~= lb, tostring(la) .. "/" .. tostring(lb))
+		check("then the other colour's turn", until_(4, function() return ah.Health < ah.MaxHealth and bh.Health < bh.MaxHealth end), math.floor(ah.Health) .. "/" .. math.floor(bh.Health))
+		until_(3, function() return not king.busy end)
+		ah.Health, bh.Health = ah.MaxHealth, bh.MaxHealth
+		king.hum.Health = king.hum.MaxHealth * 0.49
+		check("at half health the fight turns, and neither can be hurt while it does", until_(5, function() return king.phase end) and Combat.state(a).iframe > os.clock() + 1 and Combat.state(b).iframe > os.clock() + 1)
+		task.wait(2.6)
+		if king ~= r.boss then king.alive = false Combat.enemies[king] = nil king.model:Destroy() end
 		local wa, wb = pa.Clears.battlefield or 0, pb.Clears.battlefield or 0
 		r.boss.hum.Health = 1 Combat.damageEnemy(r.boss, 10, a) task.wait(1.5)
 		check("the win counts for both", (pa.Clears.battlefield or 0) == wa + 1 and (pb.Clears.battlefield or 0) == wb + 1)

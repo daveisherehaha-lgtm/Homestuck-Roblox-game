@@ -244,7 +244,7 @@ local function invade(run, idx, inv)
 	local n, d = count(run), Progress.depth(run.depth)
 	local at = clearSpot(run) + V(0, 2, 0)
 	local face = CFrame.lookAt(at, V(run.origin.X, at.Y, run.origin.Z)) -- facing the arena
-	local function opts() return { hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] } end
+	local function opts() return { floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] } end
 	local mate
 	if inv.with then -- the second of a pair, beside the first and inside the ring
 		local o = opts()
@@ -307,7 +307,7 @@ local function loadFloor(run, idx)
 		task.delay(4.8, function() -- after the arrival flyover, so the boss gets its own entrance
 			if run.floorIdx ~= idx or not runs[run.id] then return end
 			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
-				{ hpScale = (1 + 0.6 * (n - 1)) * Progress.depth(run.depth).hp, dmgScale = (1 + 0.1 * (n - 1)) * Progress.depth(run.depth).dmg, grist = Content.grist[16] })
+				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * Progress.depth(run.depth).hp, dmgScale = (1 + 0.1 * (n - 1)) * Progress.depth(run.depth).dmg, grist = Content.grist[16] })
 			record(members(run), run.boss, "seen")
 			local i = 0
 			for pl in run.players do -- after the boss intro, one at a time

@@ -1714,7 +1714,7 @@ All twelve Beforus trolls have their own light and heavy attacks, built the same
   a 1 v 1 with two players for all twelve, with dodges, stuns and Terezi's answer; the standing two-player check, both parts; all twelve character pages; Meenah and Horuss from the real mouse and V key. No script errors.
 - **Not checked:** the other ten from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.
 
-## Update, 22 December 2026 (the end of the day): the four Guardians' combat, and stuns that hold (newest: overrides the sections above)
+## Update, 22 December 2026 (the end of the day): the four Guardians' combat, and stuns that hold
 
 Bro, Mom, Grandpa and Dad have their own light and heavy attacks, built the same way as the others'. All 36 characters are done. Nobody's Q/E/R abilities changed.
 
@@ -1730,3 +1730,24 @@ Bro, Mom, Grandpa and Dad have their own light and heavy attacks, built the same
   a 1 v 1 with two players for all four, with dodges, walking off the trap and the wet floor, stuns, the cake's weaker hits and Terezi's answer; the standing two-player check, both parts; all four character pages (Grandpa's line was reworded slightly afterwards); Bro from the real mouse and V key, with the camera following his steps smoothly. No script errors.
 - **Not checked:** the stun fix measured on bosses, the limit of two traps, the other three from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.
 - **Worth knowing:** Dad's cake straight after his haymaker misses, because the haymaker throws foes out of range. Cake first, then the punches, is the way to play him.
+
+## Update, 22 December 2026 (night): the two session bosses, and ability bursts back (newest: overrides the sections above)
+
+The Black King and Jack Noir, the two a session ends with, had little to them: the King hit, called imps and dropped meteors, Jack hit and blinked. Now each has moves of his own and a turn partway through. Their health and their old attacks are unchanged; everything below is on top. (The comic pages are in the comments.)
+
+- **Where it is:** numbers in `shared/Content.luau` (the comment over `blackking` explains every field), the moves in `server/Enemies.luau` ("the two a session ends with"), the look in `client/FX.luau`. A boss needs `floor` (the middle of the ground) in `Enemies.spawn`; `Runs` passes it. The admin panel's bosses are targets that don't fight back, as before; try these with `[` in a session.
+- **The Black King:**
+  - **The board**, every 13 s: all squares of one colour turn red, first the colour you stand on, 1.6 s later they jump: 31 to anyone on them. Then the other colour, with 1.25 s. A third time after half health. Be on the other colour, or well off the ground. A stun doesn't stop it.
+  - **The Reckoning**, from half health: a page of the comic, nobody can be hurt for 2.5 s, then the meteors he always had, every 7 s.
+  - **His own meteors hurt him.** Lead one to land within 9 studs of him: 3% of his health and dazed for 2.5 s, which also stops the board.
+- **Jack Noir:**
+  - **Three passes on the wing**, every 9 s: a red lane for .6 s, then he flies down it: 20 each. A stun stops it.
+  - **The Red Miles**, from 60% health, every 15 s: he holds up the ring for 1.2 s (a stun stops it, and he tries again 6 s later), then five red branches crawl after the nearest player for 3 s, fork, stay 1.2 s and wither. 13 a touch, at most every .8 s. Jump them or run. He stands still meanwhile, so it is the time to hit him.
+  - He does all this as an invader too.
+- **Fixed, an old mistake of ours:** since Matchsticks went in, his fire had replaced the burst that area abilities, Second Dawn, the pylons and ultimates share (two functions called `H.burst`). They have shown only a puff of dust since. His is `H.outburst` now and theirs is back.
+- **Checked in Studio (muted):** the bursts of John's and Karkat's first abilities (the others share the same function);
+  a real session from the gate to the end: the page, the meteors, the board with imps about, and winning while a board was up; the board standing still (hit once a colour) and stepping off and back (no hits); a meteor on the King (he lost 5% with the meteor's own damage, and was dazed); Jack's passes; the Miles standing still, running away (no hits), walking through a branch (hit 3 of 3) and jumping it (clear 4 of 4); a stun stopping the ring; each boss removed mid-move, with nothing left on the floor;
+  Jack as an invader on Derse, passes and Miles, the Miles lying right on its floor;
+  two players, both parts: the board hits only the one on that colour, then the other; neither can be hurt while the fight turns; the win counts for both. No script errors. The board and turn checks are in `tests/two-players/part1.luau` from now on.
+- **Not checked:** three or four players, phones, controller, slower computers, sound by ear, and how hard they feel to a real player: the numbers may want tuning.
+- **Still plain:** the Midnight Crew, Bro, Lil Cal and Snowman. They are next, then PvBots.
