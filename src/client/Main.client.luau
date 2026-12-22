@@ -279,6 +279,12 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ chat: chumhandle initials in text colour
+task.spawn(function() -- top left, the chat window lies over the side menu and takes its clicks; the bottom right is free (on touch the buttons are there)
+	local w = TextChatService:WaitForChild("ChatWindowConfiguration", 10)
+	if w and not game:GetService("UserInputService").TouchEnabled then
+		w.HorizontalAlignment, w.VerticalAlignment, w.HeightScale = Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom, 0.6
+	end
+end)
 TextChatService.OnIncomingMessage = function(msg)
 	local props = Instance.new("TextChatMessageProperties")
 	local src = msg.TextSource and Players:GetPlayerByUserId(msg.TextSource.UserId)

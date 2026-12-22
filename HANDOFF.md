@@ -1638,7 +1638,7 @@ First part of Phase 2 A. John, Rose, Dave and Jade each have their own light and
   a 1 v 1 with two players for all four, including dodging Dave's second blow and stunning John out of a slam; the whole of `tests/two-players` part 1; Karkat and Jake keep their old numbers. No script errors.
 - **Not checked:** John's three bounces from the real V key (they work when sent quickly by script), Dave, Rose and Jade from real mouse clicks, a boss that fights back, the character page for Rose, Dave and Jade, `tests/two-players` part 2, phones, controller, slower computers, sound by ear.
 
-## Update, 22 December 2026 (latest): the Alpha Kids' combat (newest: overrides the sections above)
+## Update, 22 December 2026 (last but one): the Alpha Kids' combat
 
 Jane, Roxy, Dirk and Jake each have their own light and heavy attacks, in both forms, built the same way as the Beta Kids'. The other 28 characters still use the shared attacks, and nobody's Q/E/R abilities changed.
 
@@ -1660,3 +1660,32 @@ Jane, Roxy, Dirk and Jake each have their own light and heavy attacks, in both f
   all four character pages; a 1 v 1 with two players for all four (Dirk's late cut and Jane's fork can be dodged, Roxy's cubes can be walked out of, a stun stops the leap and the throw); both parts of `tests/two-players`; John, Rose, Dave and Jade still work, and Karkat, Terezi and Vriska keep their old numbers. No script errors.
 - **Not checked:** Jake's fists in the middle of a reload (seen up close, and right after one), God Tier clicks by hand, phones, controller, slower computers, sound by ear, how they feel to play.
 - **Note for the two-player tests:** Studio overwrites `%LOCALAPPDATA%\Roblox\server.rbxl`. The owner's own file there is from 25 May 2024 and was put back afterwards.
+
+## Update, 22 December 2026 (night): the Alternian trolls' combat (newest: overrides the sections above)
+
+All twelve Alternian trolls have their own light and heavy attacks, built the same way as the kids'. Twenty characters are done; the twelve Beforus trolls and the four Guardians still use the shared attacks. Nobody's Q/E/R abilities changed.
+
+- **Where it is:** numbers in `shared/Strikes.luau` (its header has the comic pages and explains every new field), the new moves in `SPECIAL` and `land` in `server/Combat.luau`, the look in `client/KitsTrolls.luau` and `client/KitsTrolls2.luau`.
+- **Numbers (base damage, before upgrades):**
+  - **Karkat**, .34 s: 9, 9, 15. Each hit that lands makes him angrier, up to 5: 1.5 more damage and a little faster each time, gone after 2.5 s without a hit. Heavy spends it all: a spin for 20, plus 5 for each.
+  - **Terezi**, .3 s: 10, 10, 20. Heavy waits .6 s: an attack in that time does nothing and is answered for 44 all round her. If none comes she cuts for 26.
+  - **Vriska**, .34 s: throws a die for 5 + 2 x the number, every number once in eight throws. Heavy is a big one for 14 + 4 x the number, and 12 more on an 8.
+  - **Kanaya**, .52 s: 10, 10, 14, and the chainsaw goes on for 8, 8 and 15. Heavy holds it in: 10, five bites of 4, then 12.
+  - **Aradia**, .42 s: 12 at 15 studs, 12 sweeping, then 20 that drags them in. Heavy is 24, and a doomed copy strikes the same place twice more for 13.
+  - **Tavros**, .44 s: 12, 12, 19, and 7 more if he is running at them. Heavy leaps up to about 20 studs onto a foe for 34.
+  - **Sollux**, .4 s: a red and a blue beam of 8 each, one for each of two foes or both for one. Heavy lifts two foes and drops them for 26, or 34 each if there are two. Bosses and rivals are hit but not lifted.
+  - **Nepeta**, .2 s: 6, 6, 6, 6, 13, and 4 more (6 on the last) from behind or on a stunned foe. Heavy pounces for 11, 5, 5, 7.
+  - **Equius**, .62 s: 23, 23, 40. Whoever he knocks away hurts anyone they hit, for 10 or 18. Heavy draws a bow, breaks it, and throws half for 36.
+  - **Gamzee**, .5 s: 14, 14, 18, and each sends a club up that falls for 7 after .9 s (three at most). Heavy bounces a club between foes, up to four hits of 17; a lone foe is hit twice.
+  - **Eridan**, rifle, .42 s: 14, and 4 more for each shot in a row on the same foe, up to 26. Six shots, 1.4 s to reload. Heavy is a wand blast in front of him, 14 studs, for 26; it works while he reloads.
+  - **Feferi**, .46 s: 15, 14 all round, then a wave for 24 that heals her side 2% when it lands. Heavy throws the trident for 22; it bursts .4 s later for 16.
+- **Against players:** the same numbers x0.6. A dodge now also avoids what follows from a blow (Kanaya's and Nepeta's extra bites); before, it only avoided the first. Rivals are stunned by the trident for a tenth of a second only, so they can dodge the burst.
+- **Fixed on the way:**
+  - Jane's fork pointed at the sky when she thrust. So did the lance and Feferi's trident. A long weapon stands about 80 degrees up from the forearm, so shoulder + elbow should stay near 0.45 to hold it level.
+  - The chat window lay over the top of the side menu and took the clicks meant for MAIN MENU, CHARACTERS and COMPANIONS. On computers it now sits at the bottom right (`Main.client`), and it steps aside while a window it would cover is open (`chatAside` in `UI`). Touch screens keep it where it was.
+  - Built places used Roblox's old Lua chat, so the coloured chumhandles never showed in them. `build.ps1` and `default.project.json` now set the current TextChatService. The Team Create place has its own setting: check that `TextChatService.ChatVersion` says TextChatService there.
+- **Checked in Studio (muted):** every light and heavy of all twelve on still imps, with damage and timing read from the server and the moves watched on video; all twelve against moving imps and a live Jack Noir; God Tier Aradia and Vriska; Nepeta from the real mouse and V key; God Tier Aradia and Vriska the same way, on the ground and in the air; all twelve character pages;
+  a 1 v 1 with two players for all twelve, with dodges, stuns and Terezi's answer; both parts of `tests/two-players`. No script errors.
+- **Seen once, not explained:** in one test run the server had taken over the player's body (`GetNetworkOwner()` was nil) and its position was briefly NaN on the client. Flying did nothing for the rest of that run, for John as well.
+  The steps before it were BE NEPETA on the character page, a test teleport, then God Tier Aradia. Repeating those steps, thirteen costume changes and seven teleports never brought it back. If a player says flying or dodging stopped working, look here first.
+- **Not checked:** the other nine from the real mouse and V key, chat on phones, phones in general, controller, slower computers, sound by ear, how they feel to play.

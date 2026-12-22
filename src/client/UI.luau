@@ -209,10 +209,24 @@ local function window(w, h, title, color)
 	return m, body
 end
 
+-- Roblox's chat draws over everything and takes the clicks. On a small screen it lies on a window's bottom right button, so it steps aside.
+local function chatAside(m)
+	local T = game:GetService("TextChatService")
+	local win, line = T:FindFirstChildOfClass("ChatWindowConfiguration"), T:FindFirstChildOfClass("ChatInputBarConfiguration")
+	if not (win and line) then return end
+	local over = false
+	for _, c in m and { win, line } or {} do
+		local a, b, p, q = c.AbsolutePosition, c.AbsolutePosition + c.AbsoluteSize, m.AbsolutePosition, m.AbsolutePosition + m.AbsoluteSize
+		over = over or (a.X < q.X and b.X > p.X and a.Y < q.Y and b.Y > p.Y)
+	end
+	win.Enabled, line.Enabled = not over, not over
+end
+
 function UI.close()
 	if menus.results.Visible and player:GetAttribute("Run") then task.spawn(request, "leave") end -- closing the results ends the session
 	for _, m in menus do m.Visible = false end
 	UI.menuOpen = false
+	chatAside()
 end
 
 local function owned(id, form) return UI.profile and UI.profile.Owned[id .. "_" .. form] end
@@ -1022,6 +1036,7 @@ function UI.results(d)
 	end
 	obj.Visible = false
 	resW.Visible, UI.menuOpen = true, true
+	chatAside(resW)
 	stamp.Text, stamp.TextColor3, stamp.Visible = d.grade, hex(GRADE[d.grade]), false
 	task.delay(1.5, function() -- the grade lands last, like a rubber stamp
 		stamp.Visible, stampPop.Scale = true, 2.6
@@ -1064,6 +1079,7 @@ function UI.open(name, tab)
 	UI.close()
 	if was then return end
 	m.Visible, UI.menuOpen = true, true
+	chatAside(m)
 	local home = UDim2.new(m.Position.X.Scale, m.Position.X.Offset, 0.5, -m.Size.Y.Offset / 2)
 	m.Position = home + UDim2.fromOffset(0, 26)
 	tween(m, 0.28, { Position = home })

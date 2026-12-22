@@ -858,6 +858,7 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 			end
 		end
 		Combat.damageEnemy(e, dmg, player, { knock = not b.grind and b.knock or nil, stun = stun, dir = b.pull and -aim or not b.ring and aim or nil, melee = not (b.stitch or b.steal), weight = weight })
+		if e.pvp and Combat.state(e.player).iframe > now() then continue end -- dodged, or answered: nothing that follows from the blow happens either
 		if b.grind then grind(player, st, root, aim, b, e) end
 		if b.bowl and not e.pvp and not e.def.boss then task.spawn(bowl, player, root, e, b, hit) end
 		if b.stitch and e.alive and e.hum.Health > 0 then
@@ -1192,7 +1193,7 @@ function SPECIAL.spear(player, st, root, aim, b, color) -- it stays in whoever i
 		task.wait(fly)
 		if states[player] ~= st or not player.Parent then return end
 		if e and e.alive and e.root.Parent and foe(e, player) and (not e.pvp or (e.root.Position - pos).Magnitude <= 5) then
-			Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = aim })
+			Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = e.pvp and 0.2 or b.stun, weight = b.weight, dir = aim }) -- a rival has time to dodge the burst
 		end
 		task.wait(w.after)
 		if states[player] ~= st or not player.Parent then return end

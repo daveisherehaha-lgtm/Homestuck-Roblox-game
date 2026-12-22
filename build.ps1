@@ -34,6 +34,8 @@ $xml = '<roblox version="4">' +
     (New-RbxItem 'StarterPlayer' 'StarterPlayer' (New-RbxItem 'StarterPlayerScripts' 'StarterPlayerScripts' (Get-RbxFolder "$src\client" 'Client') $null) $null) +
     # Voxel lighting, named outright: Studio no longer opens a place on the old Compatibility default without a blocking notice
     '<Item class="Lighting" referent="RBXLighting"><Properties><string name="Name">Lighting</string><token name="Technology">1</token></Properties></Item>' +
+    # Without this Studio opens the place on the old Lua chat, which ignores TextChatService (chumhandles, where the window sits)
+    '<Item class="TextChatService" referent="RBXTextChat"><Properties><string name="Name">TextChatService</string><token name="ChatVersion">1</token></Properties></Item>' +
     '</roblox>'
 [IO.File]::WriteAllText($Out, $xml, (New-Object Text.UTF8Encoding $false))
 [xml]$check = Get-Content $Out -Raw -Encoding UTF8  # throws if the XML is malformed
