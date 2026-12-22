@@ -12,6 +12,7 @@ local B = require(Shared.Builders)
 local Companions = require(Shared.Companions)
 local SpriteDefs = require(Shared.CompanionSprites)
 local Net = require(Shared.Net)
+local FX = require(script.Parent.FX)
 local Pester = require(script.Parent.Pester)
 local S = require(script.Parent.Style)
 local Strife = require(script.Parent.Strife)
@@ -413,7 +414,11 @@ local function calReveal()
 end
 
 Net.FX.OnClientEvent:Connect(function(kind, d)
-	if kind == "companionUnlock" then task.spawn(unlockCinematic, d) end
+	if kind == "companionUnlock" then
+		task.wait(0.3) -- a boss that earns one falls in a scene of its own, sent alongside: let that finish first
+		while FX.inCinematic() do task.wait(0.1) end
+		unlockCinematic(d)
+	end
 	if kind == "calReveal" then task.spawn(calReveal) end
 end)
 

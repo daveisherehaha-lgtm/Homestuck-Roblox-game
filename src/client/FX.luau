@@ -928,7 +928,8 @@ function H.bossintro(d)
 	local function measured() if clear then clear() end FX.ui.boss(d.model, d.title) end -- its health bar arrives when the HUD does
 	FX.sound("slam", 0.6)
 	local h = d.model:GetExtentsSize().Y
-	local face = CFrame.lookAlong(d.at, V(0, 0, 1)) -- bosses spawn facing the party
+	local look = d.model:GetPivot().LookVector * V(1, 0, 1) -- where it is facing: an invader can come from any side
+	local face = CFrame.lookAlong(d.at, look.Magnitude > 0.01 and look or V(0, 0, 1))
 	FX.poses.track(d.model)
 	FX.poses.play(d.model, "foe_reveal", 3.8)
 	highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky

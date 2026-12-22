@@ -8,6 +8,7 @@ according to what you did. Conversations run on server/Adventure's dialogue syst
 people creatively instead of swearing. ]]
 
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local K = require(Shared.Sets)
@@ -76,7 +77,7 @@ function Story.takeCard(pl, c)
 end
 
 ------------------------------------------------------------------ the Crew
-local function carapacian(scale, cf, extra) -- a Dersite in a black suit, standing still
+local function carapacian(kind, scale, cf, extra) -- a Dersite in a black suit, standing still
 	local d = Instance.new("HumanoidDescription")
 	d.HeadColor, d.TorsoColor = hex("1A1A1A"), hex("141414")
 	d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = hex("141414"), hex("141414"), hex("101010"), hex("101010")
@@ -85,8 +86,11 @@ local function carapacian(scale, cf, extra) -- a Dersite in a black suit, standi
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	for _, part in model:GetDescendants() do if part:IsA("BasePart") then part.Anchored = part.Name == "HumanoidRootPart" end end
-	model:PivotTo(cf)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	model:PivotTo(cf + V(0, HIDE.Y + root.Size.Y / 2 + hum.HipHeight - cf.Y, 0)) -- feet on the floor, whatever the size
 	if extra then extra(model) end
+	model:SetAttribute("Kind", kind) -- client/Creatures puts the sculpted body on, as it does for the fights
+	CollectionService:AddTag(model, "HS_Sculpted")
 	model.Parent = m
 	local anim = Instance.new("Animation")
 	anim.AnimationId = "rbxassetid://507766388" -- Roblox's stock idle (as server/Enemies)
@@ -119,7 +123,7 @@ end
 
 local BYE = { "Leave." }
 local CREW = {
-	{ id = "slick", title = "SPADES SLICK", color = "2B2B2B", suit = "♠", scale = 1.05, at = CF(HIDE + V(0, 3, -8)) * A(0, math.pi, 0),
+	{ id = "slick", kind = "spades", title = "SPADES SLICK", color = "2B2B2B", suit = "♠", scale = 1.05, at = CF(HIDE + V(0, 3, -8)) * A(0, math.pi, 0),
 		item = { V(0.12, 0.25, 1.4), "D0D0D8", "Metal" },
 		start = function(p)
 			local c = crew(p)
@@ -145,7 +149,7 @@ local CREW = {
 				choices = { { "Pleasure doing business.", to = "after", act = function(pl, p) Story.pay(pl, p, BEATEN_PAY) end } } },
 			after = { text = "You again. The crew's got a long memory. That's a compliment. Mostly.", choices = { BYE } },
 		} },
-	{ id = "droog", title = "DIAMONDS DROOG", color = "BD2438", suit = "♦", scale = 1.2, at = CF(HIDE + V(-12, 3, -2)) * A(0, -math.pi / 2, 0),
+	{ id = "droog", kind = "diamonds", title = "DIAMONDS DROOG", color = "BD2438", suit = "♦", scale = 1.2, at = CF(HIDE + V(-12, 3, -2)) * A(0, -math.pi / 2, 0),
 		start = function(p)
 			local c = crew(p)
 			if c.outcome then return "after" end
@@ -163,7 +167,7 @@ local CREW = {
 			reminder = { text = "The step that isn't there. On the way to the Battlefield. Try not to look surprised when you fall.", choices = { BYE } },
 			after = { text = "You did fine. Don't let it go to your head. There isn't much room in there.", choices = { BYE } },
 		} },
-	{ id = "boxcars", title = "HEARTS BOXCARS", color = "BD2438", suit = "♥", scale = 1.45, at = CF(HIDE + V(10, 3, -14)) * A(0, math.pi * 0.85, 0),
+	{ id = "boxcars", kind = "hearts", title = "HEARTS BOXCARS", color = "BD2438", suit = "♥", scale = 1.45, at = CF(HIDE + V(10, 3, -14)) * A(0, math.pi * 0.85, 0),
 		start = function() return "hello" end,
 		nodes = {
 			hello = { text = "This is the vault. It belongs to somebody you don't want to meet. I have been cracking it for a very long time.",
@@ -171,7 +175,7 @@ local CREW = {
 			help = { text = "No. You would have to be very strong and very patient. You are one of those.", choices = { BYE } },
 			inside = { text = "If I knew that, I wouldn't have to crack it.", choices = { BYE } },
 		} },
-	{ id = "deuce", title = "CLUBS DEUCE", color = "2B2B2B", suit = "♣", scale = 0.8, at = CF(HIDE + V(6, 3, -2)) * A(0, math.pi * 1.2, 0),
+	{ id = "deuce", kind = "clubs", title = "CLUBS DEUCE", color = "2B2B2B", suit = "♣", scale = 0.8, at = CF(HIDE + V(6, 3, -2)) * A(0, math.pi * 1.2, 0),
 		start = function(p) return crew(p).cards.clubs and "card" or "hello" end,
 		nodes = {
 			hello = { text = "Hey! Hey. Are you new? I'm new. I've been new for a really long time.",
@@ -223,7 +227,7 @@ local function buildHideout()
 	World.prompt(door, "Leave", "THE LOBBY", 8).Triggered:Connect(function(pl) Story.leave(pl) end)
 
 	for _, c in CREW do
-		c.model = carapacian(c.scale, c.at, function(model)
+		c.model = carapacian(c.kind, c.scale, c.at, function(model)
 			badge(model, c.suit, c.color ~= "2B2B2B")
 			if c.item then hold(model, c.item[1], c.item[2], c.item[3]) end
 			local h = Instance.new("Highlight") -- inked edges, or a black carapace in a dark room is only a hole

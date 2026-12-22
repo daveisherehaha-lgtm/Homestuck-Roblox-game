@@ -69,6 +69,7 @@ function Data.load(player)
 	else
 		p._noSave = true
 	end
+	if not player.Parent then return end -- left while it was loading: kept, it would never be released, and autosave would write it over newer progress
 	profiles[player] = p
 	daily(p)
 	Data.checkUnlocks(player, true)

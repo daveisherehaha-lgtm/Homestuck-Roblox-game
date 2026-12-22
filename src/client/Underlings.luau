@@ -1623,9 +1623,301 @@ local function calParts()
 	return groups, V(2, 6.15, 1.4)
 end
 
+------------------------------------------------------------------ THE BLACK KING
+--[[ The kids' own Black King, after the four prototypings before Bec (the Flash at page 3701, act-4/01801: full front at
+1:06, his crown close up at 1:03 and 1:48, the White King, the same build in negative, at 1:29). Measured with his crown's
+cross at 14.5 studs: chin 10.2 (the head hangs forward, so it is built a little longer than it is drawn); crown band 12.45 to 13.2; shawl 6.9 wide with its point at 9.6; the vest's hem about 6;
+sceptre 8.9 to 16.1; cap tips to 17.6.
+Signature shapes: the two-lobed crown on a barber's-pole band; four cap points, no two alike (a rook's mouth, a ringed
+horn, a spotted hook, a banded curl); the open striped vest; one arm held high with the sceptre; tentacles out of his sides.
+Breaks: the raised arm, the tentacles, the spikes on the shawl, legs planted wide. Asymmetry: one arm and a stump, a scar
+over one eye, a sword hilt still standing in his side, amber one side of the shirt and green the other. Attitude: he
+looms, head hung forward over you. The frame cuts off below the knee: the feet are the plain oval every carapacian has. ]]
+U.KINGS = { {} }
+local kingParts
+do
+	local KZ, KHEAD_D = -1.95, 0.95
+	local KHEAD = { { 10.2, 0 }, { 10.24, 0.32 }, { 10.42, 0.72 }, { 10.85, 1.15 }, { 11.5, 1.5 }, { 12.4, 1.68 }, { 13.0, 1.74 }, { 13.3, 1.6 }, { 13.4, 0 } }
+	local KBODY_D, KBOXY = 0.66, 2.5
+	local KBODY = { { 5.4, 0 }, { 5.45, 1.7 }, { 5.8, 2.25 }, { 6.6, 2.5 }, { 8.0, 2.65 }, { 9.5, 2.95 }, { 10.6, 3.1 }, { 11.3, 2.8 }, { 11.9, 1.8 }, { 12.1, 0 } }
+	local SHAWL = { { 9.3, 3.05 }, { 10.2, 3.5 }, { 10.9, 3.8 }, { 11.5, 3.5 }, { 12.0, 2.8 }, { 12.45, 1.95 }, { 12.7, 1.6 } }
+	local PURPLE, PLUM = rgb("CF23E8"), rgb("8E1AD8")
+	local PINK, ROSE = rgb("FF2ACB"), rgb("FF6CE6")
+	local AMB, GOLD, LEAF, MOSS = rgb("F3980C"), rgb("FFB400"), rgb("37BB28"), rgb("29A01C")
+
+	-- clean-edged stripes: colours a shape lofted n round by the mesh's own columns (or, along = true, by its rings), every so many
+	local function striped(shape, n, every, c1, c2, along)
+		for _, q in shape.T do
+			local i = q[1] - 1
+			q.c = math.floor((along and math.floor(i / n) or i % n) / every) % 2 == 0 and c1 or c2
+		end
+		return shape
+	end
+	-- cloth hung round him from angle a0 to a1 (degrees from dead front, + towards his right hand): straight from a top edge to a hem
+	local function around(deg, r, sq, y)
+		local a = math.rad(deg)
+		local k = r * boxy(a, KBOXY)
+		return V(math.sin(a) * k, y, -math.cos(a) * k * sq)
+	end
+	local function hang(n, a0, a1, topY, topR, hem, hemR, sq)
+		return sail(n, function(t)
+			local d = a0 + (a1 - a0) * t
+			return around(d, topR, sq, topY), around(d, hemR, sq, lerpKeys(hem, d))
+		end, 0.06)
+	end
+
+	function kingParts()
+		local groups = {}
+		local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
+		local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
+		local shell = { color = BLACK, ink = 0.075 }
+		local chalk = { color = WHITE, ink = 0, facing = PAPER }
+		local function dyed(c, w) return { color = c, ink = w or 0.05, inkColor = ink(c) } end
+
+		local torso = group("torso", CF(0, 5.8, 0))
+		add(torso, lathe(KBODY, KBODY_D, 32, 0, KBOXY), shell)
+
+		-- the shirt: pink stripes, then amber on his right and green on his left, the hem in points
+		local ZIG = {}
+		for i = 0, 12 do ZIG[i + 1] = { i * 15, i % 2 == 0 and 1 or 0.72 } end
+		add(torso, drape(KBODY, KBODY_D, function() return 0 end, KBOXY, ZIG, 9.0, 2.6, 0.07, 72, 5):paint(function(c)
+			local d = math.deg(math.atan2(c.X, -c.Z / KBODY_D))
+			local alt = math.floor((d + 360) / 10) % 2 == 0
+			if d > 0 then return alt and AMB or GOLD end
+			return alt and LEAF or MOSS
+		end), dyed(GOLD))
+		add(torso, striped(drape(KBODY, KBODY_D, function() return 0 end, KBOXY, { { 0, 1 }, { 180, 1 } }, 11.4, 2.55, 0.11, 72, 3), 72, 2, PINK, ROSE), dyed(PINK))
+
+		-- the vest: open down the front, red and orange, longest at the opening, bound in a darker red
+		local HEM = { { 27, 5.5 }, { 48, 5.75 }, { 70, 6.25 }, { 90, 6.1 }, { 112, 6.7 }, { 135, 6.3 }, { 158, 6.75 }, { 180, 6.35 }, { 202, 6.8 }, { 225, 6.4 }, { 250, 6.75 }, { 270, 6.15 }, { 290, 6.2 }, { 312, 5.5 }, { 334, 4.85 } }
+		add(torso, striped(hang(90, 27, 334, 11.6, 2.9, HEM, 4.5, 0.68), 6, 3, RED, ORANGE, true), { color = RED, ink = 0.05, inkColor = BLOOD })
+		local bp, br = curve(100, function(t) -- the binding: down one edge of the opening, round the hem, up the other
+			if t < 0.15 then local u = t / 0.15 return around(27, 2.9, 0.68, 11.6):Lerp(around(27, 4.5, 0.68, 5.5), u), 0.075 end
+			if t > 0.85 then local u = (t - 0.85) / 0.15 return around(334, 4.5, 0.68, 4.85):Lerp(around(334, 2.9, 0.68, 11.6), u), 0.075 end
+			local d = 27 + 307 * (t - 0.15) / 0.7
+			return around(d, 4.5, 0.68, lerpKeys(HEM, d)), 0.075
+		end)
+		add(torso, Sculpt.shape():tube(bp, br, 5), { color = BLOOD, ink = 0 })
+		for s = -1, 1, 2 do -- its short sleeves, flared and cut square
+			local p, r = spline({ { s * 2.7, 11.0, 0, 0.95 }, { s * 3.8, 10.85, 0, 1.0 }, { s * 4.7, 10.45, -0.03, 1.1 }, { s * 5.3, 10.15, -0.05, 1.22 } }, 9)
+			add(torso, striped(Sculpt.shape():tube(p, r, 20, 0.95), 20, 1, RED, ORANGE), { color = RED, ink = 0.05, inkColor = BLOOD })
+			add(torso, hoop(CFrame.lookAt(p[10], p[10] + (p[10] - p[9])), 1.21, 0.07, 22), { color = BLOOD, ink = 0 })
+		end
+
+		-- the shawl: a fat roll round the neck and a wrap over both shoulders to a point on the chest (a mesh of its own: one mesh holds 20,000 triangles)
+		local shawl = group("shawl", CF(0, 11, 0), "torso")
+		local WRAP = { { 0, 1 }, { 18, 0.86 }, { 45, 0.64 }, { 80, 0.54 }, { 108, 0.38 }, { 180, 0.38 } }
+		local function sag(y) return -0.25 * math.max(0, y - 10.5) end
+		add(shawl, drape(SHAWL, 0.64, sag, 2.2, WRAP, 12.6, 3.1, 0, 48, 10), dyed(PURPLE, 0.06))
+		for _, f in { 0.5, 0.68, 0.85 } do -- its folds run round with the edge, down to the point
+			local p, r = curve(40, function(t)
+				local d = -120 + 240 * t
+				local y = 12.6 - 3.1 * f * lerpKeys(WRAP, math.abs(d))
+				local a = math.rad(d - 90)
+				local k = (lerpKeys(SHAWL, y) + 0.015) * boxy(a, 2.2)
+				return V(math.cos(a) * k, y, math.sin(a) * k * 0.64 + sag(y)), 0.075 * math.sin(math.pi * (0.04 + 0.92 * t))
+			end)
+			add(shawl, Sculpt.shape():tube(p, r, 5), { color = PLUM, ink = 0 })
+		end
+		add(shawl, hoop(CF(0, 12.0, -0.6) * A(math.pi / 2 + 0.32, 0, 0), 1.75, 0.42, 30), dyed(PURPLE, 0.06))
+		-- the spikes standing out of it: three towards the sceptre, two the other side
+		for _, q in { { 2.0, 12.15, -0.7, 0.9, 1.1 }, { 3.0, 11.75, -0.3, 1.3, 0.75 }, { 3.35, 11.4, 0.45, 1.25, 0.5 }, { -2.2, 12.1, -0.55, -0.85, 0.85 }, { -3.2, 11.6, -0.2, -1.15, 0.65 } } do
+			add(shawl, tubeOf({ { q[1], q[2] - 0.15, q[3], 0.34 }, { q[1] + q[4] * 0.55, q[2] + q[5] * 0.4, q[3], 0.2 }, { q[1] + q[4], q[2] + q[5], q[3], 0 } }, 6, 9), shell)
+		end
+		-- the black pendant at the point: a shield with a cross on it, hung by two prongs
+		local pz = -2.42
+		local SHIELD = { { -0.26, 0.42 }, { 0.26, 0.42 }, { 0.46, 0.05 }, { 0.34, -0.28 }, { 0, -0.52 }, { -0.34, -0.28 }, { -0.46, 0.05 } }
+		local function plate(outline, x, y, z, thick)
+			local a, b = {}, {}
+			for i, q in outline do a[i], b[i] = V(x + q[1], y + q[2], z), V(x + q[1], y + q[2], z - thick) end
+			return Sculpt.shape():loft({ { cf = CF(x, y, z), pts = a }, { cf = CF(x, y, z - thick), pts = b } }, #outline)
+		end
+		add(shawl, plate(SHIELD, 0, 9.75, pz, 0.2), shell)
+		for s = -1, 1, 2 do add(shawl, tubeOf({ { s * 0.1, 10.1, pz - 0.08, 0.06 }, { s * 0.1, 10.5, pz - 0.05, 0.06 } }, 4, 8), { color = BLACK, ink = 0.03 }) end
+		local BAR = { { -0.2, 0.035 }, { 0.2, 0.035 }, { 0.2, -0.035 }, { -0.2, -0.035 } }
+		local POST = { { -0.035, 0.2 }, { 0.035, 0.2 }, { 0.035, -0.2 }, { -0.035, -0.2 } }
+		add(shawl, plate(BAR, 0, 9.82, pz - 0.2, 0.03), chalk)
+		add(shawl, plate(BAR, 0, 9.58, pz - 0.2, 0.03), chalk)
+		add(shawl, plate(POST, 0, 9.76, pz - 0.2, 0.03), chalk)
+
+		-- the sword the crow brought with it, up to the hilt in his left side
+		local hilt = CFrame.lookAt(V(-2.75, 7.95, -2.2), V(0.35, 8.25, -3.3)) -- -Z runs from the wound out to the pommel
+		local hl = (V(0.35, 8.25, -3.3) - V(-2.75, 7.95, -2.2)).Magnitude
+		local function rod(z0, z1, r0, r1) return Sculpt.shape():tube({ hilt * V(0, 0, -z0), hilt * V(0, 0, -z1) }, { r0, r1 }, 16) end
+		add(torso, rod(-0.6, 1.5, 0.13, 0.13), chalk)
+		add(torso, rod(0, 0.12, 0.52, 0.52), shell)
+		add(torso, rod(1.5, 1.62, 0.72, 0.72), chalk)
+		add(torso, rod(1.62, hl - 0.15, 0.3, 0.36), shell)
+		add(torso, rod(hl - 0.15, hl, 0.62, 0.62), shell)
+
+		-- the stump of his left arm, cut off square
+		add(torso, Sculpt.shape():tube({ V(-4.0, 10.75, 0), V(-5.4, 10.1, -0.05), V(-6.2, 9.65, -0.1) }, { 0.5, 0.52, 0.55 }, 16), shell)
+
+		-- the head
+		local head = group("head", CF(0, 11.6, -1.0), "torso")
+		add(head, lathe(KHEAD, KHEAD_D, 40, KZ), shell)
+		local function face(x, y, out) return V(x, y, frontZ(KHEAD, KHEAD_D, x, y) + KZ - (out or 0)) end
+		local function stroke(x0, y0, x1, y1, w)
+			local p, r = curve(14, function(t) return face(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0.015), t % 1 == 0 and 0 or w * math.sin(math.pi * (0.12 + 0.76 * t)) end)
+			add(head, Sculpt.shape():tube(p, r, 8), chalk)
+		end
+		stroke(0.76, 12.4, 0.62, 10.85, 0.08) -- the scar
+		stroke(1.24, 11.92, 0.3, 11.74, 0.07)
+		stroke(-0.48, 11.64, -1.3, 11.86, 0.085)
+		for s = -1, 1, 2 do -- the tufts at his jaw
+			for _, q in { { 12.35, 2.25, 11.75 }, { 11.95, 1.95, 11.3 } } do
+				add(head, tubeOf({ { s * 1.3, q[1], KZ + 0.1, 0.34 }, { s * (q[2] - 0.25), q[1] - 0.15, KZ, 0.2 }, { s * q[2], q[3], KZ - 0.05, 0 } }, 10, 10, 0.6), shell)
+			end
+		end
+		-- the crown's band: a barber's pole, wound so the stripes slant (the mesh is wound with them, so their edges are clean)
+		local band, TWIST = {}, 7.5
+		for i = 0, 8 do
+			local puff = 1.84 + 0.17 * math.sin(math.pi * i / 8)
+			band[i + 1] = { cf = CF(0, 12.45 + i * 0.094, 0) * A(math.pi / 2, 0, 0) * A(0, 0, -math.rad(i * TWIST * 0.5)), rx = puff, ry = puff }
+		end
+		add(head, Sculpt.shape():loft(band, 48):paint(function(c)
+			local a = math.deg(math.atan2(c.Z, c.X)) + (c.Y - 12.45) / 0.094 * TWIST * 0.5
+			return math.floor((a + 720) / 22.5) % 2 == 0 and WHITE or BLACK
+		end):warp(function(p) return V(p.X, p.Y, p.Z * KHEAD_D) end):place(CF(0, 0, KZ), 1), { color = BLACK, ink = 0.05 })
+		-- the crown: two fat lobes, each drawn round in white, a cross between them and a five-sided stone under it
+		add(head, lathe({ { 13.1, 1.75 }, { 13.6, 1.8 }, { 14.2, 1.4 }, { 14.5, 0 } }, KHEAD_D, 32, KZ), { color = BLACK, ink = 0 })
+		for s = -1, 1, 2 do
+			local c, rx, ry, rz = V(s * 0.95, 13.6, KZ), 1.12, 1.32, 1.42
+			add(head, Sculpt.shape():blob(CF(c), rx, ry, rz, 22), shell)
+			local p, r = curve(30, function(t)
+				local a = math.rad(-14 + 172 * t)
+				return c + V(s * math.cos(a) * rx * 0.93, math.sin(a) * ry * 0.93, -rz * 0.37 - 0.03), 0.085 * math.sin(math.pi * (0.06 + 0.88 * t)) ^ 0.5
+			end)
+			add(head, Sculpt.shape():tube(p, r, 8), chalk)
+		end
+		local cz = KZ - 1.42
+		add(head, tubeOf({ { 0, 13.3, KZ - 1.0, 0.2 }, { 0, 14.0, KZ - 1.2, 0.17 }, { 0, 14.35, KZ - 1.3, 0.13 } }, 8, 10), { color = BLACK, ink = 0.04 })
+		add(head, plate({ { -0.1, 0.46 }, { 0.1, 0.46 }, { 0.1, -0.42 }, { -0.1, -0.42 } }, 0, 14.22, cz, 0.12), chalk)
+		add(head, plate({ { -0.33, 0.1 }, { 0.33, 0.1 }, { 0.33, -0.1 }, { -0.33, -0.1 } }, 0, 14.32, cz, 0.12), chalk)
+		add(head, plate({ { 0, 0.2 }, { 0.2, 0.05 }, { 0.13, -0.17 }, { -0.13, -0.17 }, { -0.2, 0.05 } }, 0, 13.42, KZ - 1.78, 0.1), chalk)
+
+		-- the harlequin's cap over the crown: four points, each its own thing
+		local function point(name, ctrl, n, flat, cols)
+			for _, c in ctrl do c[3] += KZ end
+			local p, r = spline(ctrl, n)
+			local g = group(name, CF(p[1]), "head")
+			add(g, Sculpt.shape():tube(p, r, 14, flat, cols), shell)
+			return g, p, r
+		end
+		-- towards the sceptre, low: a short stub with a mouth like a rook's
+		local g3, p3 = point("cap3", { { 0.9, 13.9, 0.35, 0.75 }, { 1.7, 14.25, 0.3, 0.68 }, { 2.35, 14.7, 0.25, 0.66 }, { 2.75, 15.05, 0.22, 0.86 } }, 24, 1)
+		local mouth = CFrame.lookAt(p3[25], p3[25] + (p3[25] - p3[24]))
+		add(g3, hoop(mouth, 0.84, 0.07, 28), { color = WHITE, ink = 0 })
+		-- the tall horn, ringed in white, white all down its inner side
+		local RINGS = {}
+		for i = 1, 41 do RINGS[i] = (i % 8 == 0 and i < 38) and WHITE or BLACK end
+		local g2 = point("cap2", { { 0.42, 14.1, 0.3, 0.85 }, { 0.62, 15.3, 0.34, 0.68 }, { 1.15, 16.4, 0.36, 0.5 }, { 1.85, 17.2, 0.34, 0.27 }, { 2.5, 17.65, 0.3, 0 } }, 40, 0.92, RINGS)
+		add(g2, tubeOf({ { 0.0, 14.6, KZ + 0.02, 0.2 }, { 0.22, 15.45, KZ + 0.06, 0.3 }, { 0.78, 16.5, KZ + 0.14, 0.24 }, { 1.55, 17.25, KZ + 0.24, 0.13 }, { 2.3, 17.62, KZ + 0.28, 0 } }, 30, 12), chalk)
+		-- the hook on the other side: white inside the curl, white spots down the back of it
+		local g4 = point("cap4", { { -0.55, 14.1, 0.25, 0.85 }, { -0.9, 15.3, 0.27, 0.72 }, { -1.5, 16.35, 0.28, 0.6 }, { -2.35, 16.85, 0.27, 0.45 }, { -3.1, 16.75, 0.25, 0.25 }, { -3.65, 16.25, 0.22, 0 } }, 40, 0.92)
+		add(g4, tubeOf({ { -1.2, 14.7, KZ + 0.02, 0.12 }, { -1.42, 15.3, KZ + 0.04, 0.3 }, { -1.98, 16.05, KZ + 0.08, 0.3 }, { -2.65, 16.42, KZ + 0.14, 0.2 }, { -3.45, 16.3, KZ + 0.2, 0 } }, 30, 12), chalk)
+		for _, q in { { -0.72, 15.35, 0.12 }, { -1.18, 16.2, 0.12 }, { -1.95, 16.95, 0.11 } } do
+			add(g4, Sculpt.shape():blob(CF(q[1], q[2], KZ - 0.3), q[3], q[3], 0.14, 12), chalk)
+		end
+		-- low on that side: a fat curl in broad bands
+		local BANDS = {}
+		for i = 1, 33 do BANDS[i] = ((i >= 11 and i <= 16) or (i >= 22 and i <= 27)) and WHITE or BLACK end
+		point("cap1", { { -0.9, 13.85, 0.3, 0.8 }, { -1.8, 14.45, 0.25, 0.75 }, { -2.65, 14.75, 0.2, 0.68 }, { -3.3, 14.35, 0.15, 0.5 }, { -3.6, 13.55, 0.1, 0 } }, 32, 0.95, BANDS)
+
+		-- the one arm he has, held out and up
+		local ap, ar = spline({ { 4.0, 10.75, 0, 0.52 }, { 5.6, 10.05, -0.15, 0.5 }, { 7.0, 9.45, -0.55, 0.5 }, { 7.65, 10.3, -0.95, 0.46 }, { 8.15, 11.3, -1.2, 0.4 } }, 40)
+		add(group("arm", CF(ap[1]), "torso"), link(ap, ar, 1, 21, false, true, 12, 0), shell)
+		add(group("fore", CF(ap[21]), "arm"), link(ap, ar, 21, 41, true, false, 12, 0), shell)
+		local hand = group("hand", CF(ap[41]), "fore")
+		local foot0, top0 = V(8.75, 8.9, -1.75), V(7.85, 15.0, -1.75)
+		local staff = CFrame.lookAt(V(8.38, 11.75, -1.75), top0) -- -Z runs up to the orb
+		add(hand, Sculpt.shape():blob(staff * CF(0.1, 0.42, 0.05), 0.42, 0.36, 0.66, 18), shell) -- the palm, behind the staff
+		for f = 0, 3 do -- long bony fingers wrapped round it, a white line along each
+			local z = 0.42 - f * 0.29
+			local p, r = {}, {}
+			for i = 0, 10 do
+				local a = math.rad(100 - i * 27)
+				p[i + 1], r[i + 1] = staff * V(math.cos(a) * 0.36, math.sin(a) * 0.36, z - i * 0.008), i == 10 and 0 or 0.135 - i * 0.004
+			end
+			add(hand, Sculpt.shape():tube(p, r, 10), { color = BLACK, ink = 0.04 })
+			local q, w = {}, {}
+			for i = 0, 6 do
+				local a = math.rad(20 - i * 25)
+				q[i + 1], w[i + 1] = staff * V(math.cos(a) * 0.5, math.sin(a) * 0.5, z), 0.035 * math.sin(math.pi * (0.1 + 0.8 * i / 6))
+			end
+			add(hand, Sculpt.shape():tube(q, w, 6), chalk)
+		end
+		add(hand, tubeOf({ { 0.4, 0.4, 0.3, 0.17 }, { 0.5, 0, -0.15, 0.15 }, { 0.2, -0.38, -0.6, 0.11 }, { 0.05, -0.42, -0.72, 0 } }, 12, 10):place(staff, 1), { color = BLACK, ink = 0.04 })
+
+		-- the sceptre: a chessman's stem, a flared head set round with pearls, and Skaia's own globe on top
+		local hi, lo = (top0 - staff.Position).Magnitude, -(foot0 - staff.Position).Magnitude
+		local function up(y) return V(0, 0, -y) end
+		local STEM = { { lo, 0.2 }, { lo + 0.5, 0.15 }, { 0, 0.17 }, { hi - 1.75, 0.2 }, { hi - 1.72, 0.34 }, { hi - 1.55, 0.36 }, { hi - 1.5, 0.27 }, { hi - 1.3, 0.3 }, { hi - 0.5, 0.52 }, { hi - 0.1, 0.68 }, { hi, 0.62 } }
+		local sp, sr = {}, {}
+		for i, q in STEM do sp[i], sr[i] = staff * up(q[1]), q[2] end
+		add(hand, Sculpt.shape():tube(sp, sr, 18), shell)
+		add(hand, Sculpt.shape():blob(staff * CF(up(lo - 0.1)), 0.3, 0.3, 0.3, 14), shell)
+		add(hand, hoop(staff * CF(up(hi - 1.62)), 0.37, 0.035, 22), { color = WHITE, ink = 0 })
+		for i = 0, 5 do
+			local a = i / 6 * TAU + 0.3
+			add(hand, Sculpt.shape():blob(staff * CF(math.cos(a) * 0.86, math.sin(a) * 0.86, -(hi - 0.32)), 0.25, 0.25, 0.25, 10), { color = rgb("D8D8DC"), ink = 0.04, inkColor = rgb("77777E") })
+		end
+		local globe = staff * CF(up(hi + 0.58))
+		local ball = {} -- cloud and sky in spirals, as Skaia is drawn: a sphere wound as it is lofted
+		for i = 0, 18 do
+			local q = i / 18 * math.pi
+			ball[i + 1] = { cf = globe * CF(0, 0, -math.cos(q) * 0.72) * A(0, 0, i * 0.4), rx = math.sin(q) * 0.72, ry = math.sin(q) * 0.72 }
+		end
+		ball[1].rx, ball[1].ry, ball[19].rx, ball[19].ry = 0, 0, 0, 0
+		local sky = Sculpt.shape():loft(ball, 24)
+		for _, q in sky.T do -- the first vertex is the tip; each ring's 24 follow it
+			local at = (q[1] == 1 and q[2] or q[1]) - 2
+			q.c = (at % 24) % 6 < 3 and WHITE or rgb("29B6FF")
+		end
+		add(hand, sky, { color = rgb("29B6FF"), ink = 0.04, inkColor = rgb("1677C8") })
+		-- the princess's tentacles, out of holes in the vest, as wide as the sceptre and wider
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local cuff = CFrame.lookAt(V(s * 4.3, 7.52, -0.32), V(s * 5.6, 7.5, -0.5))
+			add(torso, Sculpt.shape():tube({ cuff * V(0, 0, 0.3), cuff * V(0, 0, 0), cuff * V(0, 0, -0.16), cuff * V(0, 0, -0.3) }, { 0.74, 0.8, 0.78, 0.55 }, 22), shell)
+			local ctrl = { { 3.6, 7.55, -0.25, 0.5 }, { 5.6, 7.45, -0.5, 0.5 }, { 7.9, 7.1, -0.7, 0.47 }, { 10.2, 7.5, -0.6, 0.42 }, { 12.0, 8.7, -0.4, 0.35 }, { 12.6, 10.1, -0.2, 0.28 }, { 11.8, 11.0, 0, 0.21 }, { 10.8, 10.5, 0.1, 0.14 }, { 11.2, 9.8, 0.1, 0 } }
+			if s < 0 then -- his left one runs lower and curls under
+				ctrl = { { 3.6, 7.55, -0.25, 0.5 }, { 5.6, 7.7, -0.5, 0.5 }, { 7.8, 8.1, -0.7, 0.47 }, { 10.0, 7.7, -0.6, 0.42 }, { 11.6, 6.4, -0.4, 0.35 }, { 12.0, 4.9, -0.2, 0.28 }, { 11.0, 4.0, 0, 0.21 }, { 10.0, 4.6, 0.1, 0.14 }, { 10.5, 5.3, 0.1, 0 } }
+			end
+			for _, c in ctrl do c[1] *= s end
+			local p, r = spline(ctrl, 64)
+			local cut = { 1, 15, 29, 42, 65 }
+			for i = 1, 4 do add(group("tent" .. L .. i, CF(p[cut[i]]), i == 1 and "torso" or "tent" .. L .. (i - 1)), link(p, r, cut[i], cut[i + 1], i > 1, i < 4, 12, 0), shell) end
+		end
+
+		-- the robe: a long skirt before and behind, and the cape down his back
+		local function folds(shape) for _, q in shape.T do q.c = math.floor((q[1] - 1) / 6) % 9 < 2 and PLUM or PURPLE end return shape end
+		local skirt = group("skirt", CF(0, 6.1, 0), "torso")
+		add(skirt, folds(hang(38, -52, 52, 6.15, 2.42, { { -52, 2.2 }, { -30, 1.3 }, { 0, 1.0 }, { 30, 1.35 }, { 52, 2.1 } }, 3.1, 0.72)), dyed(PURPLE, 0.06))
+		local cape = group("cape", CF(0, 11.4, 1.6), "torso")
+		add(cape, folds(hang(56, 104, 256, 12.3, 2.5, { { 104, 1.5 }, { 125, 0.75 }, { 150, 0.95 }, { 180, 0.5 }, { 210, 0.95 }, { 235, 0.75 }, { 256, 1.5 } }, 5.0, 0.95)), dyed(PURPLE, 0.06))
+
+		-- legs planted wide, turned like a chessman at the knee
+		for s = -1, 1, 2 do
+			local L = s < 0 and "L" or "R"
+			local p, r = spline({ { s * 1.7, 6.0, 0.1, 0.95 }, { s * 2.6, 4.7, -0.15, 0.85 }, { s * 3.35, 3.3, -0.35, 0.66 }, { s * 3.75, 1.9, -0.1, 0.6 }, { s * 4.0, 0.5, 0.15, 0.62 } }, 40)
+			add(group("leg" .. L, CF(p[1])), link(p, r, 1, 21, false, true, 12, 0), shell)
+			local shin = group("shin" .. L, CF(p[21]), "leg" .. L)
+			add(shin, link(p, r, 21, 41, true, false, 12, 0), shell)
+			local knee = CFrame.lookAt(p[24], p[25])
+			add(shin, Sculpt.shape():tube({ knee * V(0, 0, 0.2), knee * V(0, 0, 0.1), knee * V(0, 0, -0.1), knee * V(0, 0, -0.2) }, { 0.7, 0.86, 0.86, 0.68 }, 22), shell)
+			add(shin, hoop(knee, 0.88, 0.04, 20), { color = WHITE, ink = 0 })
+			local sole = CF(s * 4.05, 0, 0) * A(0, -s * 0.35, 0)
+			add(shin, Sculpt.shape():blob(sole * CF(0, 0.52, -0.55), 0.86, 0.56, 1.5, 22, 0.3):warp(function(q) return V(q.X, math.max(q.Y, 0.04), q.Z) end), shell)
+		end
+		return groups, V(7, 14.5, 4)
+	end
+end
+
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
-	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS }, lilcal = { parts = calParts, looks = U.CAL } }
+	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS }, lilcal = { parts = calParts, looks = U.CAL },
+	blackking = { parts = kingParts, looks = U.KINGS } }
 local CREW_PARTS = { spades = spadesParts, clubs = clubsParts, hearts = heartsParts, diamonds = diamondsParts }
 for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = looks } end
 
@@ -1656,7 +1948,7 @@ local function assemble(kind, groups, size)
 end
 
 local templates = {}
---[[ A new copy of an underling: kind ("imp", "ogre", "basilisk", "lich", "jacknoir"), variant (any whole number from 1; picks which drawn one it
+--[[ A new copy of an underling: kind (a key of KINDS: "imp", "jacknoir", "blackking"...), variant (any whole number from 1; picks which drawn one it
 copies: imp 1 is the red one on the couch, ogre 1 is John's crude ogre). Root sits at the feet. ]]
 function U.new(kind, variant)
 	local k = KINDS[kind]
@@ -2300,7 +2592,79 @@ local function calPose(r, dt, t)
 	end
 	return body, P
 end
-local POSES = { imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
+--[[ He is slow, heavy and in no doubt about it. Idle: a long breath, the tentacles winding, his head following you round.
+Walk: a rolling tread, the robe swinging late. Attack: the sceptre goes up and back for the whole wind-up, then comes down
+on you like a mast. Hurt: barely gives. Death: the knees go first, then he falls the length of the board. ]]
+local function kingPose(r, dt, t)
+	local P = {}
+	local go = math.min(r.speed / 9, 1)
+	local idle = 1 - go
+	r.phase += dt * (1.2 + r.speed * 0.3)
+	local s, slow = math.sin(r.phase), t * 0.8 + r.seed
+	local lift = -math.abs(s) * 0.22 * go
+	local lean, yaw, roll = -0.08 * go + math.sin(slow) * 0.012, s * 0.07 * go, -s * 0.05 * go
+	local headX, headY, headZ = math.sin(slow * 0.9) * 0.04, math.sin(slow * 0.45) * 0.28 * idle, math.sin(slow * 0.6) * 0.05
+	local arm, armZ, fore = math.sin(slow) * 0.04 - s * 0.12 * go, math.sin(slow * 0.7) * 0.03, 0
+	local leg = { L = s * 0.42 * go, R = -s * 0.42 * go }
+	local shin = { L = math.min(0, s) * 0.55 * go, R = math.min(0, -s) * 0.55 * go }
+	local fwd, flare, limp = 0, 0, 0
+	if r.atkT then
+		local k, W = t - r.atkT, r.atkW
+		local w, a, z, f, l = 1, 0, 0, 0, 0
+		if k < W then
+			local e = ease(k / W)
+			a, z, f, l, flare = 0.55 * e, 0.6 * e, 0.25 * e, 0.17 * e, e
+		elseif k < W + 0.14 then
+			local e = (k - W) / 0.14
+			a, z, f, l, flare = 0.55 - 2.1 * e, 0.6 - 0.75 * e, 0.25 - 0.45 * e, 0.17 - 0.45 * e, 1 - e
+		elseif k < W + 1.0 then
+			w = 1 - ease((k - W - 0.4) / 0.6)
+			a, z, f, l = -1.55 * w, -0.15 * w, -0.2 * w, -0.28 * w
+		else
+			r.atkT, w = nil, 0
+		end
+		arm, armZ, fore, lean = arm * (1 - w) + a, armZ * (1 - w) + z, f, lean * (1 - w) + l
+		headX -= l * 0.6
+		fwd = l * 1.5
+	end
+	if r.hurtT then
+		local k = (t - r.hurtT) / 0.35
+		if k < 1 then
+			local h = k < 0.12 and k / 0.12 or (1 - (k - 0.12) / 0.88) ^ 2
+			lean, headX, headZ, fwd = lean + 0.07 * h, headX + 0.12 * h, headZ + 0.1 * h, fwd + 0.2 * h
+		else
+			r.hurtT = nil
+		end
+	end
+	local body = CF(0, lift, fwd) * A(lean, yaw, roll)
+	if r.dieT then
+		local k = t - r.dieT
+		local e, f = ease(k / 0.7), math.clamp((k - 0.6) / 0.8, 0, 1) ^ 2
+		limp = e
+		body = CF(0, -0.9 * e * (1 - f) + 1.9 * f, 0) * A(1.5 * f - 0.12 * e * (1 - f), 0, 0.08 * e)
+		headX, headY, headZ = -0.35 * e * (1 - f) + 0.1 * f, 0.3 * f, 0.15 * e
+		arm, armZ, fore = 0.5 * e, -0.25 * e, 0
+		leg.L, leg.R, shin.L, shin.R = 0.3 * e * (1 - f), 0.22 * e * (1 - f), -0.6 * e * (1 - f), -0.5 * e * (1 - f)
+	end
+	P.head = A(headX, headY, headZ)
+	P.arm, P.fore, P.hand = A(arm, 0, armZ), A(fore, 0, 0), A(0, 0, -armZ * 0.5)
+	P.skirt = A(spring(r, "sk", -s * 0.1 * go - lean, dt, 40, 4), 0, 0)
+	P.cape = A(spring(r, "cp", -0.22 * go - lean * 0.6, dt, 30, 4), 0, spring(r, "cz", s * 0.05 * go, dt, 30, 4))
+	for _, L in { "L", "R" } do
+		local side = L == "L" and -1 or 1
+		P["leg" .. L], P["shin" .. L] = A(leg[L], 0, 0), A(shin[L], 0, 0)
+		for i = 1, 4 do -- a slow wave down each; they rear up as he winds up
+			local a = (math.sin(t * 1.2 + r.seed + side - i * 0.9) * 0.1 + flare * 0.14) * (1 - limp) - 0.12 * limp
+			P["tent" .. L .. i] = A(0, side * spring(r, "k" .. L .. i, fwd * 0.08 - 0.08 * go, dt, 45 - i * 5, 5), side * a)
+		end
+	end
+	r.lastLift = r.lastLift or lift
+	local droop = math.clamp((lift - r.lastLift) / math.max(dt, 1 / 240) * 0.05, -0.25, 0.25)
+	r.lastLift = lift
+	capSprings(r, P, dt, (r.dieT and 0 or lean) + headX, roll + headZ, droop)
+	return body, P
+end
+local POSES = { blackking = kingPose, imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
 for kind in U.CREW do POSES[kind] = crewPose end
 
 RunService.PreRender:Connect(function(dt)

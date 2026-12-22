@@ -2,6 +2,7 @@
 flinches and death tumbles. Purely visual; hitboxes follow the server's root part. ]]
 
 local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local U = require(script.Parent.Underlings)
 local Creatures = {}
@@ -12,7 +13,7 @@ local rigs = {}
 and the sculpted body rides on its root, inside the model, so hit flashes, the prime outline and the close-ups' hiding
 reach it too. Until a kind's body is built (about 3 s each, all of them in the background from the start), or if
 building fails (a published game without "Allow Mesh / Image APIs"), the old body simply stays. ]]
-local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS, lilcal = U.CAL }
+local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS, lilcal = U.CAL, blackking = U.KINGS }
 for kind, looks in U.CREW do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
 
@@ -50,7 +51,8 @@ local function attach(model)
 	if not root or not hum or hum.Health <= 0 then return nil end
 	local body = U.new(kind, v)
 	local function hide(p) -- Transparency, not LocalTransparencyModifier: FX and Kits reset that one
-		if ((p:IsA("BasePart") and p ~= root) or p:IsA("Decal")) and not p:IsDescendantOf(body) then p.Transparency = 1 end
+		if p:IsDescendantOf(body) then return end
+		if (p:IsA("BasePart") and p ~= root) or p:IsA("Decal") then p.Transparency = 1 elseif p:IsA("SurfaceGui") then p.Enabled = false end
 	end
 	for _, p in model:GetDescendants() do hide(p) end
 	model.DescendantAdded:Connect(hide) -- parts that replicate after this (Jack's sword did)
@@ -66,7 +68,9 @@ end
 RunService.PreRender:Connect(function()
 	local folder = workspace:FindFirstChild("Enemies")
 	if not folder then return end
-	for _, model in folder:GetChildren() do
+	local all = folder:GetChildren()
+	for _, model in CollectionService:GetTagged("HS_Sculpted") do table.insert(all, model) end -- story characters (server/Story), who are nobody's enemy
+	for _, model in all do
 		local b = bodies[model] or attach(model)
 		if not b or not b.root.Parent then continue end
 		local root = b.root

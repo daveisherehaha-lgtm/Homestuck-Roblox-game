@@ -1222,3 +1222,37 @@ A thin blob whose thin side lies along its own axis renders inside out: `Sculpt`
 
 ### Next (from the brief)
 Lil Cal, then Squarewave and Sawtooth, then the rest of the roster.
+
+## 2026-12-22: project audit; the Black King sculpted; the Crew sculpted in their own room
+
+Work is on the branch `phase1/black-king-and-crew`, cut from `main` (`811625c`). `main` was not touched.
+Backup of `src/` from before: `backups/src-2026-12-21-before-phase1`.
+
+### What's in
+- **The Black King** (`client/Underlings.luau`: `U.KINGS`, `kingParts`, `kingPose`) replaces the block dummy. Built from the Act 4 flash on page 3701 (`act-4/01801.swf`): lobed crown with cross and barber-pole band, four different cap points, the scar, shawl and pendant, spikes, striped vest and shirt, the sword through him, his left arm a stump, a tentacle on each side, Skaia sceptre. 67,680 triangles (Jack is 68,998). His size on the server, damage, cooldowns and hitbox are unchanged.
+- **The Crew's room** (`server/Story.luau`, `client/Creatures.luau`): the four now wear their sculpted bodies there, with their feet on the floor. They were black block silhouettes, the big ones sunk into it. Any server model tagged `HS_Sculpted` with a `Kind` attribute now gets dressed this way.
+- **Invader intros** (`server/Runs.luau`, `client/FX.luau`): invaders spawn facing the arena and the intro films whichever way a boss faces. Cal's used to show his back.
+- **Companion card** (`client/CompanionsClient.luau`): waits for the scene playing before it shows. Becsprite's card used to cover the Black King's defeat.
+- **Saving** (`server/Data.luau`): a player who leaves while their data is still loading is no longer kept in memory and autosaved.
+
+### Checked in Studio (muted, Play solo)
+- Black King: intro, walk, wind-up and swing, defeat scene, card after it, results window. 60 fps in the fight on this PC. Compared with the panel, and beside Jack and an imp.
+- Crew's room: all four seen; talked to Droog; left by the door.
+- Lil Cal: intro from the front. Earlier the same day: spawn, hits, blinks, death, and the reveal at the 413th win.
+- No script errors from the game.
+
+### NOT checked
+- The King from full health (he was dropped to 1), and his flinch up close.
+- The save fix against a real leaving player: only that `Data.load` returns cleanly for a stand-in.
+- Two players; phones; saving in a published place.
+
+### Audit: what is still missing
+- Block dummies: Bro and Snowman.
+- Not built: Squarewave, Sawtooth, Doc Scratch, Lord English, the Condesce, the rest of the Felt, denizens, other carapacians and the Exiles.
+- There is no gallery. The nearest things are the character Database, lore cards and the Discoveries counts.
+- No PvBots mode starting in Dirk's room. Light and heavy attacks share timing and damage across characters. Enemy sounds are stock.
+- `Data` has no lock against the same player being loaded on two servers at once.
+- The F4 admin button covers part of the grist counter (owners only).
+
+### Next
+Bro and Snowman, once the owner has seen `references/black-king/comparison.png`. Then Squarewave and Sawtooth, the rest of the roster, a first gallery, and the saving, two-player and phone checks. Combat work (Phase 2) comes after those.

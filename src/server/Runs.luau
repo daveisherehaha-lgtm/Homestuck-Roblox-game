@@ -234,7 +234,8 @@ end
 local function invade(run, idx, inv)
 	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
 	local n, d = count(run), Progress.depth(run.depth)
-	run.invader = Enemies.spawn(inv.enemy, CFrame.new(clearSpot(run) + V(0, 2, 0)), run.id,
+	local at = clearSpot(run) + V(0, 2, 0)
+	run.invader = Enemies.spawn(inv.enemy, CFrame.lookAt(at, V(run.origin.X, at.Y, run.origin.Z)), run.id, -- facing the arena
 		{ hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] })
 	run.invader.invasion = inv
 	for _, pl in members(run) do
