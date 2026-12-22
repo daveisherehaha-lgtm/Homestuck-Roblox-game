@@ -337,7 +337,7 @@ local function carry(d)
 	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
 	if d.char ~= char or not (d.turn and d.dir and root and hum) or hum.Health <= 0 or hum.SeatPart then return end
 	if char:GetAttribute("Flying") then
-		if d.flash then FX.impulse(d.dir, d.step / d.over, d.over) end -- the one step that is the attack itself
+		if d.flash or d.dive then FX.impulse(d.dir, (d.step or d.dive) / d.over, d.over) end -- the one step that is the attack itself
 		return
 	end
 	root.CFrame = CFrame.lookAlong(root.Position, d.dir)
@@ -352,6 +352,15 @@ local function carry(d)
 		task.delay(0.03, function() -- the same height on a floor with less gravity (Main's lowGravity)
 			root.AssemblyLinearVelocity = V(way.X * d.leap / 0.45, math.sqrt(2 * workspace.Gravity * (root:FindFirstChildOfClass("VectorForce") and 0.45 or 1) * 4.5), way.Z * d.leap / 0.45)
 			task.delay(0.42, function() root.AssemblyLinearVelocity *= V(0.3, 1, 0.3) end)
+		end)
+	end
+	if d.dive then -- up, and down again exactly as the blow lands, whatever the gravity
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		FX.impulse(d.dir, d.dive / d.over, d.over)
+		task.delay(0.03, function()
+			local g = workspace.Gravity * (root:FindFirstChildOfClass("VectorForce") and 0.45 or 1)
+			root.AssemblyLinearVelocity = V(d.dir.X * d.dive / d.over, g * (d.over - 0.03) / 2, d.dir.Z * d.dive / d.over)
+			task.delay(d.over - 0.04, function() root.AssemblyLinearVelocity *= V(0.1, 1, 0.1) end)
 		end)
 	end
 	if d.step and math.abs(d.step) > 0.2 then

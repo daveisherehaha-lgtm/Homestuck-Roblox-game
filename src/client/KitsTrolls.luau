@@ -26,8 +26,8 @@ return function(T, add)
 	local MAROON, RUST, BONE, DEAD = "A10000", "D24A2A", "E8DCC8", "BFC4CC"
 
 	-- the whip: a line that runs out along an S-curve, segment after segment, and cracks at the end
-	local function whip(root, side, lift, len, color, crack)
-		local o = flat(root) * CF(0, 0.8, 0)
+	local function whip(root, side, lift, len, color, crack, from) -- from: a frame that isn't hers now
+		local o = (from or flat(root)) * CF(0, 0.8, 0)
 		local prev = (o * CF(side * 0.8, 0, -0.5)).Position
 		local n = 10
 		for i = 1, n do
@@ -102,25 +102,50 @@ return function(T, add)
 				arc(o, 5.6, 0, -TAU, MAROON, 0.12, 0.2):fade(0.3)
 				snd(char, "whoosh", 0.22, 0.9)
 			end)
-			task.delay(0.3, function()
-				if not root.Parent then return end
-				local tip = whip(root, 1, -1.6, 9, MAROON)
-				cog(CF(tip + V(0, 0.5, 0)) * A(-math.pi / 2, 0, 0), 1.4, MAROON, -8, 0.5)
-				T.smoke(tip + V(0, -0.5, 0), "B8A688", 8, 2.5, 6, 0.7) -- ruin dust
-				if mine(char) then api().shake(0.18, 0.12) api().punch(2) end
-			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, "aradia" .. combo, combo == 3 and 0.48 or 0.36)
+		pose(char, "aradia" .. combo, combo == 3 and 0.48 or 0.4)
 		snd(char, "swoosh", 0.18, 1.1 + combo * 0.05)
 		task.delay(0.08, function()
 			if not root.Parent then return end
-			if combo == 1 then whip(root, 1, 0.3, 7, MAROON)
-			elseif combo == 2 then whip(root, -1, 0.3, 7, MAROON)
-			else whip(root, 0.4, -1.4, 8.5, RUST) end
+			if combo == 1 then whip(root, 1, 0.3, 15, MAROON)
+			elseif combo == 2 then
+				whip(root, -1, 0.3, 12, MAROON)
+				arc(flat(root) * CF(0, 0.7, 0), 12, -0.35, -math.pi + 0.35, RUST, 0.2, 0.25):fade(0.25)
+			else -- out, round them, and back to her
+				local tip = whip(root, 0.4, -0.4, 16, RUST)
+				task.delay(0.12, function()
+					if not root.Parent then return end
+					hoop(CF(tip + V(0, -0.3, 0)), 1.6, "5A3A1A", 0.22, 0.05):fade(0.25)
+					stroke(tip, (flat(root) * CF(0.6, 0.6, -2)).Position, RUST, 0.35, 0.25, 0.1)
+				end)
+			end
 		end)
 	end
+	local aradiaAct = {
+		doom = function(d, root) -- she steps out of the blow; the one who struck it does not
+			local o = CFrame.lookAt(d.pos, d.pos + d.dir)
+			local char = d.char
+			local function strike(i)
+				local tip = whip(root, i % 2 == 0 and 1 or -1, -1.0, 16, i == 0 and MAROON or DEAD, true, o)
+				cog(CF(tip + V(0, 0.4, 0)) * A(-math.pi / 2, 0, 0), 1.6, MAROON, i % 2 == 0 and -8 or 8, 0.4)
+				T.smoke(tip + V(0, -0.5, 0), "B8A688", 6, 2.5, 6, 0.6) -- ruin dust
+				if mine(char) then api().shake(i == 0 and 0.18 or 0.08, 0.12) if i == 0 then api().punch(2) end end
+			end
+			strike(0)
+			ghost(char, MAROON, d.n * d.every + 0.5, 0.35)
+			local face = cog(CF(d.pos + V(0, FEET + 0.2, 0)) * A(-math.pi / 2, 0, 0), 2.6, MAROON, 2, d.n * d.every + 0.1)
+			for i = 1, d.n do
+				task.delay(i * d.every - 0.08, function()
+					strike(i)
+					wisp(d.pos + V(0, 1, 0), 0)
+					snd(char, "tick", 0.2, 0.7)
+					if i == d.n then face.stop() end
+				end)
+			end
+		end,
+	}
 
 	local aradiaCast = {
 		["Whip Lash"] = function(char, root)
@@ -201,7 +226,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 2, -7), V(7, 3, -5), V(12, 6, 4), V(0, 18, 14), V(0, 14, 16) },
 			{ V(0, 2.5, 0), V(0, 3, 0), V(0, 4, 0), V(0, 0, 0), V(0, 0, 0) }, 65)
 	end
-	add("aradia", { swing = aradiaSwing, cast = aradiaCast, ult = aradiaUlt, page = { line = "[S] ARADIA: STOP THE CLOCKS.", hit = 1.7 } })
+	add("aradia", { swing = aradiaSwing, act = aradiaAct, cast = aradiaCast, ult = aradiaUlt, page = { line = "[S] ARADIA: STOP THE CLOCKS.", hit = 1.7 } })
 
 	------------------------------------------------------------------ TAVROS, Page of Breath
 	local BRONZE, LEAFC, PENNANT, DUSTC = "A15000", "D97A2A", "FFD08A", "B9A27E"
@@ -231,15 +256,21 @@ return function(T, add)
 		end
 	end
 
-	P.tavros1 = clip({ 0.14, squat({ RightShoulder = A(0.5, 0, 0.3), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.7, 0, -0.4), Waist = A(0.1, -0.4, 0) }, 0.25, 0.3) },
-		{ 0.34, squat({ RightShoulder = A(1.57, 0, 0.05), RightElbow = A(0, 0, 0), LeftShoulder = A(0.3, 0, -0.6), Waist = A(-0.25, 0.2, 0), Neck = A(0.1, 0, 0) }, 0.4, 0.5) },
-		{ 0.66, squat({ RightShoulder = A(1.5, 0, 0.05), LeftShoulder = A(0.3, 0, -0.6), Waist = A(-0.2, 0.2, 0) }, 0.35, 0.5) })
-	P.tavros2 = clip({ 0.14, { RightShoulder = A(1.5, 0, -0.9), RightElbow = A(0.3, 0, 0), Waist = A(0, 0.7, 0) } },
-		{ 0.34, squat({ RightShoulder = A(1.4, 0, 1.0), LeftShoulder = A(0.4, 0, 0.3), Waist = A(-0.1, -0.8, 0) }, 0.3, -0.3) },
-		{ 0.66, squat({ RightShoulder = A(1.3, 0, 1.1), Waist = A(-0.1, -0.8, 0) }, 0.25, -0.3) })
+	-- couched: a long weapon stands about 80 degrees up from the forearm, so shoulder + elbow stay near 0.45 to keep it level
+	P.tavros1 = clip({ 0.14, squat({ RightShoulder = A(-0.6, 0, 0.25), RightElbow = A(1.05, 0, 0), LeftShoulder = A(0.7, 0, -0.4), Waist = A(-0.1, -0.35, 0), Neck = A(0, 0.3, 0) }, 0.25, 0.3) },
+		{ 0.34, squat({ RightShoulder = A(0.6, 0, 0.1), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.3, 0, -0.6), Waist = A(-0.35, 0.3, 0), Neck = A(0.3, -0.25, 0) }, 0.45, 0.6) },
+		{ 0.66, squat({ RightShoulder = A(0.55, 0, 0.1), LeftShoulder = A(-0.2, 0, -0.6), Waist = A(-0.3, 0.25, 0), Neck = A(0.25, -0.2, 0) }, 0.4, 0.55) })
+	P.tavros2 = clip({ 0.14, squat({ RightShoulder = A(0.4, 0, -0.3), RightElbow = A(0.1, 0, 0), LeftShoulder = A(0.4, 0, -0.5), Waist = A(-0.05, 1.0, 0), Neck = A(0, -0.8, 0) }, 0.25, 0.3) },
+		{ 0.34, squat({ RightShoulder = A(0.45, 0, 0.5), LeftShoulder = A(0.4, 0, -0.7), Waist = A(-0.1, -0.9, 0), Neck = A(0, 0.7, 0) }, 0.35, -0.3) },
+		{ 0.66, squat({ RightShoulder = A(0.4, 0, 0.6), LeftShoulder = A(0.4, 0, -0.6), Waist = A(-0.1, -0.95, 0), Neck = A(0, 0.75, 0) }, 0.3, -0.3) })
 	P.tavros_heavy = clip({ 0.3, squat({ RightShoulder = A(0.4, 0, 0.4), RightElbow = A(1.8, 0, 0), LeftShoulder = A(0.9, 0, -0.3), Waist = A(0.2, -0.6, 0), Neck = A(-0.2, 0, 0) }, 0.55, 0.6) },
 		{ 0.44, squat({ RightShoulder = A(1.57, 0, 0), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.3, 0, -0.6), Waist = A(-0.5, 0.2, 0), Neck = A(0.3, 0, 0) }, 0.6, 0.9) },
 		{ 0.8, squat({ RightShoulder = A(1.5, 0, 0), LeftShoulder = A(-0.3, 0, -0.6), Waist = A(-0.45, 0.2, 0) }, 0.55, 0.9) })
+	P.tavros_dive = clip({ 0.08, squat({ RightShoulder = A(0.3, 0, 0.5), LeftShoulder = A(0.3, 0, -0.5), Waist = A(-0.3, 0, 0) }, 0.7) },
+		{ 0.3, { RightShoulder = A(2.2, 0, 1.0), LeftShoulder = A(2.0, 0, -1.1), Waist = A(0.15, 0, 0), Neck = A(0.1, 0, 0), RightKnee = A(-0.9, 0, 0), LeftKnee = A(-0.3, 0, 0), RightHip = A(-0.3, 0, 0), LeftHip = A(-0.5, 0, 0) } }, -- a skylark, more or less
+		{ 0.5, { Root = A(-0.7, 0, 0), RightShoulder = A(0.2, 0, 0.1), RightElbow = A(0, 0, 0), LeftShoulder = A(0.9, 0, 0.5), Waist = A(-0.2, 0, 0), Neck = A(0.6, 0, 0), RightKnee = A(-0.5, 0, 0), LeftKnee = A(-0.9, 0, 0) } },
+		{ 0.64, squat({ RightShoulder = A(0.3, 0, 0.1), LeftShoulder = A(0.4, 0, -0.9), Waist = A(-0.6, 0, 0), Neck = A(0.3, 0, 0) }, 0.8, 0.6) },
+		{ 0.86, squat({ RightShoulder = A(0.35, 0, 0.1), LeftShoulder = A(0.4, 0, -0.8), Waist = A(-0.45, 0, 0) }, 0.6, 0.6) })
 	P.tavros_ult = clip({ 0.3, squat({ RightShoulder = A(0.3, 0, 0.3), LeftShoulder = A(0.3, 0, -0.3), Neck = A(0.35, 0, 0), Waist = A(-0.25, 0, 0) }, 0.5) },
 		{ 0.6, { Root = CFrame.new(0, 3, 0), RightShoulder = A(2.6, 0, 1.0), LeftShoulder = A(2.6, 0, -1.0), Neck = A(-0.4, 0, 0), RightKnee = A(-0.9, 0, 0), LeftKnee = A(-0.4, 0, 0) } },
 		{ 0.9, { Root = CFrame.new(0, 2, 0), RightShoulder = A(2.4, 0, 1.0), LeftShoulder = A(2.4, 0, -1.0) } })
@@ -251,23 +282,39 @@ return function(T, add)
 	local function tavrosSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		if d.heavy then
-			pose(char, "tavros_heavy", 0.6)
-			task.delay(0.26, function()
+		if d.dive then
+			pose(char, "tavros_dive", 0.82)
+			local from, over = root.Position, d.over
+			leaves(feetOf(root), 6, 3, 3)
+			snd(char, "whoosh", 0.22, 1.2)
+			local prev = from
+			every(over, function(t) -- the way he went, in leaves and air
+				if (root.Position - prev).Magnitude > 1.6 then stroke(prev, root.Position, PENNANT, 0.3, 0.3, 0.3) prev = root.Position end
+			end)
+			task.delay(over, function()
 				if not root.Parent then return end
-				joust(root, 0, 11, BRONZE)
-				horns(flat(root) * CF(0, 1.4, -4), 1.2, PENNANT, 0.35)
-				T.smoke(feetOf(root), DUSTC, 8, 2, 7, 0.5)
-				snd(char, "lunge", 0.3, 0.75)
-				if mine(char) then api().shake(0.18, 0.12) api().punch(3) end
+				local at = feetOf(root) + d.dir * 1.5
+				stroke(at + V(0, 7, 0) - d.dir * 2, at, BRONZE, 0.6, 0.3, 0.05)
+				horns(CFrame.lookAt(at + V(0, 1.6, 0), at + V(0, 1.6, 0) + d.dir), 1.6, PENNANT, 0.35)
+				ring(at, 1, 7, BRONZE, 0.4, 0.22)
+				leaves(at, 10, 5, 3)
+				T.smoke(at, DUSTC, 10, 3, 8, 0.6)
+				snd(char, "kerplunk", 0.3, 0.8)
+				if mine(char) then api().shake(0.25, 0.16) api().punch(3) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 2 and "tavros2" or "tavros1", 0.38)
+		pose(char, combo == 2 and "tavros2" or "tavros1", 0.4)
 		snd(char, combo == 2 and "swoosh" or "lunge", 0.18, 1.1 + combo * 0.05)
-		if combo == 2 then task.delay(0.08, function() if root.Parent then arc(flat(root) * CF(0, 0.8, 0), 6, -0.3, -math.pi + 0.3, BRONZE, 0.4, 0.15):fade(0.25) leaves((flat(root) * CF(0, 0, -5)).Position, 4, 4, 2) end end)
-		else joust(root, combo == 3 and 0 or 0.5, combo == 3 and 9 or 7, combo == 3 and LEAFC or BRONZE, 0.1) end
+		if combo == 2 then task.delay(0.08, function() if root.Parent then arc(flat(root) * CF(0, 0.8, 0), 8, -0.3, -math.pi + 0.3, BRONZE, 0.4, 0.15):fade(0.25) leaves((flat(root) * CF(0, 0, -5)).Position, 4, 4, 2) end end)
+		else joust(root, combo == 3 and 0 or 0.5, combo == 3 and 13 or 11, combo == 3 and LEAFC or BRONZE, 0.1) end
+		if d.run then -- at the gallop
+			horns(flat(root) * CF(0, 1.6, -2.5), 1.1, PENNANT, 0.3)
+			T.smoke(feetOf(root), DUSTC, 6, 2, 6, 0.5)
+			snd(char, "collide", 0.14, 1.3, 0.1)
+			if mine(char) then api().punch(1.5) end
+		end
 	end
 
 	local tavrosCast = {
@@ -360,6 +407,17 @@ return function(T, add)
 	P.sollux_heavy = clip({ 0.3, { RightShoulder = A(0.5, 0, 0.5), LeftShoulder = A(0.5, 0, -0.5), RightElbow = A(1.8, 0, 0), LeftElbow = A(1.8, 0, 0), Neck = A(0.4, 0, 0), Waist = A(-0.2, 0, 0) } },
 		{ 0.44, { RightShoulder = A(1.57, 0, -0.2), LeftShoulder = A(1.57, 0, 0.2), Neck = A(-0.1, 0, 0), Waist = A(0.15, 0, 0) } },
 		{ 0.8, { RightShoulder = A(1.5, 0, -0.2), LeftShoulder = A(1.5, 0, 0.2), Waist = A(0.1, 0, 0) } })
+	P.sollux_eyes1 = clip({ 0.14, { Neck = A(-0.35, 0, 0), Waist = A(-0.15, 0, 0), LeftShoulder = A(1.9, 0, 0.5), LeftElbow = A(1.9, 0, 0), RightShoulder = A(-0.2, 0, 0.3) } }, -- two fingers to the glasses
+		{ 0.3, { Neck = A(0.05, 0, 0), Waist = A(-0.1, 0, 0), LeftShoulder = A(2.0, 0, 0.45), LeftElbow = A(1.9, 0, 0), RightShoulder = A(-0.3, 0, 0.4) } },
+		{ 0.8, { Neck = A(0, 0, 0), LeftShoulder = A(2.0, 0, 0.45), LeftElbow = A(1.8, 0, 0), RightShoulder = A(-0.2, 0, 0.35) } })
+	P.sollux_eyes2 = clip({ 0.14, { Neck = A(-0.3, 0.25, 0), Waist = A(-0.1, 0.2, 0), LeftShoulder = A(0.4, 0, -0.6), RightShoulder = A(0.4, 0, 0.6) } },
+		{ 0.3, { Neck = A(0.1, -0.05, 0), Waist = A(-0.2, 0, 0), LeftShoulder = A(0.2, 0, -0.9), RightShoulder = A(0.2, 0, 0.9) } },
+		{ 0.8, { Neck = A(0.05, 0, 0), Waist = A(-0.15, 0, 0), LeftShoulder = A(0.2, 0, -0.8), RightShoulder = A(0.2, 0, 0.8) } })
+	P.sollux_lift = clip({ 0.14, { RightShoulder = A(1.1, 0, 0.3), LeftShoulder = A(1.1, 0, -0.3), Neck = A(-0.1, 0, 0), Waist = A(-0.15, 0, 0) } },
+		{ 0.4, { Root = CFrame.new(0, 0.5, 0), RightShoulder = A(2.5, 0, 0.6), LeftShoulder = A(2.5, 0, -0.6), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), Neck = A(0.3, 0, 0), Waist = A(0.15, 0, 0) } },
+		{ 0.68, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(2.7, 0, 0.2), LeftShoulder = A(2.7, 0, -0.2), Neck = A(0.35, 0, 0), Waist = A(0.2, 0, 0) } },
+		{ 0.77, squat({ RightShoulder = A(0.6, 0, 0.1), LeftShoulder = A(0.6, 0, -0.1), Neck = A(-0.1, 0, 0), Waist = A(-0.45, 0, 0) }, 0.4) },
+		{ 0.92, squat({ RightShoulder = A(0.6, 0, 0.1), LeftShoulder = A(0.6, 0, -0.1), Waist = A(-0.35, 0, 0) }, 0.3) })
 	P.sollux_ult = clip({ 0.3, { Root = CFrame.new(0, 1.5, 0), RightShoulder = A(0.4, 0, 0.9), LeftShoulder = A(0.4, 0, -0.9), Neck = A(0.5, 0, 0), Waist = A(-0.3, 0, 0) } },
 		{ 0.62, { Root = CFrame.new(0, 2, 0), RightShoulder = A(0.4, 0, 1.0), LeftShoulder = A(0.4, 0, -1.0), Neck = A(0.6, 0, 0), Waist = A(-0.35, 0, 0) } },
 		{ 0.68, { Root = CFrame.new(0, 2, 0.4), RightShoulder = A(0.2, 0, 1.3), LeftShoulder = A(0.2, 0, -1.3), Neck = A(-0.1, 0, 0), Waist = A(0.3, 0, 0) } },
@@ -369,34 +427,61 @@ return function(T, add)
 		return { Root = CFrame.new(0, 0.3 + math.sin(t * 3) * 0.08, 0), RightShoulder = A(0.9, 0, 0.5), RightElbow = A(0.9, 0, 0), LeftShoulder = A(0.9, 0, -0.5), LeftElbow = A(0.9, 0, 0), Neck = A(0.1, 0, 0) }
 	end
 
+	local function lash(a, b, color, w, dur) -- one eye's worth
+		H.ink(a, b, color, w * 0.6, dur)
+		stroke(a, b, color, w, dur, 0.35)
+		glint(b, w * 4, color, 0.25)
+	end
 	local function solluxSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root) * CF(0, 0.8, 0)
-		if d.heavy then
-			pose(char, "sollux_heavy", 0.6)
-			task.delay(0.25, function()
-				if not root.Parent then return end
-				local from = eyes(char) or root.Position
-				twin(from, (flat(root) * CF(0, 1, -10)).Position, 0.3, 0.3)
-				binary((flat(root) * CF(0, 1, -10)).Position, 10, 3)
-				snd(char, "lightning", 0.25, 1.4)
-				if mine(char) then api().shake(0.16, 0.12) api().punch(2) end
-			end)
+		if d.heavy then -- nobody has to touch anybody
+			pose(char, "sollux_lift", 1.0)
+			snd(char, "bass", 0.25, 1.3)
+			for i, m in d.models or {} do
+				local r = m.Parent and m:FindFirstChild("HumanoidRootPart")
+				if not r then continue end
+				local col = i % 2 == 1 and RED or BLUE
+				local a, b = hoop(CF(r.Position), 2.4, col, 0.25, 0.1), hoop(CF(r.Position), 2.4, i % 2 == 1 and BLUE or RED, 0.18, 0.2)
+				every(d.wait, function(t)
+					if not r.Parent then return end
+					a:set(CF(r.Position) * A(t * 5, 0, 0.5), 2.4)
+					b:set(CF(r.Position) * A(0.5, 0, -t * 5), 2.6)
+				end, function() a:fade(0.12) b:fade(0.12) end)
+				for k = 0, 4 do task.delay(k * 0.13, function()
+					local e = eyes(char)
+					if e and r.Parent then stroke(e, r.Position, col, 0.12, 0.14, 0.2) end
+				end) end
+				snd(char, "lightning", 0.14, 1.7, i * 0.1)
+			end
 			return
 		end
-		local combo = d.combo or 1
-		pose(char, combo == 3 and "sollux_heavy" or "sollux1", combo == 3 and 0.45 or 0.34)
-		snd(char, "swoosh", 0.16, 1.2 + combo * 0.05)
-		task.delay(0.1, function()
-			if not root.Parent then return end
-			for i = -1, 1 do -- three tines, each a red/blue pair
-				local s = combo == 2 and -0.4 or (combo == 1 and 0.4 or 0)
-				twin((o * CF(i * 0.45 + s, 0, -1)).Position, (o * CF(i * 0.6 + s * 3, 0, -6)).Position, 0.08, 0.22)
-			end
-			if combo == 3 then binary((o * CF(0, 0, -6)).Position, 6, 2) end
-		end)
+		pose(char, d.combo == 2 and "sollux_eyes2" or "sollux_eyes1", 0.42)
+		for i, to in d.to or {} do
+			task.delay((d.wait or 0.1) - 0.02 + (i - 1) * (d.every or 0.09), function()
+				local e = root.Parent and eyes(char)
+				if not e then return end
+				local side = flat(root).RightVector * (i == 1 and 0.22 or -0.22)
+				lash(e + side, to + side, i == 1 and RED or BLUE, 0.32, 0.18)
+				binary(to, 3, 1.5)
+				snd(char, "lightning", 0.13, i == 1 and 1.7 or 2.0)
+			end)
+		end
 	end
+	local solluxAct = {
+		slam = function(d, root)
+			for i, at in d.list do
+				local feet = V(at.X, math.min(at.Y - 1.5, root.Position.Y + FEET + 0.3), at.Z)
+				ring(feet, 0.5, d.two and 6 or 4.5, i == 1 and RED or BLUE, 0.4, 0.25)
+				binary(at, 10, 4)
+				T.smoke(feet, "8A8A8A", 6, 2.5, 7, 0.45)
+				twin(at + V(0, 9, 0), at, 0.3, 0.25)
+			end
+			snd(d.char, "collide", 0.3, d.two and 0.7 or 0.95)
+			snd(d.char, "lightning", 0.2, 1.3)
+			if mine(d.char) then api().shake(0.25, 0.16) api().punch(3) end
+		end,
+	}
 
 	local solluxCast = {
 		["Psionic Bolt"] = function(char, root)
@@ -459,7 +544,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 2.2, -4), V(0.3, 2.3, -3), V(5, 3, 3), V(9, 4, -8), V(6, 5, -20) },
 			{ V(0, 2.2, 0), V(0, 2.2, 0), V(0, 2, -10), V(0, 2, -30), V(0, 2, -50) }, 60)
 	end
-	add("sollux", { swing = solluxSwing, cast = solluxCast, ult = solluxUlt, page = { line = "[S] SOLLUX: 2HOOT.", hit = 1.6 } })
+	add("sollux", { swing = solluxSwing, act = solluxAct, cast = solluxCast, ult = solluxUlt, page = { line = "[S] SOLLUX: 2HOOT.", hit = 1.6 } })
 
 	------------------------------------------------------------------ KARKAT, Knight of Blood
 	local CANDY, GREY, BLOOD, SCRAWL = "FF2020", "626262", "B30000", "FFFFFF"
@@ -656,6 +741,16 @@ return function(T, add)
 	P.nepeta3 = clip({ 0.14, squat({ RightShoulder = A(0.4, 0, 0.5), LeftShoulder = A(0.4, 0, -0.5), Waist = A(-0.6, 0, 0), Neck = A(0.5, 0, 0) }, 0.9, 0) },
 		{ 0.34, { Root = CFrame.new(0, 1.6, -1) * A(-0.4, 0, 0), RightShoulder = A(2.6, 0, 0.4), LeftShoulder = A(2.6, 0, -0.4), RightKnee = A(-1.2, 0, 0), LeftKnee = A(-1.2, 0, 0), RightHip = A(0.8, 0, 0), LeftHip = A(0.8, 0, 0) } },
 		{ 0.6, squat({ RightShoulder = A(1.1, 0, 0.3), LeftShoulder = A(1.1, 0, -0.3), Waist = A(-0.6, 0, 0), Neck = A(0.4, 0, 0) }, 0.85, 0.2) })
+	P.nepeta_rake = clip({ 0.12, squat({ RightShoulder = A(2.7, 0, 0.9), LeftShoulder = A(2.7, 0, -0.9), RightElbow = A(0.8, 0, 0), LeftElbow = A(0.8, 0, 0), Waist = A(0.2, 0, 0), Neck = A(0.1, 0, 0) }, 0.3) },
+		{ 0.32, squat({ RightShoulder = A(0.9, 0, -0.7), LeftShoulder = A(0.9, 0, 0.7), Waist = A(-0.6, 0, 0), Neck = A(0.4, 0, 0) }, 0.7, 0.3) },
+		{ 0.64, squat({ RightShoulder = A(0.8, 0, -0.8), LeftShoulder = A(0.8, 0, 0.8), Waist = A(-0.5, 0, 0), Neck = A(0.4, 0, 0) }, 0.65, 0.3) })
+	P.nepeta_pounce = clip({ 0.06, squat({ RightShoulder = A(0.2, 0, 0.5), LeftShoulder = A(0.2, 0, -0.5), Waist = A(-0.6, 0, 0), Neck = A(0.6, 0, 0) }, 1.0) },
+		{ 0.24, { Root = A(-0.5, 0, 0), RightShoulder = A(2.5, 0, 0.5), LeftShoulder = A(2.5, 0, -0.5), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), Neck = A(0.5, 0, 0), RightHip = A(0.6, 0, 0), LeftHip = A(0.3, 0, 0), RightKnee = A(-1.3, 0, 0), LeftKnee = A(-1.0, 0, 0) } },
+		{ 0.44, squat({ RightShoulder = A(1.6, 0, 0.3), LeftShoulder = A(1.6, 0, -0.3), Waist = A(-0.5, 0, 0), Neck = A(0.4, 0, 0) }, 0.8, 0.2) },
+		{ 0.54, squat({ RightShoulder = A(0.7, 0, -0.5), LeftShoulder = A(2.2, 0, -0.3), Waist = A(-0.6, 0.4, 0), Neck = A(0.4, 0, 0) }, 0.85, 0.2) }, -- dig dig dig
+		{ 0.64, squat({ RightShoulder = A(2.2, 0, 0.3), LeftShoulder = A(0.7, 0, 0.5), Waist = A(-0.6, -0.4, 0), Neck = A(0.4, 0, 0) }, 0.85, 0.2) },
+		{ 0.74, squat({ RightShoulder = A(0.7, 0, -0.5), LeftShoulder = A(2.2, 0, -0.3), Waist = A(-0.6, 0.4, 0), Neck = A(0.4, 0, 0) }, 0.85, 0.2) },
+		{ 0.88, squat({ RightShoulder = A(0.9, 0, 0.2), LeftShoulder = A(0.9, 0, -0.2), Waist = A(-0.4, 0, 0), Neck = A(0.4, 0, 0) }, 0.7, 0.2) })
 	P.nepeta_ult = clip({ 0.2, squat({ RightShoulder = A(0.4, 0, 0.6), LeftShoulder = A(0.4, 0, -0.6), Waist = A(-0.7, 0, 0), Neck = A(0.6, 0, 0) }, 1.0, 0) },
 		spinKeys(0.25, 0.8, 3, 2.5, { RightShoulder = A(1.8, 0, 1.4), LeftShoulder = A(1.8, 0, -1.4), RightKnee = A(-1.1, 0, 0), LeftKnee = A(-1.1, 0, 0), RightHip = A(0.7, 0, 0), LeftHip = A(0.7, 0, 0) }),
 		{ 0.9, squat({ RightShoulder = A(1.2, 0, 0.3), LeftShoulder = A(1.2, 0, -0.3), Waist = A(-0.6, 0, 0), Neck = A(0.4, 0, 0) }, 0.9, 0.2) })
@@ -667,30 +762,52 @@ return function(T, add)
 	local function nepetaSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root) * CF(0, 1, -3)
-		if d.heavy then
-			pose(char, "nepeta3", 0.65)
-			task.delay(0.32, function()
+		if d.dive then
+			pose(char, "nepeta_pounce", 0.85)
+			local from = feetOf(root)
+			local side = flat(root).RightVector * 0.6
+			paw(from + side, 1) paw(from - side, 1)
+			catEyes(CFrame.lookAt(from + V(0, 6, 0), from + V(0, 6, 0) + d.dir) * CF(0, 0, 1) * A(0, math.pi, 0), 0.6, 0.35)
+			snd(char, "lunge", 0.22, 1.5)
+			task.delay(d.over, function()
 				if not root.Parent then return end
-				local cf = flat(root) * CF(0, 0.8, -3.5)
-				claws(cf * A(0, 0, 0.5), 4, OLIVE, 0.4)
-				claws(cf * A(0, 0, -0.5), 4, CATG, 0.4, 0.06)
-				paw(feetOf(root) + flat(root).LookVector * 1.2 + flat(root).RightVector * 0.7, 1)
-				paw(feetOf(root) + flat(root).LookVector * 1.2 - flat(root).RightVector * 0.7, 1)
-				snd(char, "slash", 0.3, 1.0)
-				if mine(char) then api().shake(0.16, 0.1) api().punch(2) end
+				local at = feetOf(root)
+				paw(at + side, 1.2) paw(at - side, 1.2)
+				T.smoke(at, "9C8F78", 6, 2, 6, 0.4)
+				claws(flat(root) * CF(0, 0.8, -2.6), 3.4, CATG, 0.3)
+				snd(char, "slash", 0.28, 1.1)
+				if mine(char) then api().shake(0.16, 0.12) api().punch(2) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 3 and "nepeta3" or ("nepeta" .. combo), combo == 3 and 0.5 or 0.3)
-		snd(char, "slash", 0.15, 1.4 + combo * 0.06)
-		task.delay(combo == 3 and 0.28 or 0.08, function()
+		local last = combo == 5
+		pose(char, last and "nepeta_rake" or (combo % 2 == 1 and "nepeta1" or "nepeta2"), last and 0.42 or 0.27)
+		snd(char, "slash", 0.14, 1.35 + combo * 0.07)
+		task.delay(0.05, function()
 			if not root.Parent then return end
-			local tilt = combo == 1 and 0.7 or (combo == 2 and -0.7 or 0)
-			claws(flat(root) * CF(0, 1, -3) * A(0, 0, tilt), combo == 3 and 3.4 or 2.6, combo == 3 and CATG or OLIVE, 0.3)
+			local o = flat(root) * CF(0, 1, -3)
+			if last then claws(o * A(0, 0, 0.55), 3.4, CATG, 0.3) claws(o * A(0, 0, -0.55), 3.4, CATG, 0.3, 0.03)
+			else claws(o * CF((combo % 2 == 1 and 0.3 or -0.3), combo > 2 and -0.4 or 0.2, 0) * A(0, 0, combo % 2 == 1 and 0.7 or -0.7), 2.4, OLIVE, 0.24) end
 		end)
 	end
+	local nepetaAct = {
+		behind = function(d, root) -- they never saw her
+			glint(d.pos + V(0, 0.8, 0), 1.1, CATG, 0.2)
+			snd(d.char, "tick", 0.12, 1.5)
+		end,
+		grind = function(d, root)
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			for i = 1, d.n do
+				task.delay(i * d.every, function()
+					if not (r and r.Parent and root.Parent) then return end
+					local cf = CFrame.lookAt(r.Position, V(root.Position.X, r.Position.Y + 0.01, root.Position.Z)) * CF(0, 0.3, -1.4)
+					claws(cf * A(0, 0, i % 2 == 0 and 0.7 or -0.7), 2.8, i == d.n and CATG or OLIVE, 0.22)
+					snd(d.char, "slash", 0.14, 1.4 + i * 0.1)
+				end)
+			end
+		end,
+	}
 
 	local nepetaCast = {
 		["Pounce"] = function(char, root)
@@ -752,7 +869,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 4, -6.5), V(0, 4, -7), V(-7, 3, -4), V(-9, 10, 6), V(0, 12, 12) },
 			{ V(0, 4, -4), V(0, 4, -4), V(0, 2, 0), V(0, 1, 0), V(0, 0, 0) }, 60)
 	end
-	add("nepeta", { swing = nepetaSwing, cast = nepetaCast, ult = nepetaUlt, page = { line = "[S] NEPETA: :33 < POUNCE.", hit = 1.6 } })
+	add("nepeta", { swing = nepetaSwing, act = nepetaAct, cast = nepetaCast, ult = nepetaUlt, page = { line = "[S] NEPETA: :33 < POUNCE.", hit = 1.6 } })
 
 	------------------------------------------------------------------ KANAYA, Sylph of Space
 	local JADE, MINT, SPARK, GLOW, LIP = "008141", "6BFFA8", "FFA43A", "FFFFFF", "C2185B"
@@ -907,6 +1024,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(-1, 1.5, -5), V(-2.5, 2, -5.5), V(-3, 2.2, -6), V(-6, 4, -8), V(0, 5, -10) },
 			{ V(0, 1.8, 0), V(0, 1.8, 0), V(0, 1.8, 0), V(0, 1.5, 0), V(0, 1, 0) }, 55)
 	end
-	for _, name in { "karkat1", "karkat_back", "karkat_chop", "karkat_thresh", "kanaya1", "kanaya2", "kanaya_heavy", "kanaya_saw" } do Poses.solo[P[name]] = true end
+	for _, name in { "aradia1", "aradia2", "aradia3", "aradia_heavy", "tavros1", "tavros2", "tavros_dive", "sollux_eyes1", "sollux_eyes2", "sollux_lift",
+		"nepeta1", "nepeta2", "nepeta_rake", "nepeta_pounce", "karkat1", "karkat_back", "karkat_chop", "karkat_thresh", "kanaya1", "kanaya2", "kanaya_heavy", "kanaya_saw" } do Poses.solo[P[name]] = true end
 	add("kanaya", { swing = kanayaSwing, act = kanayaAct, cast = kanayaCast, ult = kanayaUlt, page = { line = "[S] KANAYA: DRINK THE RAINBOW.", hit = 1.2 } })
 end

@@ -95,13 +95,14 @@ return function(T, add)
 	P.jane3 = clip({ 0.16, squat({ RightShoulder = A(0.6, 0, 0.2), LeftShoulder = A(0.9, 0, -0.1), RightElbow = A(1.6, 0, 0), LeftElbow = A(1.3, 0, 0), Waist = A(0.15, 0, 0) }, 0.3, 0.4) },
 		{ 0.38, squat({ RightShoulder = A(1.6, 0, 0.1), LeftShoulder = A(1.6, 0, -0.15), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.35, 0, 0) }, 0.45, 0.6) },
 		{ 0.7, squat({ RightShoulder = A(1.5, 0, 0.1), LeftShoulder = A(1.5, 0, -0.15), Waist = A(-0.3, 0, 0) }, 0.4, 0.55) })
-	local grip = { RightShoulder = A(0.3, 0, 0.35), LeftShoulder = A(1.0, 0, -0.3), RightElbow = A(1.9, 0, 0), LeftElbow = A(0.9, 0, 0), Waist = A(0, -0.75, 0), Neck = A(0, 0.6, 0) }
+	-- the fork stands about 80 degrees up from the forearm, so shoulder + elbow stay near 0.45 to keep it level
+	local grip = { RightShoulder = A(-0.6, 0, 0.3), LeftShoulder = A(0.7, 0, -0.1), RightElbow = A(1.05, 0, 0), LeftElbow = A(0.5, 0, 0), Waist = A(-0.05, -0.6, 0), Neck = A(0, 0.5, 0) }
 	P.jane_thrust1 = clip({ 0.14, squat(table.clone(grip), 0.35, -0.35) },
-		{ 0.34, squat({ RightShoulder = A(1.55, 0, -0.05), LeftShoulder = A(1.45, 0, -0.35), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.25, 0.65, 0), Neck = A(0.15, -0.5, 0) }, 0.45, 0.6) },
-		{ 0.62, squat({ RightShoulder = A(1.45, 0, -0.05), LeftShoulder = A(1.3, 0, -0.35), Waist = A(-0.2, 0.6, 0), Neck = A(0.1, -0.45, 0) }, 0.4, 0.55) })
-	P.jane_thrust2 = clip({ 0.14, squat({ RightShoulder = A(2.5, 0, 0.35), LeftShoulder = A(2.0, 0, -0.3), RightElbow = A(1.3, 0, 0), LeftElbow = A(1.1, 0, 0), Waist = A(0.15, -0.5, 0), Neck = A(0, 0.4, 0) }, 0.2, 0.4) },
-		{ 0.34, squat({ RightShoulder = A(1.25, 0, 0), LeftShoulder = A(1.15, 0, -0.35), RightElbow = A(0, 0, 0), LeftElbow = A(0.1, 0, 0), Waist = A(-0.4, 0.4, 0), Neck = A(0.3, -0.3, 0) }, 0.45, -0.5) },
-		{ 0.62, squat({ RightShoulder = A(1.15, 0, 0), LeftShoulder = A(1.05, 0, -0.35), Waist = A(-0.35, 0.4, 0), Neck = A(0.25, -0.3, 0) }, 0.4, -0.45) })
+		{ 0.34, squat({ RightShoulder = A(0.6, 0, 0.05), LeftShoulder = A(1.0, 0, 0.1), RightElbow = A(0, 0, 0), LeftElbow = A(0.3, 0, 0), Waist = A(-0.3, 0.45, 0), Neck = A(0.2, -0.35, 0) }, 0.45, 0.6) },
+		{ 0.62, squat({ RightShoulder = A(0.55, 0, 0.05), LeftShoulder = A(0.95, 0, 0.1), Waist = A(-0.25, 0.4, 0), Neck = A(0.15, -0.3, 0) }, 0.4, 0.55) })
+	P.jane_thrust2 = clip({ 0.14, squat({ RightShoulder = A(-0.2, 0, 0.6), LeftShoulder = A(1.1, 0, -0.1), RightElbow = A(1.3, 0, 0), LeftElbow = A(0.6, 0, 0), Waist = A(0.1, -0.5, 0), Neck = A(0, 0.4, 0) }, 0.2, 0.4) },
+		{ 0.34, squat({ RightShoulder = A(0.45, 0, 0.05), LeftShoulder = A(0.85, 0, 0.1), RightElbow = A(0, 0, 0), LeftElbow = A(0.3, 0, 0), Waist = A(-0.45, 0.35, 0), Neck = A(0.35, -0.3, 0) }, 0.5, -0.5) },
+		{ 0.62, squat({ RightShoulder = A(0.4, 0, 0.05), LeftShoulder = A(0.8, 0, 0.1), Waist = A(-0.4, 0.35, 0), Neck = A(0.3, -0.3, 0) }, 0.45, -0.45) })
 	P.jane_heave = clip({ 0.2, squat({ RightShoulder = A(0.5, 0, 0), LeftShoulder = A(0.6, 0, -0.4), Waist = A(-0.55, 0.4, 0), Neck = A(0.4, -0.3, 0) }, 0.75, 0.3) },
 		{ 0.42, squat({ RightShoulder = A(2.75, 0, 0.2), LeftShoulder = A(2.6, 0, -0.2), Waist = A(0.3, -0.3, 0), Neck = A(-0.1, 0.2, 0) }, 0.1, 0.3) },
 		{ 0.7, squat({ RightShoulder = A(2.9, 0, 0.3), LeftShoulder = A(2.8, 0, -0.1), Waist = A(0.35, -0.35, 0), Neck = A(-0.1, 0.25, 0) }, 0.12, 0.3) })

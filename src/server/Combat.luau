@@ -760,9 +760,9 @@ local function grind(player, st, root, aim, b, e)
 	end)
 end
 
-local function land(player, st, root, aim, b, color) -- one blow arrives
+local function land(player, st, root, aim, b, color, at) -- one blow arrives. at: where from, if not from where they are
 	if states[player] ~= st or rootOf(player) ~= root or (st.stunUntil or 0) > now() then return end -- gone, or knocked out of it by a rival
-	local hit = struck(player, root, aim, b)
+	local hit = struck(player, at or root, aim, b)
 	if b.mend and #hit > 0 then
 		local _, hum = rootOf(player)
 		hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * b.mend)
@@ -799,7 +799,14 @@ local function land(player, st, root, aim, b, color) -- one blow arrives
 			dmg, weight = dmg + b.tip.more, weight + 0.6
 			Combat.fx("kit", { char = root.Parent, act = "tip", pos = e.root.Position })
 		end
-		Combat.damageEnemy(e, dmg, player, { knock = not b.grind and b.knock or nil, stun = stun, dir = not b.ring and aim or nil, melee = not (b.stitch or b.steal), weight = weight })
+		if b.behind then
+			local off = (root.Position - e.root.Position) * V(1, 0, 1)
+			if not e.pvp and e.stunUntil > now() or off.Magnitude > 0.1 and off.Unit:Dot(e.root.CFrame.LookVector) < -0.2 then
+				dmg, weight = dmg + b.behind, weight + 0.4
+				Combat.fx("kit", { char = root.Parent, act = "behind", pos = e.root.Position })
+			end
+		end
+		Combat.damageEnemy(e, dmg, player, { knock = not b.grind and b.knock or nil, stun = stun, dir = b.pull and -aim or not b.ring and aim or nil, melee = not (b.stitch or b.steal), weight = weight })
 		if b.grind then grind(player, st, root, aim, b, e) end
 		if b.stitch and e.alive and e.hum.Health > 0 then
 			st.stitches = st.stitches or {}
@@ -966,6 +973,106 @@ function SPECIAL.die(player, st, root, aim, b, color) -- lights and heavies both
 	end)
 end
 
+function SPECIAL.loop(player, st, root, aim, b, color) -- the one who struck it stays there, and goes on striking
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local at = { Position = root.Position, Parent = root.Parent }
+		land(player, st, root, aim, b, color)
+		Combat.fx("kit", { char = root.Parent, act = "doom", pos = at.Position, dir = aim, n = b.loop.n, every = b.loop.every })
+		for _ = 1, b.loop.n do
+			task.wait(b.loop.every)
+			if states[player] ~= st or not player.Parent then return end
+			for _, e in struck(player, at, aim, b) do
+				Combat.damageEnemy(e, b.loop.dmg, player, { knock = b.knock, dir = aim, weight = 1.4, proc = true })
+			end
+		end
+	end)
+end
+
+function SPECIAL.twin(player, st, root, aim, b, color) -- two eyes: a red one for one of them, a blue one for the other
+	local seen = {}
+	for i = 1, 2 do -- the nearest to the aim, then the next nearest
+		local best = b.cone
+		for e in Combat.enemies do
+			if e == seen[1] or not (e.alive and foe(e, player)) then continue end
+			local off = (e.root.Position - root.Position) * V(1, 0, 1)
+			local d = off.Magnitude
+			local dot = d > 0.1 and off.Unit:Dot(aim) or 1
+			if d > b.range + e.radius or dot < math.max(best, e.pvp and 0.96 or 0) then continue end -- a rival has to be aimed at
+			if d < 1 or clear(root.Position + V(0, 1.1, 0), off.Unit, d) >= d - 0.1 then best, seen[i] = dot, e end
+		end
+	end
+	local to = {}
+	local far = root.Position + aim * clear(root.Position, aim, b.range)
+	for i = 1, 2 do
+		local e = seen[i] or seen[1]
+		to[i] = e and e.root.Position or far
+		if e then
+			task.delay(b.delay + (i - 1) * b.twin.every, function()
+				if able(player, st, root) and e.alive and foe(e, player) then Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, weight = b.weight, dir = e.root.Position - root.Position }) end
+			end)
+		end
+	end
+	Combat.fx("swing", { char = root.Parent, combo = st.combo, color = color, dir = aim, turn = true, over = 0.1, to = to, wait = b.delay, every = b.twin.every })
+end
+
+function SPECIAL.grab(player, st, root, aim, b, color) -- up off the ground, and down again on each other
+	local G, held, models = b.grab, {}, {}
+	for e in Combat.enemies do
+		if #held < G.n and e.alive and foe(e, player) then
+			local off = (e.root.Position - root.Position) * V(1, 0, 1)
+			local d = off.Magnitude
+			if d <= b.range + e.radius and (d < 3 or off.Unit:Dot(aim) >= math.max(b.cone, e.pvp and 0.96 or 0)) and (d < 1 or clear(root.Position + V(0, 1.1, 0), off.Unit, d) >= d - 0.1) then table.insert(held, e) table.insert(models, e.model) end
+		end
+	end
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = toward(root, held[1], aim), turn = true, over = b.busy, wait = b.delay + G.hold, models = models })
+	if #held == 0 then return end
+	local spot = V(0, 0, 0)
+	for _, e in held do spot += e.root.Position / #held end
+	if #held > 1 and (held[1].root.Position - held[2].root.Position).Magnitude > 24 then spot = nil end -- too far apart to bring together
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local t0 = now()
+		while now() - t0 < G.hold and able(player, st, root) do
+			local k = (now() - t0) / G.hold
+			for _, e in held do
+				if e.alive and e.root.Parent and not e.pvp and not e.def.boss then -- a boss is too much to lift, and a rival can walk away from it
+					e.stunUntil = math.max(e.stunUntil, now() + 0.2)
+					local over = spot and k > 0.5 and spot or e.root.Position
+					e.root.AssemblyLinearVelocity = V((over.X - e.root.Position.X) * 9, ((spot or root.Position).Y + 7 - e.root.Position.Y) * 9, (over.Z - e.root.Position.Z) * 9)
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not able(player, st, root) then return end
+		local hit = {}
+		for _, e in held do
+			if not (e.alive and e.root.Parent) then continue end
+			local rival = e.pvp and (e.root.Position - (spot or e.root.Position)).Magnitude > b.ring
+			if not rival and foe(e, player) then
+				if not e.pvp and not e.def.boss then e.root.AssemblyLinearVelocity = V(0, -90, 0) end
+				table.insert(hit, e)
+			end
+		end
+		task.wait(0.08)
+		Combat.fx("kit", { char = root.Parent, act = "slam", list = (function() local at = {} for _, e in hit do table.insert(at, e.root.Position) end return at end)(), two = #hit > 1 })
+		for _, e in hit do
+			if e.alive and e.root.Parent then Combat.damageEnemy(e, b.dmg + (#hit > 1 and G.more or 0), player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = e.root.Position - root.Position }) end
+		end
+	end)
+end
+
+function SPECIAL.dive(player, st, root, aim, b, color) -- up, over and onto them
+	local target = sighted(player, root, aim, b.range, b.cone, true)
+	local dir = toward(root, target, aim)
+	local gap = target and ((target.root.Position - root.Position) * V(1, 0, 1)).Magnitude - target.radius - b.dive or b.step
+	gap = math.clamp(gap, 0, math.max(clear(root.Position, dir, b.range) - 2, 0))
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = dir, turn = true, dive = gap, over = b.delay, wait = b.busy })
+	local at = { Position = root.Position + dir * gap } -- where the feet come down; their own position gets here a moment late
+	task.delay(b.delay, land, player, st, root, dir, b, color, at)
+end
+
 local function close(player, root, aim, within) -- someone near enough to hit?
 	for e in Combat.enemies do
 		if e.alive and foe(e, player) then
@@ -1043,7 +1150,12 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 		b.dmg += style.temper.dmg * temper
 		st.lightAt -= style.temper.gap * temper
 	end
-	if b.die then return SPECIAL.die(player, st, root, aim, b, color) end
+	if b.die or b.twin then return SPECIAL[b.die and "die" or "twin"](player, st, root, aim, b, color) end
+	local run = style.run and (root.AssemblyLinearVelocity * V(1, 0, 1)):Dot(aim) >= style.run.speed
+	if run then
+		b = table.clone(b)
+		b.dmg, b.weight = b.dmg + style.run.dmg, b.weight + 0.4
+	end
 	if gun then
 		local left = gun == GUN.pistols and st.combo % 2 == 0 -- two pistols take turns
 		st.ammo = (st.ammo or gun.mag) - 1
@@ -1068,7 +1180,7 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 		end
 		return
 	end
-	Combat.fx("swing", { char = char, combo = st.combo, draw = drawn or nil, color = color, dir = aim, turn = true, step = step(player, root, aim, b), over = 0.1,
+	Combat.fx("swing", { char = char, combo = st.combo, draw = drawn or nil, run = run or nil, color = color, dir = aim, turn = true, step = step(player, root, aim, b), over = 0.1,
 		len = b.line and clear(root.Position, aim, b.line), to = b.stitch and furthest(root, struck(player, root, aim, b)) })
 	task.delay(b.delay, land, player, st, root, aim, b, color)
 end

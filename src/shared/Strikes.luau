@@ -19,6 +19,11 @@ draws the same moves and reads only what it is sent. The Beta and Alpha Kids and
   Terezi   - she wallops with the cane (3952) and hides the blade. Her heavy waits: she smells an attack coming and answers it.
   Vriska   - the Fluorite Octet (4099, 4171): eight eight-sided dice, and what they roll is what they do. Every number comes up
              once in eight throws, so nobody's luck is bad for long.
+  Aradia   - the longest reach of the twelve, and the third crack drags them in. The Maid of Time leaves doomed selves behind (5904):
+             her heavy stays where she struck it, and strikes there twice more without her.
+  Tavros   - a jousting lance (4015): it wants a run-up. His heavy is the Boy-Skylark's (4067): up, and down point first.
+  Sollux   - a psionic of his level has no use for a weapon (3977). Two eyes, two colours, two targets; his heavy picks two up.
+  Nepeta   - a hunter (4056): the fastest hands of the twelve, and worst for anyone who can't see her coming. Her heavy is the pounce (5350).
   Kanaya   - a chainsaw (4224). It doesn't hit, it stays in: slow wide cuts that go on hurting whoever they catch.
 
 A blow:
@@ -34,11 +39,17 @@ A blow:
   guard         held still until an attack arrives, which does nothing and is answered: { dmg, ring, stun, knock }; none came: the blow itself
   die           thrown at the nearest foe near the aim, `ring` round where it lands: { per = damage a pip, eight = one more blow on an 8 }
   grind         it stays in whoever it caught: { n, every, dmg }, the knock comes with the last
+  pull          the knock is toward the one striking     behind   extra for a foe facing away, or stunned
+  loop          it happens again where it happened: { n, every, dmg }
+  twin          one beam each for the two foes nearest the aim, or both for one: { every = seconds between them }
+  grab          lifts up to { n } foes for { hold } seconds and drops them: { more = extra if there were two }
+  dive          off the ground and onto the nearest foe within range, or `step` ahead: the blow lands as the feet do
   busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
 gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
 draw: the blow that replaces the first light after `after` seconds without one. fists: { within, gap, light }: used instead of the gun on anyone that close.
-temper: { dmg, gap = what each step adds to a light and takes off the wait, lose = seconds without landing one before it's gone }. ]]
+temper: { dmg, gap = what each step adds to a light and takes off the wait, lose = seconds without landing one before it's gone }.
+run: { speed, dmg }: extra for a light struck while moving at least that fast toward the aim. ]]
 
 local Strikes = {
 	john = {
@@ -164,6 +175,49 @@ local Strikes = {
 		},
 		heavy = { { dmg = 10, knock = 50, line = 11, width = 5, delay = 0.24, weight = 1.6, step = 6, cd = 1.8, busy = 1, grind = { n = 6, every = 0.11, dmg = 4, last = 12 } } },
 		how = "Slow, wide cuts, and the chainsaw keeps hurting whoever it catches. HEAVY drives it in and holds it there.",
+	},
+	aradia = {
+		gap = 0.42, window = 1.1,
+		light = {
+			{ dmg = 12, knock = 4, line = 15, width = 3, delay = 0.17, weight = 1 },
+			{ dmg = 12, knock = 4, reach = 13, arc = 0.2, delay = 0.17, weight = 1 },
+			{ dmg = 20, knock = 42, line = 17, width = 4, delay = 0.18, weight = 1.6, pull = true }, -- round them, and back
+		},
+		heavy = { { dmg = 24, knock = 18, stun = 0.3, line = 17, width = 5, delay = 0.3, weight = 1.8, cd = 1.7, busy = 0.4, loop = { n = 2, every = 0.7, dmg = 13 } } },
+		how = "Longest reach of the trolls, and the third crack drags foes in. HEAVY leaves a doomed copy that strikes twice more.",
+	},
+	tavros = {
+		gap = 0.44, window = 1.2,
+		run = { speed = 12, dmg = 7 },
+		light = {
+			{ dmg = 12, knock = 6, line = 12, width = 3, delay = 0.13, weight = 1.1, step = 3 },
+			{ dmg = 12, knock = 8, reach = 10, arc = 0, delay = 0.13, weight = 1.1, step = 2 },
+			{ dmg = 19, knock = 36, line = 14, width = 3.5, delay = 0.17, weight = 1.6, step = 4 },
+		},
+		heavy = { { dmg = 34, knock = 45, stun = 0.5, ring = 7, ahead = 1.5, range = 24, cone = 0.75, delay = 0.5, weight = 2.2, step = 13, cd = 1.5, dive = 3 } },
+		how = "His lance hits harder while he runs at someone. HEAVY leaps up and comes down on them point first.",
+	},
+	sollux = {
+		gap = 0.4, window = 1,
+		light = {
+			{ dmg = 8, knock = 3, range = 32, cone = 0.75, delay = 0.1, weight = 0.9, busy = 0.12, twin = { every = 0.09 } },
+			{ dmg = 8, knock = 3, range = 32, cone = 0.75, delay = 0.1, weight = 0.9, busy = 0.12, twin = { every = 0.09 } },
+		},
+		heavy = { { dmg = 26, knock = 24, stun = 0.4, ring = 5, range = 32, cone = 0.6, delay = 0.18, weight = 2.2, cd = 1.7, busy = 0.85, grab = { n = 2, hold = 0.55, more = 8 } } },
+		how = "Red and blue beams, one each for two foes or both for one. HEAVY lifts two foes and slams them together.",
+	},
+	nepeta = {
+		gap = 0.2, window = 0.8,
+		light = {
+			{ dmg = 6, knock = 2, reach = 6.5, delay = 0.06, weight = 0.8, step = 3, behind = 4 },
+			{ dmg = 6, knock = 2, reach = 6.5, delay = 0.06, weight = 0.8, step = 3, behind = 4 },
+			{ dmg = 6, knock = 2, reach = 6.5, delay = 0.06, weight = 0.8, step = 3, behind = 4 },
+			{ dmg = 6, knock = 2, reach = 6.5, delay = 0.06, weight = 0.8, step = 3, behind = 4 },
+			{ dmg = 13, knock = 26, reach = 7, delay = 0.09, weight = 1.4, step = 3, behind = 6 }, -- both hands
+		},
+		heavy = { { dmg = 11, knock = 12, stun = 1, ring = 4.5, reach = 8, ahead = 2, range = 24, cone = 0.75, delay = 0.38, weight = 1.7, step = 14, cd = 1.6, busy = 0.7, dive = 2.5,
+			grind = { n = 3, every = 0.09, dmg = 5, last = 7 } } },
+		how = "The fastest claws. They cut deeper from behind, or while a foe is stunned. HEAVY pounces, and pins whoever it lands on.",
 	},
 }
 for id, s in Strikes do
