@@ -139,11 +139,16 @@ local function answered(st) -- Terezi was waiting for this one (SPECIAL.guard)
 	g.answer()
 	return true
 end
+local function bail(player, st) -- Latula, knocked off her streak
+	if (st.score or 0) == 0 then return end
+	st.score = 0
+	Combat.fx("kit", { char = player.Character, act = "bail" })
+end
 local function pvpHit(e, amount, attacker, opts)
 	local victim, t = e.player, now()
 	if e.model:FindFirstChildOfClass("ForceField") then return end
 	local vs = Combat.state(victim)
-	if vs.iframe <= t and answered(vs) then return end
+	if vs.iframe <= t and not opts.burn and answered(vs) then return end -- an ember still burning isn't an attack to answer
 	if vs.iframe > t then
 		Net.FX:FireClient(victim, "toast", { text = "DODGED", color = "9FD8FF", small = true })
 		return
@@ -158,6 +163,7 @@ local function pvpHit(e, amount, attacker, opts)
 	if opts.stun then vs.stunUntil = math.max(vs.stunUntil or 0, t + math.min(opts.stun * 0.5, 0.6)) end
 	markCombat(victim)
 	victim:SetAttribute("HitT", workspace:GetServerTimeNow())
+	bail(victim, vs)
 	vs.aspect = math.min(100, vs.aspect + real * 0.2)
 	pushAspect(victim, vs)
 	Net.FX:FireClient(victim, "phit", { n = real, blocked = vs.blocking })
@@ -233,6 +239,12 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 			Data.bump(attacker, "dmg", real)
 			if crit then Data.bump(attacker, "crits") end
 		end
+	end
+	local tie = e.ship
+	if tie and not opts.shipped then -- Meulin's string: what one of them feels, so does the other
+		if tie.untilT > t and tie.with.alive and tie.with.root.Parent and foe(tie.with, tie.by) then
+			task.defer(Combat.damageEnemy, tie.with, amount * tie.share, attacker, { weight = 0.5, proc = true, echo = true, shipped = true })
+		else e.ship = nil end
 	end
 	e.hum:TakeDamage(dmg)
 	Combat.fx("hit", { pos = e.root.Position, n = dmg, crit = crit, model = e.model, by = attacker, melee = opts.melee, weight = weightOf(opts), dir = opts.dir })
@@ -316,6 +328,7 @@ function Combat.damagePlayer(player, amount)
 	markCombat(player)
 	if Combat.onHurt then Combat.onHurt(player, amount, hum) end -- set by Pester
 	player:SetAttribute("HitT", workspace:GetServerTimeNow())
+	bail(player, st)
 	st.aspect = math.min(100, st.aspect + amount * 0.2)
 	pushAspect(player, st)
 	Net.FX:FireClient(player, "phit", { n = amount, blocked = st.blocking })
@@ -782,6 +795,83 @@ local function grind(player, st, root, aim, b, e)
 	end)
 end
 
+-- Damara's embers: they go on burning, wherever whoever has them gets to.
+local function burn(player, st, root, e, b)
+	st.embers = st.embers or {}
+	local s = st.embers[e]
+	if s then s.k, s.left = math.min(s.k + 1, b.max), b.n
+	else
+		s = { k = 1, left = b.n, dmg = b.dmg }
+		st.embers[e] = s
+		task.spawn(function()
+			while s.left > 0 do
+				task.wait(b.every)
+				if s.left <= 0 or states[player] ~= st or not (player.Parent and e.alive and e.root.Parent and foe(e, player)) then break end
+				s.left -= 1
+				Combat.damageEnemy(e, s.k * s.dmg, player, { weight = 0.4, proc = true, echo = true, burn = true })
+			end
+			if st.embers and st.embers[e] == s then st.embers[e] = nil end
+		end)
+	end
+	Combat.fx("kit", { char = root.Parent, act = "ember", model = e.model, k = s.k, dur = b.every * b.n })
+end
+
+-- Meulin ships them: the first she hit, and whoever is nearest.
+local function ship(player, root, e, b)
+	local near, to = b.range, nil
+	for o in Combat.enemies do
+		if o ~= e and o.alive and not o.pvp and foe(o, player) then
+			local d = (o.root.Position - e.root.Position).Magnitude - o.radius
+			if d < near then near, to = d, o end
+		end
+	end
+	if not to or e.pvp then return end
+	for _, x in { e, to } do -- one pairing at a time
+		if x.ship and x.ship.with.ship and x.ship.with.ship.with == x then x.ship.with.ship = nil end
+	end
+	local untilT = now() + b.dur
+	e.ship, to.ship = { with = to, untilT = untilT, share = b.share, by = player }, { with = e, untilT = untilT, share = b.share, by = player }
+	Combat.fx("kit", { char = root.Parent, act = "ship", model = e.model, other = to.model, dur = b.dur })
+end
+
+-- Aranea: one more thing wrong with them, and the last is one too many.
+local function fault(player, st, root, e, b)
+	st.faults = st.faults or setmetatable({}, { __mode = "k" })
+	local s = st.faults[e]
+	local n = (s and s.untilT > now() and s.n or 0) + b.n
+	local broken = n >= b.max
+	st.faults[e] = not broken and { n = n, untilT = now() + b.dur } or nil
+	Combat.fx("kit", { char = root.Parent, act = "fault", model = e.model, pos = e.root.Position, n = math.min(n, b.max), dur = b.dur, broken = broken or nil })
+	if broken then Combat.damageEnemy(e, b.dmg, player, { stun = b.stun, weight = 2.3, proc = true }) end
+end
+
+-- Mituna's psionics go wherever they like: on to someone near, or back into the same one.
+local function spark(player, root, hit, b)
+	local from, done = hit[1], table.clone(hit)
+	for i = 1, b.n do
+		local near, to = b.range, nil
+		for o in Combat.enemies do
+			if o.alive and foe(o, player) and not table.find(done, o) then
+				local d = (o.root.Position - from.root.Position).Magnitude - o.radius
+				if d < near then near, to = d, o end
+			end
+		end
+		if not to then
+			if i > 1 then return end
+			to = from
+		end
+		table.insert(done, to)
+		local a = from.root.Position
+		task.delay(i * 0.06, function()
+			if not (to.alive and to.root.Parent and player.Parent and foe(to, player)) then return end
+			Combat.fx("kit", { char = root.Parent, act = "spark", from = a, pos = to.root.Position, n = i })
+			Combat.damageEnemy(to, b.dmg, player, { weight = 0.6, proc = true })
+		end)
+		if to == from then return end
+		from = to
+	end
+end
+
 local function land(player, st, root, aim, b, color, at) -- one blow arrives. at: where from, if not from where they are
 	if states[player] ~= st or rootOf(player) ~= root or (st.stunUntil or 0) > now() then return end -- gone, or knocked out of it by a rival
 	local hit = struck(player, at or root, aim, b)
@@ -826,6 +916,13 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 			for _, o in Combat.enemiesNear(pos, 2, player) do Combat.damageEnemy(o, c.dmg, player, { knock = 4, weight = 1.1, proc = true }) end
 		end)
 	end
+	if b.press and #hit > 0 then st.steamT = (st.steamT or 0) - b.press end
+	if b.ship and hit[1] and hit[1].alive then ship(player, root, hit[1], b.ship) end
+	if b.point and hit[1] and st.score < b.point then
+		st.score += 1
+		Combat.fx("kit", { char = root.Parent, act = "score", n = st.score })
+	end
+	if b.spark and hit[1] and not (hit[1].pvp and Combat.state(hit[1].player).iframe > now()) then spark(player, root, hit, b.spark) end
 	if b.unpick then -- every stitch still in comes out, wherever its foe has got to
 		local pulled = {}
 		for e, s in st.stitches or {} do
@@ -845,6 +942,12 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 		local stun = b.stun
 		if b.again and b.again.stop and not e.pvp then stun = b.again.after + 0.1 end -- a rival is held only for b.stun, and has time to dodge what is coming
 		local dmg, weight = b.dmg, b.weight
+		local lit = b.hurry and st.embers and st.embers[e]
+		if lit then -- everything left to burn, now
+			dmg, weight = dmg + lit.k * lit.dmg * lit.left, weight + 0.2 * lit.k
+			st.embers[e], lit.left = nil, 0
+			Combat.fx("kit", { char = root.Parent, act = "hurry", pos = e.root.Position, model = e.model, k = lit.k })
+		end
 		if spite > 0 then dmg, weight = dmg + b.grudge.per * spite, weight + 0.3 * spite end
 		if b.tip and ((e.root.Position - root.Position) * V(1, 0, 1)).Magnitude - e.radius >= b.tip.from then
 			dmg, weight = dmg + b.tip.more, weight + 0.6
@@ -860,6 +963,8 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 		Combat.damageEnemy(e, dmg, player, { knock = not b.grind and b.knock or nil, stun = stun, dir = b.pull and -aim or not b.ring and aim or nil, melee = not (b.stitch or b.steal), weight = weight })
 		if e.pvp and Combat.state(e.player).iframe > now() then continue end -- dodged, or answered: nothing that follows from the blow happens either
 		if b.grind then grind(player, st, root, aim, b, e) end
+		if b.burn and e.alive and e.hum.Health > 0 then burn(player, st, root, e, b.burn) end
+		if b.fault and e.alive and e.hum.Health > 0 then fault(player, st, root, e, b.fault) end
 		if b.bowl and not e.pvp and not e.def.boss then task.spawn(bowl, player, root, e, b, hit) end
 		if b.stitch and e.alive and e.hum.Health > 0 then
 			st.stitches = st.stitches or {}
@@ -1202,6 +1307,206 @@ function SPECIAL.spear(player, st, root, aim, b, color) -- it stays in whoever i
 	end)
 end
 
+function SPECIAL.wreck(player, st, root, aim, b, color) -- on the board until something stops him, and something always does
+	local far = math.max(clear(root.Position, aim, b.line) - 2, 0)
+	local gap = far
+	for _, e in struck(player, root, aim, b) do
+		gap = math.min(gap, math.max(((e.root.Position - root.Position) * V(1, 0, 1)):Dot(aim) - e.radius - 1.5, 0))
+	end
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, flash = true, step = gap, over = b.delay, wait = b.busy })
+	local at = { Position = root.Position + aim * gap }
+	task.delay(b.delay, land, player, st, root, aim, { dmg = b.dmg, knock = b.knock, stun = b.stun, ring = b.ring, ahead = 1, weight = b.weight }, color, at)
+end
+
+function SPECIAL.haul(player, st, root, aim, b, color) -- through them, with them, and then without them
+	local h, from = b.haul, root.Position
+	local far = math.max(clear(from, aim, b.line) - 3, 0)
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, flash = true, step = far, over = b.delay, wait = b.busy })
+	task.spawn(function()
+		local held, seen, t0 = {}, {}, now()
+		local waiting = struck(player, root, aim, b)
+		while now() - t0 < b.delay do
+			if not able(player, st, root) then return end
+			local along = far * (now() - t0) / b.delay
+			for _, e in waiting do
+				if seen[e] or not (e.alive and e.root.Parent and foe(e, player)) then continue end
+				local off = (e.root.Position - from) * V(1, 0, 1)
+				if off:Dot(aim) - e.radius > along + 2 then continue end
+				seen[e] = true
+				if e.pvp and (off - aim * off:Dot(aim)).Magnitude > b.width / 2 + e.radius then continue end -- stepped out of the way
+				Combat.damageEnemy(e, b.dmg, player, { dir = aim, weight = b.weight, melee = true })
+				if #held < h.n and e.alive then table.insert(held, e) end
+			end
+			for i, e in held do
+				if e.alive and e.root.Parent and not e.pvp and not e.def.boss then -- a boss is too much to carry, and a rival is let go
+					e.stunUntil = math.max(e.stunUntil, now() + 0.2)
+					local to = from + aim * math.min(along + 4, far + 3) + aim:Cross(V(0, 1, 0)) * (i - (#held + 1) / 2) * 3 + V(0, 2.5, 0)
+					e.root.AssemblyLinearVelocity = (to - e.root.Position) * 10
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if #held == 0 then return end
+		local at = from + aim * (far + 2)
+		Combat.fx("kit", { char = root.Parent, act = "drop", pos = at, ring = h.ring })
+		for _, e in held do
+			if not (e.alive and e.root.Parent and foe(e, player)) then continue end
+			if e.pvp and (e.root.Position - at).Magnitude > h.ring + e.radius then continue end
+			Combat.damageEnemy(e, h.dmg, player, { knock = h.knock, stun = h.stun, weight = 2.1, dir = aim })
+		end
+	end)
+end
+
+function SPECIAL.kiss(player, st, root, aim, b, color) -- NOW KISS
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay, wait = b.busy })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local a, mate = nil, nil
+		local best = math.huge
+		for _, e in struck(player, root, aim, b) do -- a pair before a stranger, the nearer before the further
+			local tie = e.ship
+			local with = tie and tie.untilT > now() and tie.by == player and tie.with.alive and tie.with.root.Parent and tie.with or nil
+			local d = (e.root.Position - root.Position).Magnitude + (with and 0 or 1000)
+			if d < best then best, a, mate = d, e, with end
+		end
+		if not a then return end
+		local still = function(e) return e.pvp or e.def.boss end
+		local mid = mate and (still(a) and a.root.Position or still(mate) and mate.root.Position or (a.root.Position + mate.root.Position) / 2) or root.Position + aim * 4
+		Combat.fx("kit", { char = root.Parent, act = "kiss", pos = mid, model = a.model, other = mate and mate.model })
+		local held = {}
+		for _, e in { a, mate } do
+			if still(e) then continue end
+			local off = (mid - e.root.Position) * V(1, 0, 1)
+			e.stunUntil = math.max(e.stunUntil, now() + 0.4)
+			held[e] = off * (off.Magnitude > 3 and 1 - 1.5 / off.Magnitude or 0) / 0.18 -- they stop short of standing in each other
+		end
+		local t0 = now()
+		while now() - t0 < 0.18 do
+			for e, v in held do if e.alive and e.root.Parent then e.root.AssemblyLinearVelocity = v + V(0, 4, 0) end end
+			RunService.Heartbeat:Wait()
+		end
+		for e in held do if e.alive and e.root.Parent then e.root.AssemblyLinearVelocity = V(0, 0, 0) end end
+		for _, e in { a, mate } do
+			if e.alive and e.root.Parent and foe(e, player) then Combat.damageEnemy(e, b.dmg, player, { stun = b.stun, weight = b.weight, shipped = mate ~= nil, melee = true }) end
+		end
+	end)
+end
+
+function SPECIAL.ride(player, st, root, aim, b, color) -- in at one side of them and out at the other
+	local from = root.Position
+	local far, seen, t0 = math.max(clear(from, aim, b.line) - 2, 0), {}, now()
+	local waiting, dmg = struck(player, root, aim, b), b.dmg + b.ride.per * (st.score or 0)
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, flash = true, step = far, over = b.delay, wait = b.busy, n = st.score })
+	task.spawn(function()
+		while now() - t0 < b.delay do
+			RunService.Heartbeat:Wait()
+			if not able(player, st, root) then return end
+			local along = far * math.min((now() - t0) / b.delay, 1)
+			for _, e in waiting do
+				if seen[e] or not (e.alive and e.root.Parent and foe(e, player)) then continue end
+				local off = (e.root.Position - from) * V(1, 0, 1)
+				if off:Dot(aim) - e.radius > along + 2 then continue end
+				seen[e] = true
+				if e.pvp and (off - aim * off:Dot(aim)).Magnitude > b.width / 2 + e.radius then continue end -- stepped out of the way
+				local side = off - aim * off:Dot(aim)
+				Combat.damageEnemy(e, dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, melee = true, dir = side.Magnitude > 0.5 and side.Unit + aim * 0.4 or aim:Cross(V(0, 1, 0)) + aim * 0.4 })
+				Combat.fx("kit", { char = root.Parent, act = "pass", pos = e.root.Position })
+			end
+		end
+	end)
+end
+
+function SPECIAL.seek(player, st, root, aim, b, color) -- he hardly aims; it finds somebody
+	local k = b.seek
+	local e = sighted(player, root, aim, k.range, k.cone) or sighted(player, root, aim, k.range, 0.95, true)
+	local far = e and (e.root.Position - root.Position).Magnitude or clear(root.Position, aim, k.range)
+	Combat.fx("swing", { char = root.Parent, combo = st.combo, color = color, dir = aim, turn = true, over = 0.1, wait = b.delay, model = e and e.model, to = root.Position + aim * far, time = far / k.speed })
+	if not e then return end
+	task.delay(b.delay + far / k.speed, function()
+		if e.alive and e.root.Parent and player.Parent and foe(e, player) then Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, weight = b.weight, dir = e.root.Position - root.Position }) end
+	end)
+end
+
+function SPECIAL.fling(player, st, root, aim, b, color) -- on the fork, over the shoulder, and off
+	local F = b.fling
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay, wait = b.busy, step = step(player, root, aim, { step = 5 }) })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local e = struck(player, root, aim, b)[1]
+		if not e then return end
+		local stay = e.pvp or e.def.boss
+		Combat.damageEnemy(e, b.dmg, player, { dir = aim, weight = b.weight, melee = true, stun = 0.2 })
+		if not e.alive or e.pvp and Combat.state(e.player).iframe > now() then return end
+		local from, t0, T = e.root.Position, now(), 0.45
+		local to = root.Position - aim * math.max(clear(root.Position, -aim, F.back) - 2, 0)
+		Combat.fx("kit", { char = root.Parent, act = "fling", model = e.model, dur = T, pos = stay and from or to, stay = stay or nil })
+		while now() - t0 < T do
+			if not (e.alive and e.root.Parent) then return end
+			if not stay then
+				e.stunUntil = math.max(e.stunUntil, now() + 0.2)
+				local k = math.min((now() - t0) / T + 0.05, 1)
+				local want = from:Lerp(V(to.X, from.Y, to.Z), k) + V(0, math.sin(k * math.pi) * 9, 0)
+				e.root.AssemblyLinearVelocity = (want - e.root.Position) * 20
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not (player.Parent and foe(e, player)) then return end
+		if not stay then e.root.AssemblyLinearVelocity = V(0, -20, 0) end
+		local at = e.root.Position
+		Combat.damageEnemy(e, F.dmg, player, { stun = F.stun, weight = 2.2, knock = e.pvp and F.knock or nil })
+		for _, o in not stay and Combat.enemiesNear(at, F.ring, player) or {} do
+			if o ~= e then Combat.damageEnemy(o, F.dmg / 2, player, { knock = F.knock, stun = F.stun, weight = 1.5, dir = o.root.Position - at, proc = true }) end
+		end
+	end)
+end
+
+function SPECIAL.puppet(player, st, root, aim, b, color) -- one of them does it for her
+	local e = sighted(player, root, aim, b.line, 0.6) or sighted(player, root, aim, b.line, 0.94, true)
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = toward(root, e, aim), turn = true, over = b.delay, model = e and e.model })
+	if not e then return end
+	task.delay(b.delay, function()
+		if not (able(player, st, root) and e.alive and e.root.Parent and foe(e, player)) then return end
+		if e.pvp or e.def.boss then -- too strong to steer: they fight themself over it
+			Combat.fx("kit", { char = root.Parent, act = "puppet", model = e.model, pos = e.root.Position })
+			return Combat.damageEnemy(e, b.dmg, player, { stun = b.stun, weight = b.weight })
+		end
+		local near, to = 16, nil
+		for o in Combat.enemies do
+			if o ~= e and o.alive and foe(o, player) then
+				local d = (o.root.Position - e.root.Position).Magnitude - o.radius
+				if d < near then near, to = d, o end
+			end
+		end
+		e.stunUntil = math.max(e.stunUntil, now() + 0.5)
+		if to then e.root.AssemblyLinearVelocity = ((to.root.Position - e.root.Position) * V(1, 0, 1)) * 4 + V(0, 18, 0) end
+		Combat.fx("kit", { char = root.Parent, act = "puppet", model = e.model, pos = to and to.root.Position or e.root.Position })
+		task.wait(0.22)
+		if not (e.alive and e.root.Parent and player.Parent) then return end
+		local at, hurt = e.root.Position, false
+		for _, o in Combat.enemiesNear(at, b.ring, player) do
+			if o ~= e then hurt = true Combat.damageEnemy(o, b.dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = o.root.Position - at }) end
+		end
+		Combat.damageEnemy(e, hurt and b.dmg / 2 or b.dmg, player, { stun = b.stun, weight = hurt and 1.2 or b.weight, proc = hurt })
+	end)
+end
+
+function SPECIAL.sermon(player, st, root, aim, b, color) -- nobody leaves until he has finished
+	local h = b.sermon
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay, n = h.n, every = h.every, ring = b.ring })
+	task.delay(b.delay, function()
+		for i = 0, h.n do
+			if i > 0 then task.wait(h.every) end
+			if not able(player, st, root) then return Combat.fx("kit", { char = root.Parent, act = "hush" }) end
+			local last = i == h.n
+			if last then Combat.fx("kit", { char = root.Parent, act = "whistle", ring = b.ring }) end
+			for _, e in struck(player, root, aim, b) do
+				Combat.damageEnemy(e, last and h.last or b.dmg, player, { knock = last and h.knock or nil, stun = last and h.stun or not e.pvp and h.every + 0.15 or nil, weight = last and 2.2 or b.weight,
+					dir = e.root.Position - root.Position, proc = i > 0 and not last, echo = not last })
+			end
+		end
+	end)
+end
+
 local function close(player, root, aim, within) -- someone near enough to hit?
 	for e in Combat.enemies do
 		if e.alive and foe(e, player) then
@@ -1234,6 +1539,10 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 	markCombat(player)
 	local temper = style.temper and t - (st.temperT or 0) < style.temper.lose and st.temper or 0
 	st.temper = temper
+	local pressure = style.steam and math.clamp(math.floor((t - (st.steamT or 0)) / style.steam.every), 0, style.steam.max) or 0
+	if style.score then
+		if not st.score or t - st.lastLight > style.score.lose and t - (st.heavyAt or 0) > style.score.lose then st.score = 0 end
+	end
 	if heavy then
 		local n = bouncing and B.n or 1
 		local b = style.heavy[n]
@@ -1241,7 +1550,20 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 			b = table.clone(b)
 			b.dmg, b.ring, st.temper = b.dmg + b.vent.dmg * temper, b.ring + b.vent.ring * temper, 0
 		end
+		local power = nil -- how much there is behind it, for whoever draws it
+		if b.steam then
+			local s = b.steam
+			b, power = table.clone(b), pressure
+			b.dmg, b.line, b.width, b.knock, b.weight = b.dmg + s.dmg * pressure, b.line + s.line * pressure, b.width + s.width * pressure, b.knock + s.knock * pressure, b.weight + 0.15 * pressure
+			st.steamT = t
+		elseif b.hope then
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			local need = hum and math.clamp((1 - hum.Health / hum.MaxHealth) / 0.8, 0, 1) or 0 -- all of it from a fifth of his health down
+			b, power = table.clone(b), math.floor(need * 4 + 0.5)
+			b.dmg, b.stun, b.weight = b.dmg + b.hope.dmg * need, b.hope.stun * need, b.weight + 0.7 * need
+		end
 		st.busy, st.heavyAt = t + (b.busy or b.delay), t + b.cd
+		if b.glow then st.glowT = t + b.delay + b.glow end
 		for kind, f in SPECIAL do
 			if b[kind] then
 				if b.throw then st.busy = t + b.delay + 2 * clear(root.Position, aim, b.line) / b.throw.speed + b.throw.hold end -- nothing to fight with until it is back
@@ -1260,7 +1582,7 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 				quake(player, root, color)
 			end)
 		else
-			Combat.fx("swing", { char = char, heavy = true, combo = n, color = color, dir = aim, turn = true, step = step(player, root, aim, b, true), over = b.delay, n = temper,
+			Combat.fx("swing", { char = char, heavy = true, combo = n, color = color, dir = aim, turn = true, step = step(player, root, aim, b, true), over = b.delay, n = power or temper, len = b.line and clear(root.Position, aim, b.line),
 				beat = st.bounce and style.bounce or nil })
 			task.delay(b.delay, function()
 				land(player, st, root, aim, b, color)
@@ -1279,7 +1601,19 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 		b.dmg += style.temper.dmg * temper
 		st.lightAt -= style.temper.gap * temper
 	end
-	if b.die or b.twin then return SPECIAL[b.die and "die" or "twin"](player, st, root, aim, b, color) end
+	local lit = style.lit and (st.glowT or 0) > t
+	local score = style.score and st.score or 0
+	if lit or style.score then
+		b = table.clone(b)
+		b.dmg += (lit and style.lit.dmg or 0) + score * (style.score and style.score.dmg or 0)
+		b.mend = lit and style.lit.mend or b.mend
+		b.point = style.score and st.combo == #list and style.score.max or nil -- a full combo that lands is worth a point
+	end
+	if style.steam then
+		b = table.clone(b)
+		b.press, score = style.steam.punch, pressure
+	end
+	if b.die or b.twin or b.seek then return SPECIAL[b.die and "die" or b.twin and "twin" or "seek"](player, st, root, aim, b, color) end
 	local run = style.run and (root.AssemblyLinearVelocity * V(1, 0, 1)):Dot(aim) >= style.run.speed
 	if run then
 		b = table.clone(b)
@@ -1309,7 +1643,7 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 		end
 		return
 	end
-	Combat.fx("swing", { char = char, combo = st.combo, draw = drawn or nil, run = run or nil, color = color, dir = aim, turn = true, step = step(player, root, aim, b), over = 0.1,
+	Combat.fx("swing", { char = char, combo = st.combo, lit = lit or nil, n = score, draw = drawn or nil, run = run or nil, color = color, dir = aim, turn = true, step = step(player, root, aim, b), over = 0.1,
 		len = b.line and clear(root.Position, aim, b.line), to = b.stitch and furthest(root, struck(player, root, aim, b)) })
 	task.delay(b.delay, land, player, st, root, aim, b, color)
 end

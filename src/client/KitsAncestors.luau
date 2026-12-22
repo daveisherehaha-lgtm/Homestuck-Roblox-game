@@ -67,39 +67,88 @@ return function(T, add)
 	IDLE.mituna = function(t) local j = (math.floor(t * 3) % 7 == 0) and 0.25 or 0 return { Neck = A(0.1, j, math.sin(t * 7) * 0.04 + j * 0.5), Waist = A(-0.05, 0, math.sin(t * 0.8) * 0.04), RightShoulder = A(0.1, 0, 0.2 + j), LeftShoulder = A(0.1, 0, -0.2) } end
 	IDLE.mituna_ready = function(t) local j = (math.floor(t * 4) % 5 == 0) and 0.2 or 0 return squat({ RightShoulder = A(0.7, 0, 0.6), RightElbow = A(1.2, 0, 0), LeftShoulder = A(0.7, 0, -0.6), LeftElbow = A(1.2, 0, 0), Neck = A(0, j, j), Waist = A(0, -0.2 + j, 0) }, 0.3) end
 
+	P.mituna_swat = clip({ 0.12, squat({ RightShoulder = A(1.1, 0, 1.4), RightElbow = A(0.5, 0, 0), LeftShoulder = A(1.0, 0, 0.7), LeftElbow = A(0.4, 0, 0), Waist = A(0.1, -0.9, 0.1), Neck = A(0.1, 0.5, -0.3) }, 0.3, -0.3) },
+		{ 0.34, squat({ RightShoulder = A(1.3, 0, -0.9), RightElbow = A(0.1, 0, 0), LeftShoulder = A(1.1, 0, -1.2), Waist = A(-0.2, 0.9, -0.1), Neck = A(0.2, -0.5, 0.35) }, 0.4, 0.4) },
+		{ 0.7, squat({ RightShoulder = A(1.1, 0, -1.0), LeftShoulder = A(1.0, 0, -1.2), Waist = A(-0.1, 0.9, 0.15), Neck = A(0, -0.4, 0.4) }, 0.35, 0.4) })
+	P.mituna_back = clip({ 0.12, squat({ RightShoulder = A(1.2, 0, -0.9), LeftShoulder = A(1.1, 0, -1.2), Waist = A(0.1, 0.9, -0.1), Neck = A(0.1, -0.5, 0.3) }, 0.3, 0.3) },
+		{ 0.34, squat({ RightShoulder = A(1.3, 0, 1.2), LeftShoulder = A(1.2, 0, 0.8), Waist = A(-0.2, -0.9, 0.1), Neck = A(0.2, 0.5, -0.35) }, 0.4, -0.4) },
+		{ 0.7, squat({ RightShoulder = A(1.1, 0, 1.25), LeftShoulder = A(1.0, 0, 0.8), Waist = A(-0.1, -0.9, -0.15), Neck = A(0, 0.4, -0.4) }, 0.35, -0.4) })
+	P.mituna_slam = clip({ 0.2, { Root = CFrame.new(0, 0.7, 0), RightShoulder = A(3.0, 0, 0.2), LeftShoulder = A(3.0, 0, -0.2), Waist = A(0.35, 0, 0), Neck = A(0.1, 0, 0.2), RightKnee = A(-0.8, 0, 0) } },
+		{ 0.38, squat({ RightShoulder = A(1.0, 0, -0.1), LeftShoulder = A(1.0, 0, 0.1), Waist = A(-0.65, 0, 0), Neck = A(0.4, 0, -0.2) }, 0.7, 0.3) },
+		{ 0.75, squat({ RightShoulder = A(0.8, 0, -0.1), LeftShoulder = A(0.8, 0, 0.1), Waist = A(-0.55, 0, 0.1), Neck = A(0.3, 0, 0.3) }, 0.6, 0.3) })
+	P.mituna_wreck = clip({ 0.1, squat({ RightShoulder = A(0.5, 0, 1.3), LeftShoulder = A(0.6, 0, -1.3), Waist = A(-0.15, 0.9, 0), Neck = A(0.1, -0.8, 0) }, 0.7, 0.5) }, -- riding: arms out, sideways on
+		{ 0.34, squat({ Root = A(0, 0, 0.12), RightShoulder = A(0.9, 0, 1.5), LeftShoulder = A(0.3, 0, -1.5), Waist = A(-0.1, 0.9, 0.15), Neck = A(0.1, -0.8, 0.2) }, 0.75, 0.5) },
+		{ 0.46, { Root = CFrame.new(0, -2.1, -0.8) * A(-1.5, 0, 0), RightShoulder = A(2.7, 0, 0.7), LeftShoulder = A(2.5, 0, -0.9), Neck = A(0.2, 0, 0.3), RightKnee = A(-1.3, 0, 0), LeftKnee = A(-0.5, 0, 0) } }, -- and off it
+		{ 0.8, { Root = CFrame.new(0, -2.2, -0.8) * A(-1.55, 0, 0), RightShoulder = A(2.6, 0, 0.8), LeftShoulder = A(2.5, 0, -1.0), Neck = A(0.1, 0, 0.35), RightKnee = A(-0.2, 0, 0), LeftKnee = A(-0.1, 0, 0) } })
+	for _, name in { "mituna_swat", "mituna_back", "mituna_slam", "mituna_wreck" } do Poses.solo[P[name]] = true end
+
+	local function deck(dur, at) -- his board, wherever at(t) says it is: an ink line, the deck, a stripe of tape and two axles
+		local list = { { bit(V(1.12, 0.16, 3.0), CF(), hex("0A0A0A"), 0, "SmoothPlastic"), CF(0, -0.03, 0) }, { bit(V(1, 0.2, 2.86), CF(), hex(MUST), 0, "SmoothPlastic"), CF() },
+			{ bit(V(1.02, 0.03, 2.4), CF(), hex("2A2A2A"), 0, "SmoothPlastic"), CF(0, 0.11, 0) } }
+		for z = -1, 1, 2 do table.insert(list, { bit(V(1.0, 0.26, 0.26), CF(), hex("F2F2F2"), 0, "SmoothPlastic"), CF(0, -0.24, z * 0.95) }) end
+		every(dur, function(t) local cf = at(t) for _, p in list do p[1].CFrame = cf * p[2] end end, function() for _, p in list do fadeOut(p[1], 0.12) end end)
+	end
+
 	local function mitunaSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "mituna3", 0.65)
-			board(o * CF(0, 2.5, -1) * A(0, 0, 0), 0.4, 18)
-			task.delay(0.4, function()
+			pose(char, "mituna_wreck", d.wait)
+			local from = feetOf(root)
+			deck(d.over + 0.02, function() return flat(root) * CF(0, FEET + 0.25, 0) * A(0, math.sin(os.clock() * 30) * 0.08, 0) end)
+			snd(char, "kerplunk", 0.2, 1.5)
+			for i = 1, 6 do task.delay(d.over * i / 7, function() if root.Parent then local p = feetOf(root) zap(p, p + V((math.random() - 0.5) * 1.5, 0.9, (math.random() - 0.5) * 1.5), "FFD27A", 0.1, 0.2) end end) end
+			task.delay(d.over, function()
 				if not root.Parent then return end
-				local at = feetOf(root) + o.LookVector * 3
-				glitch(at + V(0, 1.5, 0), 14, 5, 0.45)
-				for i = 1, 5 do local a = i / 5 * TAU zap(at + V(0, 0.3, 0), at + V(math.cos(a) * 4, 0.3, math.sin(a) * 4), i % 2 == 0 and PRED or PBLUE, 0.15, 0.3) end
-				snd(char, "lightning", 0.25, 1.8)
-				snd(char, "collide", 0.25, 0.9)
-				if mine(char) then api().shake(0.2, 0.15) api().punch(2) end
+				local at, o = feetOf(root) + d.dir * 1.2, flat(root)
+				ink(from + V(0, 0.05, 0.35), at + V(0, 0.05, 0.35), "1C1C1C", 0.16, 0.8)
+				ink(from + V(0, 0.05, -0.35), at + V(0, 0.05, -0.35), "1C1C1C", 0.16, 0.8)
+				deck(0.55, function(t) return o * CF(1.2 + t * 5, 1 + t * 9 - t * t * 22, -1 - t * 7) * A(t * 16, t * 7, t * 9) end) -- the board carries on without him
+				glitch(at + V(0, 1.5, 0), 16, 7, 0.45)
+				for i = 1, 7 do local a = i / 7 * TAU zap(at + V(0, 0.4, 0), at + V(math.cos(a) * 6.3, 0.3, math.sin(a) * 6.3), i % 2 == 0 and PRED or PBLUE, 0.2, 0.35) end
+				ring(at, 1, 6.5, MUST, 0.4, 0.3)
+				T.smoke(at, "B8AE9A", 7, 2.4, 7, 0.6)
+				letter(at + V(0, 5, 0), "0W", MUST, 3.4, 0.5, -12)
+				snd(char, "collide", 0.35, 0.9)
+				snd(char, "lightning", 0.25, 1.7)
+				if mine(char) then api().shake(0.3, 0.2) api().punch(3) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 3 and "mituna3" or "mituna1", combo == 3 and 0.5 or 0.36)
-		snd(char, "swoosh", 0.16, 1.1 + math.random() * 0.3)
-		task.delay(combo == 3 and 0.3 or 0.1, function()
+		pose(char, combo == 3 and "mituna_slam" or combo == 2 and "mituna_back" or "mituna_swat", combo == 3 and 0.48 or 0.4)
+		snd(char, "swoosh", 0.18, 0.9 + math.random() * 0.3)
+		local s = combo == 2 and -1 or 1
+		deck(combo == 3 and 0.3 or 0.26, function(t)
+			local o = flat(root)
+			if combo == 3 then return o * CF(0, 1.2, -0.4) * A(1.7 - math.min(t / 0.17, 1) * 2.1, 0, 0) * CF(0, 0, -2.6) end -- over his head, and down
+			return o * CF(0, 0.7, 0) * A(0, s * (-1.5 + math.min(t / 0.2, 1) * 3), 0) * CF(0, 0, -3) * A(0, 0, s * 1.3)
+		end)
+		task.delay(combo == 3 and 0.14 or 0.08, function()
 			if not root.Parent then return end
-			local s = combo == 2 and -1 or 1
-			-- the board swatted flat across, and the arc it draws doesn't hold together
-			for i = 0, 4 do
-				local a0 = s > 0 and (-0.2 - i * 0.55) or (-math.pi + 0.2 + i * 0.55)
-				arc(o * CF(0, 0.8 + (math.random() - 0.5) * 0.4, 0), 4.2 + (math.random() - 0.5) * 0.6, a0, a0 - s * 0.45, i % 2 == 0 and MUST or STATIC, 0.35, 0.1):fade(0.2, i * 0.015)
+			local o = flat(root)
+			if combo == 3 then
+				ring((o * CF(0, FEET + 0.2, -4)).Position, 0.5, 4, MUST, 0.35, 0.25)
+				glitch((o * CF(0, 0.5, -4)).Position, 8, 3.5, 0.3)
+				snd(char, "kerplunk", 0.25, 0.9)
+				return
 			end
-			glitch((o * CF(0, 1, -3.5)).Position, combo == 3 and 8 or 4, 2.5, 0.3)
-			snd(char, "tick", 0.15, 1.6)
+			for i = 0, 4 do -- the arc it draws doesn't hold together
+				local a0 = s > 0 and (-0.2 - i * 0.55) or (-math.pi + 0.2 + i * 0.55)
+				arc(o * CF(0, 0.7 + (math.random() - 0.5) * 0.4, 0), 5 + (math.random() - 0.5) * 0.7, a0, a0 - s * 0.45, i % 2 == 0 and MUST or STATIC, 0.4, 0.1):fade(0.2, i * 0.015)
+			end
+			glitch((o * CF(0, 1, -4)).Position, 4, 2.5, 0.25)
 		end)
 	end
+	local mitunaAct = {
+		spark = function(d) -- out of one of them and into another, in whichever eye's colour
+			local a, b = d.from + V(0, 0.5, 0), (d.pos - d.from).Magnitude < 1 and d.pos + V(1.2, 2.4, 0) or d.pos + V(0, 0.5, 0)
+			zap(a, b, d.n % 2 == 1 and PRED or PBLUE, 0.26, 0.28)
+			zap(a, b, STATIC, 0.1, 0.2)
+			glitch(d.pos + V(0, 0.5, 0), 3, 1.8, 0.2)
+			snd(d.char, "lightning", 0.1, 2.2)
+		end,
+	}
 
 	local mitunaCast = {
 		["Kickflip"] = function(char, root)
@@ -159,7 +208,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 2.4, -4.5), V(0.6, 2.2, -4), V(-4, 3, -6), V(-10, 7, -9), V(-12, 9, -10) },
 			{ V(0, 2, 0), V(0, 2.2, 0), V(0, 2, 0), V(0, 1, 0), V(0, 0, 0) }, 60)
 	end
-	add("mituna", { swing = mitunaSwing, cast = mitunaCast, ult = mitunaUlt, page = { line = "[S] MITUNA: 1 C4N DO 1T", hit = 1.6 } })
+	add("mituna", { swing = mitunaSwing, act = mitunaAct, cast = mitunaCast, ult = mitunaUlt, page = { line = "[S] MITUNA: 1 C4N DO 1T", hit = 1.6 } })
 
 	------------------------------------------------------------------ DAMARA, Witch of Time
 	local RUBY, YARN, EMBER, SMOKE = "A10000", "E2384A", "FF7A2A", "B8B0B0"
@@ -209,38 +258,109 @@ return function(T, add)
 	IDLE.damara = function(t) return { RightShoulder = A(0.5, 0, -0.2), RightElbow = A(1.8, 0, 0), Neck = A(-0.05, 0.2 + math.sin(t * 0.3) * 0.1, 0), Waist = A(0, 0, 0.05), LeftShoulder = A(0.1, 0, -0.1) } end
 	IDLE.damara_ready = function(t) return { RightShoulder = A(1.0, 0, 0.3), RightElbow = A(0.9, 0, 0), LeftShoulder = A(1.0, 0, -0.3), LeftElbow = A(0.9, 0, 0), Neck = A(0.1, 0, 0), Waist = A(0, -0.2, 0), Root = CFrame.new(0, math.sin(t * 1.2) * 0.03, 0) } end
 
+	-- one wand: the clip keeps it level by keeping the arm low
+	P.damara_flick = clip({ 0.12, { RightShoulder = A(0.3, 0, -0.5), RightElbow = A(1.4, 0, 0), LeftShoulder = A(-0.1, 0, -0.2), Waist = A(0, 0.5, 0), Neck = A(0, -0.3, 0.08) } },
+		{ 0.3, { RightShoulder = A(0.75, 0, 0.35), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.1, 0, -0.25), Waist = A(-0.12, -0.35, 0), Neck = A(0.05, 0.35, 0.1) } },
+		{ 0.7, { RightShoulder = A(0.7, 0, 0.4), LeftShoulder = A(-0.1, 0, -0.25), Waist = A(-0.1, -0.35, 0), Neck = A(0.05, 0.3, 0.1) } })
+	P.damara_flick2 = clip({ 0.12, { RightShoulder = A(0.7, 0, 0.7), RightElbow = A(0.7, 0, 0), LeftShoulder = A(-0.1, 0, -0.2), Waist = A(0, -0.5, 0), Neck = A(0, 0.4, 0.08) } },
+		{ 0.3, { RightShoulder = A(0.75, 0, -0.25), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.2, 0, -0.3), Waist = A(-0.12, 0.35, 0), Neck = A(0.05, -0.3, 0.1) } },
+		{ 0.7, { RightShoulder = A(0.7, 0, -0.3), LeftShoulder = A(-0.2, 0, -0.3), Waist = A(-0.1, 0.35, 0), Neck = A(0.05, -0.25, 0.1) } })
+	P.damara_lash = clip({ 0.18, { RightShoulder = A(1.9, 0, 0.7), RightElbow = A(1.0, 0, 0), LeftShoulder = A(1.4, 0, -0.5), LeftElbow = A(1.2, 0, 0), Waist = A(0.2, -0.4, 0), Neck = A(-0.1, 0.3, 0) } },
+		{ 0.36, squat({ RightShoulder = A(0.65, 0, 0.05), RightElbow = A(0, 0, 0), LeftShoulder = A(1.3, 0, -0.1), LeftElbow = A(0, 0, 0), Waist = A(-0.3, 0.2, 0), Neck = A(0.2, -0.1, 0) }, 0.25, 0.5) },
+		{ 0.72, squat({ RightShoulder = A(0.6, 0, 0.05), LeftShoulder = A(1.2, 0, -0.1), Waist = A(-0.25, 0.2, 0), Neck = A(0.2, -0.1, 0) }, 0.2, 0.5) })
+	P.damara_hurry = clip({ 0.3, { RightShoulder = A(1.4, 0, 1.0), RightElbow = A(0.9, 0, 0), LeftShoulder = A(0.5, 0, 0.3), LeftElbow = A(1.9, 0, 0), Waist = A(0.05, -0.5, 0), Neck = A(-0.15, 0.4, 0.12) } }, -- winding it on, bored
+		{ 0.46, { RightShoulder = A(2.4, 0, 0.3), RightElbow = A(0.7, 0, 0), LeftShoulder = A(0.5, 0, 0.3), LeftElbow = A(1.9, 0, 0), Waist = A(0.1, -0.2, 0), Neck = A(-0.1, 0.1, 0.12) } },
+		{ 0.6, squat({ RightShoulder = A(0.75, 0, 0), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.2, 0, -0.4), Waist = A(-0.25, 0.4, 0), Neck = A(0.25, -0.35, 0) }, 0.3, 0.5) },
+		{ 0.85, squat({ RightShoulder = A(0.7, 0, 0), LeftShoulder = A(-0.2, 0, -0.4), Waist = A(-0.2, 0.4, 0), Neck = A(0.2, -0.3, 0) }, 0.25, 0.5) })
+	for _, name in { "damara_flick", "damara_flick2", "damara_lash", "damara_hurry" } do Poses.solo[P[name]] = true end
+
+	local function lick(at, h, dur) -- one tongue of flame going up
+		local prev = at
+		for i = 1, 4 do
+			local p = at + V((math.random() - 0.5) * 0.5, h * i / 4, (math.random() - 0.5) * 0.5)
+			stroke(prev, p, i < 3 and EMBER or "FFD27A", 0.42 - i * 0.08, dur, 0.05, i * 0.02)
+			prev = p
+		end
+	end
+	local function scorch(o, x0, len) -- a burning thread from the wand to the end of its reach
+		local prev = (o * CF(x0, 0.7, -2)).Position
+		for i = 1, 7 do
+			local p = (o * CF(x0 * (1 - i / 7) + math.sin(i * 1.9) * 0.3, 0.7 + math.sin(i * 1.3) * 0.2, -2 - (len - 2) * i / 7)).Position
+			stroke(prev, p, YARN, 0.2, 0.3, 0, i * 0.01)
+			stroke(prev, p, "FFD27A", 0.07, 0.24, 0, i * 0.01)
+			prev = p
+		end
+		return prev
+	end
 	local function damaraSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "damara2", 0.55)
-			task.delay(0.2, function()
+			pose(char, "damara_hurry", 0.62)
+			local dial = CF(root.Position + V(0, 0.5, 0)) * CFrame.lookAlong(V(), d.dir) * CF(0, 0.6, -2.4)
+			local hands = { bit(V(0.12, 1.6, 0.06), dial, hex(YARN), 0), bit(V(0.12, 1.1, 0.06), dial, hex("FFD27A"), 0) }
+			hoop(dial * UPRIGHT, 1.8, YARN, 0.12, 0.05):fade(0.45) -- a clock face with its hands running away with it
+			for i = 1, 12 do local a = i / 12 * TAU stroke((dial * CF(math.cos(a) * 1.45, math.sin(a) * 1.45, 0)).Position, (dial * CF(math.cos(a) * 1.7, math.sin(a) * 1.7, 0)).Position, RUBY, 0.1, 0.42) end
+			every(0.4, function(t) for i, h in hands do h.CFrame = dial * A(0, 0, -t * t * (i == 1 and 160 or 40)) * CF(0, i == 1 and 0.75 or 0.5, 0) end end, function() for _, h in hands do h:Destroy() end end)
+			for i = 0, 5 do snd(char, "tick", 0.16, 1 + i * 0.18, 0.36 * (1 - (1 - i / 6) ^ 2)) end
+			task.delay(0.34, function()
 				if not root.Parent then return end
-				local at = (o * CF(0, 1, -4)).Position
-				for s = -1, 1, 2 do needles((o * CF(s * 2, 3, -2)).Position, at + o.RightVector * s * 0.4, 0.4) end
-				yarn(at, 2.5, 0.3, 2, 0, YARN, 0.5)
-				curl(root.Position + V(0.4, 2, -0.3), 0.1)
-				snd(char, "snap", 0.25, 0.9)
+				local o = flat(root)
+				for s = -1, 1 do scorch(o * A(0, s * 0.13, 0), 0.4, 20) end
+				ring((o * CF(0, FEET + 0.2, -2)).Position, 0.5, 4, RUBY, 0.3, 0.3)
+				snd(char, "whoosh", 0.25, 1.3)
 				if mine(char) then api().shake(0.14, 0.1) api().punch(2) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 2 and "damara2" or "damara1", 0.34)
-		snd(char, "swoosh", 0.14, 1.4)
-		task.delay(0.1, function()
+		pose(char, combo == 3 and "damara_lash" or combo == 2 and "damara_flick2" or "damara_flick", combo == 3 and 0.46 or 0.36)
+		snd(char, "swoosh", 0.12, 1.5)
+		task.delay(0.09, function()
 			if not root.Parent then return end
-			if combo == 2 then -- crossed: an X of needles, a loop of yarn through it
-				needles((o * CF(-1.6, 2.2, -2)).Position, (o * CF(1.6, -0.2, -3.5)).Position, 0.25)
-				needles((o * CF(1.6, 2.2, -2)).Position, (o * CF(-1.6, -0.2, -3.5)).Position, 0.25)
-				hoop(o * CF(0, 1, -2.8) * UPRIGHT, 0.6, YARN, 0.08, 0.1):fade(0.4)
-			else
-				needles((o * CF(0.3, 1, -1)).Position, (o * CF(0.3 + (combo == 3 and 0 or 0.4), 1, -5.5)).Position, 0.22)
-				stroke((o * CF(0.3, 1, -1)).Position, (o * CF(0.3, 1.2, -5.5)).Position, YARN, 0.06, 0.5, 0.2, 0.05)
+			local o, len = flat(root), d.len or 17
+			for s = combo == 3 and -1 or 1, 1, 2 do
+				local tip = scorch(o, combo == 2 and -0.3 or s * 0.7, len)
+				glint(tip, 0.9, EMBER, 0.25, 0.05)
 			end
+			if combo == 3 then curl(root.Position + V(0.3, 2, -0.3), 0.15) end
 		end)
 	end
+	local alight = {} -- [whoever has them] = how many embers, and until when
+	local damaraAct = {
+		ember = function(d)
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			if not r then return end
+			local s = alight[r]
+			if s then s.k, s.untilT = d.k, os.clock() + d.dur return end
+			s = { k = d.k, untilT = os.clock() + d.dur }
+			alight[r] = s
+			local balls = {}
+			for i = 1, 3 do balls[i] = ball(r.Position, 0.42, EMBER, 0) end
+			local lit, seed = 0, math.random() * 6
+			T.every(12, function(t)
+				if os.clock() > s.untilT or not r.Parent or alight[r] ~= s then
+					for _, b in balls do b.Transparency = 1 end
+					return
+				end
+				for i, b in balls do
+					b.Transparency = i <= s.k and (math.random() < 0.2 and 0.4 or 0) or 1
+					b.CFrame = CF(r.Position + V(math.cos(t * 2.5 + seed + i * 2.1) * 1.7, 0.6 + math.sin(t * 3 + i) * 0.5, math.sin(t * 2.5 + seed + i * 2.1) * 1.7))
+				end
+				if t > lit then lit = t + 0.34 / s.k lick(r.Position + V((math.random() - 0.5) * 2, -0.6, (math.random() - 0.5) * 2), 1.8 + s.k * 0.5, 0.3) end
+			end, function() for _, b in balls do b:Destroy() end if alight[r] == s then alight[r] = nil end end)
+		end,
+		hurry = function(d) -- four seconds of fire in a tenth of one
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			if r then alight[r] = nil end
+			local at = d.pos + V(0, -1.5, 0)
+			for i = 1, 4 + d.k * 3 do local a = i * 2.4 lick(at + V(math.cos(a) * (0.6 + i * 0.12), 0, math.sin(a) * (0.6 + i * 0.12)), 3 + math.random() * (1 + d.k * 1.3), 0.4) end
+			ring(at, 0.5, 3 + d.k, EMBER, 0.4, 0.3)
+			T.smoke(d.pos + V(0, 2, 0), "4A3A3A", 5, 2.2, 5, 0.8)
+			api().flash(d.pos, EMBER, 3 + d.k * 1.5)
+			snd(d.char, "thunder", 0.16 + d.k * 0.05, 1.7)
+		end,
+	}
 
 	local damaraCast = {
 		["Twin Wands"] = function(char, root)
@@ -307,7 +427,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(-0.7, 1.9, -2.2), V(-1, 2, -2.6), V(-5, 6, -3), V(-9, 11, -8), V(-8, 13, -10) },
 			{ V(0.2, 1.2, -0.6), V(0.2, 1.3, -0.8), V(0, 0, -8), V(0, 0, -10), V(0, 0, -10) }, 58)
 	end
-	add("damara", { swing = damaraSwing, cast = damaraCast, ult = damaraUlt, page = { line = "[S] DAMARA: HOW BORING.", hit = 1.6 } })
+	add("damara", { swing = damaraSwing, act = damaraAct, cast = damaraCast, ult = damaraUlt, page = { line = "[S] DAMARA: HOW BORING.", hit = 1.6 } })
 
 	------------------------------------------------------------------ RUFIOH, Rogue of Breath
 	local AMBER, WINGC, GLIT, FIDU = "A15000", "BFEFFF", "FFF6C8", "FF9AD6"
@@ -347,33 +467,78 @@ return function(T, add)
 	IDLE.rufioh = function(t) return { Root = CFrame.new(0, 0.1 + math.sin(t * 2.2) * 0.1, 0), Neck = A(0.1, math.sin(t * 0.5) * 0.15, 0), RightShoulder = A(0.1, 0, 0.3), LeftShoulder = A(0.1, 0, -0.3), Waist = A(-0.05, 0, 0) } end
 	IDLE.rufioh_ready = function(t) return { Root = CFrame.new(0, 0.4 + math.sin(t * 3) * 0.12, 0), RightShoulder = A(0.8, 0, 0.6), RightElbow = A(0.8, 0, 0), LeftShoulder = A(0.5, 0, -0.7), Waist = A(0, -0.3, 0), RightKnee = A(-0.4, 0, 0) } end
 
+	P.rufioh_dart = clip({ 0.12, { Root = CFrame.new(0, 0.5, 0.2), RightShoulder = A(-0.6, 0, 0.25), RightElbow = A(1.05, 0, 0), LeftShoulder = A(0.4, 0, -0.9), Waist = A(-0.05, -0.4, 0), Neck = A(0, 0.35, 0), RightKnee = A(-0.7, 0, 0), LeftKnee = A(-0.3, 0, 0) } },
+		{ 0.32, { Root = CFrame.new(0, 0.7, -0.3) * A(-0.35, 0, 0), RightShoulder = A(0.75, 0, 0.05), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.6, 0, -0.7), Waist = A(-0.15, 0.35, 0), Neck = A(0.45, -0.3, 0), RightHip = A(-0.4, 0, 0), LeftHip = A(-0.2, 0, 0), RightKnee = A(-0.9, 0, 0), LeftKnee = A(-0.5, 0, 0) } }, -- on the wing, toes off the floor
+		{ 0.7, { Root = CFrame.new(0, 0.5, -0.2) * A(-0.25, 0, 0), RightShoulder = A(0.65, 0, 0.05), LeftShoulder = A(-0.5, 0, -0.7), Waist = A(-0.1, 0.3, 0), Neck = A(0.35, -0.25, 0), RightKnee = A(-0.8, 0, 0), LeftKnee = A(-0.4, 0, 0) } })
+	P.rufioh_away = clip({ 0.14, { Root = CFrame.new(0, 0.6, 0), RightShoulder = A(0.5, 0, -0.5), LeftShoulder = A(0.5, 0, -0.6), Waist = A(-0.1, 1.0, 0), Neck = A(0, -0.8, 0), RightKnee = A(-0.8, 0, 0), LeftKnee = A(-0.5, 0, 0) } },
+		{ 0.36, { Root = CFrame.new(0, 1.3, 0) * A(0.3, 0, 0), RightShoulder = A(0.5, 0, 0.7), LeftShoulder = A(1.2, 0, -1.2), Waist = A(-0.15, -0.8, 0), Neck = A(0, 0.6, 0), RightHip = A(0.7, 0, 0), LeftHip = A(0.4, 0, 0), RightKnee = A(-0.7, 0, 0), LeftKnee = A(-0.4, 0, 0) } }, -- a sweep, going backwards
+		{ 0.75, { Root = CFrame.new(0, 0.7, 0) * A(0.15, 0, 0), RightShoulder = A(0.45, 0, 0.7), LeftShoulder = A(1.0, 0, -1.2), Waist = A(-0.1, -0.7, 0), Neck = A(0, 0.55, 0), RightKnee = A(-0.4, 0, 0) } })
+	P.rufioh_haul = clip({ 0.14, { Root = CFrame.new(0, 0.8, 0.2), RightShoulder = A(0.2, 0, 0.3), RightElbow = A(0.8, 0, 0), LeftShoulder = A(0.4, 0, -0.9), Neck = A(0, 0, 0), RightKnee = A(-0.8, 0, 0), LeftKnee = A(-0.6, 0, 0) } },
+		{ 0.26, { Root = CFrame.new(0, 1.2, 0) * A(-1.15, 0, 0), RightShoulder = A(1.5, 0, 0.1), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.5, 0, -0.4), Neck = A(0.9, 0, 0), RightHip = A(-0.2, 0, 0), LeftHip = A(-0.1, 0, 0), RightKnee = A(-0.2, 0, 0) } }, -- flat out
+		{ 0.68, { Root = CFrame.new(0, 1.3, 0) * A(-1.1, 0, 0), RightShoulder = A(1.5, 0, 0.1), LeftShoulder = A(-0.5, 0, -0.4), Neck = A(0.9, 0, 0) } },
+		{ 0.84, { Root = CFrame.new(0, 1.0, 0) * A(0.25, 0, 0), RightShoulder = A(0.6, 0, 0.6), LeftShoulder = A(0.8, 0, -1.2), Neck = A(-0.1, 0, 0), RightKnee = A(-0.7, 0, 0), LeftKnee = A(-0.4, 0, 0), RightHip = A(0.5, 0, 0) } })
+	for _, name in { "rufioh_dart", "rufioh_away", "rufioh_haul" } do Poses.solo[P[name]] = true end
+
+	local function gust(from, to, r, dur) -- a corkscrew of air along a line
+		local cf, len = CFrame.lookAt(from, to), (to - from).Magnitude
+		local prev
+		for i = 0, 14 do
+			local p = (cf * CF(math.cos(i * 0.9) * r, math.sin(i * 0.9) * r, -len * i / 14)).Position
+			if prev then stroke(prev, p, i % 3 == 0 and GLIT or WINGC, 0.16, dur, 0.25, i * 0.012) end
+			prev = p
+		end
+	end
 	local function rufiohSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "rufioh_ult", 0.65)
-			wings(root, 1.3, 0.45, 0.1)
-			task.delay(0.42, function()
+			pose(char, "rufioh_haul", 0.58)
+			wings(root, 1.3, 0.4)
+			snd(char, "whoosh", 0.28, 1.3)
+			local from = root.Position
+			for i = 1, 5 do task.delay(d.over * i / 5, function() if root.Parent then wings(root, 1.15, 0.16) for k = -1, 1, 2 do glint((flat(root) * CF(k * 1.6, 0.8, 1.5)).Position, 0.8, GLIT, 0.4) end end end) end
+			task.delay(d.over, function()
 				if not root.Parent then return end
-				for i = -1, 1 do arc(o * CF(0, 1.2 + i * 0.4, 0) * A(0, 0, i * 0.3), 5.5, -0.3, -math.pi + 0.3, i == 0 and AMBER or WINGC, 0.3, 0.15):fade(0.3) end
-				for i = 1, 8 do glint((o * CF((math.random() - 0.5) * 8, 1 + math.random() * 2, -3 - math.random() * 2)).Position, 0.7, GLIT, 0.4, i * 0.02) end
-				snd(char, "whoosh", 0.25, 1.1)
-				if mine(char) then api().shake(0.14, 0.1) api().punch(2) end
+				gust(from, root.Position, 1.8, 0.5)
+				if mine(char) then api().punch(2) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, "rufioh1", combo == 3 and 0.45 or 0.34)
+		pose(char, combo == 3 and "rufioh_away" or "rufioh_dart", combo == 3 and 0.5 or 0.34)
 		snd(char, "swoosh", 0.15, 1.3 + combo * 0.05)
-		task.delay(0.12, function()
+		wings(root, combo == 3 and 1.25 or 0.8, combo == 3 and 0.4 or 0.2)
+		if combo == 3 then
+			local o = flat(root)
+			task.delay(0.08, function()
+				arc(o * CF(0, 0.7, 0), 9, -0.35, -math.pi + 0.35, AMBER, 0.45, 0.1):fade(0.28)
+				arc(o * CF(0, 1.1, 0), 7.5, -0.5, -math.pi + 0.5, WINGC, 0.25, 0.25):fade(0.32)
+				for i = 1, 7 do local a = -0.4 - i * 0.33 glint((o * CF(math.cos(a) * 8.5, 0.8, math.sin(a) * 8.5)).Position, 0.7, GLIT, 0.4, i * 0.02) end -- glitter off the edge of it
+				snd(char, "whoosh", 0.2, 1.5)
+			end)
+			return
+		end
+		task.delay(0.08, function()
 			if not root.Parent then return end
-			local tilt = combo == 1 and 0.5 or (combo == 2 and -0.5 or 0)
-			arc(o * CF(0, 1, 0) * A(0, 0, tilt), 4.5, -0.3, -math.pi + 0.3, AMBER, 0.25, 0.15):fade(0.25)
-			for i = 1, 4 do glint((o * CF((math.random() - 0.5) * 5, 1 + math.random() * 1.5, -3.5)).Position, 0.5, GLIT, 0.35, i * 0.03) end -- glitter off the tip
-			if combo == 3 then wings(root, 0.9, 0.3) end
+			local o, y = flat(root), combo == 1 and 0.9 or 0.4
+			local a, b = (o * CF(0.4, y, -2)).Position, (o * CF(0.1, y, -(d.len or 12))).Position
+			stroke(a, b, AMBER, 0.42, 0.2, 0.05)
+			stroke(a, b, "FFFFFF", 0.14, 0.16, 0)
+			gust(a, b, 0.7, 0.22)
+			glint(b, 0.9, GLIT, 0.3)
 		end)
 	end
+	local rufiohAct = {
+		drop = function(d) -- and lets go
+			local at = d.pos + V(0, FEET + 0.3, 0)
+			ring(at, 1, d.ring, WINGC, 0.45, 0.35)
+			ring(at, 0.5, d.ring * 0.6, AMBER, 0.3, 0.3)
+			T.smoke(at, "D8D0C0", 9, 2.6, 8, 0.6)
+			for i = 1, 6 do glint(at + V((math.random() - 0.5) * 6, 1 + math.random() * 2, (math.random() - 0.5) * 6), 0.7, GLIT, 0.5, i * 0.03) end
+			snd(d.char, "collide", 0.32, 0.9)
+			if mine(d.char) then api().shake(0.24, 0.15) end
+		end,
+	}
 
 	local rufiohCast = {
 		["Winged Charge"] = function(char, root)
@@ -442,7 +607,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 3, 6), V(1, 4, 7), V(6, 6, 6), V(0, 18, 10), V(0, 20, 12) },
 			{ V(0, 3, 0), V(0, 4, 0), V(0, 4, 0), V(0, 0, 0), V(0, 0, 0) }, 70)
 	end
-	add("rufioh", { swing = rufiohSwing, cast = rufiohCast, ult = rufiohUlt, page = { line = "[S] RUFIOH: guess i'll fly...", hit = 1.6 } })
+	add("rufioh", { swing = rufiohSwing, act = rufiohAct, cast = rufiohCast, ult = rufiohUlt, page = { line = "[S] RUFIOH: guess i'll fly...", hit = 1.6 } })
 
 	------------------------------------------------------------------ KANKRI, Seer of Blood
 	local SCARLET, PAPER, TEXT, WARN = "FF0000", "FFFFFF", "9A9AA6", "FFD400"
@@ -484,35 +649,75 @@ return function(T, add)
 	IDLE.kankri = function(t) return { RightShoulder = A(0.3, 0, -0.4), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.3, 0, 0.4), LeftElbow = A(1.6, 0, 0), Neck = A(-0.05, math.sin(t * 0.6) * 0.1, 0), Waist = A(0.03, 0, 0) } end
 	IDLE.kankri_ready = function(t) return { RightShoulder = A(1.3 + math.sin(t * 3) * 0.12, 0, 0.2), RightElbow = A(0.9, 0, 0), LeftShoulder = A(0.3, 0, 0.4), LeftElbow = A(1.6, 0, 0), Neck = A(0, 0, math.sin(t * 1.5) * 0.06) } end
 
+	P.kankri_point = clip({ 0.18, { RightShoulder = A(2.3, 0, 0.9), RightElbow = A(0.8, 0, 0), LeftShoulder = A(1.3, 0, 0.1), LeftElbow = A(1.3, 0, 0), Waist = A(0.1, -0.7, 0), Neck = A(-0.15, 0.6, 0) } }, -- one finger up while the other hand gets on with it
+		{ 0.38, { RightShoulder = A(1.1, 0, -0.9), RightElbow = A(0.2, 0, 0), LeftShoulder = A(1.5, 0, -0.1), LeftElbow = A(1.5, 0, 0), Waist = A(-0.1, 0.6, 0), Neck = A(-0.1, -0.5, 0) } },
+		{ 0.74, { RightShoulder = A(1.0, 0, -0.95), LeftShoulder = A(1.6, 0, -0.1), LeftElbow = A(1.6, 0, 0), Waist = A(-0.05, 0.6, 0), Neck = A(-0.15, -0.5, 0.08) } })
+	P.kankri_point2 = clip({ 0.18, { RightShoulder = A(1.2, 0, -1.1), RightElbow = A(0.6, 0, 0), LeftShoulder = A(1.3, 0, -0.1), LeftElbow = A(1.4, 0, 0), Waist = A(0.05, 0.7, 0), Neck = A(-0.15, -0.6, 0) } },
+		{ 0.38, { RightShoulder = A(1.3, 0, 1.1), RightElbow = A(0.1, 0, 0), LeftShoulder = A(1.7, 0, -0.2), LeftElbow = A(1.4, 0, 0), Waist = A(-0.1, -0.6, 0), Neck = A(-0.1, 0.5, 0) } },
+		{ 0.74, { RightShoulder = A(1.2, 0, 1.15), LeftShoulder = A(1.7, 0, -0.2), LeftElbow = A(1.6, 0, 0), Waist = A(-0.05, -0.6, 0), Neck = A(-0.15, 0.5, -0.08) } })
+	P.kankri_final = clip({ 0.24, { RightShoulder = A(2.9, 0, 0.3), RightElbow = A(0.6, 0, 0), LeftShoulder = A(0.5, 0, 0.3), LeftElbow = A(1.7, 0, 0), Waist = A(0.25, -0.2, 0), Neck = A(-0.25, 0.1, 0) } },
+		{ 0.42, squat({ RightShoulder = A(0.9, 0, -0.2), RightElbow = A(0.1, 0, 0), LeftShoulder = A(-0.3, 0, -0.4), Waist = A(-0.5, 0.2, 0), Neck = A(0.2, 0, 0) }, 0.4, 0.5) },
+		{ 0.78, squat({ RightShoulder = A(0.75, 0, -0.25), LeftShoulder = A(-0.3, 0, -0.4), Waist = A(-0.4, 0.2, 0), Neck = A(0.05, 0, 0) }, 0.35, 0.5) })
+	P.kankri_lecture = clip({ 0.08, { RightShoulder = A(0.4, 0, 0.9), RightElbow = A(1.1, 0, 0), LeftShoulder = A(0.4, 0, -0.9), LeftElbow = A(1.1, 0, 0), Neck = A(-0.2, 0, 0), Waist = A(0.08, 0, 0) } },
+		{ 0.22, { RightShoulder = A(0.3, 0, 0.3), RightElbow = A(1.4, 0, 0), LeftShoulder = A(1.4, 0, -0.5), LeftElbow = A(0.9, 0, 0), Neck = A(-0.15, 0.4, 0), Waist = A(0, 0.3, 0) } },
+		{ 0.36, { RightShoulder = A(1.3, 0, 0.6), RightElbow = A(0.8, 0, 0), LeftShoulder = A(0.4, 0, 0.3), LeftElbow = A(1.7, 0, 0), Neck = A(-0.15, -0.4, 0), Waist = A(0, -0.3, 0) } },
+		{ 0.5, { RightShoulder = A(0.3, 0, 0.3), RightElbow = A(1.4, 0, 0), LeftShoulder = A(1.8, 0, -0.2), LeftElbow = A(1.2, 0, 0), Neck = A(-0.2, 0.3, 0.1), Waist = A(0.05, 0.25, 0) } },
+		{ 0.66, { RightShoulder = A(0.4, 0, 1.0), RightElbow = A(1.0, 0, 0), LeftShoulder = A(0.4, 0, -1.0), LeftElbow = A(1.0, 0, 0), Neck = A(-0.2, -0.2, 0), Waist = A(0.08, 0, 0) } },
+		{ 0.76, { RightShoulder = A(0.2, 0, 0.4), LeftShoulder = A(1.6, 0, 0.35), LeftElbow = A(2.1, 0, 0), Neck = A(0.15, 0, 0), Waist = A(-0.1, 0, 0) } }, -- a breath, and the whistle
+		{ 0.92, { RightShoulder = A(-0.2, 0, 0.8), LeftShoulder = A(1.6, 0, 0.35), LeftElbow = A(2.1, 0, 0), Neck = A(-0.25, 0, 0), Waist = A(0.2, 0, 0) } })
+	for _, name in { "kankri_point", "kankri_point2", "kankri_final", "kankri_lecture" } do Poses.solo[P[name]] = true end
+
+	local POINTS, talking = { "FIRSTLY", "SEC9NDLY", "THIRDLY" }, {}
 	local function kankriSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "kankri_heavy", 0.6)
-			task.delay(0.26, function()
-				if not root.Parent then return end
-				arc(o * CF(0, 0.8, 0), 4.8, -0.2, -math.pi + 0.2, SCARLET, 0.4, 0.1):fade(0.3)
-				balloon(o * CF(1.5, 4, -3), 2.2, 1.2, 0.6)
-				snd(char, "slash", 0.25, 0.9)
-				if mine(char) then api().shake(0.14, 0.1) api().punch(2) end
-			end)
+			pose(char, "kankri_lecture", d.over + d.n * d.every + 0.35)
+			local me = {}
+			talking[char] = me
+			for i = 0, d.n - 1 do
+				task.delay(d.over + i * d.every, function()
+					if talking[char] ~= me or not root.Parent then return end
+					local a = -math.pi / 2 + i * 2.4 -- somewhere new each time, so nobody can stop looking
+					local at = root.Position + V(math.cos(a) * 4, 3 + (i % 3) * 0.7, math.sin(a) * 4)
+					if i % 2 == 0 then balloon(CFrame.lookAt(at, workspace.CurrentCamera.CFrame.Position) * A(0, math.pi, 0), 1.7, 0.9, 0.7) end
+					ring(feetOf(root), 1, d.ring, i % 2 == 0 and SCARLET or TEXT, 0.22, 0.3)
+					snd(char, "tick", 0.16, 0.9 + (i % 3) * 0.15)
+				end)
+			end
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 3 and "kankri_heavy" or "kankri1", combo == 3 and 0.5 or 0.4)
-		snd(char, "swoosh", 0.14, 1.2)
-		task.delay(0.14, function()
+		pose(char, combo == 3 and "kankri_final" or combo == 2 and "kankri_point2" or "kankri_point", combo == 3 and 0.6 or 0.5)
+		snd(char, "swoosh", 0.16, 0.95)
+		task.delay(combo == 3 and 0.2 or 0.15, function()
 			if not root.Parent then return end
-			local tilt = combo == 1 and 0.3 or (combo == 2 and -0.3 or 0)
-			arc(o * CF(0, 0.8, 0) * A(0, 0, tilt), 3.8, -0.5, -math.pi + 0.5, SCARLET, 0.25, 0.1):fade(0.22)
-			for i = 1, 3 do -- an ellipsis after every point he makes...
-				local p = (o * CF(-0.6 + i * 0.5, 2.6, -2.5)).Position
-				local dot = ball(p, 0.28, TEXT, 0, "SmoothPlastic")
-				task.delay(0.15 + i * 0.1, fadeOut, dot, 0.2)
+			local o = flat(root)
+			if combo == 3 then
+				arc(o * CF(0, 0.6, 0) * A(0, -math.pi / 2, 0) * UPRIGHT, 5.5, -math.pi * 0.45, -math.pi * 1.1, SCARLET, 0.5, 0.05):fade(0.3)
+				ring((o * CF(0, FEET + 0.2, -5)).Position, 0.5, 4, SCARLET, 0.4, 0.3)
+				snd(char, "slash", 0.25, 0.8)
+				if mine(char) then api().shake(0.12, 0.1) end
+			else
+				arc(o * CF(0, 0.8, 0) * A(0, 0, combo == 1 and 0.15 or -0.15), 6, -0.3, -math.pi + 0.3, SCARLET, 0.4, 0.05):fade(0.28)
+				arc(o * CF(0, 0.8, 0) * A(0, 0, combo == 1 and 0.15 or -0.15), 5.5, -0.4, -math.pi + 0.4, PAPER, 0.14, 0.05):fade(0.24)
 			end
+			letter((o * CF(combo == 2 and -2.2 or 2.2, 3.4, -2)).Position, POINTS[combo], combo == 3 and SCARLET or PAPER, 4, 0.4, combo == 2 and 5 or -5)
 		end)
 	end
+	local kankriAct = {
+		hush = function(d) talking[d.char] = nil end,
+		whistle = function(d, root)
+			talking[d.char] = nil
+			local lips = (flat(root) * CF(0, 1.6, -1)).Position
+			for i = 0, 2 do task.delay(i * 0.06, ring, feetOf(root), 1, d.ring, i == 1 and PAPER or SCARLET, 0.5, 0.3) end
+			for i = 1, 10 do local a = i / 10 * TAU stroke(lips + V(math.cos(a) * 1.5, 0, math.sin(a) * 1.5), lips + V(math.cos(a) * 7, 0.6, math.sin(a) * 7), i % 2 == 0 and PAPER or SCARLET, 0.24, 0.25, 0.05) end
+			letter(root.Position + V(0, 5.5, 0), "TWEEEET", SCARLET, 6.5, 0.5, -4)
+			snd(d.char, "ping", 0.4, 2)
+			snd(d.char, "ping", 0.3, 2.2, 0.05)
+			if mine(d.char) then api().shake(0.25, 0.18) api().punch(3) end
+		end,
+	}
 
 	local kankriCast = {
 		["Opening Statement"] = function(char, root)
@@ -566,7 +771,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 2.2, -4), V(1, 2.4, -5), V(7, 6, -6), V(10, 10, 2), V(0, 12, 12) },
 			{ V(0, 2.2, 0), V(0, 3, 0), V(0, 4, 0), V(0, 4, 0), V(0, 3, 0) }, 62)
 	end
-	add("kankri", { swing = kankriSwing, cast = kankriCast, ult = kankriUlt, page = { line = "[S] KANKRI: 9kay, s9 firstly...", hit = 1.6 } })
+	add("kankri", { swing = kankriSwing, act = kankriAct, cast = kankriCast, ult = kankriUlt, page = { line = "[S] KANKRI: 9kay, s9 firstly...", hit = 1.6 } })
 
 	------------------------------------------------------------------ MEULIN, Mage of Heart
 	local OLIVEM, HEARTM, STRINGM, MEOW = "416600", "FF4F9A", "FF2A4A", "B6F27A"
@@ -593,34 +798,94 @@ return function(T, add)
 	IDLE.meulin = function(t) return { Root = CFrame.new(0, math.abs(math.sin(t * 2.6)) * 0.12, 0), Neck = A(0.1, math.sin(t * 1.3) * 0.3, math.sin(t * 2.6) * 0.1), RightShoulder = A(0.5, 0, 0.3), RightElbow = A(1.5, 0, 0), LeftShoulder = A(0.5, 0, -0.3), LeftElbow = A(1.5, 0, 0) } end
 	IDLE.meulin_ready = function(t) return squat({ RightShoulder = A(1.3, 0, 0.5), RightElbow = A(1.0, 0, 0), LeftShoulder = A(1.3, 0, -0.5), LeftElbow = A(1.0, 0, 0), Neck = A(0, 0, math.sin(t * 2) * 0.15), Waist = A(-0.2, 0, 0) }, 0.4 + math.abs(math.sin(t * 4)) * 0.08) end
 
+	P.meulin_both = clip({ 0.14, squat({ RightShoulder = A(2.5, 0, 0.9), LeftShoulder = A(2.5, 0, -0.9), RightElbow = A(0.6, 0, 0), LeftElbow = A(0.6, 0, 0), Waist = A(0.25, 0, 0), Neck = A(-0.1, 0, 0.1) }, 0.4) },
+		{ 0.36, { Root = CFrame.new(0, 0.7, -0.4) * A(-0.15, 0, 0), RightShoulder = A(1.1, 0, -0.7), LeftShoulder = A(1.1, 0, 0.7), RightElbow = A(0.2, 0, 0), LeftElbow = A(0.2, 0, 0), Waist = A(-0.35, 0, 0), RightKnee = A(-0.9, 0, 0), LeftKnee = A(-0.5, 0, 0) } }, -- both sets of claws, crossed
+		{ 0.68, squat({ RightShoulder = A(0.9, 0, -0.8), LeftShoulder = A(0.9, 0, 0.8), RightElbow = A(0.7, 0, 0), LeftElbow = A(0.7, 0, 0), Waist = A(-0.25, 0, 0), Neck = A(0.1, 0, 0.15) }, 0.35) })
+	P.meulin_kiss = clip({ 0.3, { RightShoulder = A(1.5, 0, 1.4), LeftShoulder = A(1.5, 0, -1.4), RightElbow = A(0.2, 0, 0), LeftElbow = A(0.2, 0, 0), Waist = A(0.2, 0, 0), Neck = A(-0.1, 0, 0) } }, -- one in each hand
+		{ 0.46, { Root = CFrame.new(0, 0.5, 0), RightShoulder = A(1.6, 0, -0.45), LeftShoulder = A(1.6, 0, 0.45), RightElbow = A(0.2, 0, 0), LeftElbow = A(0.2, 0, 0), Waist = A(-0.25, 0, 0), Neck = A(-0.15, 0, 0), RightKnee = A(-0.8, 0, 0) } }, -- and together
+		{ 0.62, { Root = CFrame.new(0, 0.5, 0), RightShoulder = A(1.9, 0, -0.5), LeftShoulder = A(1.9, 0, 0.5), RightElbow = A(1.6, 0, 0), LeftElbow = A(1.6, 0, 0), Neck = A(-0.2, 0, 0.2), LeftKnee = A(-0.8, 0, 0) } },
+		{ 0.85, { RightShoulder = A(1.8, 0, -0.5), LeftShoulder = A(1.8, 0, 0.5), RightElbow = A(1.8, 0, 0), LeftElbow = A(1.8, 0, 0), Neck = A(-0.2, 0, -0.15), RightKnee = A(-0.5, 0, 0) } })
+
+	local tied = {} -- [one of the pair] = the string between them
+	local function thread(a, b, dur, color) -- the red string of a ship: it sags, and it follows the two of them about
+		local h = {}
+		for i = 1, 6 do h[i] = bit(V(0.14, 0.14, 1), CF(), hex(color), 0) end
+		local me = {}
+		tied[a], tied[b] = me, me
+		every(dur, function(t)
+			if not (a.Parent and b.Parent) or tied[a] ~= me or tied[b] ~= me then return false end
+			local p, q = a.Position, b.Position
+			local sag = math.clamp(3 - (q - p).Magnitude * 0.12, 0.3, 2.4)
+			local prev = p
+			for i = 1, 6 do
+				local k = i / 6
+				local at = p:Lerp(q, k) - V(0, math.sin(k * math.pi) * sag, 0)
+				h[i].Size = V(0.14, 0.14, (at - prev).Magnitude + 0.05)
+				h[i].CFrame = CFrame.lookAt((prev + at) / 2, at + V(0, 0.001, 0))
+				h[i].Transparency = t > dur - 0.8 and t % 0.2 < 0.1 and 0.7 or 0
+				prev = at
+			end
+		end, function()
+			for _, x in h do fadeOut(x, 0.15) end
+			if tied[a] == me then tied[a] = nil end
+			if tied[b] == me then tied[b] = nil end
+		end)
+	end
+
 	local function meulinSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "meulin_glomp", 0.6)
-			task.delay(0.3, function()
-				if not root.Parent then return end
-				local at = o * CF(0, 1.2, -3)
-				hoop(at * A(0, 0, math.pi / 2), 1.6, OLIVEM, 0.3, 0.1):fade(0.35) -- the arms closing round
-				heart(at * CF(0, 2.4, 0), 1.2, HEARTM, 0.25, 0.5)
-				for i = 1, 5 do heart(at * CF((math.random() - 0.5) * 4, 1 + math.random() * 2, 0), 0.4, HEARTM, 0.12, 0.4) end
-				snd(char, "spring", 0.22, 1.4)
-				if mine(char) then api().shake(0.12, 0.1) api().punch(2) end
-			end)
+			pose(char, "meulin_kiss", 0.6)
+			snd(char, "whoosh", 0.2, 1.5)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 2 and "meulin2" or "meulin1", combo == 3 and 0.45 or 0.34)
-		snd(char, "swoosh", 0.15, 1.5)
-		task.delay(0.1, function()
+		pose(char, combo == 3 and "meulin_both" or combo == 2 and "meulin2" or "meulin1", combo == 3 and 0.42 or 0.3)
+		snd(char, "swoosh", 0.15, 1.6)
+		task.delay(0.07, function()
 			if not root.Parent then return end
-			local s = combo == 2 and -1 or 1
-			-- one big looping swipe that ends in a heart
-			arc(o * CF(0, 1, 0) * A(0, 0, s * 0.6), 3.6, s > 0 and -0.2 or -math.pi + 0.2, s > 0 and -math.pi + 0.4 or -0.4, OLIVEM, 0.28, 0.1):fade(0.25)
-			heart(o * CF(-s * 2.4, 2.2, -2.5), combo == 3 and 1 or 0.6, HEARTM, 0.18, 0.35)
+			local o = flat(root)
+			for s = combo == 1 and 1 or -1, combo == 2 and -1 or 1, 2 do -- four claws to a paw
+				for i = 0, 3 do
+					local y = 2.4 - i * 0.42
+					local a, m, b = (o * CF(s * (2.5 - i * 0.12), y, -2.6)).Position, (o * CF(s * 0.4, y - 1.1, -4.2)).Position, (o * CF(-s * 1.9, y - 2.1, -3)).Position
+					stroke(a, m, i % 2 == 0 and MEOW or OLIVEM, 0.24, 0.2, 0, i * 0.01)
+					stroke(m, b, i % 2 == 0 and MEOW or OLIVEM, 0.2, 0.22, 0, 0.03 + i * 0.01)
+				end
+			end
 		end)
 	end
+	local meulinAct = {
+		ship = function(d)
+			local a, b = d.model and d.model:FindFirstChild("HumanoidRootPart"), d.other and d.other:FindFirstChild("HumanoidRootPart")
+			if not (a and b) then return end
+			thread(a, b, d.dur, STRINGM)
+			for _, r in { a, b } do heart(CFrame.lookAt(r.Position + V(0, 4, 0), workspace.CurrentCamera.CFrame.Position), 0.6, HEARTM, 0.18, 0.5) end
+			snd(d.char, "ping", 0.2, 1.6)
+		end,
+		kiss = function(d, root)
+			local hands = (flat(root) * CF(0, 1.4, -1.5)).Position
+			for _, m in { d.model, d.other } do
+				local r = m and m:FindFirstChild("HumanoidRootPart")
+				if r then
+					tied[r] = nil
+					stroke(d.other and r.Position or hands, d.pos, STRINGM, 0.3, 0.3, 0) -- pulled tight
+				end
+			end
+			task.delay(0.18, function()
+				local at = d.pos + V(0, 2, 0)
+				local cf = CFrame.lookAt(at, workspace.CurrentCamera.CFrame.Position)
+				heart(cf, d.other and 2.6 or 1.4, HEARTM, 0.4, 0.5)
+				for i = 1, d.other and 7 or 3 do heart(cf * CF((math.random() - 0.5) * 7, (math.random() - 0.3) * 4, 0), 0.35 + math.random() * 0.3, i % 3 == 0 and MEOW or HEARTM, 0.12, 0.5) end
+				ring(V(d.pos.X, feetOf(root).Y, d.pos.Z), 0.5, d.other and 6 or 3.5, HEARTM, 0.4, 0.3)
+				if d.other then letter(at + V(0, 3.4, 0), "KISS!!", HEARTM, 5, 0.55, -8) end
+				snd(d.char, "collide", 0.3, 1.2)
+				snd(d.char, "spring", 0.22, 1.3)
+				if mine(d.char) then api().shake(0.2, 0.15) api().punch(2) end
+			end)
+		end,
+	}
 
 	local meulinCast = {
 		["Glomp"] = function(char, root)
@@ -677,7 +942,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 1.5, -4), V(0.5, 1, -5), V(0, 2, -9), V(0, 20, -6), V(0, 24, -2) },
 			{ V(0, 2.5, 0), V(0, 4, 0), V(0, 5, 0), V(0, 0, 0), V(0, 0, 0) }, 64)
 	end
-	add("meulin", { swing = meulinSwing, cast = meulinCast, ult = meulinUlt, page = { line = "[S] MEULIN: OMG KISS ALREADY!!", hit = 1.6 } })
+	add("meulin", { swing = meulinSwing, act = meulinAct, cast = meulinCast, ult = meulinUlt, page = { line = "[S] MEULIN: OMG KISS ALREADY!!", hit = 1.6 } })
 
 	------------------------------------------------------------------ PORRIM, Maid of Space
 	local JADEP, INKP, MINTP, SPACE = "008141", "101418", "7DFFC0", "1A1A2E"
@@ -708,32 +973,86 @@ return function(T, add)
 	IDLE.porrim = function(t) return { RightShoulder = A(0.15, 0, 0.1), LeftShoulder = A(0.4, 0, -0.1), LeftElbow = A(1.4, 0, 0), Neck = A(-0.15, -0.2 + math.sin(t * 0.4) * 0.08, 0), Waist = A(0, 0.1, math.sin(t * 0.6) * 0.03) } end
 	IDLE.porrim_ready = function(t) return { RightShoulder = A(1.1, 0, 0.3), RightElbow = A(0.4, 0, 0), LeftShoulder = A(0.3, 0, -0.4), LeftElbow = A(1.2, 0, 0), Waist = A(0, -0.4, 0), Neck = A(-0.1, 0.3, 0) } end
 
+	P.porrim_pass = clip({ 0.16, squat({ RightShoulder = A(0.5, 0, 1.0), RightElbow = A(0.3, 0, 0), LeftShoulder = A(0.7, 0, 0.7), LeftElbow = A(0.5, 0, 0), Waist = A(0.05, -0.9, 0), Neck = A(-0.05, 0.75, 0) }, 0.15, -0.25) }, -- two hands on it, eyes where it is going
+		{ 0.4, squat({ RightShoulder = A(0.5, 0, -0.2), RightElbow = A(0, 0, 0), LeftShoulder = A(0.8, 0, 0.1), LeftElbow = A(0.3, 0, 0), Waist = A(-0.12, 1.15, 0), Neck = A(0, -0.8, 0) }, 0.22, 0.35) },
+		{ 0.76, squat({ RightShoulder = A(0.45, 0, -0.2), LeftShoulder = A(0.75, 0, 0.1), LeftElbow = A(0.3, 0, 0), Waist = A(-0.1, 1.2, 0), Neck = A(-0.05, -0.85, 0) }, 0.18, 0.3) })
+	P.porrim_pass2 = clip({ 0.16, squat({ RightShoulder = A(0.45, 0, -0.2), LeftShoulder = A(0.75, 0, 0.1), LeftElbow = A(0.4, 0, 0), Waist = A(0.05, 1.2, 0), Neck = A(-0.05, -0.75, 0) }, 0.15, 0.25) },
+		{ 0.4, squat({ RightShoulder = A(0.5, 0, 0.45), RightElbow = A(0, 0, 0), LeftShoulder = A(0.8, 0, 0.8), LeftElbow = A(0.4, 0, 0), Waist = A(-0.12, -1.0, 0), Neck = A(0, 0.7, 0) }, 0.22, -0.35) },
+		{ 0.76, squat({ RightShoulder = A(0.45, 0, 0.5), LeftShoulder = A(0.7, 0, 0.8), LeftElbow = A(0.5, 0, 0), Waist = A(-0.1, -1.05, 0), Neck = A(-0.05, 0.75, 0) }, 0.18, -0.3) })
+	P.porrim_turn = clip({ 0.12, squat({ RightShoulder = A(0.5, 0, 0.9), LeftShoulder = A(0.7, 0, 0.7), LeftElbow = A(0.5, 0, 0), Waist = A(0, -0.6, 0) }, 0.2, 0.2) },
+		spinKeys(0.16, 0.6, 1, 0.15, { RightShoulder = A(0.5, 0, 0.5), LeftShoulder = A(0.8, 0, 0.5), LeftElbow = A(0.3, 0, 0), Neck = A(-0.1, 0.2, 0) }), -- one turn, skirts out
+		{ 0.8, squat({ RightShoulder = A(0.45, 0, 0.3), LeftShoulder = A(0.7, 0, 0.6), LeftElbow = A(0.5, 0, 0), Waist = A(-0.1, -0.2, 0), Neck = A(-0.1, 0.15, 0) }, 0.2, 0.25) })
+	P.porrim_light = clip({ 0.3, { RightShoulder = A(0.3, 0, -0.2), RightElbow = A(0.4, 0, 0), LeftShoulder = A(1.3, 0, 0.6), LeftElbow = A(1.6, 0, 0), Neck = A(0.35, 0, 0), Waist = A(-0.1, 0, 0) } }, -- head down, a hand at her collar
+		{ 0.46, { Root = CFrame.new(0, 0.3, 0), RightShoulder = A(0.5, 0, 1.3), RightElbow = A(0, 0, 0), LeftShoulder = A(1.2, 0, -1.5), LeftElbow = A(0.1, 0, 0), Neck = A(-0.3, 0, 0), Waist = A(0.15, 0, 0) } },
+		{ 0.85, { Root = CFrame.new(0, 0.15, 0), RightShoulder = A(0.45, 0, 1.2), LeftShoulder = A(1.1, 0, -1.4), Neck = A(-0.25, 0, 0), Waist = A(0.12, 0, 0) } })
+	for _, name in { "porrim_pass", "porrim_pass2", "porrim_turn", "porrim_light" } do Poses.solo[P[name]] = true end
+
+	local lamp = {} -- [her] = the glow that is on
+	local function glow(char, dur) -- she comes on like a lamp: her outline and her skin, and the light she throws
+		local root = rootOf(char)
+		if lamp[char] then lamp[char]:Destroy() end
+		local h = Instance.new("Highlight")
+		h.FillColor, h.OutlineColor, h.FillTransparency, h.OutlineTransparency, h.DepthMode = hex("EFFFF4"), hex(MINTP), 0.6, 0, Enum.HighlightDepthMode.Occluded
+		h.Adornee, h.Parent = char, char
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = hex("D8FFE8"), 13, 0.7
+		l.Parent = root
+		lamp[char] = h
+		every(dur, function(t)
+			if lamp[char] ~= h or not root.Parent then return false end
+			local fade = math.clamp((dur - t) / 0.5, 0, 1)
+			h.FillTransparency = 1 - (0.42 + math.sin(t * 5) * 0.08) * fade
+			h.OutlineTransparency, l.Brightness = 1 - fade, 0.7 * fade
+		end, function() h:Destroy() l:Destroy() if lamp[char] == h then lamp[char] = nil end end)
+	end
+
 	local function porrimSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "porrim1", 0.6)
-			task.delay(0.28, function()
+			pose(char, "porrim_light", 0.7)
+			snd(char, "ping", 0.15, 0.6)
+			task.delay(d.over or 0.28, function()
 				if not root.Parent then return end
-				dotted((o * CF(3.5, 3, -3)).Position, (o * CF(-3.5, -1, -3)).Position, JADEP, 0.3, 0.5)
-				tattoo(o * CF(0, FEET + 0.1, -4) * A(-math.pi / 2, 0, 0), 6, 0.8)
-				snd(char, "slash", 0.3, 0.8)
-				if mine(char) then api().shake(0.16, 0.1) api().punch(2) end
+				glow(char, 4)
+				local feet = feetOf(root)
+				ring(feet, 1, 10, MINTP, 0.6, 0.35)
+				ring(feet + V(0, 0.2, 0), 1, 8, "FFFFFF", 0.25, 0.3)
+				for i = 1, 12 do -- rays, straight out
+					local a = i / 12 * TAU
+					local way = V(math.cos(a), 0.12, math.sin(a))
+					stroke(root.Position + way * 1.8, root.Position + way * (i % 2 == 0 and 9 or 6), i % 2 == 0 and "FFFFFF" or MINTP, 0.4, 0.3, 0.1)
+				end
+				api().flash(root.Position, "D8FFE8", 8)
+				snd(char, "ping", 0.35, 0.9)
+				snd(char, "whoosh", 0.2, 1.6)
+				if mine(char) then api().shake(0.14, 0.12) api().punch(2) end
 			end)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, "porrim1", combo == 3 and 0.45 or 0.36)
-		snd(char, "swoosh", 0.15, 1.1)
-		task.delay(0.12, function()
+		pose(char, combo == 3 and "porrim_turn" or combo == 2 and "porrim_pass2" or "porrim_pass", combo == 3 and 0.56 or 0.44)
+		snd(char, "swoosh", 0.16, 0.8)
+		snd(char, "slash", 0.1, 0.55)
+		local main, thin = d.lit and "E8FFF2" or JADEP, d.lit and MINTP or "9FE0BF"
+		task.delay(combo == 3 and 0.12 or 0.11, function()
 			if not root.Parent then return end
-			local s = combo == 2 and -1 or 1
-			local y0, y1 = combo == 3 and 0.9 or 2.4, combo == 3 and 0.9 or -0.2
-			dotted((o * CF(s * 2.8, y0, -2.6)).Position, (o * CF(-s * 2.8, y1, -2.6)).Position, JADEP, 0.22, 0.35)
-			dotted((o * CF(s * 2.6, y0 + 0.25, -2.7)).Position, (o * CF(-s * 2.6, y1 + 0.25, -2.7)).Position, MINTP, 0.08, 0.3)
+			local o, s = flat(root), combo == 2 and -1 or 1
+			local a0, a1 = s > 0 and 0.15 or -math.pi - 0.15, s > 0 and -math.pi - 0.15 or 0.15
+			if combo == 3 then a0, a1 = -math.pi / 2 + math.pi, -math.pi / 2 - math.pi end
+			local at = o * CF(0, 0.1, 0) * A(0, 0, combo == 3 and 0 or s * 0.06)
+			arc(at, 6.6, a0, a1, main, 0.5, 0.05):fade(0.32)
+			arc(at * CF(0, 0.25, 0), 7.1, a0, a1, thin, 0.14, 0.1):fade(0.36)
+			for i = 0, 9 do -- the chain's teeth, all along the edge
+				local a = a0 + (a1 - a0) * (i + 0.5) / 10
+				local p = at * V(math.cos(a) * 6.8, 0, math.sin(a) * 6.8)
+				stroke(p, p + (at.RightVector * math.cos(a - s * 0.5) - at.LookVector * math.sin(a - s * 0.5)) * 1.1, thin, 0.2, 0.22, 0, i * 0.01)
+			end
 		end)
 	end
+	local porrimAct = {
+		mend = function(d, root) glint(root.Position + V((math.random() - 0.5) * 2, 1.5 + math.random(), (math.random() - 0.5) * 2), 0.9, MINTP, 0.4) end,
+	}
 
 	local porrimCast = {
 		["Cutting Remark"] = function(char, root)
@@ -793,5 +1112,5 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 6, -5), V(0, 8, -4), V(0, 14, -3), V(8, 10, -14), V(10, 8, -18) },
 			{ V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 2, 0), V(0, 2, 0) }, 70)
 	end
-	add("porrim", { swing = porrimSwing, cast = porrimCast, ult = porrimUlt, page = { line = "[S] PORRIM: give +hem room.", hit = 1.6 } })
+	add("porrim", { swing = porrimSwing, act = porrimAct, cast = porrimCast, ult = porrimUlt, page = { line = "[S] PORRIM: give +hem room.", hit = 1.6 } })
 end

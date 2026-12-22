@@ -1661,7 +1661,7 @@ Jane, Roxy, Dirk and Jake each have their own light and heavy attacks, in both f
 - **Not checked:** Jake's fists in the middle of a reload (seen up close, and right after one), God Tier clicks by hand, phones, controller, slower computers, sound by ear, how they feel to play.
 - **Note for the two-player tests:** Studio overwrites `%LOCALAPPDATA%\Roblox\server.rbxl`. The owner's own file there is from 25 May 2024 and was put back afterwards.
 
-## Update, 22 December 2026 (night): the Alternian trolls' combat (newest: overrides the sections above)
+## Update, 22 December 2026 (night): the Alternian trolls' combat
 
 All twelve Alternian trolls have their own light and heavy attacks, built the same way as the kids'. Twenty characters are done; the twelve Beforus trolls and the four Guardians still use the shared attacks. Nobody's Q/E/R abilities changed.
 
@@ -1689,3 +1689,27 @@ All twelve Alternian trolls have their own light and heavy attacks, built the sa
 - **Seen once, not explained:** in one test run the server had taken over the player's body (`GetNetworkOwner()` was nil) and its position was briefly NaN on the client. Flying did nothing for the rest of that run, for John as well.
   The steps before it were BE NEPETA on the character page, a test teleport, then God Tier Aradia. Repeating those steps, thirteen costume changes and seven teleports never brought it back. If a player says flying or dodging stopped working, look here first.
 - **Not checked:** the other nine from the real mouse and V key, chat on phones, phones in general, controller, slower computers, sound by ear, how they feel to play.
+
+## Update, 22 December 2026 (last): the Beforus trolls' combat (newest: overrides the sections above)
+
+All twelve Beforus trolls have their own light and heavy attacks, built the same way as the others'. 32 of the 36 characters are done; only the four Guardians still use the shared attacks. Nobody's Q/E/R abilities changed.
+
+- **Where it is:** numbers in `shared/Strikes.luau` (its header has the comic pages and explains every new field), the new moves in `SPECIAL`, `land` and `styled` in `server/Combat.luau`, the look in `client/KitsAncestors.luau` and `client/KitsAncestors2.luau`.
+- **Numbers (base damage, before upgrades; the time is between lights):**
+  - **Mituna**, .42 s: 13, 13, 20, and sparks of 4 or 5 jump to foes nearby (or back into the same one). Heavy rides the board into the first foe in the way, up to 18 studs, for 36.
+  - **Damara**, .38 s: 9, 9, 13 at 17 studs. Each leaves an ember, up to three on a foe, burning for 3 each every half second for 2 s. Heavy is 16, and all the burn that is left happens at once.
+  - **Rufioh**, .36 s: 12, 12, then 21 as he flies 9 studs back. Heavy carries up to three foes along for 10 and drops them for 28.
+  - **Kankri**, .58 s: 20, 20, 33, each a short stun. Heavy holds everyone within 10 studs for six of 5, then 18. Rivals can walk out.
+  - **Meulin**, .31 s: 11, 11, 18. The third ties a foe to the nearest other for 5 s: 40% of what hurts one hurts both. Heavy throws the pair together for 34 each.
+  - **Porrim**, .46 s: 17, 17, 26. Heavy dazes everyone within 10 studs for 26, and for 4 s her cuts do 5 more and heal her 1.5%.
+  - **Latula**, .36 s: 12, 12, 20. Every full combo adds 2 damage to each blow, up to four times; being hit loses it. Heavy rides through them for 28, plus 3 a point.
+  - **Aranea**, .4 s: 10, 10, 14 at 17 studs, opening 1, 1 and 2 faults. The 8th breaks them for 48. Heavy makes one foe hit the others for 36, and hurts it for half.
+  - **Kurloz**, .48 s: 17, 17, 27, landing 8 or 9 studs ahead; the third pulls foes in. Heavy is one scream for 44 within 14 studs, after .55 s.
+  - **Horuss**, .4 s: 14, 14, 23. Steam builds one step every .8 s, up to 5; punches use a little of it. Heavy is 20 at 10 studs, and each step adds 6 damage and 3 studs (50 at full steam).
+  - **Cronus**, .42 s: 14, 14, 22, bolts that bend to a foe within 28 studs. Heavy is 22 at full health and up to 62 when he is badly hurt.
+  - **Meenah**, .27 s: 9, 9, 9, 17, healing her .5% a hit (1% on the last). Heavy forks a foe for 14 and throws them behind her for 28 to everyone there. Bosses and rivals are hit but not thrown.
+- **Against players:** the same numbers x0.6. Every heavy can be dodged, and a stun during the wind-up stops it.
+- **Fixed on the way:** a step back of more than 5 studs slid the player about 19, because nothing stopped them; now they stop dead (`carry` in `client/FX.luau`).
+- **Checked in Studio (muted):** every light and heavy of all twelve on still imps, with damage read from the server and the moves watched on video; all twelve against moving imps and a live Jack Noir; Horuss with and without steam, Cronus healthy and hurt, Latula losing her score;
+  a 1 v 1 with two players for all twelve, with dodges, stuns and Terezi's answer; the standing two-player check, both parts; all twelve character pages; Meenah and Horuss from the real mouse and V key. No script errors.
+- **Not checked:** the other ten from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.

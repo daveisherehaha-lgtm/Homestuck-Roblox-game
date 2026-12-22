@@ -1,6 +1,6 @@
 --[[ How a character fights with their basic attacks. Anyone listed here has their own rhythm, reach and trick; everyone else
 still uses the shared numbers in server/Combat (LIGHT, GUN). The server reads the numbers and decides every hit; client/Kits
-draws the same moves and reads only what it is sent. The Beta and Alpha Kids and the Alternian trolls so far.
+draws the same moves and reads only what it is sent. The Kids and the trolls of both planets so far.
 
   John  - the pogo hammer (page 2537: a rhythmic, bouncing combo). Slow, wide and heavy. Press heavy again as he lands and he bounces.
   Dave  - four quick cuts, each echoed a beat later. His heavy stops a foe in time; the blow arrives when time does.
@@ -30,6 +30,19 @@ draws the same moves and reads only what it is sent. The Beta and Alpha Kids and
   Gamzee   - juggling clubs (3918). Every bonk sends one up, and it comes down on them a moment later. His heavy goes round the room.
   Eridan   - Ahab's Crosshairs (5075) and a grudge: each shot in a row at the same foe is worse than the last. Up close, the wand.
   Feferi   - a trident she sometimes throws (4750). Thrust, spin, and a wave that carries them off and does her friends some good.
+ The Beforus trolls, from the walkaround games (pages 7163, 7208 and 7298) and what the comic says of them:
+  Mituna   - he grinds in and faceplants (7208). Burnt-out psionics jump off every swing to whoever is near; his heavy is the wipe-out.
+  Damara   - never without a light (7298). Her wands leave embers that go on burning; the Witch of Time makes all of it burn at once.
+  Rufioh   - wings of his own (7298): in, in, and out again on the third. His heavy flies through them and takes them along.
+  Kankri   - he has points, and he makes them (7163). Slow, wide, and they stop to listen. His heavy is the lecture, then the whistle (7298).
+  Meulin   - claws and other people's love lives (7208). Her third ties a foe to the one nearest: what hurts one hurts both. Then she makes them kiss.
+  Porrim   - unhurried, full-width passes. She can switch her glow on and off (7298), and while it is on she bites harder and it does her good.
+  Latula   - tricks, and the score for them (7163). Every full combo is worth more than the last until somebody knocks her off it.
+  Aranea   - she sees every fault in a person (8478). Each reading opens another, and the 8th 8reaks them. Her heavy is mind control (6826).
+  Kurloz   - a mime with his mouth sewn shut (7208). His blows land where there is nothing to be seen, out of arm's reach, without a sound. Then the scream.
+  Horuss   - keeps it all in (7298), and it builds up by itself like steam. Machine-steady punches, and a heavy that lets everything out at once.
+  Cronus   - the wizard who gave up on it (7208). Idle bolts that find somebody anyway; his heavy barely works until he is in real trouble.
+  Meenah   - pokes holes in people (6653), quickly, and takes what falls out (7968). Then: how far she can fork somebody (7851).
 
 A blow:
   dmg, knock (studs/s), stun (s)   what it does          delay   seconds from the press to the hit
@@ -57,10 +70,28 @@ A blow:
   ricochet      from foe to foe: { n = hits, range }; with only one to hit, it hits them twice
   blast         everyone in front, thrown back, with no gun needed: usable while the rifle is being loaded
   spear         thrown; it stops in the first foe, then bursts: { speed, after, dmg, ring, knock }
+  spark         it jumps from the first foe hit to { n } others within `range`, or back into the same one: { n, range, dmg }
+  wreck         a slide as far as the first foe in the way, or the whole line; the blow lands where it ends
+  burn          leaves an ember, up to { max } on one foe: { every, n = burns since the last one was left, dmg = each burn for each ember }
+  hurry         all the burning still to come on whoever it hits comes now
+  haul          flies the whole line and takes along up to { n } foes, then drops them: { n, dmg, ring, stun, knock }
+  sermon        a ring round him that hits { n } times, `every` seconds, and holds foes still to hear it: { n, every, last, knock, stun }
+  ship          ties the first foe hit to the nearest other within `range` for `dur` seconds: { range, dur, share = of all that hurts one, felt by the other }
+  kiss          the pair she tied, wherever they are within the line, thrown together; or the nearest foe, thrown at her
+  glow          her light comes on for this long, and her style's `lit` counts while it lasts
+  ride          along the whole line, hitting each foe as she passes: { per = extra for each point of score }
+  fault         opens { n } faults in whoever it hits, for { dur } seconds; the { max }th breaks them: { n, max, dur, dmg, stun }
+  puppet        the nearest foe near the aim does the hitting, to everyone `ring` round them; a rival, a boss or a foe alone, to themself
+  seek          a bolt that bends to the foe nearest the aim: { range, cone, speed }; a rival has to be aimed at
+  steam         worth this much more for each step of pressure his style's `steam` has let build: { dmg, line, width, knock }
+  hope          worth up to { dmg, stun } more, the more hurt he is
+  fling         the first foe in the line, stuck and thrown over her shoulder to `back` behind her: { back, dmg, ring, knock, stun }; not a rival or a boss
   busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
 gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
 draw: the blow that replaces the first light after `after` seconds without one. fists: { within, gap, light }: used instead of the gun on anyone that close.
+steam: { every = seconds a step of pressure takes, max, punch = seconds a landed light saves }: it builds whatever he does, and only the heavy lets it out.
+lit: { dmg, mend }: what each light gains while she glows. score: { dmg, max, lose }: each full combo that lands adds a point, worth `dmg` a hit; being hit loses them.
 temper: { dmg, gap = what each step adds to a light and takes off the wait, lose = seconds without landing one before it's gone }.
 run: { speed, dmg }: extra for a light struck while moving at least that fast toward the aim. ]]
 
@@ -267,6 +298,127 @@ local Strikes = {
 		heavy = { { dmg = 11, knock = 12, stun = 1, ring = 4.5, reach = 8, ahead = 2, range = 24, cone = 0.75, delay = 0.38, weight = 1.7, step = 14, cd = 1.6, busy = 0.7, dive = 2.5,
 			grind = { n = 3, every = 0.09, dmg = 5, last = 7 } } },
 		how = "The fastest claws. They cut deeper from behind, or while a foe is stunned. HEAVY pounces, and pins whoever it lands on.",
+	},
+	mituna = {
+		gap = 0.42, window = 1.1,
+		light = {
+			{ dmg = 13, knock = 6, reach = 8, arc = 0, delay = 0.12, weight = 1.1, step = 3, spark = { n = 2, range = 12, dmg = 4 } },
+			{ dmg = 13, knock = 6, reach = 8, arc = 0, delay = 0.12, weight = 1.1, step = 3, spark = { n = 2, range = 12, dmg = 4 } },
+			{ dmg = 20, knock = 30, reach = 8, delay = 0.16, weight = 1.6, step = 3, spark = { n = 3, range = 14, dmg = 5 } }, -- the board comes down
+		},
+		heavy = { { dmg = 36, knock = 55, stun = 0.5, ring = 6.5, line = 18, width = 4, delay = 0.34, weight = 2.3, cd = 1.8, busy = 0.85, wreck = true } },
+		how = "Swings his board, and stray sparks jump to other foes. HEAVY rides it into the first one in the way and wipes out.",
+	},
+	damara = {
+		gap = 0.38, window = 1.1,
+		light = {
+			{ dmg = 9, knock = 3, line = 17, width = 3, delay = 0.11, weight = 0.9, burn = { every = 0.5, n = 4, dmg = 3, max = 3 } },
+			{ dmg = 9, knock = 3, line = 17, width = 3, delay = 0.11, weight = 0.9, burn = { every = 0.5, n = 4, dmg = 3, max = 3 } },
+			{ dmg = 13, knock = 14, line = 17, width = 5, delay = 0.14, weight = 1.2, burn = { every = 0.5, n = 4, dmg = 3, max = 3 } }, -- both wands
+		},
+		heavy = { { dmg = 16, knock = 20, stun = 0.6, line = 20, width = 7, delay = 0.36, weight = 2, cd = 1.9, busy = 0.45, hurry = true } },
+		how = "Her wands leave embers that keep burning, up to three on a foe. HEAVY speeds up time: all of that burn happens at once.",
+	},
+	rufioh = {
+		gap = 0.36, window = 1,
+		light = {
+			{ dmg = 12, knock = 4, line = 12, width = 3, delay = 0.1, weight = 1, step = 5 },
+			{ dmg = 12, knock = 4, line = 12, width = 3, delay = 0.1, weight = 1, step = 5 },
+			{ dmg = 21, knock = 26, reach = 11, arc = 0, delay = 0.12, weight = 1.5, step = -9 }, -- one beat of the wings, and he is out of reach
+		},
+		heavy = { { dmg = 10, line = 20, width = 5, delay = 0.36, weight = 1.2, cd = 1.7, busy = 0.5, haul = { n = 3, dmg = 28, ring = 6, stun = 0.5, knock = 24 } } },
+		how = "Two darting jabs, then a sweep that carries him back out of reach. HEAVY flies through foes, picks them up and drops them.",
+	},
+	kankri = {
+		gap = 0.58, window = 1.5,
+		light = {
+			{ dmg = 20, knock = 4, stun = 0.35, reach = 9, arc = 0, delay = 0.18, weight = 1.4, step = 2 },
+			{ dmg = 20, knock = 4, stun = 0.35, reach = 9, arc = 0, delay = 0.18, weight = 1.4, step = 2 },
+			{ dmg = 33, knock = 32, stun = 0.4, reach = 9.5, arc = 0.2, delay = 0.22, weight = 1.9, step = 2 }, -- and another thing
+		},
+		heavy = { { dmg = 5, ring = 10, delay = 0.2, weight = 0.7, cd = 2.4, busy = 1.6, sermon = { n = 6, every = 0.2, last = 18, knock = 46, stun = 0.6 } } },
+		how = "Slow, wide points that make foes stop and listen. HEAVY is a lecture that holds everyone near, then blows the whistle.",
+	},
+	meulin = {
+		gap = 0.31, window = 1,
+		light = {
+			{ dmg = 11, knock = 3, reach = 7.5, delay = 0.08, weight = 0.9, step = 4 },
+			{ dmg = 11, knock = 3, reach = 7.5, delay = 0.08, weight = 0.9, step = 4 },
+			{ dmg = 18, knock = 8, reach = 8, arc = 0.1, delay = 0.12, weight = 1.4, step = 4, ship = { range = 18, dur = 5, share = 0.4 } },
+		},
+		heavy = { { dmg = 34, stun = 0.6, line = 20, width = 9, delay = 0.24, weight = 2.1, cd = 1.6, busy = 0.5, kiss = true } },
+		how = "Fast claws. The third ties a foe to the nearest other: hurt one and you hurt both. HEAVY throws the pair together.",
+	},
+	porrim = {
+		gap = 0.46, window = 1.3, lit = { dmg = 5, mend = 0.015 },
+		light = {
+			{ dmg = 17, knock = 6, reach = 9, arc = -0.1, delay = 0.15, weight = 1.3, step = 3 },
+			{ dmg = 17, knock = 6, reach = 9, arc = -0.1, delay = 0.15, weight = 1.3, step = 3 },
+			{ dmg = 26, knock = 24, reach = 9.5, arc = -0.4, delay = 0.2, weight = 1.8, step = 3 }, -- all the way round
+		},
+		heavy = { { dmg = 26, knock = 16, stun = 0.7, ring = 10, delay = 0.28, weight = 2, cd = 2.4, busy = 0.42, glow = 4 } },
+		how = "Calm, wide cuts with a chainsaw. HEAVY lights her up: it dazes everyone near, and for 4 seconds her cuts hurt more and heal her.",
+	},
+	latula = {
+		gap = 0.36, window = 1.2, score = { dmg = 2, max = 4, lose = 5 },
+		light = {
+			{ dmg = 12, knock = 4, reach = 8, delay = 0.1, weight = 1, step = 4 },
+			{ dmg = 12, knock = 4, reach = 8, delay = 0.1, weight = 1, step = 4 },
+			{ dmg = 20, knock = 22, reach = 8.5, arc = 0, delay = 0.16, weight = 1.6, step = 4 }, -- the kickflip
+		},
+		heavy = { { dmg = 28, knock = 22, stun = 0.3, line = 22, width = 5, delay = 0.34, weight = 2, cd = 1.6, busy = 0.42, ride = { per = 3 } } },
+		how = "Each full combo scores, and every point makes her hit harder, up to x4. Getting hit loses it. HEAVY rides straight through foes.",
+	},
+	aranea = {
+		gap = 0.4, window = 1.2,
+		light = {
+			{ dmg = 10, knock = 3, line = 17, width = 4, first = true, delay = 0.13, weight = 0.9, fault = { n = 1, max = 8, dur = 6, dmg = 48, stun = 0.5 } },
+			{ dmg = 10, knock = 3, line = 17, width = 4, first = true, delay = 0.13, weight = 0.9, fault = { n = 1, max = 8, dur = 6, dmg = 48, stun = 0.5 } },
+			{ dmg = 14, knock = 10, line = 17, width = 5, first = true, delay = 0.15, weight = 1.2, fault = { n = 2, max = 8, dur = 6, dmg = 48, stun = 0.5 } },
+		},
+		heavy = { { dmg = 36, knock = 20, stun = 0.6, line = 22, ring = 7, delay = 0.32, weight = 2.1, cd = 1.8, busy = 0.45, puppet = true } },
+		how = "Reads a foe from range and opens faults in them; the 8th 8reaks them. HEAVY takes over a foe and has them hit the others.",
+	},
+	kurloz = {
+		gap = 0.48, window = 1.3,
+		light = {
+			{ dmg = 17, knock = 8, ring = 5, ahead = 8, delay = 0.18, weight = 1.3 },
+			{ dmg = 17, knock = 8, ring = 5, ahead = 8, delay = 0.18, weight = 1.3 },
+			{ dmg = 27, knock = 26, stun = 0.3, ring = 5.5, ahead = 9, delay = 0.22, weight = 1.8, pull = true }, -- a rope that isn't there, and he pulls it
+		},
+		heavy = { { dmg = 44, knock = 62, stun = 0.8, ring = 14, delay = 0.55, weight = 2.6, cd = 2.6, busy = 0.8 } },
+		how = "Mimed blows that land out of arm's reach, in silence; the third pulls foes in. HEAVY is one scream that throws everyone back.",
+	},
+	horuss = {
+		gap = 0.4, window = 1.1, steam = { every = 0.8, max = 5, punch = 0.4 },
+		light = {
+			{ dmg = 14, knock = 8, reach = 8, delay = 0.12, weight = 1.2, step = 4 },
+			{ dmg = 14, knock = 8, reach = 8, delay = 0.12, weight = 1.2, step = 4 },
+			{ dmg = 23, knock = 30, reach = 8.5, delay = 0.16, weight = 1.8, step = 4 },
+		},
+		heavy = { { dmg = 20, knock = 20, stun = 0.4, line = 10, width = 5, delay = 0.3, weight = 2, cd = 1.2, busy = 0.45, steam = { dmg = 6, line = 3, width = 0.8, knock = 8 } } },
+		how = "Steady piston punches. Steam builds up inside him all the time; HEAVY lets it out, stronger and longer the more there is.",
+	},
+	cronus = {
+		gap = 0.42, window = 1.1,
+		light = {
+			{ dmg = 14, knock = 5, seek = { range = 28, cone = 0.4, speed = 70 }, delay = 0.1, weight = 1 },
+			{ dmg = 14, knock = 5, seek = { range = 28, cone = 0.4, speed = 70 }, delay = 0.1, weight = 1 },
+			{ dmg = 22, knock = 18, seek = { range = 28, cone = 0.4, speed = 70 }, delay = 0.14, weight = 1.5 },
+		},
+		heavy = { { dmg = 22, knock = 18, line = 26, width = 6, delay = 0.4, weight = 1.9, cd = 1.7, busy = 0.55, hope = { dmg = 40, stun = 0.7 } } },
+		how = "Lazy wand bolts that bend toward foes. HEAVY hardly works at full health; the more hurt he is, the harder his Hope hits.",
+	},
+	meenah = {
+		gap = 0.27, window = 0.9,
+		light = {
+			{ dmg = 9, knock = 2, line = 10, width = 3.5, delay = 0.08, weight = 0.9, step = 3, mend = 0.005 },
+			{ dmg = 9, knock = 2, line = 10, width = 3.5, delay = 0.08, weight = 0.9, step = 3, mend = 0.005 },
+			{ dmg = 9, knock = 2, line = 10, width = 3.5, delay = 0.08, weight = 0.9, step = 3, mend = 0.005 },
+			{ dmg = 17, knock = 18, line = 11, width = 4, delay = 0.12, weight = 1.5, step = 3, mend = 0.01 },
+		},
+		heavy = { { dmg = 14, line = 12, width = 4, first = true, delay = 0.2, weight = 1.4, cd = 1.6, busy = 0.7, fling = { back = 12, dmg = 28, ring = 6, knock = 20, stun = 0.6 } } },
+		how = "Four quick pokes, each stealing a little life. HEAVY sticks a foe on the fork and throws them over her shoulder.",
 	},
 }
 for id, s in Strikes do

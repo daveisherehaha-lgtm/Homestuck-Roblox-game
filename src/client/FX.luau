@@ -366,7 +366,7 @@ local function carry(d)
 	if d.step and math.abs(d.step) > 0.2 then
 		local dur = d.over or 0.1
 		FX.impulse(d.dir * math.sign(d.step), math.abs(d.step) / dur, dur)
-		if d.flash then task.delay(dur, function() root.AssemblyLinearVelocity *= V(0.1, 1, 0.1) end) end -- he stops dead
+		if d.flash or d.step < -5 then task.delay(dur, function() root.AssemblyLinearVelocity *= V(0.1, 1, 0.1) end) end -- he stops dead
 	end
 end
 
