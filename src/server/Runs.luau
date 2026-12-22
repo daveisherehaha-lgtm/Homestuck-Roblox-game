@@ -235,9 +235,20 @@ local function invade(run, idx, inv)
 	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
 	local n, d = count(run), Progress.depth(run.depth)
 	local at = clearSpot(run) + V(0, 2, 0)
-	run.invader = Enemies.spawn(inv.enemy, CFrame.lookAt(at, V(run.origin.X, at.Y, run.origin.Z)), run.id, -- facing the arena
-		{ hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] })
+	local face = CFrame.lookAt(at, V(run.origin.X, at.Y, run.origin.Z)) -- facing the arena
+	local function opts() return { hpScale = (1 + 0.6 * (n - 1)) * d.hp * inv.hp, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] } end
+	local mate
+	if inv.with then -- the second of a pair, beside the first and inside the ring
+		local o = opts()
+		o.quiet, o.bar = true, true
+		mate = Enemies.spawn(inv.with, face * CFrame.new(-7, 0, -3), run.id, o)
+		mate.stunUntil = now() + 4 -- the intro is for both
+	end
+	local o = opts()
+	o.title, o.sub, o.mate = inv.title, inv.sub, mate
+	run.invader = Enemies.spawn(inv.enemy, face, run.id, o)
 	run.invader.invasion = inv
+	if mate then run.invader.mate, mate.mate, mate.invasion = mate, run.invader, inv end
 	for _, pl in members(run) do
 		Data.toast(pl, inv.toast, "FF5A5A")
 		discover(pl, inv, "seen")
@@ -458,12 +469,12 @@ Enemies.onKilled = function(e)
 	for _, pl in members(run) do Data.addXP(pl, e.def.grist * 1.5) end
 	if run.obj == "slay" then run.progress = run.kills end
 	if e == run.boss then victory(run) end
-	if e == run.invader then
+	if e.invasion and not (e.mate and e.mate.alive) then -- a pair goes together
 		run.invader = nil
 		for _, pl in members(run) do
 			Data.addXP(pl, 300)
 			if discover(pl, e.invasion, "beaten") then
-				Data.toast(pl, "DISCOVERY · " .. e.def.name .. " turned up uninvited, and you sent him packing.", "FFD700")
+				Data.toast(pl, "DISCOVERY · " .. (e.invasion.both or e.def.name) .. " turned up uninvited, and you sent " .. (e.invasion.both and "them" or "him") .. " packing.", "FFD700")
 			end
 			local p = Data.get(pl)
 			if p and e.id == "lilcal" and p.Discoveries.lilcal.beaten == CAL_WINS then -- players who found him in the lobby get the scene too

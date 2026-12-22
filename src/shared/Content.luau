@@ -80,6 +80,12 @@ C.enemies = {
 		grist = 250, boss = true, title = "ITCHY", sub = "The Felt's number one. He was here before you were.", hip = 0 },
 	cans = { name = "Cans", hp = 3600, dmg = 32, speed = 13, range = 11, windup = 1.0, cd = 2.8, punch = 70,
 		grist = 500, boss = true, title = "CANS", sub = "The Felt's fifteen. He hits people into next week.", hip = 0 },
+	-- Eggs and Biscuits come as a pair. copies: his timer brings more of him (seconds between, how many at once, seconds they last, and their share of his
+	-- health and strength). oven: Biscuits hides in it and bursts out (seconds between, seconds inside, how far it reaches, times his damage).
+	eggs = { name = "Eggs", hp = 1900, dmg = 13, speed = 17, range = 7, windup = 0.55, cd = 1.5, copies = { every = 9, max = 4, life = 14, hp = 0.12, dmg = 0.5 },
+		grist = 300, boss = true, title = "EGGS", sub = "The Felt's twelve. There is about to be more of him.", hip = 0 },
+	biscuits = { name = "Biscuits", hp = 2300, dmg = 22, speed = 11, range = 9, windup = 0.9, cd = 2.4, oven = { every = 10, wait = 2.4, radius = 13, dmg = 1.4 },
+		grist = 300, boss = true, title = "BISCUITS", sub = "The Felt's thirteen. He thinks the oven is a time machine.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -282,6 +288,9 @@ C.invasions = {
 		toast = "ITCHY just ran through here. Twice. The Felt's number one is on this floor." },
 	{ id = "cans", enemy = "cans", chance = 0.015, hp = 0.45, floors = HIVES, need = { clears = "battlefield" },
 		toast = "CANS came in through the wall. There was a door." },
+	{ id = "eggs", enemy = "eggs", with = "biscuits", chance = 0.025, hp = 0.35, floors = HIVES, -- a pair: beaten when both are
+		title = "EGGS & BISCUITS", sub = "The Felt's twelve and thirteen. One has a timer, the other has an oven.", both = "Eggs and Biscuits",
+		toast = "EGGS and BISCUITS are on this floor. Something is about to ring." },
 }
 
 C.objectives = {

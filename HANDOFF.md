@@ -1370,9 +1370,9 @@ Bro is committed (`2b8dc0d`, branch `phase1/black-king-and-crew`, not pushed). T
 **Not checked:** the last change (Sawtooth's rack brackets moved in, so they no longer poke through his cloak) was only looked at on the stage, not in a fight; either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
 
 
-## 2026-12-22 (the Felt): Itchy and Cans (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Itchy and Cans
 
-The robots are committed (`d1331ca`, branch `phase1/black-king-and-crew`, not pushed). The work below is committed on top of that (not pushed). Backup of `src/` from before: `backups/src-2026-12-22-before-felt`.
+The robots are committed (`d1331ca`, branch `phase1/black-king-and-crew`, not pushed). The work below is committed on top of that (`4f435e9`, not pushed). Backup of `src/` from before: `backups/src-2026-12-22-before-felt`.
 
 - **`client/Felt.luau`** (new): both sculpts and how they move. The header lists the comic panels, measurements and design. Itchy is 32,308 triangles, Cans 64,692 (Jack is 68,998). `client/Underlings.luau` hands it the sculpting tools and registers both kinds.
 - **Itchy (#1)**: 1,200 health, 10 damage, fast. Every 6 seconds or so he stops for 0.6 s with a clock face behind him (the warning), then runs a ring round you too fast to follow, leaving see-through copies of himself, and comes out of it swinging. Stunning him stops the run. The run itself does no damage.
@@ -1385,3 +1385,20 @@ The robots are committed (`d1331ca`, branch `phase1/black-king-and-crew`, not pu
 **Seen, not changed:** if a gate pylon stands between Cans and the camera, it hides part of his entrance.
 **Not checked:** either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
 **Studio note:** text boards set to "always on top" (`AlwaysOnTop`) do not appear in the MCP's screenshots.
+
+## 2026-12-22 (the Felt): Eggs and Biscuits (newest: overrides the sections above)
+
+Built on top of `4f435e9` on branch `phase1/black-king-and-crew`. Not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-eggs-biscuits`.
+
+- **They arrive together**, as one invasion with one title card and one boss bar that measures both. It counts as beaten when both are down.
+- **Eggs (#12)**: 1,900 health, 13 damage. He rings his egg timer ("RIIIING") and later versions of himself and Biscuits turn up to help, for up to 14 seconds. At most 4 at once, with 12% of the health and half the damage. Stun him while it rings, or while they are out, and he fumbles the timer ("FWANK!") and they all vanish. Copies give no kills and no grist.
+- **Biscuits (#13)**: 2,300 health, 22 damage, slow. He climbs in his oven, where you can't see him. It rattles for 2.4 s over a red circle, then he bursts out at whoever is inside the circle. A stun gets him out early, with no burst.
+- **Where**: 2.5% on the troll hives. Last in `Content.invasions`, so everyone else's odds are the same.
+- **Sculpts** (`client/Felt.luau`, panels and measurements in its header): Eggs 45,272 triangles, Biscuits 50,484 (Jack is 68,998).
+- **Shared code touched**: `Hud.boss` can measure two on one bar; an enemy with the attribute `Hid` has its body put away (`client/Creatures.luau`). Existing enemies' numbers are unchanged.
+
+**Fixed on the way:** the numbers on Itchy's and Cans' hats were drawn inside out. The red warning circles of tall sculpted enemies floated about 3 studs up; they are on the floor now.
+
+**Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): the entrance; the ring and the copies; the oven, its circle, the burst and the door; a stun undoing each trick; their hits on an unprotected player; each beaten with a test hook, the bar staying until both were down, and the Discovery message; 60 fps; no script errors from the game. Both stood next to Jack, Itchy and Cans. Sheet: `references/felt/eggs-biscuits-sheet.jpg` (this PC only).
+**Not checked:** the fight from full health by hand; how fair the numbers feel; the "FWANK!" word on screen (only that the fumble fires); blocking or dodging the oven's burst; the limit of 4 copies; the warning circles of the older enemies one by one; two players; phones; the published place.
+**Worth knowing:** on "The Reckoning" floors the meteors do 80 damage to enemies too, which kills the copies in a few seconds. Enemies notice you from 140 studs, so a pair that arrives further away stands still until you come closer.

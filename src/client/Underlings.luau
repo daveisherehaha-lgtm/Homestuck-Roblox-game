@@ -2166,10 +2166,10 @@ local ease, spring
 local Robots = require(script.Parent.Robots)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
 	boxy = boxy, smooth = smooth, lerpKeys = lerpKeys, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
 U.ROBOTS, U.rocket, U.bar = Robots.looks, Robots.rocket, Robots.bar
--- ITCHY and CANS, of the Felt: client/Felt, the same way.
+-- ITCHY, CANS, EGGS and BISCUITS, of the Felt: client/Felt, the same way.
 local Felt = require(script.Parent.Felt)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
 	link = link, smooth = smooth, boxy = boxy, box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
-U.FELT, U.clock, U.rock = Felt.looks, Felt.clock, Felt.rock
+U.FELT, U.clock, U.rock, U.oven, U.ovendoor = Felt.looks, Felt.clock, Felt.rock, Felt.oven, Felt.ovendoor
 
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },

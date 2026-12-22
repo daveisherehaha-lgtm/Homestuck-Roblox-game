@@ -18,6 +18,7 @@ for kind, looks in U.CREW do LOOKS[kind] = looks end
 for kind, looks in U.ROBOTS do LOOKS[kind] = looks end
 for kind, looks in U.FELT do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
+local AWAY = Vector3.new(0, -600, 0) -- where a body is while its owner is out of sight
 
 local function keyOf(model)
 	local kind = model:GetAttribute("Kind")
@@ -80,7 +81,8 @@ RunService.PreRender:Connect(function()
 		if math.abs(b.body:GetScale() - s) > 1e-3 then b.body:ScaleTo(s) end
 		local down = root.Size.Y / 2 + b.hum.HipHeight -- U.new's root is at the feet; the server's is mid-body
 		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-		b.body.PrimaryPart.CFrame = CFrame.lookAlong(root.Position - Vector3.new(0, down, 0), look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
+		b.hid = model:GetAttribute("Hid") and AWAY or nil -- in his oven (client/FX H.oven)
+		b.body.PrimaryPart.CFrame = CFrame.lookAlong(root.Position - Vector3.new(0, down, 0) + (b.hid or Vector3.zero), look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
 		if b.bar then b.bar.StudsOffsetWorldSpace = Vector3.new(0, b.h * s - down + 0.6, 0) end
 	end
 	for model in bodies do
@@ -132,6 +134,7 @@ function Creatures.die(model)
 	if b then -- the server deletes its model 0.5 s after death (bosses 1.6 s), before the death move ends
 		bodies[model] = nil
 		b.body.Parent = workspace
+		if b.hid then b.body.PrimaryPart.CFrame -= b.hid end
 		U.die(b.body)
 		Debris:AddItem(b.body, 4)
 		return

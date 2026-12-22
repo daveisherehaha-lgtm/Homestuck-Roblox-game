@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -115,6 +115,8 @@ local BOSS = {
 	-- the Felt, under client/Felt
 	itchy = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.3 },
 	cans = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 2.1 },
+	eggs = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
+	biscuits = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -195,6 +197,7 @@ function Enemies.spawn(id, cf, runId, opts)
 	local color = B.hex(grist[2])
 	local model = def.boss and buildBoss(id) or builders[id](color)
 	model.Name = def.boss and def.name or ((opts.prime and "Prime " or "") .. grist[1] .. " " .. def.name)
+	if opts.name then model.Name = opts.name end
 	model:SetAttribute("Kind", id) -- client/Creatures dresses the kinds it has sculpted bodies for
 	model:SetAttribute("Look", math.random(1, 6)) -- which drawn variant; picked here so every client shows the same one
 	if opts.prime then -- bigger, tougher, outlined in gold, and worth hunting
@@ -217,8 +220,9 @@ function Enemies.spawn(id, cf, runId, opts)
 		radius = RADIUS[id] or 2, stunUntil = 0, born = now(), nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
 		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now(),
 		leash = opts.leash, leashR = opts.leashR or 40, home = cf.Position, -- leash: only chase players this close to it
+		copyOf = opts.copyOf, -- one of Eggs' (ringUp): not worth anything, and not counted
 		onDeath = opts.onDeath } -- a kill outside a session (server/Adventure): Runs owns onKilled
-	if not def.boss then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
+	if not def.boss or opts.bar then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
 	Combat.enemies[e] = true
 
 	local animator = hum:FindFirstChildOfClass("Animator")
@@ -236,6 +240,11 @@ function Enemies.spawn(id, cf, runId, opts)
 	hum.Died:Connect(function()
 		e.alive = false
 		Combat.enemies[e] = nil
+		if e.copyOf then
+			Combat.fx("copygone", { pos = root.Position })
+			model:Destroy()
+			return
+		end
 		Combat.fx("death", { pos = root.Position, color = e.color, boss = def.boss, model = model })
 		Enemies.onKilled(e)
 		if e.onDeath then e.onDeath(e) end
@@ -245,7 +254,7 @@ function Enemies.spawn(id, cf, runId, opts)
 		end
 	end)
 	if def.boss and not opts.quiet then
-		Combat.fx("bossintro", { model = model, at = root.Position, title = def.title, sub = def.sub, run = runId })
+		Combat.fx("bossintro", { model = model, at = root.Position, title = opts.title or def.title, sub = opts.sub or def.sub, run = runId, mate = opts.mate and opts.mate.model })
 		e.stunUntil = now() + 4 -- hold still for the intro
 	end
 	return e
@@ -369,8 +378,65 @@ local function zip(e, target)
 	end)
 end
 
+--[[ Eggs' timer goes off and he is joined by himself, from a little later (Biscuits too, while he is still standing). They are weak, they pay
+nothing, and they go when their time is up, when he does, or when he is stunned: that knocks the timer out of his hand. ]]
+local RING = 1.2
+local function gone(c)
+	c.alive = false
+	Combat.enemies[c] = nil
+	Combat.fx("copygone", { pos = c.root.Position })
+	c.model:Destroy()
+end
+local function copiesOf(e)
+	local n = 0
+	for c in Combat.enemies do if c.copyOf == e then n += 1 end end
+	return n
+end
+local function ringUp(e)
+	local C = e.def.copies
+	e.busy = true
+	e.hum:Move(Vector3.zero)
+	Combat.fx("ring", { model = e.model, dur = RING })
+	task.delay(RING, function()
+		e.busy, e.lastRing, e.nextAttack = false, now(), now() + 0.4
+		if not e.alive or e.stunUntil > now() then return end
+		for i = -1, 1, 2 do
+			if copiesOf(e) >= C.max then break end
+			local whose = i > 0 and e.mate and e.mate.alive and e.mate or e
+			local at = e.root.CFrame * CFrame.new(i * 8, 1, -1)
+			local c = Enemies.spawn(whose.id, at, e.runId, { quiet = true, bar = true, name = whose.def.name .. ", later", grist = e.grist,
+				hpScale = whose.hum.MaxHealth / whose.def.hp * C.hp, dmgScale = whose.dmgScale * C.dmg, copyOf = e })
+			c.stunUntil, c.untilT = now() + 0.6, now() + C.life
+			Combat.fx("copyin", { model = c.model, id = whose.id })
+		end
+	end)
+end
+
+--[[ Biscuits gets into his oven, waits for the buzzer and bursts out of it. The ring on the floor is how far it reaches; he can still be hit in
+there, and stunning him brings him out early with nothing to show for it. ]]
+local function bake(e)
+	local O = e.def.oven
+	e.busy = true
+	e.hum:Move(Vector3.zero)
+	e.model:SetAttribute("Hid", true) -- client/Creatures puts his body away
+	local at = e.root.Position
+	Combat.fx("oven", { model = e.model, pos = at, radius = O.radius, dur = O.wait })
+	task.spawn(function()
+		local t0 = now()
+		while now() - t0 < O.wait and e.alive and e.stunUntil <= now() do RunService.Heartbeat:Wait() end
+		if not e.model.Parent then return end
+		local done = e.alive and e.stunUntil <= now()
+		e.model:SetAttribute("Hid", nil)
+		Combat.fx("ovenout", { model = e.model, pos = at, radius = O.radius, burst = done })
+		e.busy, e.lastOven, e.nextAttack = false, now(), now() + 1
+		if not done then return end
+		for _, pl in Combat.playersNear(at, O.radius) do Combat.damagePlayer(pl, e.def.dmg * O.dmg * e.dmgScale) end
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
+	if e.copyOf then return end
 	local hpFrac = e.hum.Health / e.hum.MaxHealth
 	if def.summon and t - e.lastSummon > 14 then
 		e.lastSummon = t
@@ -398,6 +464,8 @@ local function bossThink(e, target)
 		end)
 	end
 	if def.zip and target and not e.attacking and t - (e.lastZip or e.born) > def.zip and (target.Position - e.root.Position).Magnitude < 40 then zip(e, target) end
+	if def.copies and target and not e.attacking and t - (e.lastRing or e.born) > def.copies.every and copiesOf(e) < def.copies.max then ringUp(e) return end
+	if def.oven and target and not e.attacking and t - (e.lastOven or e.born) > def.oven.every and (target.Position - e.root.Position).Magnitude < 24 then bake(e) return end
 	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
 		e.lastMeteor = t
 		for _, pl in Players:GetPlayers() do
@@ -423,11 +491,18 @@ task.spawn(function()
 		local t = now()
 		for e in Combat.enemies do
 			if not e.alive or e.dummy or not e.root.Parent then continue end
+			if e.copyOf and (not e.copyOf.alive or t > e.untilT) then gone(e) continue end
 			if e.stunUntil > t then
 				e.hum:Move(Vector3.zero)
+				if e.def.copies and not e.copyOf and (e.busy or copiesOf(e) > 0) and not e.dropped then -- the timer is out of his hand
+					e.dropped, e.lastRing = true, t
+					Combat.fx("fumble", { model = e.model })
+					for c in Combat.enemies do if c.copyOf == e then gone(c) end end
+				end
 				continue
 			end
-			if e.busy then continue end -- zip has the reins
+			e.dropped = nil
+			if e.busy then continue end -- zip, ringUp or bake has the reins
 			local targetPos, foe, dist
 			if Combat.isAlly(e) then
 				foe, dist = targetEnemy(e)

@@ -398,6 +398,8 @@ Ink.add("rocket", U.rocket)
 Ink.add("bar", U.bar)
 Ink.add("clock", U.clock)
 Ink.add("rubble", U.rock)
+Ink.add("oven", U.oven)
+Ink.add("ovendoor", U.ovendoor)
 local function shot(d)
 	local at = CFrame.lookAt(d.from, d.from + d.dir)
 	local parts, move = Ink.place(d.look, at, 1)
@@ -750,7 +752,9 @@ function H.telegraph(d)
 			CFrame = CFrame.lookAt((d.from + d.to) / 2, d.to) })
 		Debris:AddItem(p, d.dur)
 	else
-		local base = CFrame.new(d.pos * V(1, 0, 1) + V(0, d.pos.Y - 2.4, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		local tall = d.model and Creatures.body(d.model) -- a sculpted one: its root is at its feet (the server's is halfway up it)
+		local floor = tall and tall.PrimaryPart.Position.Y + 0.1 or d.pos.Y - 2.4
+		local base = CFrame.new(d.pos.X, floor, d.pos.Z) * CFrame.Angles(0, 0, math.pi / 2)
 		local outer = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, d.radius * 2, d.radius * 2), Color = "FF3030",
 			Material = "Neon", Transparency = 0.75, CFrame = base })
 		local inner = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.12, 0.5, 0.5), Color = "FF3030", Material = "Neon",
@@ -777,6 +781,17 @@ function H.zip(d)
 	end)
 end
 
+-- A word off the panels, over somebody's head. over: the part it goes with; up: how far above its middle.
+local function shout(over, up, text, color, size, dur)
+	local bb = S.new("BillboardGui", { Size = UDim2.fromScale(size * 2.65, size), StudsOffsetWorldSpace = V(0, up, 0), StudsOffset = V(0, 0, 3), LightInfluence = 0,
+		Adornee = over, Parent = folder })
+	local word = S.new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = text, FontFace = S.COMIC, TextScaled = true,
+		TextColor3 = B.hex(color), Rotation = math.random(-7, 7), Parent = bb })
+	S.new("UIStroke", { Thickness = 4, Color = S.C.ink, Parent = word })
+	Debris:AddItem(bb, dur)
+	return word
+end
+
 -- Cans landed one: the burst and the word off the panel, and, if it was you, the calendar.
 local function calendar()
 	local gui = S.new("ScreenGui", { Name = "NextWeek", ResetOnSpawn = false, DisplayOrder = 20, Parent = player.PlayerGui })
@@ -798,12 +813,7 @@ function H.clocked(d)
 	local char = d.player and d.player.Character
 	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum then return end
-	local bb = S.new("BillboardGui", { Size = UDim2.fromScale(9, 3.4), StudsOffsetWorldSpace = V(0, 3.6, 0), StudsOffset = V(0, 0, 3), LightInfluence = 0,
-		Adornee = root, Parent = folder }) -- it goes with whoever was hit: they are on the move
-	local word = S.new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "CLOCK!", FontFace = S.COMIC, TextScaled = true,
-		TextColor3 = Color3.fromRGB(190, 190, 196), Rotation = -7, Parent = bb }) -- full white blooms out here
-	S.new("UIStroke", { Thickness = 4, Color = S.C.ink, Parent = word })
-	Debris:AddItem(bb, 0.8)
+	shout(root, 3.6, "CLOCK!", "BEBEC4", 3.4, 0.8) -- it goes with whoever was hit: they are on the move. (Full white blooms out here.)
 	FX.sound("slam", 0.7)
 	if d.player ~= player then return end
 	-- Thrown, but only as far as there is room: pushed on into a rock, the physics fires you off it into the sky. And on your feet.
@@ -816,6 +826,107 @@ function H.clocked(d)
 	if dur > 0.03 then FX.impulse(d.dir, d.speed, dur) end
 	shake(0.9, 0.35)
 	calendar()
+end
+
+------------------------------------------------------------------ Eggs and Biscuits (server/Enemies ringUp and bake)
+local PURPLE, ORANGE = "8A48DC", "E05A00"
+local function rootOf(model) return model and model:FindFirstChild("HumanoidRootPart") end
+function H.ring(d) -- the timer goes off
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "ring")
+	local word = shout(root, 8, "RIIIING", PURPLE, 3, d.dur)
+	for i = 1, 6 do
+		task.delay((i - 1) * d.dur / 6, function()
+			word.Rotation = i % 2 == 0 and 6 or -6
+			FX.sound("ui", 0.5)
+		end)
+	end
+end
+function H.copyin(d) -- and here he is: a flat purple shape first, then himself
+	local root = rootOf(d.model)
+	if not root then return end
+	highlight(d.model, PURPLE, 0.45, 0)
+	Ink.dust(root.Position, 4, 0.9, 2.6)
+end
+function H.copygone(d)
+	for i = -1, 1 do Ink.smoke(d.pos + V(i * 1.2, i * i * 1.5, 0), 1.5) end
+	sparks(d.pos, PURPLE, 14, 26)
+end
+function H.fumble(d) -- the timer is knocked out of his hand, and the rest of him was never here
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "fumble")
+	shout(root, 8, "FWANK!", "B4203A", 3, 0.9)
+	FX.sound("slam", 0.5)
+end
+
+local ovens = {} -- model -> what is standing there for him
+function H.oven(d)
+	local body = d.model and Creatures.body(d.model)
+	local root = rootOf(d.model)
+	if not root then return end
+	local look = root.CFrame.LookVector * V(1, 0, 1)
+	local foot = CFrame.lookAlong(body and not d.model:GetAttribute("Hid") and body.PrimaryPart.Position or d.pos - V(0, root.Size.Y / 2 + (d.model:FindFirstChildOfClass("Humanoid") or { HipHeight = 0 }).HipHeight, 0),
+		look.Magnitude > 0.01 and look or V(0, 0, -1))
+	local K = 1.15
+	local parts, move = Ink.place("oven", foot, 0.01)
+	local door, moveDoor = Ink.place("ovendoor", foot, 0.01)
+	if not parts or not door then return end
+	local o = { t0 = os.clock(), foot = foot.Position }
+	ovens[d.model] = o
+	local function warn(r, clear) -- how far it will reach, and how soon. His own, because he can be got out early
+		return fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, r * 2, r * 2), Color = "FF3030", Material = "Neon", Transparency = clear,
+			CFrame = CFrame.new(foot.Position + V(0, 0.1, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	end
+	local edge, fill = warn(d.radius, 0.75), warn(0.3, 0.45)
+	tween(fill, d.dur, { Size = V(0.12, d.radius * 2, d.radius * 2) }, Enum.EasingStyle.Linear)
+	Ink.dust(d.pos, 5, 1, 3)
+	FX.sound("slam", 0.4)
+	local word
+	local conn
+	conn = RunService.PreRender:Connect(function()
+		local now = os.clock()
+		local k = now - o.t0
+		if not o.out and (not d.model.Parent or k > d.dur + 1.5) then o.out = now end -- he was beaten in there, or word never came
+		local size, open, rattle = 1, 0, 0
+		if k < 0.2 then size = ({ 0.4, 0.8, 1.12, 1.04 })[math.floor(k / 0.05) + 1] or 1 end
+		if o.out then
+			local g = now - o.out
+			edge:Destroy() fill:Destroy()
+			open = 1 - (1 - math.min(g / 0.12, 1)) ^ 2 + (g < 0.3 and 0.06 * math.sin(g * 40) or 0)
+			if g > 1.1 then size = math.max(0.01, 1 - (g - 1.1) / 0.2) end
+			if g > 1.3 then
+				conn:Disconnect()
+				Ink.clear(parts) Ink.clear(door)
+				if ovens[d.model] == o then ovens[d.model] = nil end
+				return
+			end
+		else
+			rattle = math.clamp((k - 0.4) / (d.dur - 0.4), 0, 1) ^ 2 -- it shakes harder and harder
+			if k > d.dur * 0.6 and not word then
+				word = shout(root, 6.5, "BZZZZZ", ORANGE, 3, d.dur * 0.4 + 0.1)
+				FX.sound("ui", 0.7)
+			end
+		end
+		local s = K * size
+		local at = foot * CFrame.new(0.12 * rattle * math.sin(k * 63), 0.1 * rattle * math.abs(math.sin(k * 41)), 5.6) -- behind him: he comes out onto the door (01224)
+			* CFrame.Angles(0, 0, 0.03 * rattle * math.sin(k * 57))
+		move(at, s)
+		moveDoor(at * CFrame.new(0, 1.12 * s, -2.32 * s) * CFrame.Angles(-math.pi / 2 * open, 0, 0), s)
+	end)
+end
+function H.ovenout(d)
+	local o = ovens[d.model]
+	if o then o.out = os.clock() end
+	if not d.burst then return end
+	Creatures.play(d.model, "pop")
+	highlight(d.model, ORANGE, 0.3, 0)
+	Ink.hit(d.pos, 5)
+	Ink.dust(d.pos, 6, 1.4, d.radius * 0.6)
+	ring(o and o.foot + V(0, 0.3, 0) or d.pos - V(0, 2, 0), d.radius, ORANGE, 0.35)
+	FX.sound("slam", 0.7)
+	shake(0.6, 0.3)
 end
 
 function H.meteor(d)
@@ -1061,7 +1172,7 @@ end
 function H.bossintro(d)
 	if (player:GetAttribute("Run") or player:GetAttribute("Zone")) ~= d.run or not d.model then return end
 	local clear
-	local function measured() if clear then clear() end FX.ui.boss(d.model, d.title) end -- its health bar arrives when the HUD does
+	local function measured() if clear then clear() end FX.ui.boss(d.model, d.title, d.mate) end -- its health bar arrives when the HUD does
 	FX.sound("slam", 0.6)
 	local h = d.model:GetExtentsSize().Y
 	local look = d.model:GetPivot().LookVector * V(1, 0, 1) -- where it is facing: an invader can come from any side
@@ -1080,6 +1191,7 @@ function H.bossintro(d)
 			Ink.dust(foot.Position, 6, 1.5, 6)
 			shake(0.8, 0.5)
 		end
+		if d.mate then Creatures.play(d.mate, "present") highlight(d.mate, "EDEBF0", 4) end
 		highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
 	end
 	local slammed = false

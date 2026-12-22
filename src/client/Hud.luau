@@ -265,9 +265,13 @@ return function(UI, gui, overlay)
 	bossFill.BackgroundColor3, bossLag.BackgroundColor3 = P.blood, P.gold
 	for i = 1, 3 do new("Frame", { Size = UDim2.new(0, 3, 1, 0), Position = UDim2.fromScale(i / 4, 0), BackgroundColor3 = P.void, BorderSizePixel = 0, ZIndex = 3, Parent = bossBack }) end
 	local bossToken = 0
-	function Hud.boss(model, title)
-		local hum = model and model:FindFirstChildOfClass("Humanoid")
-		if not hum then return end
+	function Hud.boss(model, title, mate) -- mate: a second one, measured on the same bar
+		local hums, full = {}, 0
+		for _, m in { model or false, mate or false } do
+			local hum = m and m:FindFirstChildOfClass("Humanoid")
+			if hum then table.insert(hums, hum) full += hum.MaxHealth end
+		end
+		if #hums == 0 then return end
 		bossToken += 1
 		local my = bossToken
 		bossName.Text, bossF.Visible = title:upper(), true
@@ -276,20 +280,27 @@ return function(UI, gui, overlay)
 		tween(bossF, 0.5, { Position = UDim2.new(0.5, -320, 0, 100) }, Enum.EasingStyle.Back)
 		local function upd()
 			if my ~= bossToken then return end
-			local k = UDim2.fromScale(math.clamp(hum.Health / hum.MaxHealth, 0, 1), 1)
+			local left = 0
+			for _, hum in hums do if hum.Parent then left += math.max(hum.Health, 0) end end
+			local k = UDim2.fromScale(math.clamp(left / full, 0, 1), 1)
 			tween(bossFill, 0.12, { Size = k })
 			task.delay(0.35, tween, bossLag, 0.4, { Size = k })
 		end
 		task.delay(0.5, upd)
-		hum.HealthChanged:Connect(upd)
-		local function gone()
-			if my ~= bossToken then return end
+		for _, hum in hums do hum.HealthChanged:Connect(upd) end
+		local out = {}
+		local function gone(hum)
+			if out[hum] or my ~= bossToken then return end
+			out[hum] = true
+			for _, o in hums do if not out[o] then upd() return end end
 			bossToken += 1
 			tween(bossF, 0.4, { Position = UDim2.new(0.5, -320, 0, -90) })
 			task.delay(0.4, function() if bossToken == my + 1 then bossF.Visible = false end end)
 		end
-		hum.Died:Connect(gone)
-		model.Destroying:Connect(gone)
+		for _, hum in hums do
+			hum.Died:Connect(function() gone(hum) end)
+			hum.Parent.Destroying:Connect(function() gone(hum) end)
+		end
 	end
 
 	------------------------------------------------------------------ the rest of the party
