@@ -115,6 +115,9 @@ local P = {
 		{ 0.65, { Waist = A(0.4, 0, 0), RightShoulder = A(1.5, 0, -0.25), RightElbow = A(0.25, 0, 0), LeftShoulder = A(-0.3, 0, -0.1), Neck = A(-0.1, 0.2, 0) } }, { 1, {} } },
 	emote_dream = { { 0, {} }, { 0.3, { Root = CFrame.new(0, 1.4, 0), RightShoulder = A(1.4, 0, 0.6), LeftShoulder = A(1.4, 0, -0.6), Neck = A(-0.35, 0, 0), Waist = A(-0.2, 0, 0), RightKnee = A(-0.5, 0, 0), LeftKnee = A(-0.2, 0, 0) } },
 		{ 0.8, { Root = CFrame.new(0, 1.8, 0), RightShoulder = A(1.5, 0, 0.7), LeftShoulder = A(1.5, 0, -0.7), Neck = A(-0.4, 0.2, 0), Waist = A(-0.2, 0, 0), RightKnee = A(-0.6, 0, 0), LeftKnee = A(-0.3, 0, 0) } }, { 1, {} } },
+	emote_encore = { { 0, {} }, { 0.18, { RightShoulder = A(2.7, 0, 0.7), LeftShoulder = A(2.7, 0, -0.7), Neck = A(0.3, 0, 0), Waist = A(0.12, 0, 0) } },
+		{ 0.45, { Waist = A(-1.05, 0, 0), RightShoulder = A(0.5, 0, -0.9), RightElbow = A(1.5, 0, 0), LeftShoulder = A(-0.5, 0, -0.5), Neck = A(-0.35, 0, 0) } },
+		{ 0.72, { Waist = A(-1.1, 0, 0), RightShoulder = A(0.5, 0, -0.95), RightElbow = A(1.55, 0, 0), LeftShoulder = A(-0.6, 0, -0.55), Neck = A(-0.4, 0, 0) } }, { 1, {} } },
 	-- big humanoid foes: the strike key sits at 0.7, where the server lands the hit
 	foe_strike = { { 0, {} }, { 0.5, squat({ RightShoulder = A(2.8, 0, 0.6), RightElbow = A(0.9, 0, 0), LeftShoulder = A(1.0, 0, 0.3), Waist = A(0.4, -0.7, 0) }, 0.3, -0.25) },
 		{ 0.62, squat({ RightShoulder = A(3.0, 0, 0.6), RightElbow = A(1.1, 0, 0), LeftShoulder = A(1.1, 0, 0.3), Waist = A(0.5, -0.8, 0) }, 0.35, -0.25) },

@@ -229,6 +229,13 @@ function UI.close()
 	chatAside()
 end
 
+function UI.adopt(name, m) menus[name] = m end -- a window made in another file, which then closes with the rest
+function UI.present(m) -- open one of those where it stands
+	UI.close()
+	m.Visible, UI.menuOpen = true, true
+	chatAside(m)
+end
+
 local function owned(id, form) return UI.profile and UI.profile.Owned[id .. "_" .. form] end
 
 ------------------------------------------------------------------ CHARACTER SHOWCASE (Pesterchum chumroll)
@@ -588,7 +595,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ EMOTES
-local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 364), Position = UDim2.new(0, 236, 0.5, -182), Visible = false, ZIndex = 5, Parent = gui },
+local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 408), Position = UDim2.new(0, 236, 0.5, -204), Visible = false, ZIndex = 5, Parent = gui },
 	"EMOTES", C.pester, function() UI.close() end)
 menus.emotes = emoteMenu
 for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { "LAUGH", "laugh" }, { "DANCE", "dance" },
@@ -1102,7 +1109,7 @@ function UI.open(name, tab)
 	m.Position = home + UDim2.fromOffset(0, 26)
 	tween(m, 0.28, { Position = home })
 	if name == "profile" then
-		showPage("stats")
+		showPage(tab or "stats")
 	elseif name == "characters" then
 		local p = UI.profile
 		showChar(p and p.Selected or "john", tab or (p and p.Form) or "O")

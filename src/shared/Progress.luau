@@ -140,6 +140,8 @@ P.emotes = {
 		has = function(p) return (p.Crew or {}).paid == true end },
 	{ id = "dream", name = "SLEEPWALK", pose = "emote_dream", dur = 3, hint = "Remember everything in the Dream Bubbles.",
 		has = function(p) return (p.Secrets or {}).dreamer == true end },
+	{ id = "encore", name = "ENCORE", pose = "emote_encore", dur = 2.2, hint = "Find out what Dad keeps locked up.",
+		has = function(p) return (p.Secrets or {}).safe == true end },
 }
 function P.emote(id) for _, e in P.emotes do if e.id == id then return e end end end
 

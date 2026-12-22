@@ -28,5 +28,6 @@ return {
 	Action = get("Action", "RemoteEvent"), -- client -> server: combat input
 	FX = get("FX", "RemoteEvent"), -- server -> clients: effects, cinematics, toasts
 	State = get("State", "RemoteEvent"), -- server -> client: profile snapshot / hud
+	Hangout = get("Hangout", "RemoteEvent"), -- both ways: the piano, the horns, the record, the safe (server/Hangout)
 	Request = get("Request", "RemoteFunction"), -- client -> server: menus (buy, select, equip...)
 }

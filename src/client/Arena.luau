@@ -1095,9 +1095,10 @@ function BUILD.lobby() -- the board the menu shows, and you standing on it
 		local x, z = math.round(dir.X * reach / 10), math.round(dir.Z * reach / 10)
 		if math.abs(x) < 7 and math.abs(z) < 7 then continue end
 		if x <= -6 and z >= 6 then continue end -- nothing may hint at the missing tile
+		if z > 6 and x >= -5 and x <= 2 then continue end -- the study and the way up to it (server/Hangout)
 		P(V(9.8, 2, 9.8), CF(x * 10, rng:NextNumber(-9, 1), z * 10) * A(rng:NextNumber(-0.14, 0.14), 0, rng:NextNumber(-0.14, 0.14)), (x + z) % 2 == 0 and PAPER or INK, "Marble")
 	end
-	for i, q in { { "king", 5, PAPER, V(-92, -6, -74) }, { "queen", 5, INK, V(94, -8, -78) }, { "knight", 4.6, PAPER, V(104, -4, -22) }, { "rook", 4.4, INK, V(-104, -6, -14) }, { "bishop", 4.4, PAPER, V(98, -10, 56) }, { "pawn", 4, INK, V(-28, -8, 104) }, { "pawn", 4, PAPER, V(44, -6, 102) } } do
+	for i, q in { { "king", 5, PAPER, V(-92, -6, -74) }, { "queen", 5, INK, V(94, -8, -78) }, { "knight", 4.6, PAPER, V(104, -4, -22) }, { "rook", 4.4, INK, V(-104, -6, -14) }, { "bishop", 4.4, PAPER, V(98, -10, 56) }, { "pawn", 4, INK, V(24, -9, 138) }, { "pawn", 4, PAPER, V(44, -6, 102) } } do
 		local at = CFrame.lookAt(q[4], V(0, q[4].Y, 0))
 		K.island(C * at, 20, i % 2 == 0 and INK or PAPER, K.DUSK, rng, F)
 		K.piece(q[1], q[2], q[3], C * at, F)

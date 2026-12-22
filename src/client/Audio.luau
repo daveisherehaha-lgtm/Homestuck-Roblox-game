@@ -110,6 +110,8 @@ local SHOT = { -- id, volume, pitch spread (so nothing repeats exactly)
 	zap = { 9114277757, 0.4, 0.15 }, whoosh = { 9126228629, 0.55, 0.08 }, portal = { 9119805670, 0.7, 0.04 }, impact = { 9125404320, 0.9, 0.05 },
 	whomp = { 9126088284, 0.8, 0.05 }, sparkle = { 9119447936, 0.5, 0.04 }, windup = { 9116227631, 0.5, 0.03 }, deny = { 9113085665, 0.3, 0.04 },
 	thud = { 9116329927, 0.7, 0.12 }, crack = { 9126069838, 0.6, 0.06 }, pulse = { 9119855527, 0.6, 0.02 }, ping = { 12221990, 0.4, 0 },
+	honk1 = { 9113438364, 0.45, 0.12 }, honk2 = { 9113438365, 0.45, 0.12 }, honk3 = { 9113438679, 0.45, 0.12 }, scratch = { 9118086936, 0.5, 0.05 },
+	creak = { 9116604192, 0.7, 0.04 }, coins = { 9113849583, 0.7, 0.08 }, -- the lobby's hangouts (client/Hangout), looked up on 2026-12-22
 }
 function Audio.play(name, vol, speed, life)
 	local s = SHOT[name]
@@ -121,9 +123,51 @@ function Audio.play(name, vol, speed, life)
 	return p
 end
 
+-- A record playing somewhere in the world, in time with everyone else's (client/Hangout). `level` is how loud the record itself is,
+-- whatever the volume, so the lights can follow it with the music turned down.
+function Audio.deck()
+	local arm = Instance.new("AudioFader")
+	arm.Volume, arm.Parent = 0, folder
+	wire(arm, bus.music)
+	local p = Instance.new("AudioPlayer")
+	p.Volume, p.Looping, p.Parent = 1, true, folder
+	wire(p, arm)
+	local meter = Instance.new("AudioAnalyzer")
+	meter.Parent = folder
+	wire(p, meter)
+	local token = 0
+	return {
+		play = function(id, since) -- nil lifts the needle
+			token += 1
+			local my = token
+			p:Stop()
+			if not id then return end
+			p.Asset = "rbxassetid://" .. id
+			task.spawn(function()
+				local function at() return (workspace:GetServerTimeNow() - since) % p.TimeLength end
+				for _ = 1, 100 do
+					if my ~= token then return end
+					if p.IsReady and p.TimeLength > 0 then break end
+					task.wait(0.1)
+				end
+				if p.TimeLength <= 0 then return end -- it never loaded: the floor keeps time without it
+				p.TimePosition = at()
+				p:Play()
+				while my == token do -- a machine that stalls falls behind the rest: put it back on the beat
+					task.wait(3)
+					if my == token and math.abs(p.TimePosition - at()) > 0.25 and math.abs(p.TimePosition - at()) < p.TimeLength - 1 then p.TimePosition = at() end
+				end
+			end)
+		end,
+		volume = function(v) arm.Volume = v end,
+		level = function() return meter.PeakLevel end,
+		player = p,
+	}
+end
+
 ------------------------------------------------------------------ original motifs
 -- Notes are semitones above the sample's own pitch. The theme is eight notes: one for each letter of SUPABURB (Content.TITLE).
-Audio.THEME = { 0, 3, 7, 10, 12, 15, 14, 19 }
+Audio.THEME = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Hangout")).THEME
 function Audio.note(semi, vol, instrument)
 	Audio.play(instrument or "ping", vol, 2 ^ (semi / 12), 3)
 end

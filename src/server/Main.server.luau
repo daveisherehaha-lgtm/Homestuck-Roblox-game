@@ -21,6 +21,7 @@ local Training = require(script.Parent.Training)
 local Gallery = require(script.Parent.Gallery)
 local Denizens = require(script.Parent.Denizens)
 local Exiles = require(script.Parent.Exiles)
+local Hangout = require(script.Parent.Hangout)
 
 World.setupLighting()
 local lobby = World.buildLobby()
@@ -41,6 +42,7 @@ Story.build()
 Gallery.build()
 Denizens.build()
 Exiles.build()
+Hangout.build()
 
 Training.build() -- the practice dummies moved up to the rooftop
 

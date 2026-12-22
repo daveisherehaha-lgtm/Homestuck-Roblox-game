@@ -242,7 +242,8 @@ function World.buildLobby()
 			if i == 0 and j == N - 1 then p.CanCollide = false end -- the secret: one tile isn't really there
 		end
 	end
-	for _, e in { { V(N * T + 4, 2.6, 2), V(0, -1, half + 1) }, { V(N * T + 4, 2.6, 2), V(0, -1, -half - 1) },
+	-- the rail: open to the south at x -18 to -10, where the way up to the study starts (server/Hangout)
+	for _, e in { { V(49, 2.6, 2), V(-42.5, -1, half + 1) }, { V(77, 2.6, 2), V(28.5, -1, half + 1) }, { V(N * T + 4, 2.6, 2), V(0, -1, -half - 1) },
 		{ V(2, 2.6, N * T), V(half + 1, -1, 0) }, { V(2, 2.6, N * T), V(-half - 1, -1, 0) } } do
 		block(e[1], CFrame.new(e[2]), "29253D", m, "Slate")
 		neon(block(e[1] * V(1, 0.1, 1) - V(0, 0, 0), CFrame.new(e[2] + V(0, 1.36, 0)), "A6FF45", m))
