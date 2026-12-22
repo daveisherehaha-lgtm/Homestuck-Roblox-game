@@ -1,7 +1,11 @@
 --[[ Persistent profiles. All currency changes happen here, server-side only.
-shortcut: no cross-server session lock; fine for one-server testing, add a lock (e.g. ProfileStore) before launch. ]]
+A save belongs to one visit at a time. Loading writes a `_lock` into it, every save renews the lock and the last one takes
+it out. A server that finds somebody else's lock waits, and a save whose lock is no longer ours is never written, so two
+servers can't undo or copy each other's progress. ]]
 
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
@@ -42,27 +46,67 @@ local function daily(p) -- today's goals; yesterday's progress is dropped the fi
 	return p.Daily
 end
 
+local AUTOSAVE = 120
+local STALE = AUTOSAVE * 3 -- a lock nobody has renewed for this long belongs to a server that crashed
+local WAIT = 40 -- how long to wait for another server to finish its last save
+local writing = 0 -- saves on their way out; closing waits for them
+
+local function update(player, change) -- one UpdateAsync, tried three times. `change` may run more than once and must not yield.
+	local err
+	for try = 1, 3 do
+		local ok, res = pcall(store.UpdateAsync, store, "u" .. player.UserId, change)
+		if ok then return true, res end
+		err = res
+		if try < 3 then task.wait(2 ^ try / 2) end
+	end
+	warn("[Data] store failed for", player.Name, err)
+	return false
+end
+local function lockOf(id) return { id = id, t = os.time() } end
+local function claim(player, id) -- "ok" and the save, "busy" while another server has it, or "failed"
+	local busy
+	local ok, res = update(player, function(old)
+		old = old or {}
+		local lock = old._lock
+		-- Studio takes the save over at once: a stopped playtest doesn't always get to let go of it
+		busy = lock ~= nil and lock.id ~= id and os.time() - lock.t < STALE and not RunService:IsStudio()
+		if busy then return nil end
+		old._lock = lockOf(id)
+		return old, { player.UserId }
+	end)
+	if not ok then return "failed" end
+	return busy and "busy" or "ok", res
+end
+local function letGo(player, id) -- gives the save back unchanged
+	update(player, function(old)
+		if not old or not old._lock or old._lock.id ~= id then return nil end
+		old._lock = nil
+		return old, { player.UserId }
+	end)
+end
+
 function Data.load(player)
 	local p = default()
 	if store then
-		local loaded = false
-		for _ = 1, 3 do
-			local ok, res = pcall(store.GetAsync, store, "u" .. player.UserId)
-			if ok then
-				if type(res) == "table" then
-					for k, v in res do p[k] = v end
-				end
-				for key in table.clone(p.Owned) do -- characters that have left the roster
-					if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
-				end
-				if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
-				loaded = true
-				break
-			end
-			task.wait(1)
+		local id = HttpService:GenerateGUID(false) -- one per visit, so coming straight back waits for the last visit's save too
+		local t0 = os.clock()
+		local state, res = claim(player, id)
+		while state == "busy" and player.Parent and os.clock() - t0 < WAIT do
+			task.wait(4)
+			state, res = claim(player, id)
 		end
-		-- Never overwrite a save we failed to read.
-		if not loaded then
+		if state == "busy" then
+			player:Kick("Your progress is still being saved on another server. Nothing is lost: come back in a few minutes.")
+			return
+		elseif state == "ok" then
+			for k, v in res do p[k] = v end
+			p._lock = id
+			for key in table.clone(p.Owned) do -- characters that have left the roster
+				if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
+			end
+			if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
+			if not player.Parent then letGo(player, id) end
+		else -- never overwrite a save we failed to read
 			p._noSave = true
 			warn("[Data] load failed for", player.Name, "- this session will not save")
 		end
@@ -83,21 +127,33 @@ function Data.get(player)
 	return profiles[player]
 end
 
-function Data.save(player)
+local function bare(p) -- a copy without the fields that are only for this server
+	local copy = table.clone(p)
+	copy._noSave, copy._lock = nil, nil
+	return copy
+end
+function Data.save(player, last)
 	local p = profiles[player]
 	if not p or p._noSave or not store then return end
-	local copy = table.clone(p)
-	copy._noSave = nil
-	for _ = 1, 3 do
-		local ok, err = pcall(store.SetAsync, store, "u" .. player.UserId, copy)
-		if ok then return end
-		warn("[Data] save retry", player.Name, err)
-		task.wait(1)
+	local lost
+	writing += 1
+	update(player, function(old)
+		lost = not old or not old._lock or old._lock.id ~= p._lock
+		if lost then return nil end
+		local copy = bare(p) -- taken here, so what is written is never older than what it replaces
+		copy._lock = not last and lockOf(p._lock) or nil
+		return copy, { player.UserId }
+	end)
+	writing -= 1
+	if lost and not last and profiles[player] == p and not p._noSave then
+		p._noSave = true
+		warn("[Data]", player.Name, "is playing on another server now; this one stops saving")
+		player:Kick("Your progress was opened on another server, so this one stopped saving it.")
 	end
 end
 
 function Data.release(player)
-	Data.save(player)
+	Data.save(player, true)
 	profiles[player] = nil
 end
 
@@ -110,8 +166,7 @@ function Data.push(player)
 	local p = profiles[player]
 	if not p then return end
 	daily(p)
-	local snap = table.clone(p)
-	snap._noSave = nil
+	local snap = bare(p)
 	snap.Rung = Content.rung(p.XP)
 	snap.Saving = not p._noSave
 	Net.State:FireClient(player, "profile", snap)
@@ -311,14 +366,15 @@ end
 
 task.spawn(function()
 	while true do
-		task.wait(120)
+		task.wait(AUTOSAVE)
 		for player in profiles do task.spawn(Data.save, player) end
 	end
 end)
 
 game:BindToClose(function()
-	for player in profiles do task.spawn(Data.save, player) end
-	task.wait(3)
+	for player in profiles do task.spawn(Data.release, player) end
+	local t0 = os.clock()
+	while (writing > 0 or next(profiles)) and os.clock() - t0 < 25 do task.wait(0.1) end -- Roblox allows 30 seconds
 end)
 
 return Data

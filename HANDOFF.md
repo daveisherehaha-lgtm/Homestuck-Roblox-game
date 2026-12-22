@@ -1469,7 +1469,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-d
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): both arriving by themselves; Matchsticks hitting somebody who stands still on each of his three exits, missing somebody who runs, burning somebody in the fire; Quarters hitting somebody who stands still and missing somebody who sidesteps; a stun ending either; both beaten; leaving with both in the middle of something leaves nothing behind; 59 fps with both of them and Bro there (worst frame 63 ms); no script errors. Sheet: `references/felt/matchsticks-quarters-sheet.jpg` (this PC only).
 **Not checked:** a full fight by hand; how fair the numbers feel; two players; phones; the published place.
 
-## 2026-12-22 (Phase 1): the Trophy Hall (newest: overrides the sections above)
+## 2026-12-22 (Phase 1): the Trophy Hall
 
 Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-felt-done`.
 
@@ -1482,3 +1482,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-f
 
 **Checked in Studio** (muted, Play solo): going in and out by the door, the pad and the SBURB GATE button; walking through every arch and the fireplace; dying inside; an empty, a half-full and a full save; Read, Next, and all 14 documents; a locked document being refused; Lil Cal moving; an imp, an invader and the Black King being recorded; the hall after a session; 60 fps with all fifteen of the Felt out (this PC); the camera after respawning mid-cinematic, in the lobby and in a session.
 **Not checked:** two players in the hall; phones; a real save across servers (needs the published place); the rooftop drill's wins; the main menu's Database opened from inside. Some companion portraits showed blank in the first look and were not looked at again.
+
+## 2026-12-22 (Phase 1): saves can't be overwritten by a second server (newest: overrides the sections above)
+
+Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-save-lock`. This was the shortcut noted at the top of `server/Data.luau`.
+
+- **How**: loading writes a `_lock` into the save, every save renews it, leaving or shutting down takes it out. Everything goes through `UpdateAsync`. Same store and keys, so no save moves and old saves still load.
+- **Changing servers quickly**: the new server waits up to 40 seconds for the old one's last save. If it's still held after that, the player is sent out with a message and nothing is written. A lock nobody has renewed for 6 minutes (a crashed server) no longer counts.
+- **A server that lost its lock** stops saving and sends the player out.
+- **In Studio** the lock is taken over at once. So testing on the live save while the owner of that save is in the live game will send them out of the live game.
+- **Shutdown** now waits for the saves to finish (up to 25 seconds) instead of a flat 3.
+
+**Checked** in Studio with a stand-in store that has delays, copies as JSON and refuses what the real one refuses: 17 checks with two copies of the save code as two servers (hopping, a crashed server and it coming back, rejoining at once, leaving mid-load, failed loads and saves, crossing saves, old saves), then the real game with it: a session, kills, leaving and coming back, and stopping the game.
+**Not checked:** the real DataStore, which needs the published place with API access on.

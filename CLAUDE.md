@@ -43,7 +43,7 @@ Read these before you change anything:
   - `Runs` handles sessions, floors, the gate queue, the boss and kills.
   - `Combat` handles damage and its `onHurt` hook.
   - `Enemies`, `World` and `Avatar` are what their names say.
-  - `Data` covers profiles and DataStore saving.
+  - `Data` covers profiles and DataStore saving (one server at a time holds a save, by its `_lock`).
   - `CompanionsServer` runs the companions.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
