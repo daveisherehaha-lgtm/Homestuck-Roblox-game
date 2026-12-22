@@ -6,9 +6,10 @@ for _, r in { workspace, game:GetService("SoundService"), game:GetService("Playe
 end
 
 local RS, Log, pl = game:GetService("ReplicatedStorage"), game:GetService("LogService"), game:GetService("Players").LocalPlayer
-local errs, talks = {}, {}
+local errs, talks, heard = {}, {}, {}
 Log.MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError and not m:find("CoreGui", 1, true) and not m:find("StarterScript", 1, true) then table.insert(errs, m) end end)
 task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).FX.OnClientEvent:Connect(function(k, d) if k == "talk" and not d.close then table.insert(talks, d.name) end end) end)
+task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).Hangout.OnClientEvent:Connect(function(k, d) table.insert(heard, k .. " " .. tostring(d)) end) end)
 RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	if cmd == "req" then -- one more try if it came right behind another request, as the game's own menus do
 		local r = RS:FindFirstChild("Request", true)
@@ -16,9 +17,50 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		if not a and b == "Slow down." then task.wait(0.2) a, b = r:InvokeServer(...) end
 		return a, b
 	elseif cmd == "go" then pl.Character:PivotTo(CFrame.new((...)))
-	elseif cmd == "clear" then table.clear(talks)
+	elseif cmd == "clear" then table.clear(talks) table.clear(heard)
 	elseif cmd == "talks" then return talks
 	elseif cmd == "errors" then return errs
+	elseif cmd == "heard" then return heard
+	elseif cmd == "fire" then require(RS.Shared.Net).Hangout:FireServer(...)
+	elseif cmd == "burst" then for _ = 1, (...) do require(RS.Shared.Net).Hangout:FireServer("note", 5) end
+	elseif cmd == "lobby" then -- ENTER SESSION, once the opening is over: prompts don't show behind the main menu
+		local C, t = pl.PlayerScripts:WaitForChild("Client"), os.clock()
+		local Menu, UI = require(C.Menu), require(C.UI)
+		while UI.menuOpen and os.clock() - t < 70 do Menu.play() task.wait(0.5) end
+		task.wait(1)
+		return not UI.menuOpen
+	elseif cmd == "stand" then -- there, facing that, with the camera behind: a prompt only answers when it is on screen
+		local at, look = ...
+		pl.Character.Humanoid.Sit = false
+		pl.Character:PivotTo(CFrame.lookAt(at, Vector3.new(look.X, at.Y, look.Z)))
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
+		workspace.CurrentCamera.CFrame = CFrame.lookAt(at + (at - look).Unit * 9 + Vector3.new(0, 4, 0), look)
+	elseif cmd == "use" then -- hold a prompt down, and say how often it went off
+		local p, n = ..., 0
+		local c = p.Triggered:Connect(function() n += 1 end)
+		p:InputHoldBegin() task.wait(p.HoldDuration + 0.2) p:InputHoldEnd() task.wait(0.4)
+		c:Disconnect()
+		return n
+	elseif cmd == "deck" then -- how far this player's record is from where it should be, in seconds
+		local h = workspace.World.Hangout
+		for _, d in game:GetDescendants() do
+			if d:IsA("AudioPlayer") and d.Looping and d.IsPlaying and d.TimeLength > 0 and d.Asset:find(tostring(require(RS.Shared.Hangout).RECORDS[math.max(1, h:GetAttribute("Record"))].id), 1, true) then
+				return d.TimePosition - (workspace:GetServerTimeNow() - h:GetAttribute("Since")) % d.TimeLength
+			end
+		end
+		return nil
+	elseif cmd == "lit" then
+		local n = 0
+		for _, t in workspace.World.Hangout.DanceFloor:GetChildren() do if t:IsA("BasePart") and t.Material == Enum.Material.Neon then n += 1 end end
+		return n
+	elseif cmd == "tags" then -- [name] = how high up the Echeladder it hangs
+		local seen = {}
+		for _, d in workspace:GetChildren() do
+			local g = d:IsA("BasePart") and d:FindFirstChildOfClass("BillboardGui")
+			local l = g and g:FindFirstChildOfClass("TextLabel")
+			if l then seen[l.Text:match("^%s*(.-)%s*$")] = d.Position.Y end
+		end
+		return seen
 	elseif cmd == "strip" then -- how many fighters the bar across the top shows
 		local g, n = pl.PlayerGui:FindFirstChild("Strife"), 0
 		local top = g and g:FindFirstChildOfClass("Frame")
