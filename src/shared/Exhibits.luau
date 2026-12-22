@@ -8,6 +8,7 @@ local Shared = script.Parent
 local Content = require(Shared.Content)
 local Characters = require(Shared.Characters)
 local Companions = require(Shared.Companions)
+local Progress = require(Shared.Progress)
 
 local X = {}
 local V = Vector3.new
@@ -111,6 +112,9 @@ function X.foe(p, id)
 	end
 	return d and (d.seen or 0) > 0 and 1 or 0
 end
+-- Lord English is nobody's exhibit and isn't counted as one: his plinth, behind the fireplace, is empty until the last depth is open.
+X.english = { at = V(0, 1.6, -72), look = S }
+function X.arrived(p) return (p.Depth or 1) >= Progress.MAX_DEPTH end
 function X.wins(p, id)
 	local d = p.Discoveries and p.Discoveries[X.byId[id].from or id]
 	return d and d.beaten or 0
@@ -159,6 +163,7 @@ do -- self-check: an empty save shows nothing, old saves keep what they had
 	for _, t in X.tally(p) do assert(t[2] == 0 and t[3] > 0, "an empty save has " .. t[1]) end
 	p.KingDefeated, p.Crew.outcome, p.Discoveries.eggs = true, "spared", { seen = 1, beaten = 1 }
 	assert(X.foe(p, "blackking") == 2 and X.foe(p, "snowman") == 2 and X.foe(p, "biscuits") == 2 and X.foe(p, "imp") == 0)
+	assert(not X.arrived(p) and not X.arrived({ Depth = Progress.MAX_DEPTH - 1 }) and X.arrived({ Depth = Progress.MAX_DEPTH }))
 	p.Discoveries.fin = { seen = 1, beaten = 0 }
 	assert(X.foe(p, "fin") == 1 and X.tally(p)[4][3] == #Characters.order)
 end

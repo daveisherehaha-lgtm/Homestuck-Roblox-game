@@ -1548,7 +1548,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Not checked:** 2 v 2 and free for all (they need 3 or 4 players, and this PC has memory for two), the Midnight Crew's room and Snowman with two, spectating somebody else's match, phones, and a published place.
 - Roblox's own player list logs errors and asks for profiles non-stop during these tests, because the test players aren't real accounts. The same happens in a place with none of our code.
 
-## Update, 22 December 2026 (afternoon): the Condesce is in the game (newest: overrides the sections above)
+## Update, 22 December 2026 (afternoon): the Condesce is in the game
 
 - **The Condesce** is sculpted in `client/Condesce.luau` from 04060, 04061, 04067, 04068, 04870, 04855, 07977 and 08079 (measurements in its header). Kind `condesce`,
   69,330 triangles with ink, against Jack Noir's 68,998.
@@ -1563,3 +1563,18 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Fixed on the way:** `Combat.fx` reads a field called `from` as one position. Sending a list under that name stops the loop that runs every enemy, so don't.
 - **Seen, not changed:** an invader can land up to about 142 studs from a player still at the spawn, and bosses only notice you within 140. It stands there until you move.
 - **Not checked:** two players, phones, the plain stand-in body, and her turning up by her own odds (she was called in with the Studio command).
+
+## Update, 22 December 2026 (evening): Lord English is on his plinth (newest: overrides the sections above)
+
+- **Lord English** is sculpted in `client/English.luau` from 08050, 08051 and 08076_3 (measurements in its header). Kind `english`, 69,970 triangles with ink,
+  against Jack Noir's 68,998.
+- **His colours change**, as they do in the comic: both eyes, the lining of the coat and the light round him go through six sets, one every 0.8 seconds. Those groups are
+  modelled in white and tinted by `shine`. With "Glitches and flashes" off he holds still on the first set.
+- **Where he is:** only on the plinth that already had his name on it, behind the fireplace in the Trophy Hall, and only for a player who has opened the last depth
+  (`Exhibits.arrived`: `Depth` 8). Before that the plinth is empty, as it was. Only that player sees him. He roars when you walk in and when you press Look.
+- **He is not an enemy.** He isn't in `Content.enemies`, isn't in the hall's counts, and turns up in no session. He has attack, hurt and death poses ready for a fight that isn't designed yet.
+- **Fixed on the way:** the black sheet in the fireplace hung between you and your own camera, so the first steps into that room were a black screen. It is now
+  taken away, on your screen only, while you are behind it.
+- **Checked in Studio (muted, solo):** on the stage beside Jack, Snowman and the Black King; front, three-quarter, back and face; idle, wind-up, roar and the kneel. In the hall: the plinth
+  empty at depth 1 and him on it at depth 8 (the test copy's "Grant everything" was set to give 8); walking in through the fireplace; his card; flashes off; the sheet coming back when you leave. 60 fps in his room. No script errors.
+- **Not checked:** two players, phones, reaching depth 8 by playing, his walk, and the hurt pose. The small tear on the left hip of his trousers in 08050 isn't modelled.

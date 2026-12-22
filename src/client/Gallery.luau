@@ -151,6 +151,15 @@ local function bodies() -- which of them are out: the nearest few, a body only o
 			if e.dist < NEAR and (e.dist < 45 or X.roomAt(e.cf.Position - O) == room or room == "main" and e.dist < 75) then table.insert(list, e) else drop(e) end
 		end
 	end
+	local lord = hall.lord -- only to somebody already in there with him
+	local at = me.Character and me.Character.PrimaryPart
+	local inside = room == "secret" or at ~= nil and X.roomAt(at.Position - O) == "secret"
+	hall.dark = hall.dark or workspace:FindFirstChild("FireplaceDark", true)
+	if hall.dark then hall.dark.LocalTransparencyModifier = inside and 1 or 0 end -- it would hang between you and your own camera
+	if lord.state > 0 and inside then -- the camera comes in after you do
+		lord.dist = 0
+		table.insert(list, lord)
+	else drop(lord) end
 	table.sort(list, function(a, b) return a.dist - (a.body and 4 or 0) < b.dist - (b.body and 4 or 0) end) -- the one that is out stays out until another is clearly nearer
 	for i, e in list do
 		if i > cap then drop(e)
@@ -159,6 +168,7 @@ local function bodies() -- which of them are out: the nearest few, a body only o
 			if e.state == 1 then flat(e.body) end
 			e.body:PivotTo(e.cf)
 			e.body.Parent = hall.folder
+			if e == lord then U.play(e.body, "roar") end
 			return -- one a step
 		end
 	end
@@ -230,6 +240,9 @@ local function refresh()
 	local p = UI.profile
 	if not hall or not p then return end
 	for _, e in hall.foes do paint(e, p) end
+	local here = X.arrived(p)
+	hall.lord.state, hall.lord.light.Enabled, hall.lord.prompt.ObjectText = here and 2 or 0, here, here and "LORD ENGLISH" or "AN EMPTY PLINTH"
+	if here then Creatures.built("english", 1) end -- next in line, so he is ready before you find the way in
 	for _, r in hall.docs do
 		local got = X.doc(p, r.d)
 		r.card.BackgroundColor3 = got and S.hex(r.d.color) or P.dusk
@@ -272,7 +285,14 @@ local function open()
 	local plate, part = sign(V(7, 2.2, 0.25), CF(O + V(0, 2.6, -64)) * A(0, math.pi, 0) * A(0.5, 0, 0), 50)
 	line(plate, 0.08, 0.54, S.COMIC, S.hex("3FC45A"), "LORD ENGLISH")
 	line(plate, 0.64, 0.26, S.BOLD, P.paper, "HE IS ALREADY HERE.")
-	prompt(part, "Look", "AN EMPTY PLINTH", 9, function()
+	local at = CFrame.lookAt(O + X.english.at, O + X.english.at + X.english.look)
+	local lamp = K.part(V(0.4, 0.4, 0.4), at * CF(0, 9, -9.5), P.void, nil, folder, { Transparency = 1, CastShadow = false })
+	hall.lord = { f = { id = "english" }, cf = at, state = 0, light = S.new("PointLight", { Color = S.hex("FFF4E0"), Range = 24, Brightness = 0.25, Enabled = false, Parent = lamp }) }
+	hall.lord.prompt = prompt(part, "Look", "AN EMPTY PLINTH", 9, function()
+		if mine.lord.state > 0 then
+			if mine.lord.body then U.play(mine.lord.body, "roar") end
+			return UI.lore("LORD ENGLISH", "You opened the deepest session there is, and he is on his plinth. He didn't arrive. He has been here since before the hall was built, and it took you this long to be able to see it.\n\nThere is nothing you can do to him in this room. He knows that too.")
+		end
 		UI.lore("AN EMPTY PLINTH", "There is a name on it, and nobody on it. The dust on top has been stepped in, by something much too big for the door. The footprints lead away. There aren't any leading in.")
 	end)
 	refresh()

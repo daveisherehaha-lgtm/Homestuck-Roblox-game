@@ -238,7 +238,7 @@ local function build()
 	mantel(CF(O + V(0, 0, -47.4)) * A(0, math.pi, 0), 9, 10, m)
 	for i = 1, 9 do candle(O + V(-6.5 + i * 1.3, 12.7, -46.4), i) end
 	-- the dark in the fireplace is only dark
-	deco(V(9, 10, 0.4), CF(O + V(0, 5, -49)), "000000", "Neon", { CastShadow = false })
+	deco(V(9, 10, 0.4), CF(O + V(0, 5, -49)), "000000", "Neon", { CastShadow = false, Name = "FireplaceDark" }) -- client/Gallery takes it away while you are behind it
 	for i, x in { -40, 40 } do
 		shield(CF(O + V(x, 23, -47.8)) * A(0, math.pi, 0), "8C8A96", "5E5C68")
 		shield(CF(O + V(x * 0.75, 25, 47.8)), i == 1 and "5E5C68" or "8C8A96", "A8A6B2")
