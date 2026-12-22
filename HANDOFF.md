@@ -1789,7 +1789,7 @@ Each has moves of their own now, on top of the attacks they had. Their health is
 - 3 or 4 players, phones, a controller, the sounds by ear, how hard the fights feel.
 - **Next:** PvBots (Phase 2 B), beginning in Dirk's room.
 
-## Update, 22 December 2026 (late night): PvBots, starting in Dirk's room (newest: overrides the sections above)
+## Update, 22 December 2026 (late night): PvBots, starting in Dirk's room
 
 A mode of its own at the gates: rooms without an end, for 1 to 4. It runs on the session code (`run.bots` in `server/Runs`), with the same floors, objectives, events, boons, enemies and invasions. This replaces the older "not a new mode" brief: the master plan asks for a dedicated mode.
 
@@ -1811,3 +1811,31 @@ A mode of its own at the gates: rooms without an end, for 1 to 4. It runs on the
 - A whole run played by hand, so how hard it feels, how fast it gets hard, and whether the pay is right are all open.
 - 3 or 4 players, phones, a controller, the sound by ear. Saving the best room (Studio doesn't save).
 - **Next:** PvP (Phase 2 C).
+
+## Update, 22 December 2026 (late night, second): PvP, Phase 2 C (newest: overrides the sections above)
+
+The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4). This makes them fair, gives them places of their own, and helps people find each other. Sessions and PvBots play exactly as before: every change to damage only counts between players.
+
+- **Where it is:** the rules in `shared/Duels.luau` (balance, places, clock, teams, pay; it checks itself on load), the matches in `server/Pvp.luau`, the bar across the top in `client/Duel.luau`, the mesa in `server/Mesa.luau`. The roof moved out of `server/Training` into `server/Rooftop.luau`, which both use.
+- **Balance, measured:** `tests/pvp-damage.luau` has everyone hit a rival with the game's own `Combat`, all at once, in 11 seconds (four runs in a row agree). Before: plain attacks did 21 to 46 a second, and ultimates did anything from 0 to 756 to a player with 250 health (Mom 756, Mituna 540, Dave 492, Dirk 480, Latula 416). After: 26 to 37 a second, ultimates that hurt 36 to 108, other abilities 60 at most.
+  - `Duels.even` nudges 15 characters' plain attacks. `Duels.fair` limits each ability (45, ultimates 60 to 100, on paper), damage buffs and marks (1.4), and heals (15%, ultimates 30%).
+  - Vriska's dice roll 3 to 6 against a rival instead of 1 to 8: the same on average, but no single roll ends the fight.
+  - A stun lasts 0.6 s at most, and another can't take for 1.2 s after it.
+  - Three things did nothing to a rival and now do: luck (up to 1.4 times the damage), mind control and shrinking (the rival's blows are 30% weaker for up to 4 s).
+  - Flyers stay within reach (11 studs up) and slower in a strife.
+- **Places:** the Beat Mesa (pages 5528 and 5529: the record turns and carries you, more the further out you are), the Striders' rooftop, Dirk's room (duels only; its shop, computer and Lil Cal are switched off), the Battlefield. Lands turn up now and then with 3 or 4 people. Cover is laid out the same on both sides, and it is never the same place twice running.
+- **Clock:** 2:00, 2:30 or 3:00 by how many are fighting. Then sudden death: everyone loses health, faster and faster.
+- **Finding each other:** KEEP LOOKING WHILE I WALK on the gate's window. When enough people want the same mode, on different gates or on none, they are brought to one gate. In 2 v 2 the most practised is paired with the least.
+- **Pay:** a win is 150 (200 for three, 240 for four), 25 for each knockout, 10% more for each win in a row up to 50%. A loss is 40, more for outlasting others in a free for all. Walking out pays nothing and counts as a loss; winning without a real fight pays a quarter.
+- **Record:** in `profile.Stats` (`pvp`, `pvpwins`, `pvpkos`, `pvpstreak`, `pvpbest`, `won_duel` and so on), on the results page and as two new tiles on the profile. Old saves start at 0. The results page has REMATCH, which needs everyone.
+
+### Checked in Studio (muted test copy)
+- Two real players, new part 3 of `tests/two-players`: finding each other, the match, the stun rule, weakening and luck, sudden death, pay, the record, a rematch somewhere else, walking out. All passed. Parts 1 and 2 passed as well.
+- 2 v 2 and both free-for-alls from start to finish, with stand-ins for the other players: sides, no hurting your partner, places, the end.
+- Found and fixed: somebody looking for a strife was matched with themself; a match decided by the clock was paid as if nobody had fought.
+
+### NOT checked
+- A real fight between two people: whether it feels fair, whether fights are long enough, and the pay. The balance numbers are for someone who stands still.
+- 2 v 2 and free for all with 3 or 4 real players (this PC hasn't the memory to open them), phones, a controller, the sound by ear, God Tier flight in a strife.
+- Two friends could still take turns losing for grist. Finding players on other servers needs the place published.
+- **Next:** the lobby and social places (Phase 2 D).

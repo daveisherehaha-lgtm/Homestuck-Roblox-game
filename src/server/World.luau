@@ -10,6 +10,8 @@ local Content = require(Shared.Content)
 local Companions = require(Shared.Companions)
 local K = require(Shared.Sets)
 local DirkRoom = require(script.Parent.DirkRoom)
+local Mesa = require(script.Parent.Mesa)
+local Rooftop = require(script.Parent.Rooftop)
 
 local World = {}
 local V = Vector3.new
@@ -1846,7 +1848,7 @@ local landmarks = {
 		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
 	end,
 }
-function World.buildFloor(id, origin, rng)
+function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever cover one side has the other has too
 	local f = Content.floors[id]
 	local m = Instance.new("Model")
 	m.Name = "Floor_" .. id
@@ -1856,6 +1858,16 @@ function World.buildFloor(id, origin, rng)
 	if id == "dirkroom" then -- a room, not a Land: its own walls, and everything closer in
 		out.room = DirkRoom.build(origin, m, { gull = function(cf, s, p) crow(cf, s, p, true) end, plush = smuppet, prompt = prompt, surface = surface })
 		out.spawn, out.ring = CFrame.new(origin + V(0, 4, 26)), DirkRoom.RING
+		if even then -- only somewhere to fight: nothing in it can be used
+			for _, pr in { out.room.send, out.room.cal, out.room.off } do pr.Enabled = false end
+			out.room.tv("STRIFE!", "ONE OF YOU IS WALKING OUT OF HERE.", "F2740A")
+		end
+		m.Parent = folder
+		return out
+	end
+
+	if id == "mesa" or id == "roof" then -- places to strife, with nothing of a Land about them
+		(id == "mesa" and Mesa or Rooftop).build(origin, m)
 		m.Parent = folder
 		return out
 	end
@@ -1891,8 +1903,9 @@ function World.buildFloor(id, origin, rng)
 	for i = 1, 10 do slots[i] = i end
 	table.remove(slots, 2) -- straight ahead of the landing: keep the first view of the fight open
 	if id == "veil" or id:sub(-4) == "hive" then table.remove(slots, 6) end -- and the way to the hive, or the lab
+	if even then slots = { 1, 6, 3, 8, 4, 9 } end -- opposite each other in pairs, and none where anyone starts
 	for i = 1, 6 do
-		local k = table.remove(slots, rng:NextInteger(1, #slots))
+		local k = table.remove(slots, even and 1 or rng:NextInteger(1, #slots))
 		local a = k / 10 * math.pi * 2 + 0.3
 		local pos = origin + V(math.cos(a) * 50, 0, math.sin(a) * 50)
 		if f.mechanic == "lava" and i <= 2 then

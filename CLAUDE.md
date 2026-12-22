@@ -42,6 +42,7 @@ Read these before you change anything:
   - `Main.server` handles the `Request` remote, including Studio-only `dev` commands.
   - `Runs` handles sessions, floors, the gate queue, the boss and kills.
   - `DirkRoom` builds Dirk's room, where PvBots starts and rests (`Runs` with `run.bots`; the rules are in `shared/Bots`).
+  - `Pvp` runs the lobby gates and the strifes. `Mesa` and `Rooftop` build two of the places they happen in.
   - `Combat` handles damage and its `onHurt` hook.
   - `Enemies`, `World` and `Avatar` are what their names say.
   - `Data` covers profiles and DataStore saving (one server at a time holds a save, by its `_lock`).
@@ -57,6 +58,7 @@ Read these before you change anything:
   - `FX` covers effects, cinematic pages and combat sounds.
   - `Audio` and `Settings` are what their names say.
   - `Pester` draws the Pesterchum popup.
+  - `Duel` draws a strife's health bars and clock; `Spectate` is watching one.
   - `Exiles` sculpts the four Exiles (`Underlings` loads it, like `Felt` and `Robots`).
   - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `Condesce` sculpts the Condesce, on the same helpers.
@@ -67,6 +69,7 @@ Read these before you change anything:
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
+  - `Duels` holds the rules between players: balance, places, clock, teams and pay. Sessions never use it.
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 
@@ -82,7 +85,7 @@ Read these before you change anything:
   - The character carries `CharId`.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, and 3 for strifes): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 

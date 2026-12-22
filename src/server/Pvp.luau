@@ -1,7 +1,8 @@
---[[ Strife: player against player. Three pads on the lobby's plaza (1 v 1, 2 v 2, free for all): the first
-player on a pad hosts it and may switch its mode (a free-for-all for 3, say); whoever joins plays that mode.
-A match borrows a land floor (World.buildFloor) far from the sessions, gives everyone the same health, and ends when one
-side is left standing. Each fighter is entered in Combat.enemies as a `pvp` target, so every existing attack can reach
+--[[ Strife: player against player, and the lobby gates every mode starts from. The first player on a gate hosts it and picks the
+mode; whoever joins plays that. Someone who doesn't want to stand and wait can look for a strife while they walk around (Pvp.seek):
+when enough people want the same one, they are all brought to one gate.
+A match gets a place of its own (World.buildFloor) far from the sessions, gives everyone the same health, and ends when one
+side is left standing; past the clock everyone loses health until that happens. The rules and the pay are in shared/Duels. Each fighter is entered in Combat.enemies as a `pvp` target, so every existing attack can reach
 them; Combat.foe keeps hits inside the match and off teammates. A KO is final: the fallen wake in the lobby, and everyone
 gets the results when the match ends. Rewards are paid once, here, by the server. ]]
 
@@ -13,9 +14,10 @@ local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local B = require(Shared.Builders)
+local Duels = require(Shared.Duels)
 
 local Pvp = {}
-Pvp.HP = 250
+Pvp.HP = Duels.HP
 -- Every mode a lobby gate can start. Strife modes (teams) need every seat filled; the rest go with whoever is on
 -- the pad (min), and their start is set by Main (Pvp.setStart), since those places live in other modules.
 Pvp.MODES = {
@@ -32,9 +34,6 @@ Pvp.MODES = {
 local ORDER = { "session", "pvbots", "adventure", "dreams", "training", "duel", "team", "ffa3", "ffa" } -- the host's menu
 local PAD_R = 5
 function Pvp.setStart(id, fn) Pvp.MODES[id].start = fn end
-local REWARD = { win = { grist = 150, xp = 120 }, lose = { grist = 40, xp = 40 } }
-local ARENAS = table.clone(Content.lands)
-table.insert(ARENAS, "battlefield")
 
 local V = Vector3.new
 local function now() return os.clock() end
@@ -63,6 +62,7 @@ end
 local function watch(pl, m)
 	pl:SetAttribute("Watch", m and m.id or nil) -- client/Spectate moves the camera; the player stays where they are
 	if not m then pl.ReplicationFocus = nil return end
+	if m.card then Net.State:FireClient(pl, "strife", m.card) end -- who is fighting, and until when (client/Duel)
 	local f = fighters(m)[1]
 	pl.ReplicationFocus = f and Combat.rootOf(f) or m.floor.model.PrimaryPart -- with streaming on, the arena has to come to them
 end
@@ -107,32 +107,47 @@ local function toLobby(pl)
 end
 
 local GRADE = { "S", "B", "C", "F" }
+local function record(pl, win, mode) -- the strife record, in profile.Stats: fought, won (and in which mode), in a row, the most in a row
+	local p = Data.get(pl)
+	if not p then return nil end
+	local s = p.Stats
+	s.pvpstreak = win and (s.pvpstreak or 0) + 1 or 0
+	s.pvpbest = math.max(s.pvpbest or 0, s.pvpstreak)
+	Data.bump(pl, "pvp")
+	if win then
+		Data.bump(pl, "pvpwins")
+		Data.bump(pl, "won_" .. mode)
+	end
+	return s
+end
 local function finish(m, winner)
 	if m.over then return end -- paid exactly once
 	m.over = true
-	local secs = math.floor(now() - m.startT)
-	local party = {}
+	local secs = math.max(0, math.floor(now() - m.startT))
+	local party, dealt = {}, 0
 	for pl in m.roster do
 		local t = pl.Parent and Data.tally(pl)
-		if t then table.insert(party, { player = pl, kills = t.kills, dmg = t.dmg }) end
+		if t then table.insert(party, { player = pl, kills = t.kills, dmg = t.dmg }) dealt += t.dmg end
 	end
 	table.sort(party, function(a, b) return a.dmg > b.dmg end)
 	for _, pl in Players:GetPlayers() do
 		if pl:GetAttribute("Watch") == m.id then task.delay(4.2, function() if pl:GetAttribute("Watch") == m.id then watch(pl, nil) end end) end
 	end
+	local again = Pvp.offer(m)
 	for pl, e in m.entries do
-		if not pl.Parent then continue end
+		if not pl.Parent or e.left then continue end -- whoever walked out has already taken the loss, and isn't paid for it
 		local win = e.team == winner
-		local r = win and REWARD.win or REWARD.lose
-		Data.addGrist(pl, r.grist)
-		Data.addXP(pl, r.xp)
-		Data.bump(pl, "pvp")
-		if win then Data.bump(pl, "pvpwins") end
+		local s, kos = record(pl, win, m.mode), Data.tally(pl).kills
+		local grist, xp = Duels.pay(m.def.size, m.def.teams, win and 1 or m.place[pl] or 2, kos, s and s.pvpstreak or 0, m.sudden or dealt >= Duels.HP * 0.4)
+		if kos > 0 then Data.bump(pl, "pvpkos", kos) end
+		Data.addGrist(pl, grist)
+		Data.addXP(pl, xp)
 		e.alive = false
 		Combat.enemies[e] = nil
 		local place = win and 1 or (m.place[pl] or 2)
 		Net.FX:FireClient(pl, "results", { pvp = true, mode = m.def.name, win = win, seconds = secs, floors = place, total = m.def.size,
-			grade = win and "A" or GRADE[math.min(place, 4)], depth = 0, me = table.clone(Data.tally(pl)), party = party })
+			grade = win and "A" or GRADE[math.min(place, 4)], depth = 0, me = table.clone(Data.tally(pl)), party = party, again = again,
+			record = s and { wins = s.pvpwins or 0, losses = (s.pvp or 0) - (s.pvpwins or 0), streak = s.pvpstreak or 0, best = s.pvpbest or 0 } })
 		if inMatch(pl) then task.delay(win and 4.2 or 1.8, toLobby, pl) end -- after the victory cinematic, like a session
 	end
 	task.delay(5, function()
@@ -147,6 +162,10 @@ local function knockOut(m, pl, left)
 	if not e or not e.alive or m.over then return end
 	e.alive = false
 	Combat.enemies[e] = nil
+	if left then
+		e.left = true
+		record(pl, false, m.mode)
+	end
 	m.out += 1
 	m.place[pl] = m.def.size - m.out + 1
 	local by = e.lastAttacker
@@ -180,6 +199,7 @@ local function enter(m, pl, team, cf)
 	hum.Died:Once(function() knockOut(m, pl) end)
 end
 
+local lastLand
 local function start(mode, list)
 	local def = Pvp.MODES[mode]
 	nextId += 1
@@ -187,37 +207,101 @@ local function start(mode, list)
 	while slots[slot] do slot += 1 end
 	slots[slot] = true
 	local rng = Random.new()
-	local land = ARENAS[rng:NextInteger(1, #ARENAS)]
+	local land = Duels.arena(rng, def.size, lastLand)
+	lastLand = land
 	local origin = V(slot * 800, 0, -6000)
-	local m = { id = "pvp" .. nextId, slot = slot, def = def, entries = {}, roster = {}, place = {}, out = 0, startT = now() + 4,
-		floor = World.buildFloor(land, origin, rng) }
+	local m = { id = "pvp" .. nextId, slot = slot, def = def, mode = mode, land = land, list = table.clone(list), entries = {}, roster = {}, place = {}, out = 0, startT = now() + 4,
+		floor = World.buildFloor(land, origin, rng, true) }
 	matches[m.id] = m
-	for i, pl in list do
-		local team = def.teams == def.size and i or (i - 1) % 2 + 1
+	local skill = {}
+	for _, pl in list do local p = Data.get(pl) skill[pl] = p and Duels.skill(p.Stats) or 0 end
+	local teams = Duels.teams(list, skill, def.teams)
+	m.card = { id = m.id, mode = def.name, ends = workspace:GetServerTimeNow() + 4.6 + Duels.CLOCK[def.size], length = Duels.CLOCK[def.size], teams = def.teams < def.size, fighters = {} }
+	for _, pl in list do table.insert(m.card.fighters, { player = pl, team = teams[pl] }) end
+	for _, pl in list do
+		local team = teams[pl]
 		m.roster[pl] = true
 		Pvp.unwatch(pl)
+		Pvp.seek(pl, nil)
 		Data.newTally(pl)
 		Combat.reset(pl)
 		pl:SetAttribute("Match", m.id)
 		pl:SetAttribute("Team", team)
 		pl:SetAttribute("Floor", land)
 		Net.State:FireClient(pl, "hud", { clear = true })
+		Net.State:FireClient(pl, "strife", m.card)
 	end
+	local ring, beside = Duels.RING[land] or 42, {}
 	task.delay(0.6, function() -- let the floor replicate before anyone lands on it
-		for i, pl in list do
+		for _, pl in list do
 			local team = pl:GetAttribute("Team")
 			if pl.Parent and team then
 				local a = (team - 1) / def.teams * math.pi * 2
-				local side = def.teams < def.size and (i <= 2 and -4 or 4) or 0 -- 2 v 2: partners stand together
-				local at = origin + V(math.sin(a) * 42, 4, math.cos(a) * 42)
+				beside[team] = (beside[team] or 0) + 1
+				local side = def.teams < def.size and (beside[team] == 1 and -4 or 4) or 0 -- 2 v 2: partners stand together
+				local at = origin + V(math.sin(a) * ring, 4, math.cos(a) * ring)
 				local cf = CFrame.lookAt(at, V(origin.X, at.Y, origin.Z)) * CFrame.new(side, 0, 0)
 				enter(m, pl, team, cf)
 				Net.FX:FireClient(pl, "pvpstart", { mode = def.name, land = Content.floors[land].name, color = def.color, team = def.teams < def.size and team or nil })
 			end
 		end
 		local n, last = teamsLeft(m) -- someone left during the drop
-		if n <= 1 then finish(m, last) end
+		if n <= 1 then return finish(m, last) end
+		while not m.over do -- the clock
+			task.wait(1)
+			local over = workspace:GetServerTimeNow() - m.card.ends
+			if over < 0 or m.over then continue end
+			if not m.sudden then
+				m.sudden = true
+				for pl in m.entries do if pl.Parent then Net.FX:FireClient(pl, "sudden", { color = def.color }) end end
+			end
+			for _, e in table.clone(m.entries) do
+				if e.alive and not m.over then e.hum:TakeDamage(Duels.drain(over)) end
+			end
+		end
 	end)
+end
+
+------------------------------------------------------------------ again? (the results page)
+local offers = {} -- [player] = { mode, list, yes = { [player] = true }, untilT }
+function Pvp.offer(m) -- everyone from a match that has just ended, if they are all still here
+	for _, pl in m.list do
+		if not pl.Parent or m.entries[pl] and m.entries[pl].left then return nil end
+	end
+	local o = { mode = m.mode, list = m.list, yes = {}, untilT = now() + 45 }
+	for _, pl in m.list do offers[pl] = o end
+	return #m.list
+end
+function Pvp.rematch(pl)
+	local o = offers[pl]
+	if not o or now() > o.untilT then return false, "The others have moved on." end
+	if o.going then return true end
+	local n = 0
+	for _, other in o.list do
+		if not other.Parent or offers[other] ~= o or other:GetAttribute("Run") then return false, "The others have moved on." end
+		if other == pl then o.yes[pl] = true end
+		if o.yes[other] then n += 1 end
+	end
+	for _, other in o.list do
+		Net.State:FireClient(other, "rematch", { n = n, of = #o.list })
+		if other ~= pl and not o.yes[other] then Data.toast(other, pl.DisplayName:upper() .. " WANTS A REMATCH", "A6FF45") end
+	end
+	if n < #o.list then return true end
+	o.going = true
+	task.spawn(function() -- once everyone is back on their feet
+		local t = now()
+		local function up()
+			for _, other in o.list do
+				if not other.Parent or inMatch(other) or other:GetAttribute("Run") or not Combat.rootOf(other) or not other.Character:GetAttribute("CharId") then return false end
+			end
+			return true
+		end
+		while not up() and now() - t < 12 do task.wait(0.25) end
+		for _, other in o.list do if offers[other] == o then offers[other] = nil end end
+		if up() then return start(o.mode, o.list) end
+		for _, other in o.list do if other.Parent then Data.toast(other, "NO REMATCH: SOMEBODY LEFT", "FF5A5A") end end
+	end)
+	return true
 end
 
 function Pvp.leave(pl) -- quitting the menu or leaving the game counts as a KO
@@ -248,9 +332,61 @@ end
 function Pvp.ready(pl)
 	if shown[pl] then ready[pl] = not ready[pl] or nil end
 end
-function Pvp.stepOff(pl)
+function Pvp.stepOff(pl) -- off the gate
 	if shown[pl] and not inMatch(pl) and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
 end
+------------------------------------------------------------------ looking for a strife
+local seeking, seekers, since = {}, {}, {} -- [player] = mode; and the players in the order they started
+function Pvp.seek(pl, id)
+	local at = table.find(seekers, pl)
+	if at then table.remove(seekers, at) end
+	seeking[pl], since[pl] = nil, nil
+	pl:SetAttribute("Seeking", nil)
+	if id == nil then return true end
+	local def = type(id) == "string" and Pvp.MODES[id]
+	if not def or not def.teams then return false, "Unknown mode." end
+	if inMatch(pl) or pl:GetAttribute("Run") then return false, "Finish this one first." end
+	seeking[pl], since[pl] = id, now()
+	table.insert(seekers, pl)
+	Pvp.stepOff(pl)
+	local p = padOf(pl)
+	if p then table.remove(p.order, table.find(p.order, pl)) end -- or they would be waiting for themself
+	return true
+end
+local function free(pl) return not inMatch(pl) and not pl:GetAttribute("Run") and not pl:GetAttribute("Transforming") and Combat.rootOf(pl) ~= nil end
+local function gather() -- once a second: whoever wants the same strife, on different gates or on none, ends up on one gate
+	for _, id in ORDER do
+		local def = Pvp.MODES[id]
+		if not def.teams then continue end
+		local walking, gates, n = {}, {}, 0
+		for _, pl in seekers do if seeking[pl] == id and free(pl) then table.insert(walking, pl) end end
+		for _, p in padState do
+			if p.mode == id and #p.order > 0 and #p.order < def.size then table.insert(gates, p) n += #p.order end
+		end
+		def.waiting = n + #walking
+		for _, pl in walking do pl:SetAttribute("Seeking", def.name .. "  ·  " .. math.min(def.waiting, def.size) .. " OF " .. def.size) end
+		if def.waiting < def.size or #walking == 0 and #gates < 2 then continue end
+		table.sort(gates, function(a, b) return #a.order > #b.order end)
+		local to = gates[1]
+		for _, p in padState do if not to and #p.order == 0 then to = p end end
+		if not to then continue end -- every gate is taken: next second
+		local bring = {}
+		for k = 2, #gates do for _, pl in gates[k].order do table.insert(bring, pl) end end
+		table.move(walking, 1, #walking, #bring + 1, bring)
+		to.mode, to.timer, to.hold = id, nil, now() + 3
+		for _, pl in bring do
+			if #to.order >= def.size then break end
+			Pvp.seek(pl, nil)
+			for _, p in gates do local k = p ~= to and table.find(p.order, pl) if k then table.remove(p.order, k) end end
+			table.insert(to.order, pl)
+			if Pvp.fetch then Pvp.fetch(pl) end -- out of the Trophy Hall, a dream... (Main)
+			local a = #to.order / def.size * math.pi * 2
+			pl.Character:PivotTo(CFrame.new(to.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
+			Data.toast(pl, "STRIFE FOUND · " .. def.name, def.color)
+		end
+	end
+end
+
 function Pvp.setMode(pl, id)
 	local p = padOf(pl)
 	if not p then return false, "Stand on a strife pad first." end
@@ -264,13 +400,15 @@ function Pvp.setMode(pl, id)
 end
 
 local MENU = {}
-for _, id in ORDER do local d = Pvp.MODES[id] table.insert(MENU, { id = id, name = d.name, sub = d.sub, color = d.color }) end
+for _, id in ORDER do local d = Pvp.MODES[id] table.insert(MENU, { id = id, name = d.name, sub = d.sub, color = d.color, strife = d.teams ~= nil }) end
 
 function Pvp.init(lobbyPads)
 	for i, pad in lobbyPads do padState[i] = { at = pad.at, sign = pad.sign, ring = pad.ring, mode = ORDER[1], order = {} } end
 	task.spawn(function()
 		while true do
 			task.wait(1)
+			gather()
+			for _, e in MENU do e.waiting = Pvp.MODES[e.id].waiting end
 			local nowShown = {}
 			for i, p in padState do
 				local here = {}
@@ -278,9 +416,14 @@ function Pvp.init(lobbyPads)
 					local r = Combat.rootOf(pl)
 					if r and not inMatch(pl) and not pl:GetAttribute("Run") then
 						local d = r.Position - p.at
-						if V(d.X, 0, d.Z).Magnitude < PAD_R + 1 and math.abs(d.Y) < 8 then here[pl] = true end
+						if V(d.X, 0, d.Z).Magnitude < PAD_R + 1 and math.abs(d.Y) < 8 then
+							if since[pl] and now() - since[pl] < 2 then continue end -- still being moved off it
+							if since[pl] then Pvp.seek(pl, nil) end -- walked onto a gate: that will do instead
+							here[pl] = true
+						end
 					end
 				end
+				if now() < (p.hold or 0) then for _, pl in p.order do if pl.Parent and free(pl) then here[pl] = true end end end -- just brought here
 				for k = #p.order, 1, -1 do -- keep arrival order; when the host leaves, the next in line hosts
 					if not here[p.order[k]] then table.remove(p.order, k) end
 				end
@@ -336,7 +479,8 @@ end
 Players.PlayerRemoving:Connect(function(pl)
 	local m = matches[pl:GetAttribute("Match") or ""]
 	if m then knockOut(m, pl, true) end
-	shown[pl], ready[pl] = nil, nil
+	shown[pl], ready[pl], offers[pl] = nil, nil, nil
+	Pvp.seek(pl, nil)
 end)
 
 return Pvp

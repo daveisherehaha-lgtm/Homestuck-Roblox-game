@@ -2249,6 +2249,10 @@ function H.pvpstart(d)
 		Strife.sound("bass", 0.6, 1.2)
 	end)
 end
+function H.sudden(d) -- the clock has run out (server/Pvp)
+	FX.ui.title("SUDDEN DEATH", "EVERYONE IS LOSING HEALTH · END IT", "BD2438", 1.8)
+	Strife.sound("thunder", 0.4, 0.8)
+end
 function H.lore(d) FX.ui.lore(d.title, d.text) end
 function H.openmenu(d) FX.ui.open(d.menu, d.tab) end
 function H.cd(d) FX.ui.cooldown(d.slot, d.cd) end

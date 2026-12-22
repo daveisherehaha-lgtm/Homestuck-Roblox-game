@@ -24,6 +24,15 @@ local Exiles = require(script.Parent.Exiles)
 
 World.setupLighting()
 local lobby = World.buildLobby()
+function Pvp.fetch(pl) -- out of wherever they are, to be put on a gate
+	Pvp.unwatch(pl)
+	Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
+	Dreams.wake(pl, true)
+	Denizens.leave(pl, true) -- before the two places his doors are in: it hands back where you came in
+	Adventure.leave(pl, true)
+	Training.leave(pl, true)
+	Gallery.leave(pl, true)
+end
 Pvp.init(lobby.pvpPads)
 Dreams.build()
 Adventure.build()
@@ -230,13 +239,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "enter" then
 		if pl:GetAttribute("Transforming") then return false, "Still transforming." end
 		if Pvp.inMatch(pl) then return false, "Finish your strife first." end
-		Pvp.unwatch(pl)
-		Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
-		Dreams.wake(pl, true)
-		Denizens.leave(pl, true) -- before the two places his doors are in: it hands back where you came in
-		Adventure.leave(pl, true)
-		Training.leave(pl, true)
-		Gallery.leave(pl, true)
+		Pvp.fetch(pl)
 		Runs.enterGate(pl)
 		return true
 	elseif cmd == "ready" then
@@ -255,6 +258,10 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Adventure.choose(pl, a)
 	elseif cmd == "pvpmode" then
 		return Pvp.setMode(pl, a)
+	elseif cmd == "seek" then
+		return Pvp.seek(pl, a)
+	elseif cmd == "rematch" then
+		return Pvp.rematch(pl)
 	elseif cmd == "leavegate" then
 		Pvp.stepOff(pl)
 		return true

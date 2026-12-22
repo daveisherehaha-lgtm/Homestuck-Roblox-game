@@ -23,6 +23,7 @@ local Menu = require(script.Parent.Menu)
 local Arena = require(script.Parent.Arena)
 local AdventureClient = require(script.Parent.Adventure)
 require(script.Parent.Spectate) -- watching a strife (server/Pvp)
+require(script.Parent.Duel) -- and being in one
 require(script.Parent.Gallery) -- the Trophy Hall's exhibits
 require(script.Parent.Lairs) -- the Denizens, in their chambers
 
@@ -147,6 +148,7 @@ end
 
 ------------------------------------------------------------------ God Tier flight
 local flyLV
+local FLY_TOP = 11 -- in a strife (its ground is at 0): a swing reaches 10 up
 local function canFly()
 	local char = player.Character
 	local f = char and Characters.form(char:GetAttribute("CharId"), char:GetAttribute("Form"))
@@ -184,6 +186,10 @@ RunService.RenderStepped:Connect(function()
 		local up = (UserInputService:IsKeyDown(Enum.KeyCode.Space) or hum.Jump
 			or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)) and 1
 			or (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and -1 or 0)
+		if player:GetAttribute("Match") then -- in a strife no one flies out of reach, or away
+			flyLV.VectorVelocity = hum.MoveDirection * 24 + V(0, math.clamp((FLY_TOP - root.Position.Y) * 4, -32, up * 32), 0)
+			return
+		end
 		flyLV.VectorVelocity = hum.MoveDirection * 48 + V(0, up * 32, 0)
 	end
 end)
@@ -238,6 +244,8 @@ local WEATHER = {
 	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
 	dreams = { 40, 10, 2, 0.4, "C8FFE0", "Top", 0.8 },
 	rooftop = { 60, 2, 40, 0.1, "FFD2A0", "Right", 0.3, true }, -- server/Training: wind across the roof
+	roof = { 60, 2, 40, 0.1, "FFD2A0", "Right", 0.3, true },
+	mesa = { 50, 6, 10, 0.24, "FF6A2A", "Top", 1 }, -- embers up from the lava
 }
 local function lowGravity(on)
 	local _, root = parts()
@@ -310,6 +318,8 @@ Net.State.OnClientEvent:Connect(function(kind, d)
 		UI.setBoons(d)
 	elseif kind == "hud" then
 		UI.setHud(d)
+	elseif kind == "rematch" then
+		UI.rematch(d)
 	end
 end)
 

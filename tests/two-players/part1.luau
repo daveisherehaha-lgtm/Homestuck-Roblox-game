@@ -181,9 +181,10 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 		check("A can hurt B", b.Character.Humanoid.Health < hb and a.Character.Humanoid.Health == ha, hb .. ">" .. b.Character.Humanoid.Health)
 		local qa, qb, ra, rb = pa.Grist, pb.Grist, Content.rung(pa.XP), Content.rung(pb.XP)
 		local function rungs(p, from) local g = 0 for r = from + 1, Content.rung(p.XP) do g += require(RS.Shared.Progress).rungGrist(r) end return g end
+		Combat.damageEnemy(m.entries[b], 300, a) -- a win without a real fight only pays a quarter
 		m.entries[b].hum.Health = 1 Combat.damageEnemy(m.entries[b], 50, a)
 		until_(6, function() return m.over end) task.wait(0.5)
-		check("the winner is paid 150, the loser 40, once", m.over and pa.Grist - qa == 150 + rungs(pa, ra) and pb.Grist - qb == 40 + rungs(pb, rb), (pa.Grist - qa) .. "/" .. (pb.Grist - qb) .. " of which rung-ups " .. rungs(pa, ra) .. "/" .. rungs(pb, rb))
+		check("the winner is paid 150 and 25 for the knockout, the loser 40, once", m.over and pa.Grist - qa == 175 + rungs(pa, ra) and pb.Grist - qb == 40 + rungs(pb, rb), (pa.Grist - qa) .. "/" .. (pb.Grist - qb) .. " of which rung-ups " .. rungs(pa, ra) .. "/" .. rungs(pb, rb))
 		until_(12, function() return not a:GetAttribute("Match") and not b:GetAttribute("Match") and b.Character and Combat.rootOf(b) and Combat.rootOf(b).Position.Z > -1000 and Combat.rootOf(a).Position.Z > -1000 end)
 		check("both are back in the lobby", Combat.rootOf(a) and Combat.rootOf(a).Position.Z > -1000 and Combat.rootOf(b) and Combat.rootOf(b).Position.Z > -1000)
 	end

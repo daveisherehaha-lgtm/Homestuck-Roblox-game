@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
 local Strikes = require(Shared.Strikes)
+local Duels = require(Shared.Duels) -- the rules between players
 local Data = require(script.Parent.Data)
 
 local Combat = {}
@@ -132,7 +133,7 @@ local function weightOf(opts)
 end
 
 -- A rival's hit in a Strife match. No rung, upgrades, boons or crits: both sides fight on the same numbers.
-local PVP_SCALE = 0.6 -- abilities are tuned against underlings; players have Pvp.HP
+-- Duels.even brings the characters' plain attacks closer together, and Duels.fair (in Combat.cast) every ability.
 local function answered(st) -- Terezi was waiting for this one (SPECIAL.guard)
 	local g = st.guard
 	if not g or g.untilT < now() then return false end
@@ -153,14 +154,25 @@ local function pvpHit(e, amount, attacker, opts)
 		Net.FX:FireClient(victim, "toast", { text = "DODGED", color = "9FD8FF", small = true })
 		return
 	end
-	local dmg = amount * PVP_SCALE * ((e.mark and e.mark.untilT > t) and e.mark.mult or 1)
-	if attacker then dmg *= buff(Combat.state(attacker), "dmg") * buff(Combat.state(attacker), "frosted") end
+	local dmg = amount * Duels.SCALE * ((e.mark and e.mark.untilT > t) and e.mark.mult or 1)
+	if attacker then
+		local as = Combat.state(attacker)
+		dmg *= math.min(buff(as, "dmg") * buff(as, "frosted"), Duels.MULT) * buff(as, "sapped")
+		dmg *= Duels.even[attacker.Character and attacker.Character:GetAttribute("CharId")] or 1
+		if as.luck and as.luck.hits > 0 and not opts.echo then -- no crits, but luck is still luck
+			dmg *= math.min(as.luck.mult, Duels.MULT)
+			as.luck.hits -= 1
+		end
+	end
 	if vs.blocking then dmg *= 0.3 end
 	dmg = math.max(1, math.floor(dmg * buff(vs, "def") + 0.5))
 	local real = math.min(dmg, math.ceil(e.hum.Health))
 	e.lastAttacker = attacker or e.lastAttacker
 	e.hum:TakeDamage(dmg)
-	if opts.stun then vs.stunUntil = math.max(vs.stunUntil or 0, t + math.min(opts.stun * 0.5, 0.6)) end
+	if opts.stun and t >= (vs.stunFree or 0) then -- and then a moment to get away before another can take
+		vs.stunUntil = t + math.min(opts.stun * 0.5, Duels.STUN)
+		vs.stunFree = vs.stunUntil + Duels.STUN_FREE
+	end
 	markCombat(victim)
 	victim:SetAttribute("HitT", workspace:GetServerTimeNow())
 	bail(victim, vs)
@@ -432,7 +444,7 @@ function K.projectile(ctx, a)
 		Combat.projectile({ from = ctx.root.Position + V(0, 1, 0) + dir * 2, dir = dir, speed = a.speed, range = a.range,
 			radius = a.radius, pierce = a.pierce, owner = ctx.player, knock = a.knock,
 			color = a.colors and a.colors[(i - 1) % #a.colors + 1] or ctx.color,
-			dmg = a.dice and a.dmg * math.random(1, 8) or a.dmg })
+			dmg = a.dice and a.dmg * (type(a.dice) == "table" and math.random(a.dice[1], a.dice[2]) or math.random(1, 8)) or a.dmg })
 	end
 end
 
@@ -548,8 +560,21 @@ function K.pull(ctx, a)
 	for _, e in victims do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 70, dir = Vector3.yAxis }) end
 end
 
+local function sap(ctx, e, dur) -- a rival can't be steered or shrunk: their blows lose their strength for a while instead
+	Combat.state(e.player).buffs.sapped = { mult = Duels.SAP, untilT = now() + math.min(dur, Duels.SAP_FOR) }
+	Net.FX:FireClient(e.player, "toast", { text = "YOUR BLOWS ARE WEAKENED", color = ctx.color, small = true })
+	Combat.fx("mark", { model = e.model, dur = math.min(dur, Duels.SAP_FOR), color = ctx.color })
+end
 function K.mindcontrol(ctx, a)
 	local best, bd = nil, a.range
+	if ctx.player:GetAttribute("Match") then
+		for _, e in Combat.enemiesNear(ctx.root.Position, a.range, ctx.player) do
+			local d = (e.root.Position - ctx.root.Position).Magnitude
+			if d < bd then best, bd = e, d end
+		end
+		if best and Combat.state(best.player).iframe <= now() then sap(ctx, best, a.dur) end
+		return
+	end
 	for _, e in Combat.enemiesNear(ctx.root.Position, a.range, ctx.player) do
 		local d = (e.root.Position - ctx.root.Position).Magnitude
 		if not e.def.boss and not e.dummy and d < bd then best, bd = e, d end
@@ -561,6 +586,10 @@ end
 
 function K.shrink(ctx, a)
 	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius, ctx.player) do
+		if e.pvp then
+			if Combat.state(e.player).iframe <= now() then sap(ctx, e, a.dur) end
+			continue
+		end
 		if not e.def.boss then
 			e.shrinkUntil = now() + a.dur
 			if not e.shrunk then
@@ -645,6 +674,7 @@ function Combat.cast(player, st, char, root, aim, slot)
 	local f = Characters.form(id, form)
 	local a = f and f.abilities[slot]
 	if not a then return end
+	if player:GetAttribute("Match") then a = Duels.fair(a, id) end -- against players an ability is worth what shared/Duels says
 	local t = now()
 	if a.ult then
 		if st.aspect < 100 then return end

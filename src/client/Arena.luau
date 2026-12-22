@@ -74,6 +74,7 @@ local LOOK = {
 	lodag = { -0.2, 2, 0, "A0D0C8", "B0E0D8", { 0.12, 1.2, 0, "4A8AE8", "0A0A14" }, { "F4F0FF", 0.1, 0.12 } },
 	battlefield = { 0.1, 2, 0.4, "6C8CB4", "7C9CC8", { 0.12, 1.4, 0.1, "4C9CE0", "102848" }, { "F4FAFF", 0.12, 0.16 } },
 	rooftop = { 0.6, 3, 17.85, "C8845E", "E89A6A", { 0.12, 1.3, 0.3, "E8602A", "4A1008" }, { "FFEADC", 0.2, 0.16 } }, -- the one sunset: [S] Dave: Strife
+	mesa = { 0.35, 2.2, 0, "B87468", "C88474", { 0.1, 1.2, 0, "8A1008", "0A0202" }, { "FFEEE4", 0.12, 0.16 } }, -- black sky, red under it, as page 5528 draws it
 }
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name, grade.Enabled, grade.Parent = "HS_ArenaGrade", false, Lighting
@@ -1112,6 +1113,50 @@ function BUILD.lobby() -- the board the menu shows, and you standing on it
 	turn(K.gear(g * CF(21, 14, 4), 17, hex("96705C"), INK, F, 3), -0.36)
 	fallingChecks(34, 220)
 	for i = 1, 9 do GL(polar(i, 9, 460, rng:NextNumber(-60, 210), 0.3), 400, ({ hex("8D7CEB"), hex("4C3C98"), hex("BD2438"), hex("5A48B8") })[i % 4 + 1], i % 4 == 2 and 0.74 or 0.52) end
+end
+LOOK.roof, BUILD.roof = LOOK.rooftop, BUILD.rooftop -- the same roof, to strife on
+
+function BUILD.mesa() -- the Beat Mesa (server/Mesa is the record): the gears it stands on, narrowing into the lava, and the light coming down on it
+	sky("5A0A04", "3A0604", "6A1206")
+	P(V(1600, 2, 1600), CF(0, -120, 0), "C80C04", "Neon", { CastShadow = false })
+	for i, r in { 640, 600, 520, 430, 412, 330, 250, 236, 170 } do -- the lava winding round the foot of it, as page 5529 looks down on it
+		CY(1, r * 2, CF(math.sin(i * 1.3) * r * 0.07, -119.4 + i * 0.3, math.cos(i * 1.9) * r * 0.07), hex(({ "E05A10", "D01004", "C01A04", "F07818", "D83008", "C41204", "F08A1C", "D84A0C", "C81804" })[i]), "Neon", NEON)
+	end
+	local reds = { "F08A7A", "FF6A50", "D8584A", "FF8068", "E0503C" }
+	for k = 0, 7 do -- eight layers of gears, each smaller than the one over it
+		local y, r = -9 - k * 11, 56 - k * 6.4
+		local flat = A(math.pi / 2, 0, 0)
+		turn(K.gear(C * CF(0, y, 0) * flat, r * 1.5, hex(reds[k % 5 + 1]), hex("4A0E08"), F, 8), (k % 2 == 0 and 1 or -1) * (0.05 + k * 0.015))
+		local n = k < 5 and 5 or 3
+		for i = 1, n do
+			local a = i / n * math.pi * 2 + k * 0.7
+			local d = r * (0.75 + (i * 7 + k * 3) % 5 * 0.07)
+			turn(K.gear(C * CF(math.cos(a) * r * 0.62, y - 2.5 - i % 3 * 1.8, math.sin(a) * r * 0.62) * flat, d, hex(reds[(i + k) % 5 + 1]), hex("4A0E08"), F, 6), (i % 2 == 0 and -1 or 1) * 0.12)
+		end
+	end
+	for _, p in F:GetDescendants() do if p:IsA("BasePart") and p.Material == Enum.Material.Metal then p.Material = Enum.Material.SmoothPlastic end end -- drawn, not machined
+	for i, x in { { 0, 1.5, "FFE100" }, { 1.7, 0.5, "FFF6A0" }, { -1.6, 0.6, "FFD000" }, { 2.6, 0.3, "FFE100" } } do -- time, going in at the spindle
+		P(V(x[2], 420, x[2]), CF(x[1], 219, i * 0.3 - 0.6), x[3], "Neon", NEON)
+	end
+	GL(CF(0, 14, 0), 46, hex("FFD23A"), 0.5)
+	-- the scratches on it go round with the record: that is how you can tell it is moving
+	local marks = Instance.new("Model")
+	local yellow = hex("E8D800")
+	local function scratch(x0, z0, x1, z1)
+		local a, b = V(x0, 0.13, z0), V(x1, 0.13, z1)
+		K.part(V(0.5, 0.06, (b - a).Magnitude + 0.4), C * CFrame.lookAt((a + b) / 2, b), yellow, nil, marks, NEON)
+	end
+	for _, s in { { 26, 30, 28, 38 }, { 31, 29, 27.4, 35 }, { 27.4, 35, 32, 37 }, { 32, 37, 34, 32 }, { 34, 32, 36, 36 }, { 41, 30, 38, 32 }, { 38, 32, 38.6, 36 }, { 38.6, 36, 42, 36 } } do
+		scratch(s[1], s[2], s[3], s[4])
+	end
+	for i = 0, 2 do -- and a mark on the label
+		local th = i / 3 * math.pi * 2
+		K.part(V(0.7, 0.06, 5), C * CF(0, 0.2, 0) * A(0, th, 0) * CF(0, 0, 10.6), yellow, nil, marks, NEON)
+	end
+	marks.WorldPivot, marks.Parent = C, F
+	local home = C
+	table.insert(steps, function() marks:PivotTo(home * A(0, workspace:GetServerTimeNow() * 0.08 % (math.pi * 2), 0)) end) -- server/Mesa, TURN
+	for i = 1, 7 do GL(polar(i, 7, 420, -70, 0.2), 420, hex("C81A08"), 0.4) end
 end
 for id in LOOK do assert(BUILD[id], "no scenery for " .. id) end
 

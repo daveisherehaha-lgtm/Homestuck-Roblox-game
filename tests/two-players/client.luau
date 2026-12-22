@@ -19,6 +19,11 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	elseif cmd == "clear" then table.clear(talks)
 	elseif cmd == "talks" then return talks
 	elseif cmd == "errors" then return errs
+	elseif cmd == "strip" then -- how many fighters the bar across the top shows
+		local g, n = pl.PlayerGui:FindFirstChild("Strife"), 0
+		local top = g and g:FindFirstChildOfClass("Frame")
+		for _, f in top and top.Visible and top:GetChildren() or {} do if f:IsA("Frame") then n += 1 end end
+		return n
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)
 	elseif cmd == "sees" then local p = game.Players:FindFirstChild((...)) local c = p and p.Character return c ~= nil and c.PrimaryPart ~= nil and pl.Character ~= nil and (c:GetPivot().Position - pl.Character:GetPivot().Position).Magnitude < 60 end
 end

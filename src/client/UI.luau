@@ -741,7 +741,7 @@ for _, n in { "stats", "items" } do
 	pages[n] = new("Frame", { Size = UDim2.new(1, -306, 1, -64), Position = UDim2.fromOffset(294, 52), BackgroundTransparency = 1, Visible = false, Parent = rBody })
 end
 
--- stats page: the ladder, then eight numbers
+-- stats page: the ladder, then ten numbers
 local st = pages.stats
 local rungBig = text({ Text = "", Size = UDim2.new(1, 0, 0, 40), FontFace = S.HEAVY, TextSize = 34, Parent = st })
 local rungNext = text({ Text = "", Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 40), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = st })
@@ -751,13 +751,13 @@ local steps = {}
 for i = 1, 20 do
 	steps[i] = new("Frame", { Size = UDim2.new(1 / 20, -4, 1, 0), BackgroundColor3 = C.page, BorderSizePixel = 0, LayoutOrder = i, Parent = ladder })
 end
-local STATS = { "BUILD GRIST", "UNDERLINGS BEATEN", "FLOORS CLEARED", "SESSIONS WON", "CHARACTERS", "GOD TIERS", "COMPANIONS", "CARDS FOUND" }
+local STATS = { "BUILD GRIST", "UNDERLINGS BEATEN", "FLOORS CLEARED", "SESSIONS WON", "CHARACTERS", "GOD TIERS", "COMPANIONS", "CARDS FOUND", "STRIFES WON", "MOST IN A ROW" }
 local statL = {}
 for i, label in STATS do
 	local c, r = (i - 1) % 2, math.floor((i - 1) / 2)
-	local tile = card({ Size = UDim2.new(0.5, -8, 0, 74), Position = UDim2.new(c * 0.5, c == 0 and 2 or 6, 0, 108 + r * 84), BackgroundColor3 = (c + r) % 2 == 0 and C.paper or C.white, Parent = st })
-	text({ Text = label, Size = UDim2.new(1, -20, 0, 14), Position = UDim2.fromOffset(12, 10), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = tile })
-	statL[i] = text({ Text = "0", Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(12, 28), FontFace = S.HEAVY, TextSize = 28, Parent = tile })
+	local tile = card({ Size = UDim2.new(0.5, -8, 0, 60), Position = UDim2.new(c * 0.5, c == 0 and 2 or 6, 0, 96 + r * 67), BackgroundColor3 = (c + r) % 2 == 0 and C.paper or C.white, Parent = st })
+	text({ Text = label, Size = UDim2.new(1, -20, 0, 14), Position = UDim2.fromOffset(12, 6), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = tile })
+	statL[i] = text({ Text = "0", Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(12, 20), FontFace = S.HEAVY, TextSize = 28, Parent = tile })
 end
 
 -- inventory page: everything owned, as cards
@@ -852,7 +852,7 @@ local function showStats(roll)
 	end
 	local base, gt = 0, 0
 	for key in p.Owned do if key:sub(-3) == "_GT" then gt += 1 else base += 1 end end
-	for i, v in { { p.Grist }, { p.Kills }, { p.FloorsCleared }, { p.Clears.battlefield or 0 }, { base, #Characters.order }, { gt }, { count(p.Comps), #Companions.order }, { count(p.Lore), #Content.lore } } do
+	for i, v in { { p.Grist }, { p.Kills }, { p.FloorsCleared }, { p.Clears.battlefield or 0 }, { base, #Characters.order }, { gt }, { count(p.Comps), #Companions.order }, { count(p.Lore), #Content.lore }, { p.Stats.pvpwins or 0, p.Stats.pvp or 0 }, { p.Stats.pvpbest or 0 } } do
 		local fmt = v[2] and ("%d/" .. v[2]) or "%d"
 		if roll then countUp(statL[i], v[1], fmt, i * 0.04) else statL[i].Text = string.format(fmt, v[1]) end
 	end
@@ -888,11 +888,15 @@ end
 local startsL = center({ Text = "STARTS IN", Size = UDim2.fromOffset(152, 16), Position = UDim2.fromOffset(594, 16), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = yBody })
 local clockL = center({ Text = "", Size = UDim2.fromOffset(152, 76), Position = UDim2.fromOffset(594, 32), FontFace = S.HEAVY, TextSize = 64, Parent = yBody })
 local clockPop = new("UIScale", { Parent = clockL })
-local readyB = button({ Text = "READY", Size = UDim2.fromOffset(144, 48), Position = UDim2.fromOffset(598, 124), TextSize = SZ.heading }, function() request("ready") end, "command")
+local readyB = button({ Text = "READY", Size = UDim2.fromOffset(144, 44), Position = UDim2.fromOffset(598, 112), TextSize = SZ.heading }, function() request("ready") end, "command")
 readyB.Parent = yBody
-button({ Text = "STEP OFF", Size = UDim2.fromOffset(144, 34), Position = UDim2.fromOffset(598, 180) }, function() request("leavegate") end).Parent = yBody
-local depthB = button({ Text = "", Size = UDim2.fromOffset(144, 34), Position = UDim2.fromOffset(598, 222), TextSize = SZ.caption }, function() request("depth") end)
+button({ Text = "STEP OFF", Size = UDim2.fromOffset(144, 32), Position = UDim2.fromOffset(598, 162) }, function() request("leavegate") end).Parent = yBody
+local depthB = button({ Text = "", Size = UDim2.fromOffset(144, 32), Position = UDim2.fromOffset(598, 200), TextSize = SZ.caption }, function() request("depth") end)
 depthB.Parent = yBody
+local seekMode -- a strife that still needs people: keep looking, and walk around meanwhile (server/Pvp, seek)
+local seekB = button({ Text = "KEEP LOOKING\nWHILE I WALK", Size = UDim2.fromOffset(144, 36), Position = UDim2.fromOffset(598, 200), TextSize = SZ.caption, Visible = false },
+	function() if seekMode then request("seek", seekMode) end end)
+seekB.Parent = yBody
 local function showDepth()
 	local p = UI.profile
 	depthB.Text = p and string.format("DEPTH %d OF %d", p.PickDepth, p.Depth) or ""
@@ -917,7 +921,8 @@ local function showModes(d)
 		local m = d.modes and d.modes[k]
 		b.Visible = m ~= nil
 		if not m then continue end
-		modeIds[k], b.Text, modeSubs[k].Text = m.id, m.name, m.sub or ""
+		modeIds[k], b.Text, modeSubs[k].Text = m.id, m.name, (m.waiting or 0) > 0 and m.id ~= d.mode and m.waiting .. " WAITING" or m.sub or ""
+		modeSubs[k].TextColor3 = (m.waiting or 0) > 0 and m.id ~= d.mode and C.danger or C.dim
 		modeBars[k].BackgroundColor3 = hex(m.color)
 		local col = m.id == d.mode and S.P.green or (d.host and C.paper or C.page)
 		b.BackgroundColor3, b.Active = col, d.host
@@ -946,6 +951,9 @@ showLobby = function(d)
 	depthB.Visible = d.depth ~= nil -- the session's depth only matters to a session
 	lobbyW.Size = UDim2.fromOffset(760, d.modes and 414 or 318)
 	showModes(d)
+	seekMode = nil
+	for _, m in d.modes or {} do if m.id == d.mode and m.strife and d.need then seekMode = m.id end end
+	seekB.Visible = seekMode ~= nil
 	startsL.Text = d.need and "WAITING FOR" or "STARTS IN"
 	for i, seat in seats do
 		seat.frame.Visible = i <= (d.seats or 4)
@@ -999,7 +1007,11 @@ end
 S.rule({ Size = UDim2.new(1, -322, 0, 2), Position = UDim2.fromOffset(308, 272), Parent = vBody })
 local board = new("Frame", { Size = UDim2.new(1, -322, 0, 148), Position = UDim2.fromOffset(308, 284), BackgroundTransparency = 1, Parent = vBody },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
-button({ Text = "RETURN TO LOBBY", Size = UDim2.new(1, -322, 0, 46), Position = UDim2.new(0, 308, 1, -58), TextSize = 24 }, function() UI.wipe(UI.close) end, "command").Parent = vBody
+local backB = button({ Text = "RETURN TO LOBBY", Size = UDim2.new(1, -322, 0, 46), Position = UDim2.new(0, 308, 1, -58), TextSize = 24 }, function() UI.wipe(UI.close) end, "command")
+backB.Parent = vBody
+local againB = button({ Text = "REMATCH", Size = UDim2.new(0.5, -167, 0, 46), Position = UDim2.new(0, 308, 1, -58), TextSize = 24, Visible = false }, function() request("rematch") end, "command") -- after a strife
+againB.Parent = vBody
+function UI.rematch(d) S.setCommand(againB, "REMATCH " .. d.n .. "/" .. d.of) end
 
 local GRADE = { S = "D9A400", A = "2E9E3A", B = "1E6FB0", C = "5E5878", F = "BD2438" }
 function UI.results(d)
@@ -1008,7 +1020,12 @@ function UI.results(d)
 	for i, l in rowLabels do l.Text = (d.pvp and PVP_LABELS or d.bots and BOT_LABELS or LABELS)[i] end
 	resTitle.Text = d.pvp and "STRIFE RESULTS" or d.bots and "PVBOTS RESULTS" or "SESSION RESULTS"
 	resHead.TextColor3 = d.win and C.ink or C.danger
-	resSub.Text = d.bots and ((d.record and "A NEW BEST" or "YOUR BEST IS ROOM " .. d.best) .. " · YOU KEEP EVERYTHING YOU EARNED.") or d.pvp and (d.mode .. " · STEP ON A GATE FOR A REMATCH") or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
+	againB.Visible = d.again ~= nil
+	if d.again then UI.rematch({ n = 0, of = d.again }) end
+	backB.Size = d.again and UDim2.new(0.5, -167, 0, 46) or UDim2.new(1, -322, 0, 46)
+	backB.Position = d.again and UDim2.new(0.5, 153, 1, -58) or UDim2.new(0, 308, 1, -58)
+	S.setCommand(backB, d.again and "LOBBY" or "RETURN TO LOBBY")
+	resSub.Text = d.bots and ((d.record and "A NEW BEST" or "YOUR BEST IS ROOM " .. d.best) .. " · YOU KEEP EVERYTHING YOU EARNED.") or d.pvp and (d.mode .. (d.record and (" · " .. d.record.wins .. " WON, " .. d.record.losses .. " LOST" .. (d.record.streak > 1 and " · " .. d.record.streak .. " IN A ROW" or "")) or "")) or d.win and ((d.boss or "The boss") .. " defeated at depth " .. d.depth .. "." .. (d.opened and " Depth " .. d.opened .. " is open!" or "")):upper() or "YOU KEEP EVERYTHING YOU EARNED."
 	resView.stance = d.win and "victory" or "defeat" -- the copy taken when the session began stands in until the live one is ready
 	task.spawn(function() -- after a loss the player is still respawning; CharId marks a dressed character
 		while resW.Visible or not UI.menuOpen do

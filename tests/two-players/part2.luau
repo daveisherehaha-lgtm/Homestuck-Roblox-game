@@ -47,9 +47,10 @@ local function run() say("part two")
 		local rg = require(RS.Shared.Progress).rungGrist
 		local ga, gb, ra, rb = pa.Grist, pb.Grist, Content.rung(pa.XP), Content.rung(pb.XP)
 		local function up(p, from) local g = 0 for r = from + 1, Content.rung(p.XP) do g += rg(r) end return g end
+		Combat.damageEnemy(m.entries[a], 300, b) -- a win without a real fight only pays a quarter
 		m.entries[a].hum.Health = 1 Combat.damageEnemy(m.entries[a], 50, b)
 		until_(6, function() return m.over end) task.wait(0.5)
-		check("this time B wins: 150 for the winner, 40 for the loser", pb.Grist - gb == 150 + up(pb, rb) and pa.Grist - ga == 40 + up(pa, ra), ("A +%d (rung-ups %d), B +%d (rung-ups %d)"):format(pa.Grist - ga, up(pa, ra), pb.Grist - gb, up(pb, rb)))
+		check("this time B wins: 150 and 25 for the winner, 40 for the loser", pb.Grist - gb == 175 + up(pb, rb) and pa.Grist - ga == 40 + up(pa, ra), ("A +%d (rung-ups %d), B +%d (rung-ups %d)"):format(pa.Grist - ga, up(pa, ra), pb.Grist - gb, up(pb, rb)))
 		until_(14, function() return not a:GetAttribute("Match") and not b:GetAttribute("Match") and pos(a) and pos(b) and pos(a).Z > -1000 and pos(b).Z > -1000 end)
 		check("both home, nobody stuck watching", pos(a).Z > -1000 and pos(b).Z > -1000 and not a:GetAttribute("Watch") and not b:GetAttribute("Watch"), tostring(a:GetAttribute("Watch")) .. "/" .. tostring(b:GetAttribute("Watch")))
 	end

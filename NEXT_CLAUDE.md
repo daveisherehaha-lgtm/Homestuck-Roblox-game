@@ -23,7 +23,7 @@ The owner wrote this handover with the previous Claude (Opus 5.5) on 2026-12-21.
 
 ## Where things stand (2026-12-21)
 
-The current brief is the owner's master plan, in order: Phase 1 (models and places) and Phase 2 A (combat) and B (PvBots) are done; next is C (PvP), then D (lobby and social). **PvBots is a mode of its own** that runs on the session code (`shared/Bots`, `run.bots` in `server/Runs`).
+The current brief is the owner's master plan, in order: Phase 1 (models and places) and Phase 2 A (combat), B (PvBots) and C (PvP) are done; next is D (lobby and social). **PvBots is a mode of its own** that runs on the session code (`shared/Bots`, `run.bots` in `server/Runs`). **Between players** the rules are in `shared/Duels`; after changing anyone's attacks, run `tests/pvp-damage.luau` and keep them level.
 
 **Done:**
 - the five sculpted enemies in real fights (Jack Noir, imp, ogre, basilisk, lich);
@@ -84,7 +84,7 @@ To write it:
 2. Close the open place in Studio, reopen the new build, and run the stage script from the skill. The script needs the Edit datamodel.
 3. Studio-MCP scripts get a fresh copy of each module. To check gameplay, drive the game through the remotes in `CLAUDE.md`, such as `Request:InvokeServer("dev", ...)`. Wait about 1.5s between calls.
 4. Mute everything.
-5. Two players: `& .\tests\two-players\run.ps1 -Part 1`, then 2. Its header says how to start the players from the Studio MCP. It needs about 8 GB of free memory, so close other Studios first.
+5. Two players: `& .\tests\two-players\run.ps1 -Part 1`, then 2 and 3 (strifes). Its header says how to start the players from the Studio MCP. It needs about 8 GB of free memory, so close other Studios first.
 
 ## What the last session learned the hard way
 
