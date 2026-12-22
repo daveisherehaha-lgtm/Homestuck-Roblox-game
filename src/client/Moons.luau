@@ -35,7 +35,13 @@ Moons.TONE = TONE
 ------------------------------------------------------------------ stonework: flat faces, each with its own corners, so every edge stays hard
 local Kit = {}
 Kit.__index = Kit
-local function kit(tone) return setmetatable({ s = Sculpt.shape(), c = tone }, Kit) end
+Moons.Kit = Kit -- client/Alternia and client/Veil add their own shapes to it
+local function kit(tone) return setmetatable({ s = Sculpt.shape(), lit = Sculpt.shape(), c = tone }, Kit) end
+function Kit:glow(fn) -- what fn draws gives off its own light: lit windows
+	self.s, self.lit = self.lit, self.s
+	fn()
+	self.s, self.lit = self.lit, self.s
+end
 
 function Kit:face(core, col, ...) -- a flat convex shape, seen from the side away from core
 	local pts, base = { ... }, #self.s.P
@@ -126,6 +132,7 @@ end
 
 ------------------------------------------------------------------ the buildings, each stood on the origin with its front to -Z
 local MAKE = {}
+Moons.MAKE = MAKE
 
 function MAKE.spire(k) k:spire(CF(), 6, 32, 5) return V(6, 32, 6) end -- the size it is drawn at: { width, height, depth }
 
@@ -419,7 +426,13 @@ local function template(realm, piece)
 			local built = Sculpt.build({ { k.s, { ink = 0 } } })
 			built.body.CastShadow = false -- a whole city's shadows cost more than they show
 			built.body.Name = piece
-			ready[key] = { part = built.body, offset = built.offset, size = size }
+			local made = { part = built.body, offset = built.offset, size = size }
+			if #k.lit.T > 0 then
+				local lit = Sculpt.build({ { k.lit, { ink = 0 } } })
+				lit.body.CastShadow, lit.body.Material, lit.body.Name = false, Enum.Material.Neon, piece .. "Lit"
+				made.lit, made.litOffset = lit.body, lit.offset
+			end
+			ready[key] = made
 		end)
 		if not ok then warn("[Moons] " .. key .. ": " .. tostring(err)) ready[key] = false end
 	end
@@ -433,6 +446,12 @@ function Moons.put(realm, piece, cf, k, parent)
 	local p = t.part:Clone()
 	p.Size *= k
 	p.CFrame = cf * CF(t.offset * k)
+	if t.lit then
+		local w = t.lit:Clone()
+		w.Size *= k
+		w.CFrame = cf * CF(t.litOffset * k)
+		w.Parent = p
+	end
 	p.Parent = parent
 	return p
 end
@@ -512,12 +531,20 @@ end
 
 ------------------------------------------------------------------ the server's stones, dressed when you are near
 local NEAR = 700
+local turning = {} -- windmills
+game:GetService("RunService").RenderStepped:Connect(function()
+	for p, q in turning do
+		if p.Parent then p.CFrame = q.at * A(0, 0, os.clock() * q.rate) * q.off else turning[p] = nil end
+	end
+end)
 local function dress(m)
 	local realm, piece = m:GetAttribute("Realm"), m:GetAttribute("Piece")
 	local t = template(realm, piece)
 	if not t or not m.Parent then return end
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.Transparency = 1 end end -- still solid, still there for everyone
-	Moons.put(realm, piece, m:GetPivot(), m:GetAttribute("H") / t.size.Y, m)
+	local k, rate = m:GetAttribute("H") / t.size.Y, m:GetAttribute("Turn")
+	local made = Moons.put(realm, piece, m:GetPivot(), k, m)
+	if made and rate then turning[made] = { at = m:GetPivot(), rate = rate, off = CF(t.offset * k) } end
 	if piece == "front" then
 		for s = -1, 1, 2 do -- the kingdom's banners either side of the doors
 			local k = m:GetAttribute("H") / t.size.Y

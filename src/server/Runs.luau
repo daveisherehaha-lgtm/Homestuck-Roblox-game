@@ -356,6 +356,7 @@ local function start(list)
 	slots[slot] = true
 	local rng = Random.new()
 	local lands = table.clone(Content.lands)
+	table.move(Content.between, 1, #Content.between, #lands + 1, lands)
 	for i = #lands, 2, -1 do
 		local j = rng:NextInteger(1, i)
 		lands[i], lands[j] = lands[j], lands[i]

@@ -1592,7 +1592,7 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** both doors locked and open; both chambers; idle, "Listen", the card as John and as Rose; static holding still with "Glitches and flashes" off; walking into Typheus; falling, dying and the gate button inside his chamber; both ways back. 57 to 58 fps with Typheus. No script errors.
 - **Not checked:** two players in one chamber, phones, reaching either door by playing (the errand and the depth were set by a test hook), and falling or dying in Yaldabaoth's chamber (same code). There is a gap under Typheus's neck that you can walk through into his coil; it matches his shape.
 
-## Update, 22 December 2026 (late night): Prospit and Derse (newest: overrides the sections above)
+## Update, 22 December 2026 (late night): Prospit and Derse
 
 - **Both kingdoms are drawn from the comic** in `client/Moons.luau` (panels and what they show in its header): cathedral towers, the chain and the spiked planet, dream towers with the ball room, a small round moon with the
   city standing out of it on every side. Prospit alone has domes, a colonnade and Skaia close by. Derse has violet checks, its crowned banners and the horrorterrors past the edge.
@@ -1605,3 +1605,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-b
 - **Checked in Studio (muted, solo):** both floors in play at 58 to 59 fps, both horizons, both dream rooms, the Derse gallery room; the cathedral and a tower are solid; the edge holds you in; all three pylons on Derse; dying on Derse
   and waking as the dream self; on to the Battlefield; switching floors while the city is half built; Vriska to Prospit, Nepeta and Aradia to Derse. No script errors.
 - **Not checked:** two players, phones and slower computers (about 490,000 to 580,000 triangles drawn on this PC, of which the city is about 85,000), pylons on Prospit, the plain stones on a device without meshes, and Terezi's and Gamzee's new routes.
+
+## Update, 22 December 2026 (later): Alternia and the Veil (newest: overrides the sections above)
+
+- **Alternia:** all twelve trolls' home floors are drawn from their own panels in `client/Alternia.luau` (panels listed in its header): each troll's hive, sky, two moons, land and neighbours. Nepeta's is the inside of her cave.
+  The server puts down plain solid shapes (`dressed` in `server/World`, tag `MoonPiece`) and each player's own game dresses them, the same way as Prospit and Derse. The windmills turn.
+- **Colours:** Roblox's lighting changes colours a lot, so that file takes the panel's own colour and works out what to give Roblox (`Alternia.lit`, `Alternia.glowing`, from measured charts). It only holds for the hive and Veil `LOOK` in `Arena`; don't change that LOOK without measuring again.
+- **The Veil** is a new floor, `veil` (`client/Veil.luau`): black sky, the belt of cratered meteors, the lab with its spirograph seal, cloning tanks and jars, the frog temple's meteor and the trolls' meteor. Low gravity, ordinary underlings.
+- **How you get there:** it is the second floor on Kanaya's and Eridan's routes (the comic never shows their Lands; the trolls hid in the Veil, 4643), so those routes are now four floors. Sessions with no route can also draw it (`Content.between`). It is not a duel arena.
+- **Moved or removed:** the hole in Karkat's hive and Terezi's chalk happened later, so they now show only on his Land. Taken off the hives because the panels don't have them: Tavros's ramps and banner, Sollux's old tower, Aradia's old mound, Nepeta's old cave mouth.
+- **Balance:** damage, cooldowns and enemies on the hive floors are unchanged. Props no longer stand in front of a hive's door.
+- **Checked in Studio (muted, solo):** all thirteen floors looked at next to their panels; every hive and the lab is solid; the landing is clear and a pylon can always be reached; the Veil at 59 fps; Kanaya's route to Prospit through all three pylons and the gate;
+  Eridan's route to the Battlefield; the Veil in random sessions; low gravity; dying in the Veil and waking as the dream self; changing floors faster than they build; back to the lobby; Karkat's Land; three floors with meshes switched off. No script errors.
+- **Not checked:** two players, phones and slower computers, the other nine troll Lands after this change, a boss or invader on these floors.

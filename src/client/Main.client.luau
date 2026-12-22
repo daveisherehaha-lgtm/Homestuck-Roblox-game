@@ -233,6 +233,7 @@ local WEATHER = {
 	locas = { 10, 6, 6, 0.15, "A0F0FF", "Bottom", 0.5 }, -- drips
 	lotam = { 12, 7, 3, 0.3, "FFA040", "Top", 0.6 }, -- confetti
 	lodag = { 16, 9, 1.5, 0.3, "E0F8FF", "Top", 0.5 }, -- dew
+	veil = { 8, 12, 0.8, 0.25, "B0B0B4", "Top", 0.2 }, -- meteor dust, hanging
 	battlefield = { 35, 8, 4, 0.2, "FFFFFF", "Top", 0.5 },
 	dreams = { 40, 10, 2, 0.4, "C8FFE0", "Top", 0.8 },
 	rooftop = { 60, 2, 40, 0.1, "FFD2A0", "Right", 0.3, true }, -- server/Training: wind across the roof

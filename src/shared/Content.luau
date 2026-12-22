@@ -196,40 +196,40 @@ C.floors = {
 		ambient = "3A5A48", props = "tombs", mechanic = "gust", enemies = { imp = 4, ogre = 2, lich = 1 }, grist = { "Tar", "Uranium", "Garnet" } },
 	-- The troll hives on Alternia (act 5 act 1): each troll's home floor.
 	-- Karkat: grey hives with red awnings under a purple sky (act5_02004, 02059).
-	karkathive = { name = "Karkat's Hive", ground = "2A4A2A", accent = "626262", mat = "Grass", fog = "101018", fogEnd = 600,
+	karkathive = { name = "Karkat's Hive", ground = "3E6B46", accent = "626262", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A5060", props = "karkat", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Tar" } },
 	-- Aradia: a windmill hive alone on the hills, ruins all round (act5_02239).
-	aradiahive = { name = "Aradia's Hive", ground = "2E5A2A", accent = "A10000", mat = "Grass", fog = "101018", fogEnd = 600,
+	aradiahive = { name = "Aradia's Hive", ground = "105737", accent = "A10000", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "4A6058", props = "aradia", mechanic = "none", enemies = { imp = 4, lich = 1, ogre = 1 }, grist = { "Build", "Garnet" } },
 	-- Tavros: ramps all the way up (act5_02171).
-	tavroshive = { name = "Tavros's Hive", ground = "34502A", accent = "A15000", mat = "Grass", fog = "101018", fogEnd = 600,
+	tavroshive = { name = "Tavros's Hive", ground = "42511D", accent = "A15000", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A6048", props = "tavros", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Amber" } },
 	-- Sollux: a hive leaking honey, bees everywhere (act5_02147).
-	solluxhive = { name = "Sollux's Hive", ground = "3A3A40", accent = "A1A100", mat = "Concrete", fog = "101018", fogEnd = 600,
+	solluxhive = { name = "Sollux's Hive", ground = "469E18", accent = "A1A100", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A5848", props = "sollux", mechanic = "none", enemies = { imp = 5, basilisk = 1 }, grist = { "Build", "Gold" } },
 	-- Nepeta: a red cave lit by torches, the shipping wall (act5_02155).
-	nepetahive = { name = "Nepeta's Cave", ground = "4A1A16", accent = "416600", mat = "Rock", fog = "101018", fogEnd = 600,
+	nepetahive = { name = "Nepeta's Cave", ground = "742E2E", accent = "416600", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "604040", props = "nepeta", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Build", "Garnet" } },
 	-- Kanaya: a pale hive by the forest, the cocoon beside it (act5_02329).
-	kanayahive = { name = "Kanaya's Hive", ground = "2A3A2A", accent = "008141", mat = "Grass", fog = "101018", fogEnd = 600,
+	kanayahive = { name = "Kanaya's Hive", ground = "5A9842", accent = "008141", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "4A5A50", props = "kanaya", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Build", "Uranium" } },
 	-- Terezi: the treehive in the blue forest, scalemates on ropes (act6_04758).
-	terezihive = { name = "Terezi's Hive", ground = "2A2A6A", accent = "008282", mat = "Grass", fog = "101018", fogEnd = 600,
+	terezihive = { name = "Terezi's Hive", ground = "1D6972", accent = "008282", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A5A90", props = "terezi", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Chalk" } },
 	-- Vriska: a black hive on a red crag, webs between the rocks (act5_02205).
-	vriskahive = { name = "Vriska's Hive", ground = "5A1E10", accent = "005682", mat = "Rock", fog = "101018", fogEnd = 600,
+	vriskahive = { name = "Vriska's Hive", ground = "936C2E", accent = "005682", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "704040", props = "vriska", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Build", "Cobalt" } },
 	-- Equius: on the cliff over the chasm, broken robots (act5_02233).
-	equiushive = { name = "Equius's Hive", ground = "4A3420", accent = "000056", mat = "Rock", fog = "101018", fogEnd = 600,
+	equiushive = { name = "Equius's Hive", ground = "936C2E", accent = "000056", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A5048", props = "equius", mechanic = "none", enemies = { imp = 4, ogre = 2 }, grist = { "Build", "Mercury" } },
 	-- Gamzee: by the shore under a purple sky, the sea goat on the sand (act5_02019).
-	gamzeehive = { name = "Gamzee's Hive", ground = "7A6A2A", accent = "2B0057", mat = "Sand", fog = "101018", fogEnd = 600,
+	gamzeehive = { name = "Gamzee's Hive", ground = "695A18", accent = "2B0057", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "6A5A60", props = "gamzee", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Amethyst" } },
 	-- Eridan: a wrecked ship on a sand island in a storm (act5_02436).
-	eridanhive = { name = "Eridan's Hive", ground = "A0702A", accent = "6A006A", mat = "Sand", fog = "101018", fogEnd = 600,
+	eridanhive = { name = "Eridan's Hive", ground = "BF8A3C", accent = "6A006A", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "4A4A58", props = "eridan", mechanic = "gust", enemies = { imp = 4, basilisk = 1, lich = 1 }, grist = { "Build", "Amethyst" } },
 	-- Feferi: the coral castle under the sea; everything floats (act5_02435).
-	feferihive = { name = "Feferi's Hive", ground = "1E4A4A", accent = "77003C", mat = "Sand", fog = "101018", fogEnd = 600,
+	feferihive = { name = "Feferi's Hive", ground = "256C69", accent = "77003C", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "3A6A70", props = "feferi", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Build", "Ruby" } },
 	-- The troll Lands (act 5 act 1). Kanaya's and Eridan's are never named or shown in the comic, so they aren't built.
 	-- Karkat's: red ground, black jagged rock, purple haze (act5_02059).
@@ -262,10 +262,14 @@ C.floors = {
 	-- Feferi's: her castle in a giant glass bowl on curly grass (act5_02465).
 	lodag = { name = "Land of Dew and Glass", ground = "3A9A2A", accent = "77003C", mat = "Grass", fog = "101018", fogEnd = 600,
 		ambient = "9AC8B8", props = "dew", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Diamond", "Quartz", "Ruby" } },
+	-- The Veil: the belt of meteors before Derse, neutral ground, with the labs on it and hardly any pull (act 4, pages 3667-3678; act4_01768).
+	veil = { name = "The Veil", ground = "9A9A9A", accent = "C8C8D0", mat = "SmoothPlastic", fog = "000000", fogEnd = 900,
+		ambient = "A8A8AC", props = "veil", mechanic = "lowgrav", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Shale", "Uranium", "Mercury" } },
 	battlefield = { name = "The Battlefield", ground = "F0F0F0", accent = "FFFFFF", mat = "SmoothPlastic", fog = "8FC8F0", fogEnd = 600,
 		ambient = "A0C0E0", props = "battlefield", mechanic = "none", enemies = { imp = 1 }, grist = { "Build", "Gold", "Diamond" } },
 }
 C.lands = { "lowas", "lohac", "lofaf", "lolar", "prospit", "derse" }
+C.between = { "veil" } -- also in the draw for a session with no route, but not one of the arenas players duel in (server/Pvp takes C.lands)
 
 --[[ Routes: a kid's own path through the session, home first. Runs picks one when its kid is in the party (or now and
 then anyway); otherwise the floors are shuffled from C.lands as before. ]]
@@ -281,18 +285,18 @@ C.routes = {
 	dirk = { kid = "dirk", chance = 0.7, anyone = 0.35, floors = { "dirkapt", "lotak", "derse", "battlefield" } },
 	-- The trolls: hive, Land, then the moon their dreamself was on (page 4405 draws all twelve: Tavros, Karkat, Kanaya, Terezi, Vriska and
 	-- Gamzee on Prospit; Nepeta, Equius, Eridan and Feferi on Derse; Sollux on both. Aradia had none left by then, and was raised from Derse's crypt, 5465).
-	-- Kanaya and Eridan have no Land: the comic never names or shows theirs.
+	-- Kanaya and Eridan have no Land: the comic never names or shows theirs. All the trolls hid in the Veil afterwards (4643, 4644), so theirs go through it.
 	aradia = { kid = "aradia", chance = 0.7, anyone = 0.35, floors = { "aradiahive", "loqam", "derse", "battlefield" } },
 	tavros = { kid = "tavros", chance = 0.7, anyone = 0.35, floors = { "tavroshive", "losaz", "prospit", "battlefield" } },
 	sollux = { kid = "sollux", chance = 0.7, anyone = 0.35, floors = { "solluxhive", "lobaf", "prospit", "battlefield" } },
 	karkat = { kid = "karkat", chance = 0.7, anyone = 0.35, floors = { "karkathive", "lopah", "prospit", "battlefield" } },
 	nepeta = { kid = "nepeta", chance = 0.7, anyone = 0.35, floors = { "nepetahive", "lolcat", "derse", "battlefield" } },
-	kanaya = { kid = "kanaya", chance = 0.7, anyone = 0.35, floors = { "kanayahive", "prospit", "battlefield" } },
+	kanaya = { kid = "kanaya", chance = 0.7, anyone = 0.35, floors = { "kanayahive", "veil", "prospit", "battlefield" } },
 	terezi = { kid = "terezi", chance = 0.7, anyone = 0.35, floors = { "terezihive", "lotaf", "prospit", "battlefield" } },
 	vriska = { kid = "vriska", chance = 0.7, anyone = 0.35, floors = { "vriskahive", "lomat", "prospit", "battlefield" } },
 	equius = { kid = "equius", chance = 0.7, anyone = 0.35, floors = { "equiushive", "locas", "derse", "battlefield" } },
 	gamzee = { kid = "gamzee", chance = 0.7, anyone = 0.35, floors = { "gamzeehive", "lotam", "prospit", "battlefield" } },
-	eridan = { kid = "eridan", chance = 0.7, anyone = 0.35, floors = { "eridanhive", "derse", "battlefield" } },
+	eridan = { kid = "eridan", chance = 0.7, anyone = 0.35, floors = { "eridanhive", "veil", "derse", "battlefield" } },
 	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "lodag", "derse", "battlefield" } },
 }
 
@@ -303,7 +307,7 @@ usual health (an invader is a detour, not the session's boss, so beating it does
 local TROLL_FLOORS, HIVES = {}, {} -- every troll's hive and Land; the hives alone, which are on Alternia
 for _, t in { "karkat", "aradia", "tavros", "sollux", "nepeta", "kanaya", "terezi", "vriska", "equius", "gamzee", "eridan", "feferi" } do
 	for _, f in C.routes[t].floors do
-		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" then TROLL_FLOORS[f] = true end
+		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" and f ~= "veil" then TROLL_FLOORS[f] = true end
 		if f:sub(-4) == "hive" then HIVES[f] = true end
 	end
 end

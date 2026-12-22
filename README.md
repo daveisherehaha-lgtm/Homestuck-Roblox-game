@@ -14,6 +14,7 @@
 - **Doc Scratch**: an excellent host, in the reading room of the Trophy Hall.
 - **Two Denizens**: Typheus, down the old pipe on the Land of Wind and Shade, and Yaldabaoth, behind a door with a keyhole. You can listen to them.
 - **Prospit and Derse**: the golden and the purple kingdom, cathedral cities on two small moons, each chained to its planet.
+- **Alternia and the Veil**: the twelve trolls' hives under two moons, and the meteor belt with its cloning labs.
 - **Upgrades, goals and depths** – nine permanent upgrades bought with grist (Punch Designix), three daily goals plus lifetime milestones with rewards (Totem Lathe), and 8 depths: beat the boss to open the next, with tougher enemies, more grist and more Primes. All the numbers are in `src/shared/Progress.luau`.
 - **Combat** – runs on the server. LMB does a 3-hit combo, holding LMB (or V) does a heavy attack, Shift dodges with i-frames, F blocks, and Q/E/R are abilities. The Aspect Vial fills as you deal and take damage, and a full vial pays for your ultimate. Ultimates, boss intros and the character showcase all play short cinematics you can skip with any key.
 - **Companions** – Nannasprite, Jaspersprite, Davesprite, Becsprite, Salamander and Turtle consorts, and Lil Cal. You can equip 2 at a time, and each one has its own role and personality.
