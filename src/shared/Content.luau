@@ -93,6 +93,15 @@ C.enemies = {
 		grist = 400, boss = true, title = "CROWBAR", sub = "The Felt's seven. The one with the plan, and the crowbar.", hip = 0 },
 	sawbuck = { name = "Sawbuck", hp = 4000, dmg = 26, speed = 10, range = 10, aoe = 12, windup = 1.0, cd = 2.8, skip = { every = 0.2, radius = 30, back = 3, dur = 1.5 },
 		grist = 500, boss = true, title = "SAWBUCK", sub = "The Felt's ten. Hurt him and everybody goes back in time.", hip = 0 },
+	-- Clover is lucky (luck: anything that would do `big` or more misses him and costs him a leaf; out of leaves he can be hit by anything until they are
+	-- `back`, in seconds; smaller blows were always beneath his luck's notice). riddle: pool balls thrown out in two rings (seconds between, how many, their share of
+	-- his strength). Die sticks a pin in his doll and is gone (pins: seconds between, seconds of warning, seconds away, seconds the ring shows where he
+	-- will land, how far that reaches, times his damage, and how long he then stands there wondering where he is).
+	clover = { name = "Clover", hp = 1500, dmg = 12, speed = 21, range = 32, ranged = true, looks = { "ball1", "ball2", "ball3", "ball5" }, windup = 0.55, cd = 1.7,
+		luck = { leaves = 4, big = 19, back = 7 }, riddle = { every = 9, n = 7, dmg = 0.8 },
+		grist = 300, boss = true, title = "CLOVER", sub = "The Felt's four. Too lucky for anything big to hit him.", hip = 0 },
+	die = { name = "Die", hp = 2400, dmg = 19, speed = 16, range = 9, windup = 0.6, cd = 1.6, pins = { every = 8, wait = 1.2, gone = 1.1, warn = 0.9, radius = 9, dmg = 1.3, daze = 1.8 },
+		grist = 350, boss = true, title = "DIE", sub = "The Felt's six. He has a doll, and a pin with your name on it.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -302,6 +311,10 @@ C.invasions = {
 		toast = "CROWBAR is on this floor. He has a plan, and you aren't in it." },
 	{ id = "sawbuck", enemy = "sawbuck", chance = 0.02, hp = 0.45, floors = HIVES,
 		toast = "SAWBUCK is on this floor. Hitting him is going to cost you some time." },
+	{ id = "clover", enemy = "clover", chance = 0.025, hp = 0.45, floors = HIVES,
+		toast = "CLOVER is dancing around on this floor. He knows a riddle about you." },
+	{ id = "die", enemy = "die", chance = 0.025, hp = 0.45, floors = HIVES,
+		toast = "DIE is on this floor. He has a doll of you, more or less." },
 }
 
 C.objectives = {

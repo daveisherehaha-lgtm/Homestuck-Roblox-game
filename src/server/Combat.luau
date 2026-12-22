@@ -162,10 +162,23 @@ local function pvpHit(e, amount, attacker, opts)
 	if ls > 0 and h then h.Health = math.min(h.MaxHealth, h.Health + real * ls) end
 end
 
+-- Clover (server/Enemies leaves): a big blow happens to miss him, and that costs him a leaf. One swing, however many times it hits, costs one.
+local function lucky(e, amount)
+	local L, t = e.def.luck, now()
+	if amount < L.big or e.stunUntil > t then return false end
+	if e.luckT and t - e.luckT < 0.3 then return true end
+	if e.leaves < 1 then return false end
+	e.leaves, e.luckT = e.leaves - 1, t
+	if e.leaves == 0 then e.leavesBack = t + L.back end
+	Combat.fx("lucky", { model = e.model, n = e.leaves })
+	return true
+end
+
 function Combat.damageEnemy(e, amount, attacker, opts)
 	if not e.alive or e.dummyImmune or e.hum.Health <= 0 then return end
 	opts = opts or {}
 	if e.pvp then return pvpHit(e, amount, attacker, opts) end
+	if e.leaves and lucky(e, amount) then return end
 	local t = now()
 	local mult, crit = 1, false
 	if e.mark and e.mark.untilT > t then mult *= e.mark.mult end

@@ -1403,7 +1403,7 @@ Committed (`a312e2c`, branch `phase1/black-king-and-crew`, not pushed). Backup o
 **Not checked:** the fight from full health by hand; how fair the numbers feel; the "FWANK!" word on screen (only that the fumble fires); blocking or dodging the oven's burst; the limit of 4 copies; the warning circles of the older enemies one by one; two players; phones; the published place.
 **Worth knowing:** on "The Reckoning" floors the meteors do 80 damage to enemies too, which kills the copies in a few seconds. Enemies notice you from 140 studs, so a pair that arrives further away stands still until you come closer.
 
-## 2026-12-22 (the Felt): Crowbar and Sawbuck (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Crowbar and Sawbuck
 
 Built on top of `a312e2c` on branch `phase1/black-king-and-crew`. Not pushed. Backup of `src/` from before: `backups/src-2026-12-22-before-crowbar-sawbuck`.
 
@@ -1417,3 +1417,16 @@ Built on top of `a312e2c` on branch `phase1/black-king-and-crew`. Not pushed. Ba
 
 **Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves, with their entrances; a shot at Crowbar's open side (30 damage) and into his guard (none to him, 28 to the shooter); a stun dropping the guard; Karkat's heavy attack landing through it (83); Sawbuck's jump, with the player put back on the exact spot from 3 seconds before; two marks passed at once; his slam (45 at depth 5); both defeats and Discovery messages; God Tier Dave's Rewind; 60 fps after a jump; no script errors. Both stood next to Jack. Sheet: `references/felt/crowbar-sawbuck-sheet.jpg` (this PC only).
 **Not checked:** either fight from full health by hand (a test hook set health and dealt the final blows, and fired the test shots); how fair the numbers feel; real characters' own ranged attacks into the guard; the frame rate during a jump; two players, so what someone outside the jump sees; phones; the published place.
+
+## 2026-12-22 (the Felt): Clover and Die (newest: overrides the sections above)
+
+Built on top of Crowbar and Sawbuck, same branch. Not pushed. Backups of `src/`: `backups/src-2026-12-22-before-clover-die` and `backups/src-2026-12-22-clover-die-done`.
+
+- **Clover (#4)**: 1,500 health, 12 damage, throws pool balls from range. He is lucky: a blow of 19 or more misses him and costs him one of the four leaves over his head. With none left everything lands for 7 seconds, then they grow back. Light attacks always land, and so does anything while he is stunned. About every 9 seconds he dances for 1.2 s with pool balls going round him, then two rings of them roll out; one ring hurts a player once at most.
+- **Die (#6)**: 2,400 health, 19 damage, jabs with a pin. About every 8 seconds he puts a pin in his doll of you (1.2 s, a pin hangs over that player's head) and is gone for 2 seconds; a red ring shows where he will land, just behind that player. After landing he stands dazed for 1.8 s. A stun before the pin is in stops the whole thing.
+- **Where**: rare invaders in the troll hives, each alone, 2.5% each. Last in `Content.invasions`, so everyone else's odds are the same.
+- **Sculpts** (`client/Felt.luau`): Clover 33,000 triangles, Die 48,732 (Jack is 68,998). The balls, pins and leaves are drawn there too.
+- **Shared code touched**: `Combat.damageEnemy` asks whether its target is lucky (only Clover has leaves). Lil Cal's blink spot is now worked out in `behind`, which Die uses too. **Bug fixed for every boss:** starting a trick did not call off a walk already under way, so they slid along while doing it; `halt` stops them. That changes how the earlier Felt's tricks play (they now stand still, as intended).
+
+**Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves; a 12-damage hit landing on Clover, four 28s missing, the fifth landing, the leaves back after 7 s; he keeps his distance and stands still to dance; one hit per ring (10); Die going, being out of reach, landing 3 studs behind the player, his ring (25) and daze; a stun stopping the pin; leaving the session while he was away; both defeats and Discovery messages; 60 fps in Clover's dance (worst frame 23 ms); no script errors. Sheet: `references/felt/clover-die-sheet.jpg` (this PC only).
+**Not checked:** either fight from full health by hand; how fair the numbers feel; the earlier Felt's tricks again after the `halt` fix; two players; phones; the published place.

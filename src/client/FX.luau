@@ -403,6 +403,9 @@ Ink.add("oven", U.oven)
 Ink.add("ovendoor", U.ovendoor)
 Ink.add("desert", U.desert)
 Ink.add("moons", U.moons)
+for text, c in { ["1"] = { "F5DD00", "8A6A00" }, ["2"] = { "3F3FFF", "23239A" }, ["3"] = { "E8141E", "5E000A" }, ["5"] = { "FF6600", "8A3000" } } do Ink.add("ball" .. text, function() return U.ball(text, c[1], c[2]) end) end
+for i = 1, 4 do Ink.add("pin" .. i, function() return U.pin(i) end) end
+Ink.add("leaf", U.leaf)
 local function shot(d)
 	local at = CFrame.lookAt(d.from, d.from + d.dir)
 	local parts, move = Ink.place(d.look, at, 1)
@@ -423,6 +426,8 @@ local function shot(d)
 		if d.look == "rocket" then
 			move((at + (pos - d.from)) * CFrame.Angles(0, 0, math.floor(k * 12) * 0.7), 1)
 			if k - puffed > 0.085 then puffed = k Ink.smoke(pos - d.dir * 1.8, 0.75) end
+		elseif d.look:sub(1, 4) == "ball" then -- it rolls, a frame at a time
+			move((at + (pos - d.from)) * CFrame.Angles(-math.floor(k * 20) * 0.45, 0, 0), 1)
 		else -- the wave steps along, up and down on the beat
 			move((at + (pos - d.from)) * CFrame.new(math.floor(k * 10) % 2 == 0 and 0.4 or -0.4, 0, 0), 1)
 		end
@@ -487,6 +492,8 @@ function H.projend(d)
 			flash(d.pos, "FF9A00", 5)
 			for i = 1, 3 do Ink.smoke(d.pos + V(math.random() * 3 - 1.5, i * 0.6, math.random() * 3 - 1.5), 1.6) end
 			if (d.pos - workspace.CurrentCamera.CFrame.Position).Magnitude < 90 then FX.sound("slam", 0.18) end
+		elseif p.look:sub(1, 4) == "ball" then
+			Ink.hit(d.pos, 1.8)
 		else
 			flash(d.pos, "0044FF", 2.5)
 		end
@@ -920,6 +927,130 @@ function H.skipped(d)
 	FX.sound("ui", 0.5)
 end
 
+
+------------------------------------------------------------------ Clover and Die (server/Enemies riddle and jump, server/Combat lucky)
+-- Clover's luck: four leaves over his head, turning. Each big blow that misses him knocks one off.
+local luck = {} -- model -> { n, leaves = { { parts, move, off } } }
+function H.leaves(d)
+	local L = luck[d.model]
+	if L then
+		L.n = d.n
+		for _, q in L.leaves do q.off = nil end
+		return
+	end
+	if not rootOf(d.model) then return end
+	L = { n = d.n, leaves = {} }
+	for i = 1, 4 do
+		local parts, move = Ink.place("leaf", CFrame.new(rootOf(d.model).Position), 0.01)
+		if not parts then return end
+		L.leaves[i] = { parts = parts, move = move }
+	end
+	luck[d.model] = L
+	local conn
+	conn = RunService.PreRender:Connect(function()
+		local root, hum = rootOf(d.model), d.model:FindFirstChildOfClass("Humanoid")
+		if not root or not d.model.Parent or not hum or hum.Health <= 0 then
+			conn:Disconnect()
+			for _, q in L.leaves do Ink.clear(q.parts) end
+			luck[d.model] = nil
+			return
+		end
+		local t = os.clock()
+		local at = root.Position + V(0, 5.6 + 0.15 * math.sin(t * 3), 0)
+		local cam = workspace.CurrentCamera.CFrame.Position
+		local face = CFrame.lookAt(at, V(cam.X, at.Y, cam.Z)) * CFrame.Angles(0, 0, math.sin(t * 1.6) * 0.35)
+		for i, q in L.leaves do
+			local stem = face * CFrame.Angles(0, 0, (i - 0.5) * math.pi / 2)
+			if i <= L.n then q.off = nil q.move(stem, 0.8) continue end
+			q.off = q.off or { t = t, cf = stem }
+			local k = t - q.off.t
+			local s = 1 - math.clamp((k - 0.5) / 0.3, 0, 1)
+			q.move(CFrame.new(math.sin(k * 7) * 0.8, 1.2 * k - 5 * k * k, 0) * q.off.cf * CFrame.Angles(0, 0, k * 4), math.max(0.01, 0.8 * s))
+		end
+	end)
+end
+function H.lucky(d) -- it happened to miss
+	local root = rootOf(d.model)
+	if not root then return end
+	if luck[d.model] then luck[d.model].n = d.n end
+	Creatures.play(d.model, "lucky")
+	Ink.dust(root.Position, 3, 0.6, 2)
+	FX.sound("ui", 0.6)
+	shout(root, 8.4, d.n > 0 and "LUCKY!" or "OUT OF LUCK!", d.n > 0 and "2FC23C" or "B4203A", 2.2, 0.7)
+end
+function H.jig(d) -- the balls go round him, faster and faster (01324)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "jig")
+	shout(root, 8.4, "?", PURPLE, 3, d.dur)
+	FX.sound("ui", 0.5)
+	local list, looks = {}, { "ball1", "ball2", "ball3", "ball5" }
+	for i = 1, d.n do
+		local parts, move = Ink.place(looks[i % 4 + 1], root.CFrame, 0.01)
+		if parts then table.insert(list, { parts = parts, move = move, a = i / d.n * math.pi * 2 }) end
+	end
+	local t0, conn = os.clock(), nil
+	conn = RunService.PreRender:Connect(function()
+		local k = (os.clock() - t0) / d.dur
+		if k >= 1 or not root.Parent then
+			conn:Disconnect()
+			for _, q in list do Ink.clear(q.parts) end
+			return
+		end
+		for _, q in list do
+			local a = q.a + k * k * 9
+			local out = 3.6 + 0.8 * k
+			q.move(CFrame.new(root.Position + V(math.cos(a) * out, 0.6 * math.sin(a * 2 + k * 6), math.sin(a) * out)) * CFrame.Angles(0, -a * 2, 0), math.max(0.01, math.min(k * 6, 1) * 0.9))
+		end
+	end)
+end
+
+-- Die's pin, over whoever it is for: `where(k)` gives the place of its point, k going 0 to 1.
+local function pinOver(dur, size, where)
+	local parts, move = Ink.place("pin" .. math.random(4), where(0), size)
+	if not parts then return end
+	local t0, conn = os.clock(), nil
+	conn = RunService.PreRender:Connect(function()
+		local k = (os.clock() - t0) / dur
+		local at = k < 1 and where(k)
+		if not at then conn:Disconnect() Ink.clear(parts) return end
+		local cam = workspace.CurrentCamera.CFrame.Position
+		move(CFrame.lookAt(at.Position, V(cam.X, at.Position.Y, cam.Z)), size)
+	end)
+end
+function H.pin(d)
+	if not rootOf(d.model) then return end
+	Creatures.play(d.model, "pin")
+	FX.sound("ui", 0.5)
+	local head = d.who and d.who:FindFirstChild("Head")
+	if not head then return end
+	pinOver(d.dur, 2.6, function(k) -- it hangs there, and then it goes in
+		return head.Parent and CFrame.new(head.Position + V(0, k < 0.75 and 3.2 - 0.6 * k or math.max(0.9, 2.75 - (k - 0.75) * 16), 0))
+	end)
+end
+function H.pinout(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "fumble")
+	shout(root, 8.8, "WRONG PIN!", "B4203A", 2.6, 0.9)
+	FX.sound("slam", 0.4)
+end
+function H.flit(d) -- and he is somewhere you aren't
+	for i = -1, 1 do Ink.smoke(d.pos + V(i * 1.2, i * i * 1.8 - 1, 0), 2) end
+	FX.sound("slam", 0.35)
+end
+function H.pinback(d) -- the pin comes out again over the place where he is going to be
+	H.telegraph({ kind = "circle", pos = d.pos + V(0, 2.5, 0), radius = d.radius, dur = d.dur })
+	pinOver(d.dur, 3.4, function(k) return CFrame.new(d.pos + V(0, 0.1 + math.max(0, k - 0.35) * 9, 0)) end)
+end
+function H.pinland(d)
+	Creatures.play(d.model, "arrive")
+	Ink.hit(d.pos + V(0, 3, 0), 4)
+	Ink.dust(d.pos + V(0, 2, 0), 6, 1.2, d.radius * 0.6)
+	ring(d.pos + V(0, 0.3, 0), d.radius, "1F8A2C", 0.35)
+	FX.sound("slam", 0.6)
+	shake(0.5, 0.25)
+end
 
 local ovens = {} -- model -> what is standing there for him
 function H.oven(d)

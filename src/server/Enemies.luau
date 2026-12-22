@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -119,6 +119,8 @@ local BOSS = {
 	biscuits = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
 	crowbar = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.75 },
 	sawbuck = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.8 },
+	clover = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.05 },
+	die = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.9 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -222,6 +224,7 @@ function Enemies.spawn(id, cf, runId, opts)
 		radius = RADIUS[id] or 2, stunUntil = 0, born = now(), nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
 		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now(),
 		leash = opts.leash, leashR = opts.leashR or 40, home = cf.Position, -- leash: only chase players this close to it
+		leaves = def.luck and def.luck.leaves, -- Clover's: how many big blows will still miss him (server/Combat lucky)
 		copyOf = opts.copyOf, -- one of Eggs' (ringUp): not worth anything, and not counted
 		onDeath = opts.onDeath } -- a kill outside a session (server/Adventure): Runs owns onKilled
 	if not def.boss or opts.bar then healthBar(e) end -- bosses are measured across the top of the screen (client/Hud.luau)
@@ -343,7 +346,7 @@ local function attack(e, targetPos, foe)
 			local dir = targetPos - origin
 			if dir.Magnitude < 0.1 then return end
 			Combat.projectile({ from = origin + V(0, 1, 0), dir = dir.Unit, speed = 70, range = def.range + 10, radius = 1.5,
-				color = def.look and B.hex("0044FF") or e.color, enemy = true, dmg = def.dmg * mult, look = def.look })
+				color = def.look and B.hex("0044FF") or e.color, enemy = true, dmg = def.dmg * mult, look = def.looks and def.looks[math.random(#def.looks)] or def.look })
 		else
 			local center = def.aoe and origin or origin + e.root.CFrame.LookVector * def.range * 0.5
 			for _, pl in Combat.playersNear(center, (def.aoe or def.range) + 1.5) do
@@ -359,12 +362,18 @@ local function attack(e, targetPos, foe)
 	end)
 end
 
+-- Stand still for a trick. Move(zero) alone doesn't call off a MoveTo that is under way: he would glide on to where he was going.
+local function halt(e)
+	e.hum:MoveTo(e.root.Position)
+	e.hum:Move(Vector3.zero)
+end
+
 --[[ Itchy winds himself up (client/FX H.zip: a clock face stands up behind him), runs a ring round you too fast to follow, and comes
 out of it swinging. The clock is the warning; stunning him stops it. ]]
 local ZIP_WARN, ZIP_RUN, ZIP_SPEED, ZIP_RADIUS = 0.6, 1, 64, 9
 local function zip(e, target)
 	e.busy = true
-	e.hum:Move(Vector3.zero)
+	halt(e)
 	Combat.fx("zip", { model = e.model, warn = ZIP_WARN, dur = ZIP_RUN })
 	task.delay(ZIP_WARN, function()
 		local spin, t0 = math.random() < 0.5 and 1 or -1, now()
@@ -397,7 +406,7 @@ end
 local function ringUp(e)
 	local C = e.def.copies
 	e.busy = true
-	e.hum:Move(Vector3.zero)
+	halt(e)
 	Combat.fx("ring", { model = e.model, dur = RING })
 	task.delay(RING, function()
 		e.busy, e.lastRing, e.nextAttack = false, now(), now() + 0.4
@@ -419,7 +428,7 @@ there, and stunning him brings him out early with nothing to show for it. ]]
 local function bake(e)
 	local O = e.def.oven
 	e.busy = true
-	e.hum:Move(Vector3.zero)
+	halt(e)
 	e.model:SetAttribute("Hid", true) -- client/Creatures puts his body away
 	local at = e.root.Position
 	Combat.fx("oven", { model = e.model, pos = at, radius = O.radius, dur = O.wait })
@@ -440,7 +449,7 @@ end
 local function guard(e)
 	local G = e.def.guard
 	e.busy, e.guardUntil = true, now() + G.hold
-	e.hum:Move(Vector3.zero)
+	halt(e)
 	Combat.fx("guard", { model = e.model, dur = G.hold })
 	task.spawn(function()
 		while e.alive and e.guardUntil > now() and e.stunUntil <= now() do
@@ -461,7 +470,7 @@ local function skip(e)
 	local at, was = e.root.Position, nil
 	for _, q in e.trail do if now() - q.t >= K.back then was = q.pos end end
 	e.busy = true
-	e.hum:Move(Vector3.zero)
+	halt(e)
 	local who, to = Combat.playersNear(at, K.radius), {}
 	for _, pl in who do
 		local st, h = Combat.state(pl), Combat.before(pl, K.back)
@@ -485,6 +494,83 @@ local function skip(e)
 		end
 		e.trail = {}
 		e.busy, e.nextAttack = false, now() + 1.2
+	end)
+end
+
+-- Level with a player's feet, `back` studs behind them: where Lil Cal and the rest blink to, and where Die lands.
+local function behind(e, target, back)
+	local th = target.Parent:FindFirstChildOfClass("Humanoid")
+	local feet = target.Position.Y - target.Size.Y / 2 - (th and th.HipHeight or 0) -- stand him level with the target's feet, not its middle
+	local p = target.Position - target.CFrame.LookVector * back
+	return V(p.X, feet + e.hum.HipHeight + e.root.Size.Y / 2, p.Z), feet
+end
+
+--[[ Clover asks a riddle: he jigs with the pool balls going round his head (client/FX H.jig), and then they go out, a ring of them and a second one
+through the gaps of the first. ]]
+local JIG = 1.2
+local function riddle(e)
+	local D = e.def.riddle
+	e.busy = true
+	halt(e)
+	Combat.fx("jig", { model = e.model, dur = JIG, n = D.n })
+	task.delay(JIG, function()
+		local turn = math.random() * math.pi
+		for k = 0, 1 do
+			if not e.alive or e.stunUntil > now() then break end
+			local hit = {} -- shared: a ring hurts anyone once, however close they stand
+			for i = 1, D.n do
+				local a = (i + k / 2) / D.n * math.pi * 2 + turn
+				Combat.projectile({ from = e.root.Position, dir = V(math.cos(a), 0, math.sin(a)), speed = 34, range = 55, radius = 1.2, color = B.hex("A357FF"),
+					enemy = true, hit = hit, dmg = e.def.dmg * D.dmg * e.dmgScale, look = e.def.looks[i % #e.def.looks + 1] })
+			end
+			task.wait(0.55)
+		end
+		e.busy, e.lastRiddle, e.nextAttack = false, now(), now() + 0.8
+	end)
+end
+
+--[[ Die sticks a pin in his doll and goes to a time where whoever it was is dead. He doesn't care for it there, so he pulls the pin out again and is back,
+right beside them, with no idea what is going on: that is the moment to hit him. Stunned before the pin is in, he drops the doll. ]]
+local function jump(e, target)
+	local J = e.def.pins
+	local pl = Players:GetPlayerFromCharacter(target.Parent)
+	e.busy = true
+	halt(e)
+	Combat.fx("pin", { model = e.model, who = target.Parent, dur = J.wait })
+	local function done(rest) e.busy, e.lastPin, e.nextAttack = false, now(), now() + rest end
+	task.spawn(function()
+		local t0 = now()
+		while now() - t0 < J.wait and e.alive and e.stunUntil <= now() do RunService.Heartbeat:Wait() end
+		if not e.alive or not e.root.Parent then return end
+		if e.stunUntil > now() then
+			Combat.fx("pinout", { model = e.model })
+			done(1)
+			return
+		end
+		local home = e.root.Position
+		Combat.fx("flit", { model = e.model, pos = home })
+		e.dummyImmune = true -- nobody can reach him
+		e.model:SetAttribute("Hid", true) -- client/Creatures puts his body away
+		e.root.Anchored = true
+		e.root.CFrame += V(0, 150, 0) -- and out of the way of anything fired across where he was
+		task.wait(J.gone)
+		if not e.root.Parent then return end
+		local r = pl and pl:GetAttribute("Run") == e.runId and Combat.rootOf(pl)
+		local at, feet = home, home.Y - e.hum.HipHeight - e.root.Size.Y / 2
+		if r then at, feet = behind(e, r, 3) end
+		Combat.fx("pinback", { pos = V(at.X, feet, at.Z), radius = J.radius, dur = J.warn })
+		task.wait(J.warn)
+		if not e.root.Parent then return end
+		local face = r and r.Parent and V(r.Position.X, at.Y, r.Position.Z) or at
+		e.model:PivotTo((face - at).Magnitude > 0.5 and CFrame.lookAt(at, face) or CFrame.new(at))
+		e.root.Anchored = false
+		pcall(e.root.SetNetworkOwner, e.root, nil)
+		e.model:SetAttribute("Hid", nil)
+		e.dummyImmune = nil
+		Combat.fx("pinland", { model = e.model, pos = V(at.X, feet, at.Z), radius = J.radius })
+		for _, near in Combat.playersNear(at, J.radius) do Combat.damagePlayer(near, e.def.dmg * J.dmg * e.dmgScale) end
+		e.stunUntil = math.max(e.stunUntil, now() + J.daze)
+		done(J.daze + 0.5)
 	end)
 end
 
@@ -521,6 +607,13 @@ local function bossThink(e, target)
 	if def.copies and target and not e.attacking and t - (e.lastRing or e.born) > def.copies.every and copiesOf(e) < def.copies.max then ringUp(e) return end
 	if def.oven and target and not e.attacking and t - (e.lastOven or e.born) > def.oven.every and (target.Position - e.root.Position).Magnitude < 24 then bake(e) return end
 	if def.guard and target and not e.attacking and t - (e.lastGuard or e.born) > def.guard.every and (target.Position - e.root.Position).Magnitude < 60 then guard(e) return end
+	if def.luck then
+		if e.leaves == 0 and t > e.leavesBack then e.leaves = def.luck.leaves end
+		if e.leaves > (e.leavesSeen or 0) then Combat.fx("leaves", { model = e.model, n = e.leaves }) end
+		e.leavesSeen = e.leaves
+	end
+	if def.riddle and target and not e.attacking and t - (e.lastRiddle or e.born) > def.riddle.every and (target.Position - e.root.Position).Magnitude < 45 then riddle(e) return end
+	if def.pins and target and not e.attacking and t - (e.lastPin or e.born) > def.pins.every and (target.Position - e.root.Position).Magnitude < 60 then jump(e, target) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })
@@ -537,12 +630,9 @@ local function bossThink(e, target)
 	end
 	if def.blink and target and t - e.lastBlink > def.blink then
 		e.lastBlink = t
-		local th = target.Parent:FindFirstChildOfClass("Humanoid")
-		local feet = target.Position.Y - target.Size.Y / 2 - (th and th.HipHeight or 0) -- stand him level with the target's feet, not its middle
-		local back = target.Position - target.CFrame.LookVector * 5
-		local behind = V(back.X, feet + e.hum.HipHeight + e.root.Size.Y / 2, back.Z)
-		Combat.fx("blink", { pos = e.root.Position, to = behind, model = e.model, color = "111111" })
-		e.model:PivotTo(CFrame.lookAt(behind, V(target.Position.X, behind.Y, target.Position.Z)))
+		local to = behind(e, target, 5)
+		Combat.fx("blink", { pos = e.root.Position, to = to, model = e.model, color = "111111" })
+		e.model:PivotTo(CFrame.lookAt(to, V(target.Position.X, to.Y, target.Position.Z)))
 		e.nextAttack = math.max(e.nextAttack, now() + 0.3)
 	end
 end
@@ -564,7 +654,7 @@ task.spawn(function()
 				continue
 			end
 			e.dropped = nil
-			if e.busy then continue end -- zip, ringUp or bake has the reins
+			if e.busy then continue end -- zip, ringUp, bake, jump... has the reins
 			local targetPos, foe, dist
 			if Combat.isAlly(e) then
 				foe, dist = targetEnemy(e)
