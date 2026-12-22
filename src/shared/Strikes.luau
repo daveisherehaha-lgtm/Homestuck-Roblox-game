@@ -1,6 +1,6 @@
 --[[ How a character fights with their basic attacks. Anyone listed here has their own rhythm, reach and trick; everyone else
 still uses the shared numbers in server/Combat (LIGHT, GUN). The server reads the numbers and decides every hit; client/Kits
-draws the same moves and reads only what it is sent. The Kids and the trolls of both planets so far.
+draws the same moves and reads only what it is sent. Everyone in the roster has an entry.
 
   John  - the pogo hammer (page 2537: a rhythmic, bouncing combo). Slow, wide and heavy. Press heavy again as he lands and he bounces.
   Dave  - four quick cuts, each echoed a beat later. His heavy stops a foe in time; the blow arrives when time does.
@@ -43,6 +43,13 @@ draws the same moves and reads only what it is sent. The Kids and the trolls of 
   Horuss   - keeps it all in (7298), and it builds up by itself like steam. Machine-steady punches, and a heavy that lets everything out at once.
   Cronus   - the wizard who gave up on it (7208). Idle bolts that find somebody anyway; his heavy barely works until he is in real trouble.
   Meenah   - pokes holes in people (6653), quickly, and takes what falls out (7968). Then: how far she can fork somebody (7851).
+ The Guardians, from their fights with their own kids:
+  Bro      - never where he was (2736, 2970: flash steps, and Lil Cal wherever he just left). Three cuts from three sides of one foe, ending
+             back in front. His heavy leaves Cal standing there, and nobody can look away from Cal.
+  Mom      - perfect aim, and the ironic housewife (2277: mopping, with a bucket that has no water in it). Whoever slips on her floor is an easy shot.
+  Grandpa  - two flintlocks, so two shots, and then he loads them. The world's greatest big game hunter (2690): the bigger it is the worse it
+             goes for it. His heavy is a trap.
+  Dad      - artifacts of confection (1989 to 1992). Fists until there is a cake to hand; a face full of it can't hit straight.
 
 A blow:
   dmg, knock (studs/s), stun (s)   what it does          delay   seconds from the press to the hit
@@ -86,6 +93,12 @@ A blow:
   steam         worth this much more for each step of pressure his style's `steam` has let build: { dmg, line, width, knock }
   hope          worth up to { dmg, stun } more, the more hurt he is
   fling         the first foe in the line, stuck and thrown over her shoulder to `back` behind her: { back, dmg, ring, knock, stun }; not a rival or a boss
+  blink         he is somewhere else round the nearest foe for each blow of the combo: behind, at the side, in front: { range, cone }
+  cal           Lil Cal is left where he stood, and foes `ring` round Cal are held for `dur` while he comes out behind the nearest: { range, cone, ring, dur }
+  down          extra for a foe who is stunned or off their feet
+  mop           leaves a slippery floor `ring` round a point `ahead`, for `dur`; walking on it is a fall, at most once in `every`: { ahead, ring, dur, dmg, stun, every }
+  snare         a trap at the feet of the nearest foe, or `ahead`; it waits `dur` for one of them, and he can have `max` out: { range, cone, ahead, ring, arm, dur, max }
+  frost         a face full of cake: they do `less` (a share) for `dur` seconds      splat   a blow to a frosted face frosts everyone `ring` round it: { ring, dmg }
   busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
 gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
@@ -93,6 +106,8 @@ draw: the blow that replaces the first light after `after` seconds without one. 
 steam: { every = seconds a step of pressure takes, max, punch = seconds a landed light saves }: it builds whatever he does, and only the heavy lets it out.
 lit: { dmg, mend }: what each light gains while she glows. score: { dmg, max, lose }: each full combo that lands adds a point, worth `dmg` a hit; being hit loses them.
 temper: { dmg, gap = what each step adds to a light and takes off the wait, lose = seconds without landing one before it's gone }.
+mag, reload: a gun that isn't like the others of its kind. near: { within, more }: extra for a shot that hasn't gone far. big: { from, more }: extra for a boss, or a foe that wide.
+wand: the heavy doesn't need the gun, so it doesn't wait for it to load.
 run: { speed, dmg }: extra for a light struck while moving at least that fast toward the aim. ]]
 
 local Strikes = {
@@ -419,6 +434,40 @@ local Strikes = {
 		},
 		heavy = { { dmg = 14, line = 12, width = 4, first = true, delay = 0.2, weight = 1.4, cd = 1.6, busy = 0.7, fling = { back = 12, dmg = 28, ring = 6, knock = 20, stun = 0.6 } } },
 		how = "Four quick pokes, each stealing a little life. HEAVY sticks a foe on the fork and throws them over her shoulder.",
+	},
+	bro = {
+		gap = 0.3, window = 0.9,
+		light = {
+			{ dmg = 11, knock = 2, reach = 6.5, arc = 0.2, delay = 0.1, weight = 0.9, step = 4, blink = { range = 14, cone = 0.6 } },
+			{ dmg = 11, knock = 2, reach = 6.5, arc = 0.2, delay = 0.1, weight = 0.9, step = 4, blink = { range = 14, cone = 0.6 } },
+			{ dmg = 20, knock = 26, reach = 7, arc = 0.2, delay = 0.12, weight = 1.6, step = 4, blink = { range = 14, cone = 0.6 } },
+		},
+		heavy = { { dmg = 32, knock = 40, stun = 0.4, reach = 9, arc = 0, delay = 0.4, weight = 2.2, cd = 1.7, cal = { range = 24, cone = 0.7, ring = 9, dur = 1 } } },
+		how = "Cuts a foe from behind, from the side, then from the front. HEAVY leaves Lil Cal in his place, and foes can't look away.",
+	},
+	mom = {
+		gap = 0.42, window = 1.1, wand = true,
+		light = { { dmg = 17, knock = 5, line = 60, width = 2, first = true, delay = 0.05, weight = 1, down = 10 } },
+		heavy = { { dmg = 18, knock = 10, stun = 0.6, ring = 6, ahead = 4.5, delay = 0.3, weight = 1.7, cd = 1.6, busy = 0.5, mop = { ahead = 5, ring = 8, dur = 4.5, dmg = 5, stun = 0.8, every = 1.6 } } },
+		how = "Her laser hurts more when a foe is off their feet. HEAVY is the mop: it trips them, and leaves a floor to slip on.",
+	},
+	grandpa = {
+		gap = 0.3, window = 1, wand = true, mag = 2, reload = 1,
+		light = { { dmg = 20, knock = 10, weight = 1.3 }, { dmg = 20, knock = 10, weight = 1.3 } }, -- one barrel, then the other
+		near = { within = 12, more = 6 },
+		big = { from = 3, more = 6 },
+		heavy = { { dmg = 24, stun = 1.3, delay = 0.3, weight = 2, cd = 1.8, busy = 0.35, snare = { range = 24, cone = 0.7, ahead = 12, ring = 2.5, arm = 0.15, dur = 12, max = 2 } } },
+		how = "Two big shots, then he reloads. They hurt more up close, and on big game. HEAVY sets a trap that holds whoever steps in it.",
+	},
+	dad = {
+		gap = 0.4, window = 1.1,
+		light = {
+			{ dmg = 14, knock = 3, reach = 7, delay = 0.11, weight = 1.1, step = 3 },
+			{ dmg = 14, knock = 3, reach = 7, delay = 0.11, weight = 1.1, step = 3 },
+			{ dmg = 26, knock = 50, stun = 0.3, reach = 7.5, arc = 0.3, delay = 0.17, weight = 2, step = 4, splat = { ring = 7, dmg = 8 } }, -- the haymaker
+		},
+		heavy = { { dmg = 26, knock = 12, stun = 0.4, ring = 6.5, ahead = 4, delay = 0.34, weight = 2, cd = 1.6, frost = { less = 0.4, dur = 4 } } },
+		how = "Jab, cross, haymaker. HEAVY is a whole cake: foes covered in it hit weakly, and the haymaker splatters it around.",
 	},
 }
 for id, s in Strikes do

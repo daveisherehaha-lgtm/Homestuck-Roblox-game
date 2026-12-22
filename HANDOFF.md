@@ -1690,7 +1690,7 @@ All twelve Alternian trolls have their own light and heavy attacks, built the sa
   The steps before it were BE NEPETA on the character page, a test teleport, then God Tier Aradia. Repeating those steps, thirteen costume changes and seven teleports never brought it back. If a player says flying or dodging stopped working, look here first.
 - **Not checked:** the other nine from the real mouse and V key, chat on phones, phones in general, controller, slower computers, sound by ear, how they feel to play.
 
-## Update, 22 December 2026 (last): the Beforus trolls' combat (newest: overrides the sections above)
+## Update, 22 December 2026 (last): the Beforus trolls' combat
 
 All twelve Beforus trolls have their own light and heavy attacks, built the same way as the others'. 32 of the 36 characters are done; only the four Guardians still use the shared attacks. Nobody's Q/E/R abilities changed.
 
@@ -1713,3 +1713,20 @@ All twelve Beforus trolls have their own light and heavy attacks, built the same
 - **Checked in Studio (muted):** every light and heavy of all twelve on still imps, with damage read from the server and the moves watched on video; all twelve against moving imps and a live Jack Noir; Horuss with and without steam, Cronus healthy and hurt, Latula losing her score;
   a 1 v 1 with two players for all twelve, with dodges, stuns and Terezi's answer; the standing two-player check, both parts; all twelve character pages; Meenah and Horuss from the real mouse and V key. No script errors.
 - **Not checked:** the other ten from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.
+
+## Update, 22 December 2026 (the end of the day): the four Guardians' combat, and stuns that hold (newest: overrides the sections above)
+
+Bro, Mom, Grandpa and Dad have their own light and heavy attacks, built the same way as the others'. All 36 characters are done. Nobody's Q/E/R abilities changed.
+
+- **Where it is:** numbers in `shared/Strikes.luau` (its header has the comic pages and explains every new field), the moves in `server/Combat.luau`, the look in `client/KitsGuardians.luau`.
+- **Numbers (base damage, before upgrades; the time is between lights):**
+  - **Bro**, .3 s: 11, 11, 20. He flash steps to a foe within 14 studs and cuts from behind, from the side, then from the front. Heavy is 32; Lil Cal is left standing in his place and foes within 9 studs go for Cal for a second.
+  - **Mom**, .42 s: 17 at 60 studs, and 10 more to a foe who is stunned or off their feet. Heavy is the mop, 18 and a .6 s stun; the floor stays wet for 4.5 s, and whoever steps on it slips for 5 and a .8 s stun, at most every 1.6 s.
+  - **Grandpa**, .3 s: two shots of 20, then a second to reload. 6 more within 12 studs, 6 more to ogres and bigger. Heavy sets a trap (two at most, 12 s): 24 and a 1.3 s stun.
+  - **Dad**, .4 s: 14, 14, 26. Heavy is a cake for 26 and a .4 s stun; for 4 s a foe covered in it hits for 40% less, and the third punch splatters it for 8 to everyone within 7 studs.
+- **Against players:** the same numbers x0.6, stuns halved.
+- **Fixed for everyone (it makes stuns stronger than they were):** a stunned enemy that was already walking glided on to where it was going: an imp stunned for 1.3 s went 20.7 studs. Now it stops within 2 and walks on when the stun ends. Being knocked back is unchanged. One place, the stun branch of the main loop in `server/Enemies.luau`.
+- **Checked in Studio (muted):** every light and heavy of all four on still imps, with damage read from the server and the moves watched on video; all four against walking imps and a live Jack Noir; imps slipping on Mom's floor; a trap waiting for an imp and catching it; Dad's cake taking an enemy's damage to 60% and giving it back after 4 s; how far a stunned imp walks, before and after the fix;
+  a 1 v 1 with two players for all four, with dodges, walking off the trap and the wet floor, stuns, the cake's weaker hits and Terezi's answer; the standing two-player check, both parts; all four character pages (Grandpa's line was reworded slightly afterwards); Bro from the real mouse and V key, with the camera following his steps smoothly. No script errors.
+- **Not checked:** the stun fix measured on bosses, the limit of two traps, the other three from the real mouse and V key, phones, controller, slower computers, sound by ear, how they feel to play.
+- **Worth knowing:** Dad's cake straight after his haymaker misses, because the haymaker throws foes out of range. Cake first, then the punches, is the way to play him.

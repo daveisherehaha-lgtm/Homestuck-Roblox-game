@@ -938,7 +938,8 @@ task.spawn(function()
 			if not e.alive or e.dummy or not e.root.Parent then continue end
 			if e.copyOf and (not e.copyOf.alive or t > e.untilT) then gone(e) continue end
 			if e.stunUntil > t then
-				e.hum:Move(Vector3.zero)
+				local v = e.root.AssemblyLinearVelocity
+				if math.abs(v.Y) < 2 and (v * V(1, 0, 1)).Magnitude <= e.hum.WalkSpeed + 1 then halt(e) else e.hum:Move(Vector3.zero) end -- walking stops here; being knocked about doesn't
 				if e.def.copies and not e.copyOf and (e.busy or copiesOf(e) > 0) and not e.dropped then -- the timer is out of his hand
 					e.dropped, e.lastRing = true, t
 					Combat.fx("fumble", { model = e.model })

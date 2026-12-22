@@ -331,11 +331,28 @@ end
 
 -- A fighting style (shared/Strikes) turns whoever is swinging to face their aim and carries them a step with the blow, so the hit goes where it looks
 -- like it goes. Only for the one doing it: their own client moves their body.
+local gliding
+local function blink(root, hum, to, dir) -- there at once; the camera takes a moment to catch up, so it doesn't jump
+	local gap = root.Position - to
+	root.CFrame = CFrame.lookAlong(to, dir)
+	root.AssemblyLinearVelocity = Vector3.zero
+	if gliding then gliding:Disconnect() end
+	local t0, conn = os.clock(), nil
+	local function glide()
+		local k = math.min((os.clock() - t0) / 0.2, 1)
+		hum.CameraOffset = root.CFrame:VectorToObjectSpace(gap * (1 - k) ^ 2)
+		if k >= 1 or not root.Parent then conn:Disconnect() end
+	end
+	conn = RunService.PreRender:Connect(glide)
+	gliding = conn
+	glide()
+end
 local turned = 0
 local function carry(d)
 	local char = player.Character
 	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
 	if d.char ~= char or not (d.turn and d.dir and root and hum) or hum.Health <= 0 or hum.SeatPart then return end
+	if d.blink then blink(root, hum, d.blink, d.dir) end
 	if char:GetAttribute("Flying") then
 		if d.flash or d.dive then FX.impulse(d.dir, (d.step or d.dive) / d.over, d.over) end -- the one step that is the attack itself
 		return
@@ -425,7 +442,8 @@ function H.stopped(d) Kits.stopped(d) end
 function H.kit(d) Kits.act(d) end -- anything else only one character does: d.act names it in their kit
 function H.reload(d)
 	if not d.char then return end
-	FX.poses.play(d.char, "reload", d.dur)
+	local own = (d.char:GetAttribute("CharId") or "") .. "_reload"
+	FX.poses.play(d.char, FX.poses.P[own] and own or "reload", d.dur)
 	if d.char == player.Character then
 		Strife.sound("tick", 0.25, 0.8)
 		task.delay(d.dur * 0.8, Strife.sound, "snap", 0.25, 1.2)
