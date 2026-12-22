@@ -403,7 +403,7 @@ return function(T, add)
 	add("terezi", { swing = tereziSwing, act = tereziAct, cast = tereziCast, ult = tereziUlt, page = { line = "[S] TEREZI: P4SS JUDGM3NT. >:]", hit = 1.6 } })
 
 	------------------------------------------------------------------ EQUIUS, Heir of Void
-	local NAVY, SWEAT, CRACK, SLAB, VOIDC = "000056", "8FD3FF", "141414", "6B6B70", "2A2A60"
+	local NAVY, SWEAT, CRACK, SLAB, VOIDC, BOW = "000056", "8FD3FF", "141414", "6B6B70", "2A2A60", "5A3B22"
 
 	local function sweat(at, n) -- drops flung off him
 		for i = 1, n do
@@ -443,6 +443,11 @@ return function(T, add)
 	P.equius3 = clip({ 0.2, squat({ RightShoulder = A(-0.6, 0, 0.4), RightElbow = A(1.8, 0, 0), LeftShoulder = A(1.0, 0, -0.4), Waist = A(0.2, -0.9, 0), Neck = A(0, 0.5, 0) }, 0.55, 0.6) },
 		{ 0.36, squat({ RightShoulder = A(1.57, 0, 0), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.3, 0.6, 0), Neck = A(0, -0.2, 0) }, 0.6, 0.9) },
 		{ 0.76, squat({ RightShoulder = A(1.5, 0, 0), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.25, 0.6, 0) }, 0.55, 0.9) })
+	P.equius_draw = clip({ 0.2, squat({ LeftShoulder = A(1.5, 0, -0.5), RightShoulder = A(1.4, 0, -0.5), RightElbow = A(0.6, 0, 0), Waist = A(0, -0.8, 0), Neck = A(0, 0.75, 0) }, 0.3, -0.4) },
+		{ 0.5, squat({ LeftShoulder = A(1.55, 0, -0.75), RightShoulder = A(1.3, 0, 0.7), RightElbow = A(2.2, 0, 0), Waist = A(0.05, -0.9, 0), Neck = A(0.05, 0.85, 0) }, 0.45, -0.5) },
+		{ 0.58, squat({ LeftShoulder = A(1.0, 0, -0.9), RightShoulder = A(2.6, 0, 0.7), RightElbow = A(1.2, 0, 0), Waist = A(0.2, -0.6, 0), Neck = A(0.2, 0.5, 0) }, 0.4, -0.4) }, -- well
+		{ 0.7, squat({ RightShoulder = A(1.3, 0, -0.2), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.4, 0, -0.5), Waist = A(-0.4, 0.7, 0), Neck = A(0.2, -0.5, 0) }, 0.6, 0.8) },
+		{ 0.88, squat({ RightShoulder = A(1.0, 0, -0.3), LeftShoulder = A(-0.3, 0, -0.5), Waist = A(-0.35, 0.65, 0), Neck = A(0.2, -0.5, 0) }, 0.55, 0.8) })
 	P.equius_ult = clip({ 0.35, squat({ RightShoulder = A(3.0, 0, 0.3), RightElbow = A(0.6, 0, 0), LeftShoulder = A(3.0, 0, -0.3), LeftElbow = A(0.6, 0, 0), Waist = A(0.35, 0, 0), Neck = A(-0.3, 0, 0) }, 0.2) },
 		{ 0.66, squat({ RightShoulder = A(3.1, 0, 0.2), LeftShoulder = A(3.1, 0, -0.2), Waist = A(0.4, 0, 0), Neck = A(-0.4, 0, 0) }, 0.25) },
 		{ 0.72, squat({ RightShoulder = A(0.6, 0, 0.2), LeftShoulder = A(0.6, 0, -0.2), Waist = A(-0.8, 0, 0), Neck = A(0.4, 0, 0) }, 1.0) },
@@ -457,19 +462,25 @@ return function(T, add)
 		if not root then return end
 		local o = flat(root)
 		if d.heavy then
-			pose(char, "equius3", 0.7)
-			task.delay(0.26, function()
-				if not root.Parent then return end
-				knuckle(o * CF(0.6, 0.9, -2.2), 3.2, NAVY)
-				knuckle(o * CF(0.6, 0.9, -2.6), 2.2, SWEAT)
-				local at = feetOf(root) + o.LookVector * 4
-				cracks(at, 7, 4)
-				for i = 1, 4 do slab(at + V((math.random() - 0.5) * 4, 0, (math.random() - 0.5) * 4), 1.4, 0.8, 0.6) end
-				sweat(root.Position + V(0, 2, 0), 6)
-				letter(at + V(0, 4.5, 0), "STRONG", NAVY, 7, 0.6, -6)
-				snd(char, "collide", 0.35, 0.7)
-				if mine(char) then api().shake(0.3, 0.16) api().punch(4) end
-			end)
+			pose(char, "equius_draw", d.over * 1.8)
+			snd(char, "tick", 0.2, 0.6)
+			local up, dn = bit(V(0.28, 2.6, 0.36), CF(o.Position), hex(BOW), 0, "Wood"), bit(V(0.28, 2.6, 0.36), CF(o.Position), hex(BOW), 0, "Wood")
+			local grip = bit(V(0.4, 0.7, 0.45), CF(o.Position), hex(NAVY), 0, "SmoothPlastic")
+			local s1, s2 = bit(V(0.07, 1, 0.07), CF(o.Position), hex("F2F2F2"), 0), bit(V(0.07, 1, 0.07), CF(o.Position), hex("F2F2F2"), 0)
+			local left, right = char:FindFirstChild("LeftHand"), char:FindFirstChild("RightHand")
+			local function span(p, a, b) p.Size = V(0.07, (a - b).Magnitude, 0.07) p.CFrame = CFrame.lookAt((a + b) / 2, b) * A(math.pi / 2, 0, 0) end
+			every(d.over, function(t) -- it bends a great deal further than a bow should
+				if not (left and left.Parent and right and right.Parent) then return end
+				local k = t / d.over
+				local at = CFrame.lookAlong(left.Position, d.dir)
+				local bend = 0.2 + k * 0.75 + (k > 0.6 and math.sin(t * 90) * 0.05 or 0)
+				grip.CFrame = at
+				local u, l = at * A(bend, 0, 0), at * A(-bend, 0, 0)
+				up.CFrame, dn.CFrame = u * CF(0, 1.5, 0), l * CF(0, -1.5, 0)
+				span(s1, (u * CF(0, 2.8, 0)).Position, right.Position)
+				span(s2, (l * CF(0, -2.8, 0)).Position, right.Position)
+			end, function() for _, p in { up, dn, grip, s1, s2 } do p:Destroy() end end)
+			task.delay(d.over * 0.5, function() if root.Parent then sweat(root.Position + V(0, 2.2, 0), 4) end end)
 			return
 		end
 		local combo = d.combo or 1
@@ -483,6 +494,37 @@ return function(T, add)
 			if combo == 3 then cracks(feetOf(root) + o.LookVector * 3, 5, 2.5) end
 		end)
 	end
+
+	local equiusAct = {
+		snap = function(d, root)
+			local from = T.hand(d.char) or root.Position + V(0, 1, 0)
+			glint(from, 2.4, "FFFFFF", 0.25)
+			letter(root.Position + V(0, 4.4, 0), "SNAP", SWEAT, 4.5, 0.5, -8)
+			for i = 1, 6 do -- splinters
+				local p = bit(V(0.12, 0.6, 0.12), CF(from) * A(i, i * 2, 0), hex(BOW), 0, "Wood")
+				fadeOut(p, 0.5, { CFrame = CF(from + V(math.cos(i) * 3, math.random() * 2 - 1, math.sin(i) * 3)) * A(i * 3, i, 0) })
+			end
+			snd(d.char, "snap", 0.4, 0.7)
+			local half = bit(V(0.45, 3.2, 0.55), CF(from), hex(BOW), 0, "Wood")
+			local prev = from
+			every(d.dur, function(t)
+				local p = from:Lerp(d.pos, t / d.dur)
+				half.CFrame = CF(p) * A(-t * 34, 0, 0.3)
+				if (p - prev).Magnitude > 1.5 then stroke(prev, p, VOIDC, 0.5, 0.2, 0.25) prev = p end
+			end, function()
+				fadeOut(half, 0.3, { CFrame = CF(d.pos + V(0, 3, 0)) * A(2, 1, 0) })
+				ring(d.pos + V(0, FEET + 0.4, 0), 0.5, 4.5, NAVY, 0.45, 0.22)
+				cracks(d.pos + V(0, FEET + 0.2, 0), 5, 3)
+				snd(d.char, "collide", 0.35, 0.7)
+				if mine(d.char) then api().shake(0.25, 0.15) api().punch(3) end
+			end)
+		end,
+		bowl = function(d) -- one into another
+			glint(d.pos + V(0, 0.6, 0), 2, SWEAT, 0.25)
+			ring(d.pos, 0.4, 2.6, NAVY, 0.3, 0.16)
+			snd(d.char, "collide", 0.25, 1.2)
+		end,
+	}
 
 	local equiusCast = {
 		["STRONG Punch"] = function(char, root)
@@ -558,7 +600,8 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(-2, 1, -4), V(-2.5, 0.8, -5), V(-4, 0.6, -6), V(-8, 6, -14), V(-10, 9, -18) },
 			{ V(0, 4, 0), V(0, 5, 0), V(0, 2, 0), V(0, 0, -16), V(0, 0, -24) }, 66)
 	end
-	add("equius", { swing = equiusSwing, cast = equiusCast, ult = equiusUlt, page = { line = "[S] EQUIUS: D --> STRONG.", hit = 1.6 } })
+	for _, name in { "equius1", "equius2", "equius3", "equius_draw" } do Poses.solo[P[name]] = true end
+	add("equius", { swing = equiusSwing, act = equiusAct, cast = equiusCast, ult = equiusUlt, page = { line = "[S] EQUIUS: D --> STRONG.", hit = 1.6 } })
 
 	------------------------------------------------------------------ GAMZEE, Bard of Rage
 	local INDIGO, PAINT, CLUB, RAGE, MIRTH = "2B0057", "F4F4F4", "C9C9D6", "8A00E6", "FF4FA0"
@@ -599,6 +642,9 @@ return function(T, add)
 		{ 0.45, { RightShoulder = A(1.2, 0, 0.3), RightElbow = A(1.2, 0, 0), LeftShoulder = A(0.8, 0, -0.3), LeftElbow = A(1.6, 0, 0), Neck = A(-0.4, 0, 0) } },
 		{ 0.62, { RightShoulder = A(2.4, 0, 0.2), RightElbow = A(0.3, 0, 0), Neck = A(-0.1, 0, 0) } },
 		{ 0.78, { RightShoulder = A(1.3, 0, -0.2), Waist = A(-0.2, 0.3, 0) } })
+	P.gamzee_throw = clip({ 0.24, { Root = CFrame.new(0, 0, 0) * A(0, 0, 0.1), RightShoulder = A(2.9, 0, 0.6), RightElbow = A(1.1, 0, 0), LeftShoulder = A(0.6, 0, -0.5), Waist = A(0.3, -0.6, 0.1), Neck = A(-0.1, 0.5, 0.2) } },
+		{ 0.4, { Root = CFrame.new(0, 0, 0) * A(0, 0, -0.1), RightShoulder = A(1.2, 0, -0.3), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.2, 0, -0.6), Waist = A(-0.4, 0.6, -0.1), Neck = A(0.2, -0.4, -0.2) } },
+		{ 0.85, { RightShoulder = A(1.0, 0, -0.3), LeftShoulder = A(0, 0, -0.5), Waist = A(-0.2, 0.4, -0.1), Neck = A(0.1, -0.3, -0.25) } })
 	P.gamzee_ult = clip({ 0.3, { Root = CFrame.new(0, 0, 0) * A(0, 0, 0.15), RightShoulder = A(0.2, 0, 0.6), LeftShoulder = A(0.2, 0, -0.6), Neck = A(0.6, 0, 0.3), Waist = A(-0.3, 0, 0) } },
 		{ 0.62, { Root = CFrame.new(0, 0, 0) * A(0, 0, -0.1), RightShoulder = A(0.6, 0, 1.5), LeftShoulder = A(0.6, 0, -1.5), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), Neck = A(-0.6, 0, 0), Waist = A(0.35, 0, 0) } },
 		{ 0.7, squat({ RightShoulder = A(0.3, 0, 1.3), LeftShoulder = A(0.3, 0, -1.3), Neck = A(-0.3, 0, 0), Waist = A(-0.2, 0, 0) }, 0.5) },
@@ -613,18 +659,8 @@ return function(T, add)
 		if not root then return end
 		local o = flat(root)
 		if d.heavy then
-			pose(char, "gamzee3", 0.65)
-			task.delay(0.1, function()
-				if not root.Parent then return end
-				for i = 0, 1 do arc(o * CF(0, 0.8 + i * 0.6, 0), 5.2 - i * 0.4, 0, -TAU, i == 0 and CLUB or RAGE, 0.45, 0.1):fade(0.3, i * 0.05) end
-			end)
-			task.delay(0.4, function()
-				if not root.Parent then return end
-				wobble(CF(feetOf(root)), 8, RAGE, 0.5, 0.45, 0.2)
-				letter(root.Position + V(0, 4, 0), "honk", PAINT, 4, 0.5, math.random(-14, 14))
-				snd(char, "spring", 0.3, 0.6)
-				if mine(char) then api().shake(0.18, 0.12) api().punch(2) end
-			end)
+			pose(char, "gamzee_throw", 0.65)
+			snd(char, "whoosh", 0.2, 0.8)
 			return
 		end
 		local combo = d.combo or 1
@@ -642,6 +678,45 @@ return function(T, add)
 			snd(char, "kerplunk", 0.15, 1.3)
 		end)
 	end
+
+	local gamzeeAct = {
+		toss = function(d) -- up off somebody's head, and down on it again
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			local a = d.pos + V(0, 1.5, 0)
+			local body, stripe = bit(V(0.55, 1.7, 0.55), CF(a), hex(CLUB), 0, "SmoothPlastic"), bit(V(0.6, 0.22, 0.6), CF(a), hex(RAGE), 0)
+			every(d.dur, function(t)
+				local k = t / d.dur
+				local to = r and r.Parent and r.Position + V(0, 1.5, 0) or a
+				local cf = CF(a:Lerp(to, k) + V(0, 4 * 8 * k * (1 - k), 0)) * A(t * 14, 0, t * 4)
+				body.CFrame, stripe.CFrame = cf, cf * CF(0, 0.35, 0)
+			end, function()
+				local at = body.Position
+				wobble(CF(at - V(0, 0.6, 0)), 1.6, RAGE, 0.2, 0.25, 0.25)
+				snd(d.char, "kerplunk", 0.14, 1.6)
+				fadeOut(body, 0.2, { CFrame = CF(at + V(1.5, 1.5, 0)) * A(2, 0, 1) }) fadeOut(stripe, 0.2, { CFrame = CF(at + V(1.5, 1.5, 0)) * A(2, 0, 1) })
+			end)
+		end,
+		bounce = function(d, root)
+			local home = d.how == "home"
+			local a, b = d.from + V(0, 1, 0), d.pos + V(0, 1, 0)
+			local body, stripe = bit(V(0.6, 1.9, 0.6), CF(a), hex(CLUB), 0, "SmoothPlastic"), bit(V(0.66, 0.25, 0.66), CF(a), hex(RAGE), 0)
+			local prev, high = a, d.how == "up" and 6 or 1.6
+			every(d.dur, function(t)
+				local k = t / d.dur
+				local p = a:Lerp(home and root.Parent and root.Position + V(0.8, 0.5, 0) or b, k) + V(0, 4 * high * k * (1 - k), 0)
+				local cf = CF(p) * A(t * 26, 0, t * 5)
+				body.CFrame, stripe.CFrame = cf, cf * CF(0, 0.4, 0)
+				if (p - prev).Magnitude > 1.2 then stroke(prev, p, RAGE, 0.3, 0.2, 0.3) prev = p end
+			end, function()
+				body:Destroy() stripe:Destroy()
+				if home then snd(d.char, "snap", 0.14, 1.1) return end
+				wobble(CF(b), 2.6, RAGE, 0.3, 0.3, 0.25)
+				letter(b + V(0, 2.8, 0), "honk", PAINT, 2.6, 0.3, math.random(-16, 16))
+				snd(d.char, "spring", 0.22, 0.8 + math.random() * 0.3)
+				if mine(d.char) then api().punch(1.5) end
+			end)
+		end,
+	}
 
 	local gamzeeCast = {
 		["Juggling Clubs"] = function(char, root)
@@ -721,7 +796,8 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(0, 1.2, -3.2), V(0.4, 1, -3.6), V(4, 3, -7), V(10, 8, -10), V(12, 10, -10) },
 			{ V(0, 1.9, 0), V(0, 2, 0), V(0, 2, 0), V(0, 1, 0), V(0, 0, 0) }, 58)
 	end
-	add("gamzee", { swing = gamzeeSwing, cast = gamzeeCast, ult = gamzeeUlt, page = { line = "[S] GaMzEe: HoNk.", hit = 1.6 } })
+	for _, name in { "gamzee1", "gamzee2", "gamzee3", "gamzee_throw" } do Poses.solo[P[name]] = true end
+	add("gamzee", { swing = gamzeeSwing, act = gamzeeAct, cast = gamzeeCast, ult = gamzeeUlt, page = { line = "[S] GaMzEe: HoNk.", hit = 1.6 } })
 
 	------------------------------------------------------------------ ERIDAN, Prince of Hope
 	local VIOLET, WHITEB, HOPEC, SEA = "6A006A", "F4F0FF", "FFE38A", "3FA8D6"
@@ -747,25 +823,57 @@ return function(T, add)
 		return m and m.Position or root.Position + dir * 2
 	end
 
-	local function eridanShot(d)
+	local function eridanShot(d) -- it is there as soon as it is fired
 		local char, root = d.char, rootOf(d.char)
 		if not root or not d.dir then return end
-		task.delay(d.heavy and 0.2 or api().fx.RAISED, function()
+		task.delay(api().fx.RAISED, function()
 			if not root.Parent then return end
 			local at = muzzleOf(char, root, d.dir)
-			local cf = CFrame.lookAt(at + d.dir * 0.8, at + d.dir * 2)
-			reticle(cf, d.heavy and 1.4 or 0.7, VIOLET, d.heavy and 0.25 or 0.12, d.heavy and 6 or 0)
-			white(at, at + d.dir * (d.heavy and 50 or 34), d.heavy and 0.5 or 0.22, d.heavy and 0.3 or 0.15)
-			if d.heavy then
-				for i = 1, 4 do -- rings marching down the beam
-					local h = hoop(CFrame.lookAt(at + d.dir * i * 6, at + d.dir * (i * 6 + 1)) * UPRIGHT, 0.6 + i * 0.15, VIOLET, 0.12, 0.1)
-					h:fade(0.25, i * 0.03)
-				end
-				snd(char, "lightning", 0.2, 1.6)
-				if mine(char) then api().punch(2) end
-			end
+			reticle(CFrame.lookAt(at + d.dir * 0.8, at + d.dir * 2), 0.7, VIOLET, 0.12, 0)
+			white(at, d.to or at + d.dir * math.min(d.len or 40, 60), 0.3, 0.16)
+			if d.to then glint(d.to, 1.4, WHITEB, 0.2) end
 		end)
 	end
+	P.eridan_wand = clip({ 0.28, squat({ LeftShoulder = A(2.7, 0, -0.5), LeftElbow = A(1.2, 0, 0), RightShoulder = A(-0.3, 0, 0.5), Waist = A(0.15, 0.6, 0), Neck = A(0, -0.5, 0) }, 0.25, -0.3) }, -- the hand without the rifle in it
+		{ 0.44, squat({ LeftShoulder = A(1.5, 0, 0.1), LeftElbow = A(0, 0, 0), RightShoulder = A(-0.5, 0, 0.6), Waist = A(-0.25, -0.6, 0), Neck = A(0.1, 0.5, 0) }, 0.45, 0.6) },
+		{ 0.85, squat({ LeftShoulder = A(1.4, 0, 0.1), RightShoulder = A(-0.4, 0, 0.6), Waist = A(-0.2, -0.55, 0), Neck = A(0.1, 0.45, 0) }, 0.4, 0.55) })
+	Poses.solo[P.eridan_wand] = true
+	local function eridanSwing(d) -- science. It is definitely science
+		local char, root = d.char, rootOf(d.char)
+		if not root then return end
+		pose(char, "eridan_wand", 0.55)
+		snd(char, "ping", 0.18, 1.7)
+		local left = char:FindFirstChild("LeftHand")
+		local wand = bit(V(0.14, 1.5, 0.14), CF(root.Position), hex(WHITEB), 0, "SmoothPlastic")
+		every(0.5, function() if left and left.Parent then wand.CFrame = left.CFrame * A(-math.pi / 2, 0, 0) * CF(0, 0.8, 0) end end, function() fadeOut(wand, 0.1) end)
+		task.delay(d.over, function()
+			if not root.Parent then return end
+			local o = flat(root)
+			local tip = (o * CF(-0.4, 1, -2)).Position
+			for i = -3, 3 do -- a fan of it, as wide as it hits
+				local dir = (o * A(0, i * 0.29, 0)).LookVector
+				local prev = tip
+				for k = 1, 5 do
+					local p = tip + dir * d.len * k / 5 * 0.9 + V(0, math.sin(k * 2 + i) * 0.5, 0)
+					stroke(prev, p, (i + k) % 2 == 0 and VIOLET or WHITEB, 0.5 - k * 0.04, 0.28, 0.1, k * 0.018)
+					prev = p
+				end
+				glint(prev, 1.3, HOPEC, 0.3, 0.1)
+			end
+			local face = CFrame.lookAt(tip, tip + o.LookVector)
+			for i = 1, 3 do hoop(face * CF(0, 0, -i * 3) * UPRIGHT, 0.8 + i * 1.3, i == 2 and WHITEB or VIOLET, 0.3, 0.1):fade(0.3, i * 0.04) end
+			api().flash(tip, WHITEB, 5)
+			snd(char, "lightning", 0.28, 1.4)
+			if mine(char) then api().shake(0.22, 0.14) api().punch(3) end
+		end)
+	end
+	local eridanAct = {
+		grudge = function(d) -- the crosshairs close in a little more each time
+			local cf = CFrame.lookAt(d.pos, workspace.CurrentCamera.CFrame.Position) * CF(0, 0, -2.2)
+			reticle(cf, 2.6 - d.n * 0.45, d.n >= 3 and HOPEC or VIOLET, 0.22, d.n * 3)
+			snd(d.char, "tick", 0.12 + d.n * 0.03, 1 + d.n * 0.25)
+		end,
+	}
 
 	local eridanCast = {
 		["Science Wand"] = function(char, root)
@@ -837,7 +945,7 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(1.4, 2, 1.5), V(1.6, 2, 2), V(1.2, 2.2, 2.5), V(6, 5, -10), V(8, 9, -22) },
 			{ V(0, 1.8, -10), V(0, 1.5, -30), V(0, 0, -40), V(0, 0, -40), V(0, 0, -40) }, 55)
 	end
-	add("eridan", { shot = eridanShot, cast = eridanCast, ult = eridanUlt, page = { line = "[S] ERIDAN: FIRE EVVERYTHIN.", hit = 1.6 } })
+	add("eridan", { shot = eridanShot, swing = eridanSwing, act = eridanAct, cast = eridanCast, ult = eridanUlt, page = { line = "[S] ERIDAN: FIRE EVVERYTHIN.", hit = 1.6 } })
 
 	------------------------------------------------------------------ FEFERI, Witch of Life
 	local FUCHSIA, PINKF, SEAF, FOAM = "77003C", "FF3FA4", "2AD4FF", "EFFFFF"
@@ -870,12 +978,19 @@ return function(T, add)
 		end
 	end
 
-	P.feferi1 = clip({ 0.12, squat({ RightShoulder = A(0.6, 0, 0.3), RightElbow = A(1.6, 0, 0), LeftShoulder = A(0.7, 0, -0.2), LeftElbow = A(1.4, 0, 0), Waist = A(0.05, -0.4, 0) }, 0.25, 0.4) },
-		{ 0.3, squat({ RightShoulder = A(1.57, 0, 0.05), RightElbow = A(0, 0, 0), LeftShoulder = A(1.4, 0, -0.2), LeftElbow = A(0.3, 0, 0), Waist = A(-0.15, 0.3, 0) }, 0.35, 0.6) },
-		{ 0.66, squat({ RightShoulder = A(1.5, 0, 0.05), LeftShoulder = A(1.35, 0, -0.2), Waist = A(-0.1, 0.3, 0) }, 0.3, 0.6) })
-	P.feferi2 = clip({ 0.12, { RightShoulder = A(1.3, 0, 1.2), LeftShoulder = A(1.0, 0, 0.9), Waist = A(0, -0.7, 0) } },
-		{ 0.34, { RightShoulder = A(1.3, 0, -1.0), LeftShoulder = A(1.1, 0, -1.2), Waist = A(-0.05, 0.7, 0), Neck = A(0, -0.2, 0) } },
-		{ 0.68, { RightShoulder = A(1.2, 0, -1.05), LeftShoulder = A(1.0, 0, -1.2), Waist = A(0, 0.7, 0) } })
+	-- the trident stands about 80 degrees up from the forearm, so shoulder + elbow stay near 0.45 to keep it level
+	P.feferi1 = clip({ 0.12, squat({ RightShoulder = A(-0.6, 0, 0.3), RightElbow = A(1.05, 0, 0), LeftShoulder = A(0.7, 0, -0.1), LeftElbow = A(0.5, 0, 0), Waist = A(-0.05, -0.5, 0), Neck = A(0, 0.4, 0) }, 0.25, 0.4) },
+		{ 0.3, squat({ RightShoulder = A(0.6, 0, 0.05), RightElbow = A(0, 0, 0), LeftShoulder = A(1.0, 0, 0.1), LeftElbow = A(0.3, 0, 0), Waist = A(-0.3, 0.4, 0), Neck = A(0.2, -0.3, 0) }, 0.4, 0.6) },
+		{ 0.66, squat({ RightShoulder = A(0.55, 0, 0.05), LeftShoulder = A(0.95, 0, 0.1), Waist = A(-0.25, 0.4, 0), Neck = A(0.15, -0.3, 0) }, 0.35, 0.6) })
+	P.feferi2 = clip(spinKeys(0.05, 0.55, 1, 0.5, { RightShoulder = A(0.5, 0, 0.7), LeftShoulder = A(0.5, 0, -1.2), Waist = A(-0.05, 0, 0) }),
+		{ 0.75, squat({ RightShoulder = A(0.45, 0, 0.5), LeftShoulder = A(0.4, 0, -0.8), Waist = A(-0.1, 0, 0) }, 0.25, 0.3) })
+	P.feferi_wave = clip({ 0.18, squat({ RightShoulder = A(-0.7, 0, 0.5), RightElbow = A(0.7, 0, 0), LeftShoulder = A(-0.6, 0, -0.5), Waist = A(-0.35, -0.3, 0), Neck = A(0.3, 0.2, 0) }, 0.6, 0.2) },
+		{ 0.36, squat({ RightShoulder = A(0.95, 0, 0.1), RightElbow = A(0, 0, 0), LeftShoulder = A(1.7, 0, -0.2), Waist = A(-0.1, 0.1, 0), Neck = A(0.1, 0, 0) }, 0.3, 0.7) },
+		{ 0.75, squat({ RightShoulder = A(0.85, 0, 0.1), LeftShoulder = A(1.6, 0, -0.25), Waist = A(-0.05, 0.1, 0) }, 0.25, 0.65) })
+	P.feferi_throw = clip({ 0.22, squat({ RightShoulder = A(2.9, 0, 0.9), RightElbow = A(1.0, 0, 0), LeftShoulder = A(1.6, 0, -0.2), Waist = A(0.3, -0.8, 0), Neck = A(0, 0.7, 0) }, 0.3, -0.4) },
+		{ 0.36, squat({ RightShoulder = A(1.4, 0, -0.3), RightElbow = A(0, 0, 0), LeftShoulder = A(-0.5, 0, -0.5), Waist = A(-0.5, 0.7, 0), Neck = A(0.3, -0.45, 0) }, 0.45, 0.7) },
+		{ 0.8, squat({ RightShoulder = A(1.6, 0, 0.1), LeftShoulder = A(-0.3, 0, -0.5), Waist = A(-0.15, 0.4, 0), Neck = A(0.1, -0.3, 0) }, 0.3, 0.5) })
+	for _, name in { "feferi1", "feferi2", "feferi_wave", "feferi_throw" } do Poses.solo[P[name]] = true end
 	P.feferi3 = clip(spinKeys(0.05, 0.5, 1, 0.8, { RightShoulder = A(1.57, 0, 1.3), LeftShoulder = A(1.3, 0, 0.9) }),
 		{ 0.62, squat({ RightShoulder = A(1.57, 0, 0), RightElbow = A(0, 0, 0), LeftShoulder = A(1.4, 0, -0.1), Waist = A(-0.2, 0, 0) }, 0.4, 0.6) },
 		{ 0.85, squat({ RightShoulder = A(1.5, 0, 0), LeftShoulder = A(1.35, 0, -0.1), Waist = A(-0.15, 0, 0) }, 0.35, 0.6) })
@@ -888,38 +1003,100 @@ return function(T, add)
 		return squat({ RightShoulder = A(1.0, 0, 0.2), RightElbow = A(0.8, 0, 0), LeftShoulder = A(1.1, 0, -0.3), LeftElbow = A(0.9, 0, 0), Waist = A(0, -0.3, 0), Neck = A(0, 0.2, 0) }, 0.2 + math.sin(t * 2.4) * 0.04, 0.4)
 	end
 
+	local function crest(o, w, len, dur) -- a wall of water w wide that runs len studs and falls over
+		local prevK, wall = 0, {}
+		for i = 1, 6 do wall[i] = bit(V(w / 5.6, 1, 0.5), o, hex(i % 2 == 0 and SEAF or "1583B8"), 0.55, "Glass") end
+		every(dur, function(t)
+			local k = t / dur
+			local up = math.sin(math.min(k * 1.25, 1) * math.pi) * 3 + 0.3
+			for i, p in wall do
+				local tall = up * (1 - math.abs(i - 3.5) * 0.09)
+				p.Size = V(w / 5.6, tall, 0.5)
+				p.CFrame = o * CF((i - 3.5) / 5 * w, FEET + tall / 2, -1.5 - k * (len - 1.5)) * A(-0.3 - k * 0.5, 0, 0)
+			end
+			if k - prevK > 0.12 then -- white along the top, and what it leaves on the floor behind it
+				prevK = k
+				local z = -2 - k * (len - 1.5)
+				stroke((o * CF(-w / 2, FEET + up, z)).Position, (o * CF(w / 2, FEET + up, z)).Position, FOAM, 0.5, 0.16, 0.1)
+				stroke((o * CF(-w / 2, FEET + 0.2, z)).Position, (o * CF(w / 2, FEET + 0.2, z)).Position, SEAF, 0.35, 0.35, 0.3)
+			end
+		end, function()
+			for _, p in wall do fadeOut(p, 0.12) end
+			splash((o * CF(0, FEET + 0.2, -len)).Position, 5, 0.35)
+		end)
+	end
+	local thrown = setmetatable({}, { __mode = "k" }) -- char -> the trident that is out there
 	local function feferiSwing(d)
 		local char, root = d.char, rootOf(d.char)
 		if not root then return end
-		local o = flat(root)
 		if d.heavy then
-			pose(char, "feferi3", 0.6)
-			task.delay(0.3, function()
-				if not root.Parent then return end
-				local tip = prongs(o, 7.5, 0, PINKF, 0.35)
-				splash(feetOf(root) + o.LookVector * 6, 5, 0.4)
-				bubbles(tip, 8, 2, 4)
-				snd(char, "kerplunk", 0.3, 0.8)
-				if mine(char) then api().shake(0.16, 0.1) api().punch(2) end
-			end)
+			pose(char, "feferi_throw", 0.6)
+			snd(char, "whoosh", 0.22, 1, 0.08)
 			return
 		end
 		local combo = d.combo or 1
-		pose(char, combo == 3 and "feferi3" or ("feferi" .. combo), combo == 3 and 0.5 or 0.36)
-		snd(char, combo == 2 and "swoosh" or "lunge", 0.16, 1.2 + combo * 0.05)
-		task.delay(combo == 3 and 0.28 or 0.1, function()
+		pose(char, combo == 3 and "feferi_wave" or "feferi" .. combo, combo == 3 and 0.5 or 0.4)
+		snd(char, combo == 1 and "lunge" or "swoosh", 0.16, 1.2 + combo * 0.05)
+		task.delay(combo == 3 and 0.12 or 0.08, function()
 			if not root.Parent then return end
-			if combo == 2 then
-				arc(o * CF(0, 0.8, 0), 4.8, -0.2, -math.pi + 0.2, SEAF, 0.4, 0.15):fade(0.25)
-				arc(o * CF(0, 0.85, 0), 5.1, -0.2, -math.pi + 0.2, FOAM, 0.15, 0.1):fade(0.25)
-				bubbles((o * CF(0, 1, -4)).Position, 4, 3, 3)
+			local o = flat(root)
+			if combo == 2 then -- all the way round, wet
+				for i = 0, 1 do arc(o * CF(0, 0.2 + i * 0.5, 0), 7.2 - i * 0.7, 0, -TAU, i == 0 and SEAF or FOAM, i == 0 and 0.5 or 0.2, 0.15):fade(0.3, i * 0.04) end
+				bubbles(root.Position, 7, 9, 3)
+			elseif combo == 1 then bubbles(prongs(o, 9, 0.3, SEAF, 0.25), 3, 1, 3)
 			else
-				local tip = prongs(o, combo == 3 and 6.5 or 5, 0.3, combo == 3 and PINKF or SEAF, 0.25)
-				bubbles(tip, combo == 3 and 6 or 3, 1, 3)
-				if combo == 3 then splash(feetOf(root) + o.LookVector * 4, 3, 0.3) end
+				crest(o, 8, 17, 0.32)
+				snd(char, "kerplunk", 0.26, 0.8)
+				if mine(char) then api().punch(2) end
 			end
 		end)
 	end
+	local feferiAct = {
+		spear = function(d, root)
+			local char = d.char
+			local right = char:FindFirstChild("RightHand")
+			if thrown[char] then thrown[char]:Destroy() thrown[char] = nil end
+			local copy, far = H.copy(char, 1.5)
+			if not copy then return end
+			thrown[char] = copy
+			H.hold(char, false)
+			local r = d.model and d.model:FindFirstChild("HumanoidRootPart")
+			local from = root.Position + V(0, 0.6, 0)
+			local dir = (d.pos - from).Magnitude > 0.5 and (d.pos - from).Unit or root.CFrame.LookVector
+			local at, burst = d.pos, false
+			local BACK = 0.22
+			for i = -1, 1 do local side = dir:Cross(V(0, 1, 0)) * i * 0.4 stroke(from + side, d.pos + side, i == 0 and FOAM or PINKF, 0.16, d.dur + 0.2, 0.3) end
+			snd(char, "lunge", 0.22, 1.2)
+			every(d.dur + d.after + BACK, function(t)
+				if thrown[char] ~= copy or not root.Parent then return false end
+				if r and r.Parent then at = r.Position end
+				local stand = CFrame.lookAlong(at - dir * far * 0.75, dir)
+				if t < d.dur then copy:PivotTo(CFrame.lookAlong(from:Lerp(stand.Position, t / d.dur), dir))
+				elseif t < d.dur + d.after then -- stuck in, shaking, with the water coming up round it
+					copy:PivotTo(stand * A(math.sin(t * 60) * 0.06, 0, 0))
+					if math.random() < 0.3 then bubbles(at, 1, 2, 4) end
+				else
+					if not burst then
+						burst = true
+						local floor = V(at.X, math.min(at.Y + FEET, root.Position.Y + FEET) + 0.4, at.Z)
+						splash(floor, d.ring, 0.4)
+						for i = 1, 5 do stroke(floor + V(math.cos(i * 1.26) * 1.5, 0, math.sin(i * 1.26) * 1.5), floor + V(math.cos(i * 1.26) * 3, 6, math.sin(i * 1.26) * 3), i % 2 == 0 and FOAM or SEAF, 0.5, 0.3, 0.1) end
+						bubbles(at, 8, 4, 5)
+						snd(char, "kerplunk", 0.34, 0.7)
+						if mine(char) then api().shake(0.24, 0.15) api().punch(3) end
+					end
+					local to = right and right.Parent and right.Position or root.Position
+					copy:PivotTo(CFrame.lookAlong(stand.Position:Lerp(to, (t - d.dur - d.after) / BACK), dir))
+				end
+			end, function()
+				if thrown[char] ~= copy then return end
+				copy:Destroy()
+				thrown[char] = nil
+				H.hold(char, true)
+				snd(char, "snap", 0.18, 1.2)
+			end)
+		end,
+	}
 
 	local feferiCast = {
 		["Trident Thrust"] = function(char, root)
@@ -982,5 +1159,5 @@ return function(T, add)
 		filmUlt(root, DUR, o, { V(-2, 1, 3), V(-3, 1.2, 4), V(-6, 3, 5), V(-14, 6, -6), V(-16, 8, -14) },
 			{ V(0, 4, -6), V(0, 7, -6), V(0, 8, -8), V(0, 2, -14), V(0, 0, -18) }, 68)
 	end
-	add("feferi", { swing = feferiSwing, cast = feferiCast, ult = feferiUlt, page = { line = "[S] FEFERI: )(ERE COMES T)(E TIDE! 38D", hit = 1.65 } })
+	add("feferi", { swing = feferiSwing, act = feferiAct, cast = feferiCast, ult = feferiUlt, page = { line = "[S] FEFERI: )(ERE COMES T)(E TIDE! 38D", hit = 1.65 } })
 end

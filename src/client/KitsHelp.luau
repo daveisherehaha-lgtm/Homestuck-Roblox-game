@@ -56,5 +56,31 @@ return function(T)
 	function H.ball(at, s, color, alpha, mat)
 		return T.api().part({ Shape = Enum.PartType.Ball, Size = V(s, s, s), CFrame = CF(at), Color = hex(color), Material = mat or "Neon", Transparency = alpha or 0, Parent = T.folder })
 	end
+	-- A weapon off its owner's hand: H.hold hides or shows the one they carry, H.copy makes the one that flies (pivot at the
+	-- grip, looking down the shaft) and says how far it is to the tip.
+	function H.hold(char, shown)
+		local w = char:FindFirstChild("Weapon")
+		for _, p in w and w:GetDescendants() or {} do if p:IsA("BasePart") then p.LocalTransparencyModifier = shown and 0 or 1 end end
+	end
+	function H.copy(char, scale)
+		local w, right = char:FindFirstChild("Weapon"), char:FindFirstChild("RightHand")
+		if not (w and right) then return end
+		local copy, far, tip = Instance.new("Model"), 0, nil
+		for _, p in w:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency < 1 then
+				local c = p:Clone()
+				for _, x in c:GetChildren() do if not x:IsA("DataModelMesh") then x:Destroy() end end
+				c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.LocalTransparencyModifier = true, false, false, false, 0
+				c.Parent = copy
+				local r = (p.Position - right.Position).Magnitude
+				if r > far then far, tip = r, p.Position end
+			end
+		end
+		if not tip then return copy:Destroy() end
+		copy.WorldPivot = CFrame.lookAt(right.Position, tip)
+		copy:ScaleTo(scale)
+		copy.Parent = T.folder
+		return copy, far * scale
+	end
 	return H
 end

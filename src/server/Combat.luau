@@ -741,7 +741,29 @@ local function struck(player, root, aim, b) -- everyone one blow touches
 		end
 		if hit then table.insert(out, e) end
 	end
+	if b.first and #out > 1 then
+		table.sort(out, function(p, q) return (p.root.Position - at).Magnitude - p.radius < (q.root.Position - at).Magnitude - q.radius end)
+		out = { out[1] }
+	end
 	return out
+end
+
+-- Knocked off their feet and into whoever is behind them.
+local function bowl(player, root, e, b, hit)
+	local done = table.clone(hit)
+	local t0 = now()
+	while now() - t0 < 0.5 and e.root.Parent do
+		RunService.Heartbeat:Wait()
+		local into = {}
+		for o in Combat.enemies do
+			if o.alive and foe(o, player) and not table.find(done, o) and (o.root.Position - e.root.Position).Magnitude <= o.radius + e.radius + 1 then table.insert(into, o) end
+		end
+		for _, o in into do
+			table.insert(done, o)
+			Combat.fx("kit", { char = root.Parent, act = "bowl", pos = (o.root.Position + e.root.Position) / 2 })
+			Combat.damageEnemy(o, b.bowl, player, { knock = 32, dir = (o.root.Position - e.root.Position) * V(1, 0, 1), weight = 1.6, proc = true })
+		end
+	end
 end
 
 -- It caught, and it stays in: small bites until the last one throws them off. A rival isn't held, so they can get clear.
@@ -776,6 +798,34 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 		st.temper, st.temperT = math.min((st.temper or 0) + 1, b.temper), now()
 		Combat.fx("kit", { char = root.Parent, act = "temper", n = st.temper })
 	end
+	if b.tide and #hit > 0 then
+		for _, pl in Combat.playersNear(root.Position, b.tide.range) do
+			local _, hum = rootOf(pl)
+			if hum and hum.Health > 0 and Combat.sameSide(player, pl) then hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * b.tide.share) end
+		end
+	end
+	local spite = 0
+	if b.grudge then
+		local e, g = hit[1], st.grudge
+		if not e then st.grudge = nil
+		else
+			local n = g and g.e == e and math.min(g.n + 1, b.grudge.max) or 0
+			st.grudge, spite = { e = e, n = n }, n
+			if n > 0 then Combat.fx("kit", { char = root.Parent, act = "grudge", pos = e.root.Position, n = n }) end
+		end
+	end
+	if b.toss and hit[1] and (st.clubs or 0) < b.toss.max then
+		local e, c = hit[1], b.toss
+		local pos = e.root.Position
+		st.clubs = (st.clubs or 0) + 1
+		Combat.fx("kit", { char = root.Parent, act = "toss", pos = pos, model = not e.pvp and e.model or nil, dur = c.after })
+		task.delay(c.after, function()
+			st.clubs -= 1
+			if states[player] ~= st or not player.Parent then return end
+			if not e.pvp and e.alive and e.root.Parent then pos = e.root.Position end -- a rival can walk out from under it
+			for _, o in Combat.enemiesNear(pos, 2, player) do Combat.damageEnemy(o, c.dmg, player, { knock = 4, weight = 1.1, proc = true }) end
+		end)
+	end
 	if b.unpick then -- every stitch still in comes out, wherever its foe has got to
 		local pulled = {}
 		for e, s in st.stitches or {} do
@@ -795,6 +845,7 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 		local stun = b.stun
 		if b.again and b.again.stop and not e.pvp then stun = b.again.after + 0.1 end -- a rival is held only for b.stun, and has time to dodge what is coming
 		local dmg, weight = b.dmg, b.weight
+		if spite > 0 then dmg, weight = dmg + b.grudge.per * spite, weight + 0.3 * spite end
 		if b.tip and ((e.root.Position - root.Position) * V(1, 0, 1)).Magnitude - e.radius >= b.tip.from then
 			dmg, weight = dmg + b.tip.more, weight + 0.6
 			Combat.fx("kit", { char = root.Parent, act = "tip", pos = e.root.Position })
@@ -808,6 +859,7 @@ local function land(player, st, root, aim, b, color, at) -- one blow arrives. at
 		end
 		Combat.damageEnemy(e, dmg, player, { knock = not b.grind and b.knock or nil, stun = stun, dir = b.pull and -aim or not b.ring and aim or nil, melee = not (b.stitch or b.steal), weight = weight })
 		if b.grind then grind(player, st, root, aim, b, e) end
+		if b.bowl and not e.pvp and not e.def.boss then task.spawn(bowl, player, root, e, b, hit) end
 		if b.stitch and e.alive and e.hum.Health > 0 then
 			st.stitches = st.stitches or {}
 			local s = st.stitches[e]
@@ -1073,6 +1125,82 @@ function SPECIAL.dive(player, st, root, aim, b, color) -- up, over and onto them
 	task.delay(b.delay, land, player, st, root, dir, b, color, at)
 end
 
+function SPECIAL.snap(player, st, root, aim, b, color) -- the bow was never going to survive it
+	local target = sighted(player, root, aim, b.range, b.cone, true)
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = toward(root, target, aim), turn = true, over = b.delay })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local pos = target and target.alive and target.root.Parent and target.root.Position or root.Position + aim * math.max(clear(root.Position, aim, b.ahead) - 1, 1)
+		local fly = math.clamp((pos - root.Position).Magnitude / 130, 0.08, 0.3)
+		Combat.fx("kit", { char = root.Parent, act = "snap", pos = pos, dur = fly })
+		task.wait(fly)
+		if states[player] ~= st or not player.Parent then return end
+		for _, e in Combat.enemiesNear(pos, b.ring, player) do Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = aim }) end
+	end)
+end
+
+function SPECIAL.ricochet(player, st, root, aim, b, color) -- off one head and onto the next
+	local e = sighted(player, root, aim, b.range, b.cone, true)
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = toward(root, e, aim), turn = true, over = b.delay })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local from = root.Position
+		local function fly(to, how)
+			local dur = how == "up" and 0.4 or math.clamp((to - from).Magnitude / 80, 0.12, 0.35)
+			Combat.fx("kit", { char = root.Parent, act = "bounce", from = from, pos = to, dur = dur, how = how })
+			from = to
+			task.wait(dur)
+			return states[player] == st and player.Parent ~= nil and root.Parent ~= nil
+		end
+		if not (e and e.alive and e.root.Parent) then fly(root.Position + aim * math.max(clear(root.Position, aim, b.range) - 1, 1)) end
+		local last
+		for i = 1, b.ricochet.n do
+			if not (e and e.alive and e.root.Parent) then break end
+			local at = e.root.Position
+			if not fly(at, e == last and "up" or nil) then return end
+			if e.alive and e.root.Parent and foe(e, player) and (not e.pvp or (e.root.Position - at).Magnitude <= 4) then -- a rival can step aside
+				Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = e.root.Position - root.Position })
+			end
+			local near, nextOne = b.ricochet.range, nil
+			for o in Combat.enemies do
+				if o ~= e and o.alive and o.root.Parent and foe(o, player) then
+					local off = o.root.Position - at
+					if off.Magnitude < near and clear(at, off.Unit, off.Magnitude) >= off.Magnitude - 0.1 then near, nextOne = off.Magnitude, o end
+				end
+			end
+			if not nextOne and i > 1 then break end
+			last, e = e, nextOne or e
+		end
+		if root.Parent then fly(root.Position, "home") end
+	end)
+end
+
+function SPECIAL.blast(player, st, root, aim, b, color) -- the wand, for anyone too close for the rifle
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay, len = b.reach })
+	task.delay(b.delay, land, player, st, root, aim, b, color)
+end
+
+function SPECIAL.spear(player, st, root, aim, b, color) -- it stays in whoever it hits, until it doesn't
+	Combat.fx("swing", { char = root.Parent, heavy = true, color = color, dir = aim, turn = true, over = b.delay })
+	task.delay(b.delay, function()
+		if not able(player, st, root) then return end
+		local w = b.spear
+		local e = struck(player, root, aim, b)[1]
+		local pos = e and e.root.Position or root.Position + aim * math.max(clear(root.Position, aim, b.line) - 1, 1)
+		local fly = math.max((pos - root.Position).Magnitude / w.speed, 0.05)
+		Combat.fx("kit", { char = root.Parent, act = "spear", pos = pos, model = e and not e.pvp and e.model or nil, dur = fly, after = w.after, ring = w.ring })
+		task.wait(fly)
+		if states[player] ~= st or not player.Parent then return end
+		if e and e.alive and e.root.Parent and foe(e, player) and (not e.pvp or (e.root.Position - pos).Magnitude <= 5) then
+			Combat.damageEnemy(e, b.dmg, player, { knock = b.knock, stun = b.stun, weight = b.weight, dir = aim })
+		end
+		task.wait(w.after)
+		if states[player] ~= st or not player.Parent then return end
+		if e and not e.pvp and e.root.Parent then pos = e.root.Position end
+		for _, o in Combat.enemiesNear(pos, w.ring, player) do Combat.damageEnemy(o, w.dmg, player, { knock = w.knock, weight = 1.8, dir = o.root.Position - pos, proc = true }) end
+	end)
+end
+
 local function close(player, root, aim, within) -- someone near enough to hit?
 	for e in Combat.enemies do
 		if e.alive and foe(e, player) then
@@ -1091,7 +1219,7 @@ local function styled(player, st, char, root, aim, aimIn, heavy, style, color, g
 	local B = st.bounce
 	if B and t > B.close then B, st.bounce = nil, nil end
 	local bouncing = heavy and B ~= nil
-	local ready = math.max(st.busy or 0, bouncing and B.open or heavy and (st.heavyAt or 0) or (st.lightAt or 0), gun and st.reloadUntil or 0)
+	local ready = math.max(st.busy or 0, bouncing and B.open or heavy and (st.heavyAt or 0) or (st.lightAt or 0), gun and not (heavy and style.wand) and st.reloadUntil or 0)
 	if t < ready then
 		if ready - t <= EARLY and not st.queued then
 			st.queued = true

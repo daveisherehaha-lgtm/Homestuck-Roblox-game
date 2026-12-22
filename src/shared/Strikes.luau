@@ -25,6 +25,11 @@ draws the same moves and reads only what it is sent. The Beta and Alpha Kids and
   Sollux   - a psionic of his level has no use for a weapon (3977). Two eyes, two colours, two targets; his heavy picks two up.
   Nepeta   - a hunter (4056): the fastest hands of the twelve, and worst for anyone who can't see her coming. Her heavy is the pounce (5350).
   Kanaya   - a chainsaw (4224). It doesn't hit, it stays in: slow wide cuts that go on hurting whoever they catch.
+  Equius   - too strong for anything but fists (4111). Few blows, enormous ones: whoever he hits goes flying into whoever is behind.
+             His heavy is the bow he can't draw without breaking (4118); he throws what is left of it.
+  Gamzee   - juggling clubs (3918). Every bonk sends one up, and it comes down on them a moment later. His heavy goes round the room.
+  Eridan   - Ahab's Crosshairs (5075) and a grudge: each shot in a row at the same foe is worse than the last. Up close, the wand.
+  Feferi   - a trident she sometimes throws (4750). Thrust, spin, and a wave that carries them off and does her friends some good.
 
 A blow:
   dmg, knock (studs/s), stun (s)   what it does          delay   seconds from the press to the hit
@@ -44,6 +49,14 @@ A blow:
   twin          one beam each for the two foes nearest the aim, or both for one: { every = seconds between them }
   grab          lifts up to { n } foes for { hold } seconds and drops them: { more = extra if there were two }
   dive          off the ground and onto the nearest foe within range, or `step` ahead: the blow lands as the feet do
+  bowl          whoever it throws hurts anyone they hit on the way, by this much
+  toss          a club goes up from the first foe hit and falls on them `after` seconds later: { after, dmg, max = in the air at once }
+  first         a line that stops at the nearest foe       grudge   { per, max }: extra for each hit in a row on the same foe
+  tide          a landed blow gives everyone on her side within `range` this `share` of their health
+  snap          it breaks, and half of it is thrown at the nearest foe near the aim, `ring` round where it lands
+  ricochet      from foe to foe: { n = hits, range }; with only one to hit, it hits them twice
+  blast         everyone in front, thrown back, with no gun needed: usable while the rifle is being loaded
+  spear         thrown; it stops in the first foe, then bursts: { speed, after, dmg, ring, knock }
   busy          seconds before anything else can be pressed, where that isn't `delay`
   stitch / unpick   leave a stitch / pull them all: { dmg, per = extra a stitch, range }
 gap: seconds between lights. window: how long a combo waits. how: the line the character page shows.
@@ -175,6 +188,42 @@ local Strikes = {
 		},
 		heavy = { { dmg = 10, knock = 50, line = 11, width = 5, delay = 0.24, weight = 1.6, step = 6, cd = 1.8, busy = 1, grind = { n = 6, every = 0.11, dmg = 4, last = 12 } } },
 		how = "Slow, wide cuts, and the chainsaw keeps hurting whoever it catches. HEAVY drives it in and holds it there.",
+	},
+	equius = {
+		gap = 0.62, window = 1.4,
+		light = {
+			{ dmg = 23, knock = 34, reach = 7, arc = 0.35, delay = 0.13, weight = 1.8, step = 3, bowl = 10 },
+			{ dmg = 23, knock = 34, reach = 7, arc = 0.35, delay = 0.15, weight = 1.8, step = 8, bowl = 10 }, -- he walks after them
+			{ dmg = 40, knock = 95, stun = 0.4, reach = 8.5, arc = 0.2, delay = 0.22, weight = 2.8, step = 8, bowl = 18 },
+		},
+		heavy = { { dmg = 36, knock = 60, stun = 0.4, ring = 3.5, range = 40, cone = 0.75, ahead = 26, delay = 0.45, weight = 2.4, cd = 1.6, busy = 0.7, snap = true } },
+		how = "Slow, huge punches that knock foes into each other. HEAVY draws a bow, breaks it, and throws the pieces.",
+	},
+	gamzee = {
+		gap = 0.5, window = 1.3,
+		light = {
+			{ dmg = 14, knock = 4, reach = 7, arc = 0.35, delay = 0.15, weight = 1.2, step = 2, toss = { after = 0.9, dmg = 7, max = 3 } },
+			{ dmg = 14, knock = 4, reach = 7, arc = 0.35, delay = 0.15, weight = 1.2, step = 2, toss = { after = 0.9, dmg = 7, max = 3 } },
+			{ dmg = 18, knock = 26, ring = 6.5, delay = 0.22, weight = 1.6, toss = { after = 0.9, dmg = 7, max = 3 } },
+		},
+		heavy = { { dmg = 17, knock = 16, stun = 0.3, range = 28, cone = 0.6, delay = 0.26, weight = 1.7, cd = 1.6, busy = 0.5, ricochet = { n = 4, range = 16 } } },
+		how = "Lazy bonks, and each one sends a club up that falls on them later. HEAVY bounces a club from foe to foe.",
+	},
+	eridan = {
+		gap = 0.42, window = 1.1, wand = true,
+		light = { { dmg = 14, knock = 5, line = 60, width = 2, first = true, delay = 0.05, weight = 1, grudge = { per = 4, max = 3 } } },
+		heavy = { { dmg = 26, knock = 70, stun = 0.4, reach = 14, arc = 0.6, delay = 0.24, weight = 2.2, cd = 1.5, busy = 0.4, blast = true } },
+		how = "He holds a grudge: every shot in a row at the same foe hurts more. HEAVY is a wand blast that throws them back.",
+	},
+	feferi = {
+		gap = 0.46, window = 1.2,
+		light = {
+			{ dmg = 15, knock = 5, line = 11, width = 3.5, delay = 0.13, weight = 1.1, step = 2 },
+			{ dmg = 14, knock = 8, ring = 8, delay = 0.16, weight = 1.1 },
+			{ dmg = 24, knock = 44, line = 18, width = 8, delay = 0.2, weight = 1.7, tide = { share = 0.02, range = 24 } }, -- the wave
+		},
+		heavy = { { dmg = 22, knock = 4, stun = 0.7, line = 32, width = 3, first = true, delay = 0.24, weight = 1.7, cd = 1.7, busy = 1, spear = { speed = 100, after = 0.4, dmg = 16, ring = 7, knock = 34 } } },
+		how = "Thrust, spin, then a wave that also heals nearby allies. HEAVY throws the trident, which bursts where it sticks.",
 	},
 	aradia = {
 		gap = 0.42, window = 1.1,

@@ -19,6 +19,7 @@ return function(T, add)
 	local snd, pose, flat, mine, rootOf, FEET, UPRIGHT = T.snd, T.pose, T.flat, T.mine, T.rootOf, T.FEET, T.UPRIGHT
 	local P, IDLE, clip, squat, spinKeys = Poses.P, Poses.IDLE, Poses.clip, Poses.squat, Poses.spinKeys
 	local function api() return T.api() end
+	local H = require(script.Parent.KitsHelp)(T)
 	local function feetOf(root) return root.Position + V(0, FEET + 0.15, 0) end
 
 	-- a four-point glint: two thin crossed bars that grow and fade
@@ -127,34 +128,16 @@ return function(T, add)
 
 	-- The fork itself, off her hand: a copy that flies along a line while the one she holds is out of sight.
 	local away = setmetatable({}, { __mode = "k" }) -- char -> the copy
-	local function hold(char, shown) -- the fork in her hand, there or not
-		local w = char:FindFirstChild("Weapon")
-		for _, p in w and w:GetDescendants() or {} do if p:IsA("BasePart") then p.LocalTransparencyModifier = shown and 0 or 1 end end
-	end
+	local hold = H.hold
 	local function home(char)
 		if away[char] then away[char]:Destroy() away[char] = nil end
 		hold(char, true)
 	end
 	local function loose(char, root, d) -- d.len out in d.out seconds, d.hold there, and back
-		local w, right = char:FindFirstChild("Weapon"), char:FindFirstChild("RightHand")
-		if not (w and right) then return end
+		local right = char:FindFirstChild("RightHand")
 		home(char)
-		local copy, far, tip = Instance.new("Model"), 0, nil
-		for _, p in w:GetDescendants() do
-			if p:IsA("BasePart") and p.Transparency < 1 then
-				local c = p:Clone()
-				for _, x in c:GetChildren() do if not x:IsA("DataModelMesh") then x:Destroy() end end
-				c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.LocalTransparencyModifier = true, false, false, false, 0
-				c.Parent = copy
-				local r = (p.Position - right.Position).Magnitude
-				if r > far then far, tip = r, p.Position end
-			end
-		end
-		if not tip then return copy:Destroy() end
-		copy.WorldPivot = CFrame.lookAt(right.Position, tip) -- held at the grip, looking down the shaft
-		copy:ScaleTo(1.6) -- drawn bigger than it is, or it is too quick to see
-		far *= 1.6
-		copy.Parent = T.folder
+		local copy, far = H.copy(char, 1.6) -- drawn bigger than it is, or it is too quick to see
+		if not copy then return end
 		away[char] = copy
 		hold(char, false)
 		local from = root.Position + V(0, 0.6, 0) + d.dir * 1.5
