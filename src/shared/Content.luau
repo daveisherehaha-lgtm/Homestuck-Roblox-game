@@ -74,6 +74,12 @@ C.enemies = {
 		grist = 150, boss = true, title = "SQUAREWAVE", sub = "Dirk's rapbot. He is so ready for this.", hip = 0 },
 	sawtooth = { name = "Sawtooth", hp = 3000, dmg = 24, speed = 15, range = 42, ranged = true, barrage = 5, windup = 0.9, cd = 3.2,
 		grist = 600, boss = true, title = "SAWTOOTH", sub = "Dirk's other rapbot. Nobody has beaten him yet.", hip = 0 },
+	-- Two of the Felt, the mob the Midnight Crew went after (the intermission): client/Felt draws them.
+	-- Itchy is fast (zip: seconds between his runs round you); Cans hits people into next week (punch: how hard you are thrown, studs/s).
+	itchy = { name = "Itchy", hp = 1200, dmg = 10, speed = 34, range = 6, windup = 0.3, cd = 0.9, zip = 6,
+		grist = 250, boss = true, title = "ITCHY", sub = "The Felt's number one. He was here before you were.", hip = 0 },
+	cans = { name = "Cans", hp = 3600, dmg = 32, speed = 13, range = 11, windup = 1.0, cd = 2.8, punch = 70,
+		grist = 500, boss = true, title = "CANS", sub = "The Felt's fifteen. He hits people into next week.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -241,10 +247,11 @@ C.routes = {
 the floors it can happen on and what the party must have done first. Seen and beaten counts are kept in each
 profile's Discoveries, so the first meeting is announced once. chance is rolled per floor; hp is a share of a boss's
 usual health (an invader is a detour, not the session's boss, so beating it doesn't end the run). ]]
-local TROLL_FLOORS = {} -- every troll's hive and Land
+local TROLL_FLOORS, HIVES = {}, {} -- every troll's hive and Land; the hives alone, which are on Alternia
 for _, t in { "karkat", "aradia", "tavros", "sollux", "nepeta", "kanaya", "terezi", "vriska", "equius", "gamzee", "eridan", "feferi" } do
 	for _, f in C.routes[t].floors do
 		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" then TROLL_FLOORS[f] = true end
+		if f:sub(-4) == "hive" then HIVES[f] = true end
 	end
 end
 C.invasions = {
@@ -270,6 +277,11 @@ C.invasions = {
 		toast = "SQUAREWAVE wants a rap-off. He will not take no for an answer." },
 	{ id = "sawtooth", enemy = "sawtooth", chance = 0.05, hp = 0.45, floors = { dirkapt = true }, need = { clears = "battlefield" },
 		toast = "SAWTOOTH is back from his tour. This isn't a friendly visit." },
+	-- The Felt's mansion is on Alternia, so they come to the hives and nowhere else. Last in the list, so everyone else's odds stay as they were.
+	{ id = "itchy", enemy = "itchy", chance = 0.03, hp = 0.45, floors = HIVES,
+		toast = "ITCHY just ran through here. Twice. The Felt's number one is on this floor." },
+	{ id = "cans", enemy = "cans", chance = 0.015, hp = 0.45, floors = HIVES, need = { clears = "battlefield" },
+		toast = "CANS came in through the wall. There was a door." },
 }
 
 C.objectives = {

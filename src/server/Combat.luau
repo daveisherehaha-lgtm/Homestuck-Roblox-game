@@ -276,6 +276,7 @@ function Combat.damagePlayer(player, amount)
 	st.aspect = math.min(100, st.aspect + amount * 0.2)
 	pushAspect(player, st)
 	Net.FX:FireClient(player, "phit", { n = amount, blocked = st.blocking })
+	return amount -- nil if it didn't land
 end
 
 ------------------------------------------------------------------ projectiles

@@ -396,6 +396,8 @@ end
 -- Shots that are things, not glowing balls: d.look names the drawing.
 Ink.add("rocket", U.rocket)
 Ink.add("bar", U.bar)
+Ink.add("clock", U.clock)
+Ink.add("rubble", U.rock)
 local function shot(d)
 	local at = CFrame.lookAt(d.from, d.from + d.dir)
 	local parts, move = Ink.place(d.look, at, 1)
@@ -759,6 +761,63 @@ function H.telegraph(d)
 	end
 end
 
+-- Itchy: the clock face is the warning, then there are several of him.
+function H.zip(d)
+	local body = d.model and Creatures.body(d.model)
+	if not body then return end
+	Ink.clock(body, d.warn)
+	FX.sound("ui", 0.5)
+	task.delay(d.warn, function()
+		local t0 = os.clock()
+		if body.PrimaryPart then Ink.dust(body.PrimaryPart.Position, 5, 0.7, 2.6) end
+		while os.clock() - t0 < d.dur and body:IsDescendantOf(workspace) do
+			Ink.echo(body)
+			task.wait(0.11)
+		end
+	end)
+end
+
+-- Cans landed one: the burst and the word off the panel, and, if it was you, the calendar.
+local function calendar()
+	local gui = S.new("ScreenGui", { Name = "NextWeek", ResetOnSpawn = false, DisplayOrder = 20, Parent = player.PlayerGui })
+	local page = S.new("Frame", { Size = UDim2.fromOffset(112, 128), Position = UDim2.fromScale(0.74, 0.38), AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Rotation = -4, Parent = gui }, { S.border(S.C.ink, 4) })
+	S.new("TextLabel", { Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = S.C.danger, BorderSizePixel = 0, Text = "MONDAY", FontFace = S.COMIC,
+		TextSize = S.SIZE.title, TextColor3 = S.C.white, Parent = page })
+	local day = S.new("TextLabel", { Size = UDim2.new(1, 0, 1, -44), Position = UDim2.fromOffset(0, 40), BackgroundTransparency = 1, Text = "13",
+		FontFace = S.COMIC, TextScaled = true, TextColor3 = S.C.ink, Parent = page })
+	Debris:AddItem(gui, 1.7)
+	task.delay(0.45, function() -- a week goes by
+		day.Text, page.Rotation = "20", 5
+		S.tween(page, 0.2, { Rotation = 2 })
+		FX.sound("ui", 0.6)
+	end)
+end
+function H.clocked(d)
+	Ink.hit(d.pos, 5)
+	local char = d.player and d.player.Character
+	local root, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return end
+	local bb = S.new("BillboardGui", { Size = UDim2.fromScale(9, 3.4), StudsOffsetWorldSpace = V(0, 3.6, 0), StudsOffset = V(0, 0, 3), LightInfluence = 0,
+		Adornee = root, Parent = folder }) -- it goes with whoever was hit: they are on the move
+	local word = S.new("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "CLOCK!", FontFace = S.COMIC, TextScaled = true,
+		TextColor3 = Color3.fromRGB(190, 190, 196), Rotation = -7, Parent = bb }) -- full white blooms out here
+	S.new("UIStroke", { Thickness = 4, Color = S.C.ink, Parent = word })
+	Debris:AddItem(bb, 0.8)
+	FX.sound("slam", 0.7)
+	if d.player ~= player then return end
+	-- Thrown, but only as far as there is room: pushed on into a rock, the physics fires you off it into the sky. And on your feet.
+	local ps = RaycastParams.new()
+	ps.FilterType, ps.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { char, folder, workspace:FindFirstChild("Enemies") or char }
+	local wall = workspace:Spherecast(root.Position, 1.2, d.dir * (d.speed * 0.35 + 3), ps)
+	local dur = wall and math.min(0.35, (wall.Distance - 2) / d.speed) or 0.35
+	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+	task.delay(1.2, function() if hum.Parent then hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true) end end)
+	if dur > 0.03 then FX.impulse(d.dir, d.speed, dur) end
+	shake(0.9, 0.35)
+	calendar()
+end
+
 function H.meteor(d)
 	H.telegraph({ kind = "circle", pos = d.pos + V(0, 2.4, 0), radius = 9, dur = d.delay })
 	local rock = fxPart({ Shape = Enum.PartType.Ball, Size = V(4, 4, 4), Color = "FF7A1F", Material = "Neon",
@@ -1009,12 +1068,18 @@ function H.bossintro(d)
 	local face = CFrame.lookAlong(d.at, look.Magnitude > 0.01 and look or V(0, 0, 1))
 	FX.poses.track(d.model)
 	FX.poses.play(d.model, "foe_reveal", 3.8)
-	local body = drawn(d.model)
+	local body, body0, kind0 = drawn(d.model), Creatures.body(d.model)
 	if body and Creatures.play(d.model, "present") then -- a person makes an entrance of their own; the glasses catch the light as the head comes up
 		Ink.arrive(body)
 		task.delay(1.5, Ink.shine, body, 1.5)
 	else
 		Creatures.play(d.model, "present") -- the robots have an entrance too
+		if body0 and kind0 == "cans" then -- and he doesn't use doors
+			local foot = body0.PrimaryPart.CFrame
+			Ink.rubble(foot, 10)
+			Ink.dust(foot.Position, 6, 1.5, 6)
+			shake(0.8, 0.5)
+		end
 		highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
 	end
 	local slammed = false

@@ -2166,6 +2166,10 @@ local ease, spring
 local Robots = require(script.Parent.Robots)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
 	boxy = boxy, smooth = smooth, lerpKeys = lerpKeys, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
 U.ROBOTS, U.rocket, U.bar = Robots.looks, Robots.rocket, Robots.bar
+-- ITCHY and CANS, of the Felt: client/Felt, the same way.
+local Felt = require(script.Parent.Felt)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
+	link = link, smooth = smooth, boxy = boxy, box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
+U.FELT, U.clock, U.rock = Felt.looks, Felt.clock, Felt.rock
 
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
@@ -2174,6 +2178,7 @@ local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogr
 local CREW_PARTS = { spades = spadesParts, clubs = clubsParts, hearts = heartsParts, diamonds = diamondsParts }
 for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = looks } end
 for kind, looks in U.ROBOTS do KINDS[kind] = { parts = Robots.parts[kind], looks = looks } end
+for kind, looks in U.FELT do KINDS[kind] = { parts = Felt.parts[kind], looks = looks } end
 
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
@@ -2264,7 +2269,7 @@ function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.cloc
 -- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots
+	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -3009,6 +3014,7 @@ end
 local POSES = { blackking = kingPose, bro = Bro.pose, snowman = snowPose, imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
 for kind in U.CREW do POSES[kind] = crewPose end
 for kind, pose in Robots.pose do POSES[kind] = pose end
+for kind, pose in Felt.pose do POSES[kind] = pose end
 
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)

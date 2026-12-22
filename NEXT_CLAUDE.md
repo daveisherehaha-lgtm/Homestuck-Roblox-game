@@ -39,8 +39,8 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 
 **Next, in order:**
 1. **Bro is approved and in the fights** (2026-12-22, newest section of `HANDOFF.md`): `client/HumanBroRevised.luau` is the standard for humans. Which human comes next is the owner's call.
-2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, newest section of `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them.
-3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
+2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, see `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them. **Itchy and Cans** of the Felt are done too (`client/Felt.luau`, newest section of `HANDOFF.md`): rare invaders in the troll hives. The owner has yet to look at them.
+3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, the rest of the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
 4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
 
 ## How the owner likes to work
@@ -90,4 +90,4 @@ To write it:
 - A thin blob whose thin side lies along its own axis renders inside out. Lay a disc's axis along the surface, as the skill's Gotchas section shows.
 - The pose loop runs in Edit mode too, so a head turned in a screenshot may just be idling.
 - `sheet.ps1` used to skip jpgs; the copy in the skill takes them.
-- **Panels:** `https://storage.homestuck.com/story/homestuck/media/images/<path>`. Zoom in before you trust a detail: Droog's buttons are hearts, and Clubs carries a hooked crowbar.
+- **Panels:** `https://storage.homestuck.com/story/homestuck/media/images/panels/<act>/<file>.gif`. Zoom in before you trust a detail: Droog's buttons are hearts, and Clubs carries a hooked crowbar.

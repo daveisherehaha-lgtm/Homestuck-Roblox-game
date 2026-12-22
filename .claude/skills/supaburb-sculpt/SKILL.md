@@ -28,7 +28,7 @@ Work on **two characters at a time**, never more. That is few enough to compare 
 
 Find full-length, face and action panels for each character. Their files are at:
 
-`https://storage.homestuck.com/story/homestuck/media/images/<path>`
+`https://storage.homestuck.com/story/homestuck/media/images/panels/<act>/<file>.gif`
 
 To find the pages, search the comic page lists for the character's name. Download them into a scratch folder; `references/` is gitignored and holds comparison sheets.
 

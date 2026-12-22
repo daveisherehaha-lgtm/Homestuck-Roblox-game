@@ -1355,9 +1355,9 @@ The owner said "Put him in". Committed as `2b8dc0d`, not pushed. Backup from bef
 **Not checked:** beating him from full health by hand; him beating a player with the new model (his victory was only seen as frozen poses); phones; two players; the published place.
 
 
-## 2026-12-22 (robots): Squarewave and Sawtooth, Dirk's rapbots (newest: overrides the sections above)
+## 2026-12-22 (robots): Squarewave and Sawtooth, Dirk's rapbots
 
-Bro is committed (`2b8dc0d`, branch `phase1/black-king-and-crew`, not pushed). The work below is on top of that and NOT committed yet. Backup of `src/` from before: `backups/src-2026-12-22-before-robots`.
+Bro is committed (`2b8dc0d`, branch `phase1/black-king-and-crew`, not pushed). The work below is committed too (`d1331ca`, not pushed). Backup of `src/` from before: `backups/src-2026-12-22-before-robots`.
 
 - **`client/Robots.luau`** (new): both sculpts, how they move, and what they shoot. The header lists the comic panels, measurements and design. Squarewave is 48,912 triangles, Sawtooth 68,684 (Jack is 68,998). `client/Underlings.luau` hands it the sculpting tools and registers both kinds.
 - **Squarewave**: 900 health, 12 damage. Throws a blue square wave at you. Shorts out when beaten, sits down, and his head rolls off.
@@ -1368,3 +1368,20 @@ Bro is committed (`2b8dc0d`, branch `phase1/black-king-and-crew`, not pushed). T
 **Checked in Studio** (muted, Play solo, as Dirk, real sessions in Dirk's Apartment with the invasion chance forced to 100% in the test copy): each arrived by himself, on the floor, with his entrance; Squarewave's shot hits; he takes damage from Dirk's sword; Sawtooth flies, shows his warning lines, hits a player who stands still once per volley; both defeats, the discovery message and the reward; 60 fps with Sawtooth moving; no script errors. Both stood next to Jack and an imp. Sheet: `references/robots/robots-sheet.jpg` (this PC only).
 **Found and fixed on the way:** with six rockets the middle of the fan was a gap, so standing still was safe. It is five now.
 **Not checked:** the last change (Sawtooth's rack brackets moved in, so they no longer poke through his cloak) was only looked at on the stage, not in a fight; either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
+
+
+## 2026-12-22 (the Felt): Itchy and Cans (newest: overrides the sections above)
+
+The robots are committed (`d1331ca`, branch `phase1/black-king-and-crew`, not pushed). The work below is committed on top of that (not pushed). Backup of `src/` from before: `backups/src-2026-12-22-before-felt`.
+
+- **`client/Felt.luau`** (new): both sculpts and how they move. The header lists the comic panels, measurements and design. Itchy is 32,308 triangles, Cans 64,692 (Jack is 68,998). `client/Underlings.luau` hands it the sculpting tools and registers both kinds.
+- **Itchy (#1)**: 1,200 health, 10 damage, fast. Every 6 seconds or so he stops for 0.6 s with a clock face behind him (the warning), then runs a ring round you too fast to follow, leaving see-through copies of himself, and comes out of it swinging. Stunning him stops the run. The run itself does no damage.
+- **Cans (#15)**: 3,600 health, 32 damage, slow. His punch throws you about 31 studs, with "CLOCK!" and a calendar that jumps from Monday 13 to Monday 20. Blocking cuts the damage as usual and halves the push. The throw stops short of whatever is behind you.
+- **Where**: rare invaders in the troll hives: Itchy 3%, Cans 1.5% and only after someone in the party has finished a session. They come last in `Content.invasions`, so everyone else's odds are the same.
+- **Shared code touched**: `Combat.damagePlayer` now returns the damage if it landed. Other enemies' damage, cooldowns and hitboxes are unchanged.
+
+**Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion chance forced to 100% in the test copy): each arrived by himself with his entrance; Itchy's clock, run, copies and hits; a stun stopping his run; Cans' punch, throw, word and calendar; a blocked punch (17 damage instead of 55, 14 studs instead of 31); both defeats; 60 fps standing in the hive; no script errors from the game. Both stood next to Jack. Sheet: `references/felt/felt-sheet.jpg` (this PC only).
+**Found and fixed on the way:** being punched into a rock fired you 22 studs into the air; the greens glowed like neon in the hives; Cans' coat had a hole in it; the word was hidden behind the boss bar.
+**Seen, not changed:** if a gate pylon stands between Cans and the camera, it hides part of his entrance.
+**Not checked:** either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
+**Studio note:** text boards set to "always on top" (`AlwaysOnTop`) do not appear in the MCP's screenshots.

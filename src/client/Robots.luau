@@ -143,7 +143,7 @@ return function(T)
 	end
 
 	------------------------------------------------------------------ SQUAREWAVE
-	local R = { looks = { squarewave = { {} }, sawtooth = { {} } }, parts = {}, pose = {}, moves = { "present" } }
+	local R = { looks = { squarewave = { {} }, sawtooth = { {} } }, parts = {}, pose = {}, moves = { "present" }, box = box, disc = disc, sheet = sheet } -- the last three are lent to client/Felt
 	local WHITE_ = "D8D8DE" -- the game's sun takes it the rest of the way; a true white glows
 	local HZ, HD = -1.12, 0.9 -- his head hangs in front of the box
 	local HEAD = { { 3.42, 0 }, { 3.43, 0.5 }, { 3.5, 0.7 }, { 3.66, 0.84 }, { 3.95, 0.92 }, { 4.35, 0.94 }, { 4.72, 0.94 }, { 4.73, 0 } }

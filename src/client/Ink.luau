@@ -372,4 +372,52 @@ function Ink.leave(body, wait) -- beaten: he kneels, and then he isn't there
 	end)
 end
 
+------------------------------------------------------------------ the Felt's (client/Felt draws the clock and the rubble)
+function Ink.echo(body) -- where he was a moment ago: him, half there, then less, then not
+	if (body.PrimaryPart.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 11 then return end -- one this close is a green screen
+	local m = Instance.new("Model")
+	for _, p in body:GetChildren() do
+		if p:IsA("MeshPart") and p.CastShadow then
+			local c = p:Clone()
+			c:ClearAllChildren()
+			c.Anchored, c.CastShadow, c.Transparency, c.Parent = true, false, 0.55, m
+		end
+	end
+	m.Parent = workspace
+	Debris:AddItem(m, 1)
+	local look = { 0.55, 0.55, 0.7, 0.7, 0.85 }
+	onTwos(16, function(f)
+		if not look[f] then return true end
+		for _, c in m:GetChildren() do c.Transparency = look[f] end
+	end, function() m:Destroy() end)
+end
+function Ink.clock(body, dur) -- a clock face stands up behind him and ticks round until he goes
+	local parts, move = place("clock", body.PrimaryPart.CFrame, 0.01)
+	if not parts then return end
+	local grow, last = { 0.35, 0.8, 1.1, 1 }, math.max(4, math.floor(dur * 20))
+	onTwos(20, function(f)
+		if f > last + 2 or not body:IsDescendantOf(workspace) then return true end
+		local k = f > last and (f == last + 1 and 0.6 or 0.25) or grow[f] or 1
+		move(body.PrimaryPart.CFrame * CF(0, 5.4, 2.4) * CFrame.Angles(0, 0, -math.floor(f / 2) * math.pi / 6), V(4.6 * k, 4.6 * k, 4.6))
+	end, function() clear(parts) end)
+end
+function Ink.rubble(cf, n) -- what he came through: lumps of it thrown out ahead of cf (at the floor), that land and lie there a moment
+	for _ = 1, n do
+		local parts, move = place("rubble", cf, 0.01)
+		if not parts then return end
+		local size, turn = 0.5 + math.random() * 1.1, CFrame.Angles(math.random() * 6, math.random() * 6, 0)
+		local from = cf * V((math.random() - 0.5) * 7, 2 + math.random() * 7, 0)
+		local go = cf:VectorToWorldSpace(V((math.random() - 0.5) * 18, 6 + math.random() * 12, -6 - math.random() * 14))
+		local floor, last = cf.Position.Y + size * 0.4, 0
+		onTwos(24, function(f)
+			local t = f / 24
+			if t > 2.2 then return true end
+			local y = from.Y + go.Y * t - 45 * t * t
+			if y > floor then last = t end -- it stops where it lands
+			local at = from + V(go.X, 0, go.Z) * last
+			move(CF(at.X, math.max(y, floor), at.Z) * turn * CFrame.Angles(last * 7, 0, last * 5), size * (t > 2 and 0.5 or 1))
+		end, function() clear(parts) end)
+	end
+end
+
 return Ink

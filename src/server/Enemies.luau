@@ -2,6 +2,7 @@
 Every attack is telegraphed for a fixed windup before damage lands. ]]
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Net = require(Shared.Net)
@@ -17,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -111,6 +112,9 @@ local BOSS = {
 	-- Dirk's rapbots, under client/Robots
 	squarewave = { skin = "F2F2F4", torso = "F2F2F4", legs = "F2F2F4", scale = 1.1 },
 	sawtooth = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 2.3 },
+	-- the Felt, under client/Felt
+	itchy = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.3 },
+	cans = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 2.1 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -210,7 +214,7 @@ function Enemies.spawn(id, cf, runId, opts)
 	pcall(root.SetNetworkOwner, root, nil)
 
 	local e = { id = id, def = def, model = model, root = root, hum = hum, runId = runId, alive = true,
-		radius = RADIUS[id] or 2, stunUntil = 0, nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
+		radius = RADIUS[id] or 2, stunUntil = 0, born = now(), nextAttack = now() + 1.2, color = def.boss and B.hex("C9A227") or color,
 		dmgScale = (opts.dmgScale or 1) * (opts.prime and 1.3 or 1), prime = opts.prime, dummy = opts.dummy, grist = grist, lastBlink = now(), lastSummon = now(), lastMeteor = now(),
 		leash = opts.leash, leashR = opts.leashR or 40, home = cf.Position, -- leash: only chase players this close to it
 		onDeath = opts.onDeath } -- a kill outside a session (server/Adventure): Runs owns onKilled
@@ -332,9 +336,36 @@ local function attack(e, targetPos, foe)
 		else
 			local center = def.aoe and origin or origin + e.root.CFrame.LookVector * def.range * 0.5
 			for _, pl in Combat.playersNear(center, (def.aoe or def.range) + 1.5) do
-				Combat.damagePlayer(pl, def.dmg * mult)
+				local landed = Combat.damagePlayer(pl, def.dmg * mult)
+				local r = landed and def.punch and Combat.rootOf(pl)
+				if r then -- Cans: you go the way his fist went (half as far if you blocked)
+					local away = (r.Position - origin) * V(1, 0, 1)
+					Combat.fx("clocked", { player = pl, pos = r.Position, dir = away.Magnitude > 0.1 and away.Unit or e.root.CFrame.LookVector,
+						speed = def.punch * (Combat.state(pl).blocking and 0.5 or 1) })
+				end
 			end
 		end
+	end)
+end
+
+--[[ Itchy winds himself up (client/FX H.zip: a clock face stands up behind him), runs a ring round you too fast to follow, and comes
+out of it swinging. The clock is the warning; stunning him stops it. ]]
+local ZIP_WARN, ZIP_RUN, ZIP_SPEED, ZIP_RADIUS = 0.6, 1, 64, 9
+local function zip(e, target)
+	e.busy = true
+	e.hum:Move(Vector3.zero)
+	Combat.fx("zip", { model = e.model, warn = ZIP_WARN, dur = ZIP_RUN })
+	task.delay(ZIP_WARN, function()
+		local spin, t0 = math.random() < 0.5 and 1 or -1, now()
+		e.hum.WalkSpeed = ZIP_SPEED
+		while now() - t0 < ZIP_RUN and e.alive and e.stunUntil <= now() and target.Parent do
+			local off = (e.root.Position - target.Position) * V(1, 0, 1)
+			local out = off.Magnitude > 0.1 and off.Unit or V(1, 0, 0)
+			e.hum:Move((V(-out.Z, 0, out.X) * spin - out * math.clamp((off.Magnitude - ZIP_RADIUS) / 5, -1, 1)).Unit)
+			RunService.Heartbeat:Wait()
+		end
+		e.hum.WalkSpeed = e.def.speed
+		e.busy, e.lastZip, e.nextAttack = false, now(), now() + 0.1
 	end)
 end
 
@@ -366,6 +397,7 @@ local function bossThink(e, target)
 			end
 		end)
 	end
+	if def.zip and target and not e.attacking and t - (e.lastZip or e.born) > def.zip and (target.Position - e.root.Position).Magnitude < 40 then zip(e, target) end
 	if def.meteors and hpFrac < 0.5 and t - e.lastMeteor > 7 then
 		e.lastMeteor = t
 		for _, pl in Players:GetPlayers() do
@@ -395,6 +427,7 @@ task.spawn(function()
 				e.hum:Move(Vector3.zero)
 				continue
 			end
+			if e.busy then continue end -- zip has the reins
 			local targetPos, foe, dist
 			if Combat.isAlly(e) then
 				foe, dist = targetEnemy(e)
@@ -407,6 +440,7 @@ task.spawn(function()
 				r, dist = targetPlayer(e)
 				targetPos = r and r.Position
 				if e.def.boss then bossThink(e, r) end
+				if e.busy then continue end
 			end
 			if not targetPos and e.leash and (e.root.Position - e.home).Magnitude > 4 then -- nobody close: wander back to the camp
 				e.hum:MoveTo(e.home)

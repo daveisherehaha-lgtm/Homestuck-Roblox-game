@@ -16,6 +16,7 @@ building fails (a published game without "Allow Mesh / Image APIs"), the old bod
 local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS, lilcal = U.CAL, blackking = U.KINGS, bro = U.BRO, snowman = U.SNOWMAN }
 for kind, looks in U.CREW do LOOKS[kind] = looks end
 for kind, looks in U.ROBOTS do LOOKS[kind] = looks end
+for kind, looks in U.FELT do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
 
 local function keyOf(model)
