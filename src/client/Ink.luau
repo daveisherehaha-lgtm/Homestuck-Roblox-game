@@ -36,19 +36,23 @@ end
 -- What a blade swept: path = { tip x y z, hilt x y z } in the space of his feet, from..to the part of it drawn, wide its widest
 -- as a share of the blade. Fat at the front, where the blade is now, and thin where it was.
 -- edge: how far past itself it goes, for the ink behind it: a hull round something this flat comes out ragged.
-local function swept(path, from, to, wide, edge)
+-- inset: how far down the blade from its tip it runs (nil: just past the tip).
+local function swept(path, from, to, wide, edge, inset, fine)
 	local list, n = {}, 28
 	local tips, hilts = {}, {}
 	for i, q in path do tips[i], hilts[i] = { q[1], q[2], q[3], 0 }, { q[4], q[5], q[6], 0 } end
-	local a, b = Human.line(tips, 60), Human.line(hilts, 60)
-	local over = (a[31] - a[1]):Cross(a[61] - a[31]).Unit -- square to the whole sweep: taken point by point it ripples
+	local res = fine or 60
+	local a, b = Human.line(tips, res), Human.line(hilts, res)
+	local mid = res / 2 + 1
+	local over = (a[mid] - a[1]):Cross(a[res + 1] - a[mid]).Unit -- square to the whole sweep: taken point by point it ripples
 	for i = 0, n do
 		local k = i / n
 		local j = 1 + math.floor((from + (to - from) * k) * (#a - 1) + 0.5)
 		local tip, hilt = a[j], b[j]
 		local fat = wide * math.sin(math.pi * k ^ 1.7) ^ 0.8
 		local down = (hilt - tip).Unit
-		local out, inner = tip - down * (0.2 + edge), tip + down * (fat * 4.3 + edge)
+		local top = inset or -0.2
+		local out, inner = tip + down * (top - edge), tip + down * (top + (inset and 0 or 0.2) + fat * 4.3 + edge)
 		local ahead = edge > 0 and (i == 0 or i == n) and (a[math.min(j + 1, #a)] - a[math.max(j - 1, 1)]).Unit * (i == 0 and -edge or edge) * 1.6 or Vector3.zero
 		list[i + 1] = { out:Lerp(inner, 0.5) + ahead, (out - inner) / 2, over * (edge > 0 and 0.02 or 0.05) }
 	end
@@ -158,7 +162,7 @@ end
 
 --[[ His shape, left behind: the drawn body copied where it stands, solid ink. It flickers out on twos: there, gone, there,
 thin, gone. (No Highlight: low graphics settings don't draw them.) cf: where to stand it (nil = where he is). ]]
-function Ink.shadow(body, cf, strong)
+function Ink.shadow(body, cf, strong, brief)
 	local m = Instance.new("Model")
 	for _, p in body:GetChildren() do
 		if p:IsA("MeshPart") and p.CastShadow then -- the shapes; their outlines cast none
@@ -174,7 +178,7 @@ function Ink.shadow(body, cf, strong)
 	end
 	m.Parent = workspace
 	Debris:AddItem(m, 1)
-	local look = strong and { 0, 0, 0, 1, 0, 1, 0.6 } or { 0, 0, 1, 0, 1, 0.7 }
+	local look = brief and { 0, 0, 1, 0 } or strong and { 0, 0, 0, 1, 0, 1, 0.6 } or { 0, 0, 1, 0, 1, 0.7 }
 	onTwos(18, function(f)
 		if not look[f] then return true end
 		for _, c in m:GetChildren() do c.Transparency = look[f] end
@@ -264,12 +268,19 @@ local SWING = {
 	{ -2.87, 10.21, 3.05, -1.86, 6.28, 1.38 }, { -3.59, 10.09, -1.6, -2.1, 6.2, -0.22 }, { -2.06, 7.77, -5.41, -1.7, 5.55, -1.63 },
 	{ 0.63, 4.24, -6.45, -0.91, 4.56, -2.35 }, { 2.54, 1.03, -4.46, -0.23, 3.6, -2.23 }, { 2.73, -0.04, -2.77, -0.07, 3.24, -1.96 },
 }
-for i, q in { { 0, 0.5, 0.16 }, { 0, 0.9, 0.26 }, { 0.12, 1, 0.24 }, { 0.42, 1, 0.14 }, { 0.72, 1, 0.07 } } do
-	art("bro_swing" .. i, function() return { { swept(SWING, q[1], q[2], q[3], 0.09), { color = BLACK, ink = 0 } }, { swept(SWING, q[1], q[2], q[3], 0), { color = WHITE, ink = 0 } } } end)
+-- A crescent that keeps to where the blade has already been, with one ink line running inside it: the width says where the blade is,
+-- the line says how fast it went. (Twice as wide, it was a slab that ran out of the picture and hid the swing.)
+for i, q in { { 0, 0.34, 0.06 }, { 0.12, 0.8, 0.13 }, { 0.34, 1, 0.12 }, { 0.6, 1, 0.06 }, { 0.84, 1, 0.025 } } do
+	art("bro_swing" .. i, function()
+		local list = { { swept(SWING, q[1], q[2], q[3], 0.05, nil, 480), { color = BLACK, ink = 0 } }, { swept(SWING, q[1], q[2], q[3], 0, nil, 480), { color = WHITE, ink = 0 } } }
+		if i < 5 then table.insert(list, { swept(SWING, q[1] + 0.06, q[2] - 0.04, q[3] * 0.16, 0, 1.15, 480), { color = BLACK, ink = 0 } }) end
+		return list
+	end)
 end
 
 local KITS = {}
-KITS.bro = {
+KITS.bro = { -- brief: two silhouettes, never three, each gone in a fifth of a second, and always behind him as you see it
+	swing = "bro_swing", brief = true,
 	art = { "cut", "puff", "glint", "hit", "ring", "bro_swing1", "bro_swing2", "bro_swing3", "bro_swing4", "bro_swing5" },
 	glasses = function(body) -- the corner of the right lens
 		local p = body:FindFirstChild("shades")
@@ -281,14 +292,17 @@ for _, kit in KITS do -- drawn before they are needed, one a frame
 end
 function Ink.has(kind) return KITS[kind] ~= nil and Ink.ready() end
 
+local function kitOf(body) return KITS[body.Name] or KITS.bro end -- a sculpt is named for its kind
+
 function Ink.slash(body, dur) -- the swing's cut, dur from now, drawn over where the blade goes
+	local swing = kitOf(body).swing
 	task.delay(dur, function()
 		if not body:IsDescendantOf(workspace) then return end
 		local shown
 		onTwos(26, function(f)
 			if shown then clear(shown) shown = nil end
 			if f > 5 or not body.PrimaryPart then return true end
-			shown = place("bro_swing" .. f, body.PrimaryPart.CFrame, body:GetScale())
+			shown = place(swing .. f, body.PrimaryPart.CFrame, body:GetScale())
 		end)
 		local root = body.PrimaryPart.CFrame
 		Ink.dust((root * CF(0.6, 0, -2.4)).Position, 3, 0.8, 1.9)
@@ -302,13 +316,16 @@ function Ink.step(body, from, to)
 	local flat = (to - from) * V(1, 0, 1)
 	if flat.Magnitude < 1 then return end
 	local side = V(-flat.Z, 0, flat.X).Unit * math.clamp(flat.Magnitude * 0.22, 1.5, 5) * (math.random() < 0.5 and 1 or -1)
+	local brief = kitOf(body).brief
+	if brief and side:Dot(workspace.CurrentCamera.CFrame.LookVector) < 0 then side = -side end
 	local function at(k) return from:Lerp(to, k) + side * math.sin(math.pi * k) end
 	Ink.dust(from, 5, 0.75, 2.6)
-	for i, k in { 0, 0.36, 0.7 } do
+	local stops = brief and { 0, 0.5 } or { 0, 0.36, 0.7 }
+	for i, k in stops do
 		task.delay((i - 1) * 0.045, function()
 			if not body:IsDescendantOf(workspace) then return end
-			local here, next = at(k), at(math.min(1, k + 0.34))
-			Ink.shadow(body, CFrame.lookAt(here, V(next.X, here.Y, next.Z)), i == 1)
+			local here, next = at(k), at(brief and k + 0.5 or math.min(1, k + 0.34))
+			Ink.shadow(body, CFrame.lookAt(here, V(next.X, here.Y, next.Z)), i == 1, brief)
 			if i < 3 then Ink.cut(here + V(0, 3.4 + i * 0.5, 0), next + V(0, 3.9 + i * 0.5, 0), 1.5) end
 		end)
 	end
@@ -321,8 +338,9 @@ function Ink.shine(body, size)
 end
 function Ink.arrive(body) -- the entrance: the shapes of him close on the spot from both sides
 	local root = body.PrimaryPart.CFrame
-	for i, x in { 7, -5, 3 } do
-		task.delay((i - 1) * 0.06, function() if body.Parent then Ink.shadow(body, root * CF(x, 0, 2.5 - i), i == 3) end end)
+	local brief = kitOf(body).brief
+	for i, x in brief and { 6, -4 } or { 7, -5, 3 } do
+		task.delay((i - 1) * 0.06, function() if body.Parent then Ink.shadow(body, root * CF(x, 0, brief and 2.5 or 2.5 - i), i == 3, brief) end end)
 	end
 	Ink.cut((root * CF(9, 4, 2)).Position, (root * CF(0, 4, 0)).Position, 1.6)
 	task.delay(0.16, function() Ink.dust(root.Position, 6, 0.85, 3) end)

@@ -1966,8 +1966,8 @@ local function held(p, dir, wrist)
 	return CFrame.fromMatrix(p, x, z:Cross(x), z)
 end
 
--- BRO is a person: client/HumanBro, built with client/Human.
-local Bro = require(script.Parent.HumanBro)
+-- BRO is a person: client/HumanBroRevised, built with client/Human. (client/HumanBro is his first version, not used.)
+local Bro = require(script.Parent.HumanBroRevised)
 U.BRO = Bro.looks
 
 --[[ SNOWMAN, the Felt's eight ball (int-1 01343 and 01347 full length, 01345_1 the whip arm and her hat from below; act5act1 02554
@@ -2178,6 +2178,7 @@ local function assemble(kind, groups, size)
 	model.PrimaryPart = root
 	for _, g in groups do
 		local built = Sculpt.build(g.shapes)
+		if g.mat then built.body.Material = g.mat end -- how it takes the light: only where a sculpt asks
 		for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset } } do
 			local mp, off = pair[1], pair[2]
 			if mp then
@@ -2253,10 +2254,11 @@ end
 function U.animate(model) rigOf(model) end
 -- windup: seconds the claws are raised before they come down (the server's telegraph).
 function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.clock(), windup or 0.4 end
--- One of a person's own moves ("present", "victory"...: client/HumanBro's MOVES). Returns whether this kind has it.
+-- One of a person's own moves ("present", "victory"...: client/HumanBroRevised's MOVES). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	if r.kind ~= "bro" or not table.find(Bro.moves, name) then return false end
+	local who = r.kind == "bro" and Bro
+	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
 end

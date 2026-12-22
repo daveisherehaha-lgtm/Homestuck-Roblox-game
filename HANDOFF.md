@@ -1307,3 +1307,49 @@ On the branch `phase1/black-king-and-crew`. Backup of `src/` from before: `backu
 
 ### Next
 The owner looks at Bro. If he passes, the next humans follow the same way, two at a time, and the ink effects can replace the flat red danger discs the other enemies and the Reckoning meteors still use.
+
+## 2026-12-22 (night): the rebuilt Bro was NOT approved; a revised one is waiting for the owner (newest: overrides the section above)
+
+The owner turned down the rebuilt Bro from the section above: generic face, oversized head, hair stuck on, plain shirt, weak silhouette. **It is not the standard for humans.** Nothing here is committed, pushed or merged, and no other human should be started until the owner approves Bro. Backup of `src/` from before: `backups/src-2026-12-22-before-bro-redesign`.
+
+### What's in (uncommitted)
+- **`client/HumanBroRevised.luau`**: the revised Bro. Its header lists what was wrong and the design. A blank face, two sharp triangles for shades, one short mass of hair (see the update below), a thick collar, square hemmed sleeves, matte trousers and cap, a wide stance. Kept from the rebuild: hands, gloves, sword, belt, clogs, and the way he moves. New: a guard he holds for a few seconds after a swing or a hit, a stronger flinch, a kneel with the sword clear of his legs.
+- **`client/Ink.luau`**: the revised Bro has his own swing (half as wide, with one line inside it) and a shorter flash step (two silhouettes, always behind him).
+- **`client/Showcase.luau`**: a sunset rooftop, new light, a drawn shadow, a HIDE button, and REVISED / REBUILD buttons to compare.
+- `client/Underlings.luau`: the new kind `brorevised`, and an optional material for a sculpt part.
+- **The Bro you fight in the game is still the rebuild.** The original is in git at `379f646`.
+
+### Checked in Studio (muted, Play solo)
+- Showcase: HERO, FRONT, SIDE, BACK, FACE, SWORD, LINE-UP; WALK, RUN, ENTRANCE, VICTORY; SWING, FLASH STEP, HIT, BEATEN; HIDE and REVISED / REBUILD. Closing it put the lighting and camera back exactly. 59 fps. No script errors.
+- The rebuild still uses its own effects.
+- Shades, cap, neck, flinch and kneel looked at as frozen poses.
+- Sheet: `references/human-overhaul/bro-revised-sheet.jpg` (this PC only).
+
+### NOT checked
+- The revised Bro in a real fight. He isn't wired in until the owner says so.
+- FEET; turning on the spot and stopping, watched closely; his triangle count; phones and weak devices; two players.
+
+### Known flaws
+- The shirt covers part of the buckle when he bends or kneels. The knee joint shows a faint seam very close up.
+
+### Update, later the same night: hair and body redone from the panels
+The owner said "ur getting there", but the hair was far too long and spiked and the anatomy a bit off. Backup from before this pass: `backups/src-2026-12-22-before-bro-anatomy`.
+- **Hair:** one skin from temple to temple, stopping at the jaw, with two small points at each back corner (02766, 02763, 02880, 02893). The long spikes of 02871 are out: the owner turned them down.
+- **Body**, measured in heads from 02766 and 02871 (table in the file's header): chin on the collar instead of a bare neck, a straight box of a trunk instead of a taper, narrower shoulders and sleeves, slimmer legs that are one width to the knee and then flare, straighter knees when he stands.
+- **Moves:** his hand used to drift across his face at the end of the cap tug, the shades push and the victory pose. It now holds until he lets go.
+- 68,792 triangles just before the last small fix (the same number of triangles after it); Jack has 68,998.
+- **Checked in Studio this pass:** showcase HERO, FRONT, FACE, BACK, LINE-UP, WALK, SWING (the arc still trails the blade), no script errors. As frozen poses: shades, cap, neck, entrance, victory, run, swing, flinch, kneel.
+- **Not re-checked live this pass:** RUN, FLASH STEP, HIT, BEATEN, ENTRANCE, VICTORY. Still never checked: a real fight with him, phones, two players.
+- Sheet: `references/human-overhaul/bro-panels-vs-model.jpg` (this PC only). `Homestuck-bro-test.rbxlx` is rebuilt with this version.
+
+## 2026-12-22 (later): the owner approved the revised Bro; he is the Bro you fight now (newest: overrides the section above)
+
+The owner said "Put him in". Not committed or pushed yet. Backup from before: `backups/src-2026-12-22-before-bro-swap`.
+- `client/Underlings.luau`: the kind `bro` is built from `client/HumanBroRevised.luau`. The kind `brorevised` is gone. `client/HumanBro.luau` (the first rebuild) is still in `src/` but nothing uses it.
+- `client/Ink.luau`: `KITS.bro` has the thinner swing and the shorter flash step; the old swing's drawings are removed.
+- `client/Showcase.luau`: the REVISED / REBUILD buttons are gone, since there is nothing left to compare.
+- Health, damage, cooldowns, speed and hitboxes were not touched.
+- `Homestuck.rbxlx` is rebuilt with all this.
+
+**Checked in Studio** (muted, Play solo, a real session on the Land of Light and Rain that rolled the Guardian Strife event by itself): he spawns from the event on the floor at the right size; walks up, holds his guard, swings with the ink arc on the blade; flash steps (9 studs); takes damage from John's hammer; kneels when beaten, disappears and leaves nothing behind; boss bar, grist and rung-up as before. The showcase opens. No script errors. A second Bro was spawned by a test hook, and the final blows were dealt by it too.
+**Not checked:** beating him from full health by hand; him beating a player with the new model (his victory was only seen as frozen poses); phones; two players; the published place.

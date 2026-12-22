@@ -141,4 +141,4 @@ Models face -Z. Put the camera at -Z looking +Z; the viewer's left is the model'
 
 ## Humans
 
-For any human, read section 5 of `SCULPT_STANDARD.md` first, build with `client/Human.luau`, and use `client/HumanBro.luau` as the example. Effects come from `client/Ink.luau`. Look at the result in the showcase (lobby, F4) and in a real fight.
+For any human, read section 5 of `SCULPT_STANDARD.md` first, build with `client/Human.luau`, and read the header of `client/HumanBroRevised.luau` (approved; `client/HumanBro.luau` was turned down, so don't copy it). Effects come from `client/Ink.luau`. Look at the result in the showcase (lobby, F4) and in a real fight.

@@ -1,8 +1,8 @@
 --[[ SHOWCASE: a sculpted person on a stage of their own, to be looked at properly: every angle, every move, every effect.
 Showcase.open("bro") from the F4 admin panel (developers only), once you are past the main menu. It is only on this client and asks the server for nothing.
 
-Each subject has a stage (Bro's is the roof from [S] Dave: Strife, with its spiral sun), lit from the camera's side with a warm
-edge from behind, so that neither white cloth nor black trousers lose their shape. Drag to turn round them.
+Each subject has a stage (Bro's is the roof at sunset from act5act2 02766), lit like a portrait: a key high on one side, the sky's
+colour in the shadows, and two edges from behind that cut them out of it. Drag to turn round them; HIDE clears the panel away.
 The body is the same one the fights use (client/Underlings) and so are the effects (client/Ink). ]]
 
 local Players = game:GetService("Players")
@@ -23,62 +23,101 @@ local Showcase = { active = false }
 
 ------------------------------------------------------------------ stages. +Z is away from the camera, the subject's feet are at O
 local STAGE = {}
-function STAGE.roof(root, steps)
-	local function P(size, cf, color, mat, props) return K.part(size, O * cf, S.hex(color), mat, root, props) end
-	P(V(60, 2, 44), CF(0, -1, 2), "8C7F86", "Concrete")
-	for x = -2, 2 do P(V(0.12, 0.04, 44), CF(x * 12, 0.02, 2), "5E545C") end -- the roof's seams
-	for z = -1, 1 do P(V(60, 0.04, 0.12), CF(0, 0.02, z * 14 + 2), "5E545C") end
-	for _, q in { { V(60, 2.2, 1.2), CF(0, 1.1, 23.4) }, { V(1.2, 2.2, 44), CF(29.4, 1.1, 2) }, { V(1.2, 2.2, 44), CF(-29.4, 1.1, 2) } } do -- the parapet, and the coping on it
-		P(q[1], q[2], "75666E", "Concrete")
-		P(V(q[1].X + 0.5, 0.35, q[1].Z + 0.5), q[2] * CF(0, 1.25, 0), "2A2228")
-	end
-	P(V(7, 4.4, 5), CF(18, 2.2, 16), "A79AA0", "Metal") -- the air conditioning
-	P(V(7.3, 0.3, 5.3), CF(18, 4.5, 16), "2A2228")
-	for i = 0, 4 do P(V(5.6, 0.22, 0.1), CF(18, 1.1 + i * 0.7, 13.46), "2A2228") end
-	for _, q in { { V(0.3, 13, 0.3), CF(-19, 6.5, 18) }, { V(6, 0.22, 0.22), CF(-19, 11.6, 18) }, { V(4.4, 0.22, 0.22), CF(-19, 10.2, 18) }, { V(2.8, 0.22, 0.22), CF(-19, 8.8, 18) } } do P(q[1], q[2], "2A2228") end -- an aerial
-	for side = 0, 3 do -- Houston, on every side, and a flat evening behind it
-		for i, q in { { -86, 34, 22 }, { -58, 20, 18 }, { -38, 40, 14 }, { 34, 26, 18 }, { 62, 46, 18 }, { 90, 30, 24 } } do
-			P(V(q[3], 160, 16), A(0, side * math.pi / 2, 0) * CF(q[1] * (1 + side * 0.07), q[2] - 80 - side * 4, 150 + i % 2 * 14), i % 2 == 0 and "5A1712" or "431009")
-		end
-	end
-	-- the sun: a red disc with yellow into orange wound round it
+--[[ The roof of act5act2 02766, where he is drawn best: a pale roof, a dark red town, and a sunset in flat stripes. Everything far
+off is flat colour that no light touches, so the only thing with form in the picture is the person standing in it. ]]
+function STAGE.dusk(root)
 	local neon = { CanCollide = false, CastShadow = false }
-	local sun = O * CF(0, 26, 190)
-	for side, color in { [0] = "64301F", "58281F", "4A2224", "58281F" } do
-		K.part(V(640, 640, 2), O * A(0, side * math.pi / 2, 0) * CF(0, 40, 310), S.hex(color), "Neon", root, neon)
+	local function P(size, cf, color, mat, props) return K.part(size, O * cf, S.hex(color), mat or "SmoothPlastic", root, props) end
+	local function flat(size, cf, color) -- neon pushes a colour's contrast up: this asks for the one that comes out as told (measured)
+		local c = S.hex(color)
+		local function ask(v) return (v / 2.32) ^ 0.58 end
+		return K.part(size, O * cf, Color3.new(ask(c.R), ask(c.G), ask(c.B)), "Neon", root, neon)
 	end
-	K.cyl(1, 118, sun * CF(0, 0, 4) * A(math.pi / 2, 0, 0), S.hex("4E1A14"), "Neon", root, neon)
-	local spin, prev, n = Instance.new("Model"), nil, 90
-	local yellow, orange, red = S.hex("9C7030"), S.hex("91501C"), S.hex("8A2E19")
-	for i = 0, n do
-		local k = i / n
-		local a = k * 3.2 * TAU
-		local at = V(math.cos(a), math.sin(a), 0) * 54 * k
-		if prev then
-			local w, dir = 1 + k * 5.4, (at - prev).Unit
-			K.part(V(w, (at - prev).Magnitude + w * 0.4, 0.4), sun * CFrame.fromMatrix((at + prev) / 2, dir:Cross(V(0, 0, 1)).Unit, dir), k < 0.5 and yellow:Lerp(orange, k * 2) or orange:Lerp(red, k * 2 - 1), "Neon", spin, neon)
+	-- the roof: slabs with a seam between, a kerb, a parapet with its coping
+	P(V(64, 2, 48), CF(0, -1.04, 0), "4E453D")
+	for x = -3, 3 do for z = -2, 2 do P(V(8.9, 0.3, 8.9), CF(x * 9, -0.15, z * 9), (x + z) % 2 == 0 and "8F8070" or "897A6B") end end
+	for side = 0, 3 do
+		local at = A(0, side * math.pi / 2, 0) * CF(0, 0, side % 2 == 0 and 23 or 31)
+		local long = side % 2 == 0 and 64 or 48
+		P(V(long, 1.7, 1), at * CF(0, 0.85, 0), "776A5C")
+		P(V(long + 0.6, 0.45, 1.7), at * CF(0, 1.9, 0), "A8957F")
+	end
+	-- one thing on it, off to the side: a stairhead with its door shut
+	P(V(8, 8.5, 7), CF(-22, 4.25, 17), "6E6054")
+	P(V(8.8, 0.5, 7.8), CF(-22, 8.7, 17), "A8957F")
+	P(V(3.2, 6, 0.2), CF(-22, 3, 13.45), "3B322E")
+	-- the sky, in stripes, all the way round
+	local SKY = { { 26, "E2500F" }, { 13, "C84B26" }, { 12, "A5483A" }, { 10, "934C50" }, { 10, "835A6E" }, { 10, "6E6390" }, { 12, "5C62A4" }, { 14, "4A63B5" }, { 200, "3066CF" } }
+	for side = 0, 7 do
+		local y = -14
+		local turn = A(0, side * math.pi / 4, 0)
+		for _, q in SKY do
+			flat(V(252, q[1], 2), turn * CF(0, y + q[1] / 2, 300), q[2])
+			y += q[1]
 		end
-		prev = at
+		flat(V(252, 200, 2), turn * CF(0, -114, 299), "7C0A02")
+		-- the town: a far row in one colour with stepped tops, a near one with sides and windows
+		local rng = Random.new(41 + side)
+		for i = -5, 5 do
+			local h, w = rng:NextNumber(8, 34), rng:NextNumber(18, 26)
+			flat(V(w, 120, 2), turn * CF(i * 20, h - 60, 262), "7C0A02")
+			flat(V(w * 0.6, 120, 2), turn * CF(i * 20, h + 4 - 60, 262), "7C0A02")
+		end
+		for i = -2, 2 do
+			local h, w, x = rng:NextNumber(3, 17), rng:NextNumber(17, 24), i * 32 + rng:NextNumber(-3, 3)
+			flat(V(w, 120, 2), turn * CF(x, h - 60, 190), "A3402F")
+			flat(V(w * 0.38, 120, 2), turn * CF(x + w * 0.31, h - 60, 188.8), "8C2F24")
+			flat(V(w + 1.6, 1.6, 2), turn * CF(x, h, 188.6), "B4574A")
+			for c = 0, 1 do flat(V(1.7, 3.2, 1), turn * CF(x - w * 0.34 + c * 5.2, h - 7, 188.4), "6A3A44") end
+		end
 	end
-	spin.WorldPivot, spin.Parent = sun, root
-	table.insert(steps, function(t) spin:PivotTo(sun * A(0, 0, -0.05 * t)) end)
-	local rim = K.part(V(0.2, 0.2, 0.2), O * CF(-5, 9, 9), S.hex("FFFFFF"), "SmoothPlastic", root, neon) -- the sun's edge on his shoulders
-	rim.Transparency = 1
-	local l = Instance.new("PointLight")
-	l.Color, l.Range, l.Brightness, l.Shadows = S.hex("FF9A4A"), 22, 0.8, false
-	l.Parent = rim
 end
-local LIGHT = { ClockTime = 10.6, GeographicLatitude = -38, Brightness = 1.15, ExposureCompensation = 0, Ambient = Color3.fromRGB(96, 90, 100), OutdoorAmbient = Color3.fromRGB(100, 92, 102) }
+--[[ The key comes high from the camera's left, white; the shadows are the blue of the sky. No lamps: under the game's soft lighting a
+lamp behind someone tints all of them. That lighting throws no shadows either, so SHADOW below draws his. ]]
+local LIGHT = { ClockTime = 9, GeographicLatitude = -10, Brightness = 2.6, ExposureCompensation = 0, ShadowSoftness = 0.1, EnvironmentDiffuseScale = 0, EnvironmentSpecularScale = 0,
+	Ambient = Color3.fromRGB(90, 88, 108), OutdoorAmbient = Color3.fromRGB(90, 88, 108), ColorShift_Top = Color3.fromRGB(16, 9, 2), ColorShift_Bottom = Color3.new(), FogEnd = 1e5 }
+local SUN = V(0.59, 0.59, -0.55).Unit -- where that puts it
+-- A person's shadow, cut from flat black paper: { joint, joint or a way from the first, width }, laid on the floor along the light.
+local SHADOW = { { "hips", "head", 1.55 }, { "armL", "armR", 0.8 }, { "legL", "legR", 0.95 }, { "legL", "shinL", 0.85 }, { "shinL", "footL", 0.95 }, { "legR", "shinR", 0.85 }, { "shinR", "footR", 0.95 },
+	{ "footL", V(0, -0.35, -0.8), 0.6 }, { "footR", V(0, -0.35, -0.8), 0.6 }, { "armL", "foreL", 0.6 }, { "foreL", "handL", 0.36 }, { "armR", "foreR", 0.6 }, { "foreR", "handR", 0.36 },
+	{ "handL", V(-0.5, -0.72, -0.46).Unit * 4.6, 0.2 }, { "head", V(0, 1.55, 0), 1.2 }, { "head", V(0, 0.9, -1.2), 0.9 } }
+local function shadowOf(body, root)
+	local joints = {}
+	for _, m in body:GetDescendants() do if m:IsA("Motor6D") and not joints[m.Name] then joints[m.Name] = m end end
+	local list = {}
+	for i, q in SHADOW do
+		if joints[q[1]] then list[i] = K.part(V(1, 0.02, 1), O, S.hex("4A4038"), "SmoothPlastic", root, { CanCollide = false, CastShadow = false }) end
+	end
+	local function at(name, off) local m = joints[name] return m.Part1.CFrame * m.C1 * (off or Vector3.zero) end
+	local function lay(p) p = p - SUN * ((p.Y - O.Y) / SUN.Y) return V(p.X, O.Y + 0.02, p.Z) end
+	return function(on)
+		for i, part in list do
+			local q = SHADOW[i]
+			local a, b = lay(at(q[1])), lay(type(q[2]) == "string" and at(q[2]) or at(q[1], q[2]))
+			local long = (b - a).Magnitude
+			part.Transparency = on and 0 or 1
+			part.Size = V(q[3], 0.02, long + q[3] * 0.4)
+			if long > 0.01 then part.CFrame = CFrame.lookAt((a + b) / 2, b) end
+		end
+	end, function() for _, p in list do p:Destroy() end end
+end
 local AIR = { Density = 0, Haze = 0, Glare = 0 }
+local function lens(gone) -- the showcase's own picture: a little contrast, and the town out of focus behind them
+	local grade = S.new("ColorCorrectionEffect", { Name = "ShowcaseGrade", Contrast = 0.03, Saturation = 0, Parent = Lighting })
+	local focus = S.new("DepthOfFieldEffect", { Name = "ShowcaseFocus", FarIntensity = 0.32, NearIntensity = 0, InFocusRadius = 14, FocusDistance = 16, Parent = Lighting })
+	table.insert(gone, grade)
+	table.insert(gone, focus)
+	return focus
+end
 
 local SUBJECT = {
-	bro = { title = "BRO", color = "F2A400", stage = "roof", beside = { { "jacknoir", 9 }, { "snowman", 4.6 }, { "blackking", -9 } },
+	bro = { title = "BRO", color = "F2A400", stage = "dusk", beside = { { "jacknoir", 9.5 }, { "snowman", 4.8 }, { "blackking", -9 } },
 		moves = { { "SHADES", "shades" }, { "CAP", "cap" }, { "NECK", "neck" }, { "ENTRANCE", "present" }, { "VICTORY", "victory" } } },
 }
 
 ------------------------------------------------------------------ camera: { turn round them in degrees, height, look at height, distance, lens }
-local VIEW = { { "FRONT", 0, 5, 4.3, 16, 42 }, { "THREE-QUARTER", -36, 5.4, 4.3, 16, 42 }, { "SIDE", -90, 5, 4.3, 16, 42 }, { "BACK", 180, 5.4, 4.3, 16, 42 }, { "FACE", -16, 6.7, 6.5, 5.4, 36 }, { "FEET", -30, 2.2, 1.2, 8, 40 } }
-
+-- Long lenses, from about his belt: looking a little up at someone is what makes them stand tall.
+local VIEW = { { "HERO", -32, 2.6, 4.3, 23, 27 }, { "FRONT", 0, 3.6, 4.2, 23, 27 }, { "SIDE", -90, 3.6, 4.2, 23, 27 }, { "BACK", 160, 3.8, 4.2, 23, 27 }, { "FACE", -22, 6.5, 6.85, 9.5, 20 }, { "SWORD", 42, 4.2, 4.9, 12.5, 30 }, { "FEET", -30, 1.7, 1.1, 10, 28 } }
 local close
 function Showcase.close() if close then close() end end
 
@@ -90,7 +129,7 @@ function Showcase.open(kind)
 	UI.menuOpen = true
 
 	-- everything borrowed is put back by close()
-	local cam, conns, root, steps, extras = workspace.CurrentCamera, {}, Instance.new("Folder"), {}, {}
+	local cam, conns, root, steps, extras, own = workspace.CurrentCamera, {}, Instance.new("Folder"), {}, {}, {}
 	root.Name, root.Parent = "Showcase", workspace
 	local was = { type = cam.CameraType, fov = cam.FieldOfView, light = {}, air = {}, guis = {} }
 	local atm, post = Lighting:FindFirstChildOfClass("Atmosphere"), {}
@@ -103,20 +142,24 @@ function Showcase.open(kind)
 		if e and e.Enabled then e.Enabled = false e:Clear() was.weather = e end
 	end
 	STAGE[sub.stage](root, steps)
+	local focus = lens(own)
 
-	local body
+	local body, shade, unshade
 	local at, yaw, speed, mode, circle = V(0, 0, 0), 0, 0, "stand", 0
 	local function fresh()
 		body = U.new(kind, 1)
 		at, yaw, speed, mode = Vector3.zero, 0, 0, "stand"
 		body:PivotTo(O)
 		body.Parent = root
+		if unshade then unshade() end
+		shade, unshade = shadowOf(body, root)
 	end
 	close = function()
 		close = nil
 		for _, c in conns do c:Disconnect() end
 		gui:Destroy()
 		root:Destroy()
+		for _, e in own do e:Destroy() end
 		for k, v in was.light do Lighting[k] = v end
 		if atm then for k, v in was.air do atm[k] = v end end
 		for e, on in post do e.Enabled = on end
@@ -147,22 +190,24 @@ function Showcase.open(kind)
 		body:PivotTo(O * CF(at) * A(0, yaw, 0))
 	end
 
-	local look = { turn = -36, high = 5.4, aim = 4.3, far = 16, fov = 42 }
+	local look = { turn = -32, high = 2.6, aim = 4.3, far = 23, fov = 27, low = 1 }
 	local goal = table.clone(look)
 	local eye = Vector3.zero -- who the camera follows, a little behind them
 	table.insert(conns, RunService.PreRender:Connect(function(dt)
 		dt = math.min(dt, 0.1)
 		if body and body.Parent and not body:GetAttribute("Down") then step(dt) end
+		if body and body.Parent then shade(true) elseif unshade then unshade() unshade = nil end
 		for _, f in steps do f(os.clock()) end
 		for e in post do e.Enabled = false end -- every frame: the land you stand in keeps setting its own
 		local k = 1 - math.exp(-dt * 7)
 		for n, v in goal do look[n] += (v - look[n]) * k end
 		eye = eye:Lerp(at, 1 - math.exp(-dt * 9))
-		local a = math.rad(look.turn)
+		local a = math.rad(look.turn + 2.5 * math.sin(os.clock() * 0.22)) -- never quite still
+		focus.FocusDistance = look.far
 		local aim = eye + V(0, look.aim, 0)
 		cam.CameraType = Enum.CameraType.Scriptable
 		local wide = math.clamp(1.5 / (cam.ViewportSize.X / math.max(cam.ViewportSize.Y, 1)), 1, 1.8) -- a phone held upright needs more lens
-		cam.CFrame = O * CFrame.lookAt(aim + V(math.sin(a) * look.far, look.high - look.aim, -math.cos(a) * look.far), aim - V(0, look.far * 0.13, 0)) -- the panel is over the bottom
+		cam.CFrame = O * CFrame.lookAt(aim + V(math.sin(a) * look.far, look.high - look.aim, -math.cos(a) * look.far), aim - V(0, look.far * math.tan(math.rad(look.fov / 2)) * 0.24 * look.low, 0)) -- low: how much of the bottom the panel is over
 		cam.FieldOfView = math.min(look.fov * wide, 90)
 	end))
 	table.insert(conns, UserInputService.InputChanged:Connect(function(i, gp)
@@ -172,7 +217,7 @@ function Showcase.open(kind)
 			goal.turn -= i.Delta.X * 0.4
 			goal.high = math.clamp(goal.high + i.Delta.Y * 0.03, 0.6, 13)
 		elseif i.UserInputType == Enum.UserInputType.MouseWheel then
-			goal.far = math.clamp(goal.far - i.Position.Z * 1.2, 4, 30)
+			goal.far = math.clamp(goal.far - i.Position.Z * 1.2, 6, 40)
 		end
 	end))
 
@@ -190,7 +235,7 @@ function Showcase.open(kind)
 	end
 	local views, moves = {}, { { "STAND", function() mode = "stand" end }, { "WALK", function() mode = "walk" end }, { "RUN", function() mode = "run" end } }
 	for _, v in VIEW do
-		table.insert(views, { v[1], function() goal = { turn = look.turn + ((v[2] - look.turn + 180) % 360 - 180), high = v[3], aim = v[4], far = v[5], fov = v[6] } end })
+		table.insert(views, { v[1], function() goal = { turn = look.turn + ((v[2] - look.turn + 180) % 360 - 180), high = v[3], aim = v[4], far = v[5], fov = v[6], low = goal.low } end })
 	end
 	table.insert(views, { "LINE-UP", function() -- next to the ones that set the standard
 		if #extras > 0 then for _, m in extras do m:Destroy() end table.clear(extras) return end
@@ -200,7 +245,7 @@ function Showcase.open(kind)
 			m.Parent = root
 			table.insert(extras, m)
 		end
-		goal = { turn = 0, high = 6.5, aim = 8.6, far = 34, fov = 42 }
+		goal = { turn = 0, high = 10.5, aim = 6.6, far = 46, fov = 30, low = goal.low }
 	end })
 	for _, m in sub.moves do table.insert(moves, { m[1], function()
 		mode = "stand"
@@ -232,6 +277,12 @@ function Showcase.open(kind)
 	row(48, "MOVE", moves)
 	row(84, "STRIFE", fights)
 
+	-- HIDE: nothing but the picture. Any click or tap brings the panel back
+	local back = S.new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = gui })
+	S.button({ Text = "HIDE", TextSize = S.SIZE.caption, Size = UDim2.fromOffset(64, 24), Position = UDim2.new(1, -72, 0, -28), Parent = holder }, function()
+		holder.Visible, back.Visible, goal.low = false, true, 0
+	end)
+	back.Activated:Connect(function() holder.Visible, back.Visible, goal.low = true, false, 1 end)
 	fresh()
 	eye = at
 	return true

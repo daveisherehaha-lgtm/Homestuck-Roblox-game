@@ -80,10 +80,10 @@ I measured these from the code and from a Studio lineup with the crew (`referenc
 
 ## 5. Humans
 
-Humans go wrong differently from creatures: smooth tubes make them mannequins. `client/Human.luau` holds the method and `client/HumanBro.luau` is the example. The bar is Jack, Snowman and the Black King.
+Humans go wrong differently from creatures: smooth tubes make them mannequins. `client/Human.luau` holds the building tools. **Bro in `client/HumanBroRevised.luau` is the approved human** (2026-12-22); the owner turned down the first one, `client/HumanBro.luau`. Fix the design before adding detail: fewer, bigger shapes, and nothing on a face the comic leaves blank. The bar is Jack, Snowman and the Black King.
 
-- **Head:** planes, not an egg. Brow, cheek, jaw and chin each turn a corner, and the nose stands off the face. Brows and mouth must read at game distance.
-- **Hair:** flat tapering locks that start inside the skull and sweep one way. Never cones stuck on.
+- **Head:** planes, not an egg. Brow, cheek, jaw and chin each turn a corner, but only draw the features the comic draws. Bro has none.
+- **Hair:** one skin with its points pushed out of it (Bro, `HumanBroRevised`), or flat tapering locks that start inside the skull. Never cones or leaves stuck on: they read as ears. Take its length from most of the panels, not from the wildest one.
 - **Clothes:** their own colour, cut and hem, wider than the body inside. Folds only where cloth pulls: armpit, elbow, crotch, knee.
 - **Stance:** weight on one leg, hips and shoulders tilted against each other, two hands doing different things.
 - **Movement:** feet stay planted, the body stops before the clothes and hair do, and each character has habits of their own.
