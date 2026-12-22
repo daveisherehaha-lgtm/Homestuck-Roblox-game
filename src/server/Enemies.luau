@@ -17,7 +17,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -108,6 +108,9 @@ local BOSS = {
 	hearts = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
 	diamonds = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.45 },
 	lilcal = { skin = "E9E0D1", torso = "0000FF", legs = "FF7800", scale = 1.1 },
+	-- Dirk's rapbots, under client/Robots
+	squarewave = { skin = "F2F2F4", torso = "F2F2F4", legs = "F2F2F4", scale = 1.1 },
+	sawtooth = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 2.3 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -270,9 +273,40 @@ local function targetEnemy(e)
 	return best, bd
 end
 
+-- Sawtooth: a fan of rockets off the racks at his sides. Each one's line is drawn, and settled, before any of them goes.
+local FAN = math.rad(16) -- between one rocket and the next: room to stand in, past 20 studs. An odd number of them, so that the middle one is for you
+local function barrage(e, targetPos)
+	local def, root = e.def, e.root
+	local shots, hit = {}, {}
+	local mid = CFrame.lookAt(root.Position, V(targetPos.X, root.Position.Y, targetPos.Z))
+	local far = math.clamp((targetPos - root.Position).Magnitude, 8, def.range) + 4
+	for i = 1, def.barrage do
+		local side = i % 2 == 0 and 1 or -1
+		local a = (i - (def.barrage + 1) / 2) * FAN
+		local from = mid * V(side * 2.2, -0.4, -1)
+		local to = root.Position + (mid * CFrame.Angles(0, -a, 0)).LookVector * far
+		to = V(to.X, targetPos.Y - 1.5, to.Z)
+		shots[i] = { from = from, to = to }
+	end
+	Combat.fx("telegraph", { kind = "line", from = root.Position, to = targetPos, fan = shots, dur = def.windup, model = e.model })
+	task.delay(def.windup, function()
+		e.attacking = false
+		e.nextAttack = now() + def.cd
+		local mult = e.dmgScale * ((e.shrinkUntil and e.shrinkUntil > now()) and 0.5 or 1)
+		for _, s in shots do
+			if not e.alive or e.stunUntil > now() then return end
+			local d = s.to - s.from
+			Combat.projectile({ from = s.from, dir = d.Unit, speed = 62, range = d.Magnitude, radius = 1.4, color = B.hex("FF0000"), enemy = true,
+				dmg = def.dmg * mult, look = "rocket", hit = hit })
+			task.wait(0.12)
+		end
+	end)
+end
+
 local function attack(e, targetPos, foe)
 	local def = e.def
 	e.attacking = true
+	if def.barrage and not foe then barrage(e, targetPos) return end
 	local from = e.root.Position
 	if def.ranged then
 		Combat.fx("telegraph", { kind = "line", from = from, to = targetPos, dur = def.windup, model = e.model })
@@ -294,7 +328,7 @@ local function attack(e, targetPos, foe)
 			local dir = targetPos - origin
 			if dir.Magnitude < 0.1 then return end
 			Combat.projectile({ from = origin + V(0, 1, 0), dir = dir.Unit, speed = 70, range = def.range + 10, radius = 1.5,
-				color = e.color, enemy = true, dmg = def.dmg * mult })
+				color = def.look and B.hex("0044FF") or e.color, enemy = true, dmg = def.dmg * mult, look = def.look })
 		else
 			local center = def.aoe and origin or origin + e.root.CFrame.LookVector * def.range * 0.5
 			for _, pl in Combat.playersNear(center, (def.aoe or def.range) + 1.5) do

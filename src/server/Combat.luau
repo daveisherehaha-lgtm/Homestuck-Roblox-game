@@ -284,9 +284,9 @@ function Combat.projectile(s)
 	projId += 1
 	local id = projId
 	Combat.fx("proj", { id = id, from = s.from, dir = s.dir, speed = s.speed, range = s.range,
-		radius = s.radius, color = s.color, bullet = s.bullet, char = s.char, left = s.left })
+		radius = s.radius, color = s.color, bullet = s.bullet, char = s.char, left = s.left, look = s.look })
 	task.spawn(function()
-		local pos, traveled, hit, done = s.from, 0, {}, false
+		local pos, traveled, hit, done = s.from, 0, s.hit or {}, false -- hit: shared by a volley, so all of it together hurts anyone once
 		while traveled < s.range and not done do
 			local dt = RunService.Heartbeat:Wait()
 			local step = math.min(s.speed * dt, s.range - traveled)

@@ -15,6 +15,7 @@ reach it too. Until a kind's body is built (about 3 s each, all of them in the b
 building fails (a published game without "Allow Mesh / Image APIs"), the old body simply stays. ]]
 local LOOKS = { imp = U.IMPS, ogre = U.OGRES, basilisk = U.BASILISKS, lich = U.LICHES, jacknoir = U.JACKS, lilcal = U.CAL, blackking = U.KINGS, bro = U.BRO, snowman = U.SNOWMAN }
 for kind, looks in U.CREW do LOOKS[kind] = looks end
+for kind, looks in U.ROBOTS do LOOKS[kind] = looks end
 local bodies, ready, wanted, asked = {}, {}, {}, {}
 
 local function keyOf(model)

@@ -98,6 +98,8 @@ art("ring", function() -- a ring a stud across the middle, in three strokes of a
 end)
 
 local built = {}
+local SOLID = { puff = true } -- shaded like the characters; the rest are flat ink
+function Ink.add(name, art) ART[name], SOLID[name] = art, true end -- a drawing from somewhere else (client/Robots: a rocket, a square wave)
 local function get(name) -- the drawing as { shape part, ink part }, their places in it, or nil where meshes aren't allowed
 	local b = built[name]
 	if b == nil then
@@ -105,7 +107,7 @@ local function get(name) -- the drawing as { shape part, ink part }, their place
 		b = ok and out or false
 		if not ok then warn("[Ink] couldn't draw " .. name .. ": " .. tostring(out)) end
 		if b then
-			if name ~= "puff" then b.body.Material = Enum.Material.Neon end -- neon only so that shade can't grey it
+			if not SOLID[name] then b.body.Material = Enum.Material.Neon end -- neon only so that shade can't grey it
 			b.body.CastShadow = false
 		end
 		built[name] = b
@@ -140,6 +142,7 @@ local function place(name, cf, scale) -- scale: a number or a Vector3. Returns t
 	return parts, move
 end
 local function clear(parts) for _, q in parts do q.p:Destroy() end end
+Ink.place, Ink.clear = place, clear
 
 -- Plays fn(frame number from 1) at fps until it returns true, then calls done. Skips frames rather than running late.
 local function onTwos(fps, fn, done)
@@ -203,6 +206,19 @@ function Ink.dust(at, n, size, out) -- puffs thrown out along the floor from a p
 			move(face + dir * far * k + V(0, 0.25 * k, 0), V(1, 0.9 + 0.1 * k, 1) * big * grow[f])
 		end, function() clear(parts) end)
 	end
+end
+
+local SMOKE = Color3.fromHex("3A3A3E")
+function Ink.smoke(at, size) -- one dark lump of it, left hanging
+	local face = CF(at) * CFrame.Angles(math.random() * TAU, math.random() * TAU, 0)
+	local parts, move = place("puff", face, 0.01)
+	if not parts then return end
+	for _, q in parts do q.p.Color = SMOKE end
+	local grow = { 0.6, 1, 1.15, 1.05, 0.85, 0.55, 0.25 }
+	onTwos(14, function(f)
+		if not grow[f] then return true end
+		move(face + V(0, 0.12 * f, 0), size * grow[f])
+	end, function() clear(parts) end)
 end
 
 function Ink.cut(from, to, wide) -- the line something fast went along: drawn from the back, eaten from the back

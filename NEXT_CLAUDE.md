@@ -39,7 +39,7 @@ The current brief is the **PvBots floor expansion and canon encounter overhaul**
 
 **Next, in order:**
 1. **Bro is approved and in the fights** (2026-12-22, newest section of `HANDOFF.md`): `client/HumanBroRevised.luau` is the standard for humans. Which human comes next is the owner's call.
-2. **Squarewave and Sawtooth.**
+2. **Squarewave and Sawtooth are done** (`client/Robots.luau`, newest section of `HANDOFF.md`): rare invaders in Dirk's Apartment. The owner has yet to look at them.
 3. **The rest of the roster:** Doc Scratch, Lord English (endgame only), the Condesce, the Felt, denizens, carapacians. Also the remaining places: Prospit, Derse, Alternia, the Veil.
 4. Each new character must stand next to Jack and the imp and not look worse. Build two at a time, measured from the comic panels.
 

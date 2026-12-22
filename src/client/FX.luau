@@ -17,6 +17,7 @@ local S = require(script.Parent.Style)
 local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
 local Ink = require(script.Parent.Ink)
+local U = require(script.Parent.Underlings)
 
 local FX = {}
 FX.ui, FX.comps, FX.poses, FX.impulse = nil, nil, nil, nil -- wired by Main
@@ -392,7 +393,38 @@ function H.burst(d)
 	if d.radius > 15 then shake(0.4, 0.25) FX.sound("slam", 0.4) end
 end
 
+-- Shots that are things, not glowing balls: d.look names the drawing.
+Ink.add("rocket", U.rocket)
+Ink.add("bar", U.bar)
+local function shot(d)
+	local at = CFrame.lookAt(d.from, d.from + d.dir)
+	local parts, move = Ink.place(d.look, at, 1)
+	if not parts then return false end -- no meshes allowed here: the ball will do
+	projs[d.id] = { look = d.look, pos = d.from, parts = parts }
+	local t0, puffed, conn = os.clock(), 0, nil
+	conn = RunService.RenderStepped:Connect(function()
+		local k = os.clock() - t0
+		local dist = k * d.speed
+		if dist >= d.range + d.speed or not projs[d.id] then -- the server says when it stops (projend); this is only if it never does
+			conn:Disconnect()
+			Ink.clear(parts)
+			projs[d.id] = nil
+			return
+		end
+		local pos = d.from + d.dir * math.min(dist, d.range)
+		projs[d.id].pos = pos
+		if d.look == "rocket" then
+			move((at + (pos - d.from)) * CFrame.Angles(0, 0, math.floor(k * 12) * 0.7), 1)
+			if k - puffed > 0.085 then puffed = k Ink.smoke(pos - d.dir * 1.8, 0.75) end
+		else -- the wave steps along, up and down on the beat
+			move((at + (pos - d.from)) * CFrame.new(math.floor(k * 10) % 2 == 0 and 0.4 or -0.4, 0, 0), 1)
+		end
+	end)
+	return true
+end
+
 function H.proj(d)
+	if d.look and shot(d) then return end
 	if d.bullet then -- a tracer from the gun's own muzzle, easing onto the server's line within a few studs
 		local w = d.char and d.char:FindFirstChild("Weapon")
 		local m = w and w:FindFirstChild(d.left and "MuzzleL" or "Muzzle")
@@ -442,6 +474,17 @@ function H.proj(d)
 end
 function H.projend(d)
 	local p = projs[d.id]
+	if type(p) == "table" then
+		projs[d.id] = nil -- its own loop puts it away
+		if p.look == "rocket" then
+			flash(d.pos, "FF9A00", 5)
+			for i = 1, 3 do Ink.smoke(d.pos + V(math.random() * 3 - 1.5, i * 0.6, math.random() * 3 - 1.5), 1.6) end
+			if (d.pos - workspace.CurrentCamera.CFrame.Position).Magnitude < 90 then FX.sound("slam", 0.18) end
+		else
+			flash(d.pos, "0044FF", 2.5)
+		end
+		return
+	end
 	if p and p:GetAttribute("Bullet") then -- a spark where it stopped
 		flash(p.Position, "FFE6A0", 1.4)
 		projs[d.id] = nil
@@ -698,6 +741,8 @@ function H.telegraph(d)
 		if Ink.ring(d.pos, d.radius, d.dur) then return end
 	end
 	if d.kind == "line" then
+		for _, s in d.fan or {} do H.telegraph({ kind = "line", from = s.from, to = s.to, dur = d.dur }) end
+		if d.fan then return end
 		local len = (d.to - d.from).Magnitude
 		local p = fxPart({ Size = V(0.4, 0.1, len), Color = "FF3030", Material = "Neon", Transparency = 0.5,
 			CFrame = CFrame.lookAt((d.from + d.to) / 2, d.to) })
@@ -969,6 +1014,7 @@ function H.bossintro(d)
 		Ink.arrive(body)
 		task.delay(1.5, Ink.shine, body, 1.5)
 	else
+		Creatures.play(d.model, "present") -- the robots have an entrance too
 		highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
 	end
 	local slammed = false

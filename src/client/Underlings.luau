@@ -2161,12 +2161,19 @@ local function snowParts()
 	return groups, V(2.8, 10.3, 1.8)
 end
 
+-- SQUAREWAVE and SAWTOOTH, Dirk's rapbots: client/Robots, built with the tools above. (ease and spring are further down.)
+local ease, spring
+local Robots = require(script.Parent.Robots)({ Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, slab = slab, plate = plate, seam = seam, spline = spline,
+	boxy = boxy, smooth = smooth, lerpKeys = lerpKeys, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end })
+U.ROBOTS, U.rocket, U.bar = Robots.looks, Robots.rocket, Robots.bar
+
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
 	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS }, lilcal = { parts = calParts, looks = U.CAL },
 	blackking = { parts = kingParts, looks = U.KINGS }, bro = { parts = Bro.parts, looks = U.BRO }, snowman = { parts = snowParts, looks = U.SNOWMAN } }
 local CREW_PARTS = { spades = spadesParts, clubs = clubsParts, hearts = heartsParts, diamonds = diamondsParts }
 for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = looks } end
+for kind, looks in U.ROBOTS do KINDS[kind] = { parts = Robots.parts[kind], looks = looks } end
 
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
@@ -2254,10 +2261,10 @@ end
 function U.animate(model) rigOf(model) end
 -- windup: seconds the claws are raised before they come down (the server's telegraph).
 function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.clock(), windup or 0.4 end
--- One of a person's own moves ("present", "victory"...: client/HumanBroRevised's MOVES). Returns whether this kind has it.
+-- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro
+	local who = r.kind == "bro" and Bro or U.ROBOTS[r.kind] and Robots
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -2266,7 +2273,7 @@ function U.hurt(model) local r = rigOf(model) r.hurtT = os.clock() end
 function U.die(model) local r = rigOf(model) r.dieT = os.clock() end
 
 -- A damped spring per key, sub-stepped so a slow frame can't blow it up. Underdamped: it wobbles as it settles.
-local function spring(r, key, target, dt, k, c)
+function spring(r, key, target, dt, k, c)
 	local st = r.springs[key]
 	if not st then st = { x = target, v = 0 } r.springs[key] = st end
 	local n = math.ceil(dt * 240)
@@ -2277,7 +2284,7 @@ local function spring(r, key, target, dt, k, c)
 	end
 	return st.x
 end
-local function ease(x) x = math.clamp(x, 0, 1) return 1 - (1 - x) ^ 3 end
+function ease(x) x = math.clamp(x, 0, 1) return 1 - (1 - x) ^ 3 end
 
 -- The jester cap's points, for a head tilted hx, hz: each lags and sags on its own spring. droop: + as the head rises.
 local function capSprings(r, P, dt, hx, hz, droop)
@@ -3001,6 +3008,7 @@ local function snowPose(r, dt, t)
 end
 local POSES = { blackking = kingPose, bro = Bro.pose, snowman = snowPose, imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
 for kind in U.CREW do POSES[kind] = crewPose end
+for kind, pose in Robots.pose do POSES[kind] = pose end
 
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)

@@ -69,6 +69,11 @@ C.enemies = {
 	-- Bro's puppet: barely walks, but every time you look away he is behind you (act 2, pages 2464-2499).
 	lilcal = { name = "Lil Cal", hp = 1100, dmg = 18, speed = 9, range = 7, windup = 0.5, cd = 1.5, blink = 2.6,
 		grist = 200, boss = true, title = "LIL CAL", sub = "Bro's puppet. He has been here the whole time.", hip = 0 },
+	-- Dirk's rapbots (act 6 act 2, page 6423): one keen and easily broken, one "unbeatable". client/Robots draws them and what they shoot.
+	squarewave = { name = "Squarewave", hp = 900, dmg = 12, speed = 20, range = 38, ranged = true, look = "bar", windup = 0.45, cd = 1.6,
+		grist = 150, boss = true, title = "SQUAREWAVE", sub = "Dirk's rapbot. He is so ready for this.", hip = 0 },
+	sawtooth = { name = "Sawtooth", hp = 3000, dmg = 24, speed = 15, range = 42, ranged = true, barrage = 5, windup = 0.9, cd = 3.2,
+		grist = 600, boss = true, title = "SAWTOOTH", sub = "Dirk's other rapbot. Nobody has beaten him yet.", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -260,6 +265,11 @@ C.invasions = {
 	-- (act 4, page 3599). Likelier than the rest because beating him is counted (server/Runs CAL_WINS).
 	{ id = "lilcal", enemy = "lilcal", chance = 0.08, hp = 0.45, floors = { daveapt = true, dirkapt = true, lohac = true, derse = true },
 		toast = "There is a puppet on this floor. It wasn't there a second ago." },
+	-- Dirk's robots live with him. Sawtooth is usually away on tour (page 6423), so he is the rare one. After Lil Cal, so his odds stay as they were.
+	{ id = "squarewave", enemy = "squarewave", chance = 0.15, hp = 0.45, floors = { dirkapt = true },
+		toast = "SQUAREWAVE wants a rap-off. He will not take no for an answer." },
+	{ id = "sawtooth", enemy = "sawtooth", chance = 0.05, hp = 0.45, floors = { dirkapt = true }, need = { clears = "battlefield" },
+		toast = "SAWTOOTH is back from his tour. This isn't a friendly visit." },
 }
 
 C.objectives = {

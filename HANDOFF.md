@@ -1344,7 +1344,7 @@ The owner said "ur getting there", but the hair was far too long and spiked and 
 
 ## 2026-12-22 (later): the owner approved the revised Bro; he is the Bro you fight now (newest: overrides the section above)
 
-The owner said "Put him in". Not committed or pushed yet. Backup from before: `backups/src-2026-12-22-before-bro-swap`.
+The owner said "Put him in". Committed as `2b8dc0d`, not pushed. Backup from before: `backups/src-2026-12-22-before-bro-swap`.
 - `client/Underlings.luau`: the kind `bro` is built from `client/HumanBroRevised.luau`. The kind `brorevised` is gone. `client/HumanBro.luau` (the first rebuild) is still in `src/` but nothing uses it.
 - `client/Ink.luau`: `KITS.bro` has the thinner swing and the shorter flash step; the old swing's drawings are removed.
 - `client/Showcase.luau`: the REVISED / REBUILD buttons are gone, since there is nothing left to compare.
@@ -1353,3 +1353,18 @@ The owner said "Put him in". Not committed or pushed yet. Backup from before: `b
 
 **Checked in Studio** (muted, Play solo, a real session on the Land of Light and Rain that rolled the Guardian Strife event by itself): he spawns from the event on the floor at the right size; walks up, holds his guard, swings with the ink arc on the blade; flash steps (9 studs); takes damage from John's hammer; kneels when beaten, disappears and leaves nothing behind; boss bar, grist and rung-up as before. The showcase opens. No script errors. A second Bro was spawned by a test hook, and the final blows were dealt by it too.
 **Not checked:** beating him from full health by hand; him beating a player with the new model (his victory was only seen as frozen poses); phones; two players; the published place.
+
+
+## 2026-12-22 (robots): Squarewave and Sawtooth, Dirk's rapbots (newest: overrides the sections above)
+
+Bro is committed (`2b8dc0d`, branch `phase1/black-king-and-crew`, not pushed). The work below is on top of that and NOT committed yet. Backup of `src/` from before: `backups/src-2026-12-22-before-robots`.
+
+- **`client/Robots.luau`** (new): both sculpts, how they move, and what they shoot. The header lists the comic panels, measurements and design. Squarewave is 48,912 triangles, Sawtooth 68,684 (Jack is 68,998). `client/Underlings.luau` hands it the sculpting tools and registers both kinds.
+- **Squarewave**: 900 health, 12 damage. Throws a blue square wave at you. Shorts out when beaten, sits down, and his head rolls off.
+- **Sawtooth**: 3,000 health, 24 damage. Hovers on rocket shoes. Throws his cloak open and fires five rockets in a fan, each along its own red warning line; the middle one is aimed at you. A whole volley can hurt each player once (`Combat.projectile` takes a shared `hit` table).
+- **Where**: Dirk's Apartment only, as rare invaders (`Content.invasions`): Squarewave 15%, Sawtooth 5% and only after someone in the party has finished a session. They come after Lil Cal in the list, so his odds are the same.
+- **Drawn shots**: `Combat.projectile` passes a `look` name; `client/FX.luau` draws it through `client/Ink.luau` (`Ink.add`, `Ink.place`, `Ink.smoke`). Other enemies' shots, damage, cooldowns and hitboxes are unchanged.
+
+**Checked in Studio** (muted, Play solo, as Dirk, real sessions in Dirk's Apartment with the invasion chance forced to 100% in the test copy): each arrived by himself, on the floor, with his entrance; Squarewave's shot hits; he takes damage from Dirk's sword; Sawtooth flies, shows his warning lines, hits a player who stands still once per volley; both defeats, the discovery message and the reward; 60 fps with Sawtooth moving; no script errors. Both stood next to Jack and an imp. Sheet: `references/robots/robots-sheet.jpg` (this PC only).
+**Found and fixed on the way:** with six rockets the middle of the fan was a gap, so standing still was safe. It is five now.
+**Not checked:** the last change (Sawtooth's rack brackets moved in, so they no longer poke through his cloak) was only looked at on the stage, not in a fight; either fight from full health by hand (a test hook dealt the final blows); how fair the numbers feel; phones; two players; the published place.
