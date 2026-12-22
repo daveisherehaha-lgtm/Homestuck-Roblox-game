@@ -179,6 +179,21 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	opts = opts or {}
 	if e.pvp then return pvpHit(e, amount, attacker, opts) end
 	if e.leaves and lucky(e, amount) then return end
+	if e.def.effigy then -- what happens to it happens to whoever it is of
+		e.tornT = now()
+		Combat.fx("torn", { model = e.model, pos = e.root.Position })
+		if e.copyOf and e.copyOf.alive then Combat.damageEnemy(e.copyOf, amount * e.def.effigy, attacker, opts) end
+		return
+	end
+	if e.def.late and not opts.late then -- Doze: it gets to him when it gets to him
+		local later = table.clone(opts)
+		later.late = true
+		Combat.fx("late", { model = e.model, dur = e.def.late })
+		task.delay(e.def.late, function()
+			if e.model.Parent then Combat.damageEnemy(e, amount, attacker and attacker.Parent and attacker or nil, later) end
+		end)
+		return
+	end
 	local t = now()
 	local mult, crit = 1, false
 	if e.mark and e.mark.untilT > t then mult *= e.mark.mult end

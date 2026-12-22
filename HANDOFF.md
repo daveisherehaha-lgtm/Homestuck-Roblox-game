@@ -1431,7 +1431,7 @@ Built on top of Crowbar and Sawbuck, same branch. Not pushed. Backups of `src/`:
 **Checked in Studio** (muted, Play solo, as Karkat, real sessions in his hive with the invasion forced in the test copy): both arrived by themselves; a 12-damage hit landing on Clover, four 28s missing, the fifth landing, the leaves back after 7 s; he keeps his distance and stands still to dance; one hit per ring (10); Die going, being out of reach, landing 3 studs behind the player, his ring (25) and daze; a stun stopping the pin; leaving the session while he was away; both defeats and Discovery messages; 60 fps in Clover's dance (worst frame 23 ms); no script errors. Sheet: `references/felt/clover-die-sheet.jpg` (this PC only).
 **Not checked:** either fight from full health by hand; how fair the numbers feel; the earlier Felt's tricks again after the `halt` fix; two players; phones; the published place.
 
-## 2026-12-22 (the Felt): Fin and Trace (newest: overrides the sections above)
+## 2026-12-22 (the Felt): Fin and Trace
 
 Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-clover-die-done`.
 
@@ -1442,3 +1442,16 @@ Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-c
 
 **Checked in Studio** (muted, Play solo, as Karkat, in his hive): Fin arriving by himself; running straight or standing still gets all three bites (20 each), changing direction dodges all three, a stun stops it. Trace: a blow every 1.4 s or so if you stand still, a hit landing with the player 30 studs away, no more hits once the trail was led off, a stun ends it. Both beaten; leaving the session with both tricks running leaves nothing behind; 60 fps (worst frame 46 ms); no script errors. Itchy, Eggs and Crowbar stand still during their tricks since the `halt` fix. Sheet: `references/felt/fin-trace-sheet.jpg` (this PC only).
 **Not checked:** Trace arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place. Fin's brim was lifted a little and the trails dimmed after the fights: the brim was looked at again, the trails not yet.
+
+## 2026-12-22 (the Felt): Doze and Stitch (newest: overrides the sections above)
+
+Same branch, not pushed. Backup of `src/` from before: `backups/src-2026-12-22-fin-trace-done`.
+
+- **Doze (#2)**: 2,400 health, slow (speed 5). Whatever you do to him reaches him 2.4 seconds later: dots hang about him until each hit lands. His one blow takes 2.6 seconds to arrive and does 40 to everyone within 13 studs. Walk out of it.
+- **Stitch (#9)**: 2,300 health, 18 damage. Below 90% health, about every 13 seconds, he puts up an effigy of himself and sews for 4.5 seconds, which heals him 14% of his health. Hitting the effigy hurts him 1.75 times as much as hitting him, and stops the healing for a second. A stun ends it.
+- **The effigy stands on a tailor's stand.** The comic hangs them up by the neck; that is not something to show in a Roblox game. This was Claude's decision, not the owners'.
+- **Where**: rare invaders in the troll hives, each alone, 2% each. Last in `Content.invasions`, so everyone else's odds are the same.
+- **Code**: `Combat.damageEnemy` handles `late` (Doze) and `effigy`; `mend` in `server/Enemies.luau`; `late/mend/mended/mendend/torn` in `client/FX.luau`. Sculpts: Doze 41,708 triangles, Stitch 52,584, the effigy 15,548.
+
+**Checked in Studio** (muted, Play solo, as Karkat, in his hive): Stitch arriving by himself; healing 517 to 662 when left alone, losing health and not healing while the effigy is hit, a stun ending it; Doze's hits landing between 1.9 and 2.9 seconds late, the last one too; standing in his circle costs 40, walking out costs nothing; both beaten, Discovery messages; leaving with both in the middle of something leaves nothing behind; 60 fps (worst frame 22 ms); no script errors. Sawbuck's trick again after the `halt` fix. Sheet: `references/felt/doze-stitch-sheet.jpg` (this PC only).
+**Not checked:** Doze arriving by himself (he was called in); a full fight by hand; how fair the numbers feel; two players; phones; the published place.

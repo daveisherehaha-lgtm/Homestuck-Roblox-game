@@ -1131,6 +1131,38 @@ function H.bite(d)
 	shake(0.35, 0.2)
 end
 
+------------------------------------------------------------------ Doze and Stitch
+-- Hits that haven't got to Doze yet: they hang about him as dots, and the number comes up when each one lands (server/Combat).
+local waiting = {}
+function H.late(d)
+	local root = rootOf(d.model)
+	if not root or (waiting[d.model] or 0) >= 9 then return end
+	waiting[d.model] = (waiting[d.model] or 0) + 1
+	local a = math.random() * math.pi * 2
+	local word = shout(root, math.random(-2, 4), ". . .", "F2F2F4", 1.5, d.dur)
+	word.Parent.StudsOffset = V(math.cos(a) * 3.2, math.sin(a) * 1.2, 3)
+	TweenService:Create(word.Parent, TweenInfo.new(d.dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { StudsOffset = V(0, 0, 3) }):Play()
+	FX.sound("hit", 0.12)
+	task.delay(d.dur, function() waiting[d.model] = waiting[d.model] > 1 and waiting[d.model] - 1 or nil end)
+end
+function H.mend(d)
+	local root = rootOf(d.model)
+	if not root then return end
+	Creatures.play(d.model, "sew")
+	shout(root, 7.5, "HIT THE EFFIGY!", "FFE600", 2.4, 1.6)
+	FX.sound("ui", 0.45)
+end
+function H.mended(d)
+	local root = rootOf(d.model)
+	if root then shout(root, 6 + math.random() * 1.5, "+" .. d.n, "5CFF7A", 1.5, 0.45) end
+end
+function H.mendend(d) Creatures.play(d.model, "rest") end
+function H.torn(d)
+	highlight(d.model, "FF3030", 0.12, 0.35)
+	Creatures.flinch(d.model)
+	Ink.hit(d.pos, 2.2)
+end
+
 -- Die's pin, over whoever it is for: `where(k)` gives the place of its point, k going 0 to 1.
 local function pinOver(dur, size, where)
 	local parts, move = Ink.place("pin" .. math.random(4), where(0), size)

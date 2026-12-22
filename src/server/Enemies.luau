@@ -18,7 +18,7 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -123,6 +123,9 @@ local BOSS = {
 	die = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.9 },
 	fin = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
 	trace = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.6 },
+	doze = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.3 },
+	stitch = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.45 },
+	effigy = { skin = "E8E8EC", torso = "E8E8EC", legs = "E8E8EC", scale = 1.2 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -675,6 +678,39 @@ local function follow(e, target)
 	end)
 end
 
+--[[ Stitch hangs up an effigy of himself and mends it, and so himself. It is a thing you can hit (server/Combat: that hurts him more than hitting him does,
+and he gets nothing done for a moment). Stun him and he drops the whole job. ]]
+local function mend(e)
+	local M = e.def.mend
+	e.busy = true
+	halt(e)
+	local side = math.random() < 0.5 and 1 or -1
+	local at = e.root.CFrame * V(side * 5.2, 0, -2.6)
+	e.root.CFrame = CFrame.lookAt(e.root.Position, V(at.X, e.root.Position.Y, at.Z))
+	local doll = Enemies.spawn("effigy", CFrame.lookAt(at, V(e.root.Position.X, at.Y, e.root.Position.Z)), e.runId, { quiet = true, copyOf = e, grist = e.grist })
+	doll.root.Anchored = true
+	local feet = e.root.Position.Y - e.root.Size.Y / 2 - e.hum.HipHeight
+	doll.model:PivotTo(doll.model:GetPivot() + V(0, feet + doll.root.Size.Y / 2 + doll.hum.HipHeight - doll.root.Position.Y, 0))
+	doll.stunUntil, doll.untilT = math.huge, now() + M.dur + 1
+	Combat.fx("mend", { model = e.model, dur = M.dur })
+	task.spawn(function()
+		local t0, steps = now(), math.floor(M.dur / 0.5)
+		for i = 1, steps do
+			while now() - t0 < i * 0.5 and e.alive and e.stunUntil <= now() do RunService.Heartbeat:Wait() end
+			if not e.alive or not e.root.Parent or e.stunUntil > now() then break end
+			if now() - (doll.tornT or 0) > 1 and e.hum.Health < e.hum.MaxHealth then
+				local n = math.min(e.hum.MaxHealth * M.heal / steps, e.hum.MaxHealth - e.hum.Health)
+				e.hum.Health += n
+				Combat.fx("mended", { model = e.model, n = math.floor(n + 0.5) })
+			end
+		end
+		if doll.alive then gone(doll) end
+		if not e.root.Parent then return end
+		Combat.fx("mendend", { model = e.model })
+		e.busy, e.lastMend, e.nextAttack = false, now(), now() + 0.6
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
@@ -717,6 +753,7 @@ local function bossThink(e, target)
 	if def.pins and target and not e.attacking and t - (e.lastPin or e.born) > def.pins.every and (target.Position - e.root.Position).Magnitude < 60 then jump(e, target) return end
 	if def.ahead and target and not e.attacking and t - (e.lastAhead or e.born) > def.ahead.every and (target.Position - e.root.Position).Magnitude < 50 then foresee(e, target) return end
 	if def.past and target and not e.attacking and t - (e.lastPast or e.born) > def.past.every and (target.Position - e.root.Position).Magnitude < 60 then follow(e, target) return end
+	if def.mend and target and not e.attacking and hpFrac < 0.9 and t - (e.lastMend or e.born) > def.mend.every and (target.Position - e.root.Position).Magnitude < 45 then mend(e) return end
 	if def.skip then
 		e.trail = e.trail or {}
 		table.insert(e.trail, { t = t, pos = e.root.Position })

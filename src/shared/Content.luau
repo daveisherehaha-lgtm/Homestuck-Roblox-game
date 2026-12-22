@@ -109,6 +109,14 @@ C.enemies = {
 		grist = 320, boss = true, title = "FIN", sub = "The Felt's five. He has already seen where you're going.", hip = 0 },
 	trace = { name = "Trace", hp = 2000, dmg = 16, speed = 18, range = 8, windup = 0.5, cd = 1.5, past = { every = 10, dur = 6, keep = 2.4, reach = 4, dmg = 1, cd = 1 },
 		grist = 320, boss = true, title = "TRACE", sub = "The Felt's three. He knows everywhere you've been.", hip = 0 },
+	-- Doze is slow: what you do to him reaches him `late` seconds after (server/Combat), and his one blow is a long time coming.
+	-- Stitch sews himself up (mend: seconds between, how long he takes over it, how much of his health it is worth) on an effigy he hangs up beside
+	-- him: hurting that hurts him `effigy` times as much, and he gets nothing done while it swings (server/Enemies mend).
+	doze = { name = "Doze", hp = 2400, dmg = 40, speed = 5, range = 11, aoe = 13, windup = 2.6, cd = 2.4, late = 2.4,
+		grist = 280, boss = true, title = "DOZE", sub = "The Felt's two. Take your time. He does.", hip = 0 },
+	stitch = { name = "Stitch", hp = 2300, dmg = 18, speed = 13, range = 8, windup = 0.6, cd = 1.6, mend = { every = 13, dur = 4.5, heal = 0.14 },
+		grist = 320, boss = true, title = "STITCH", sub = "The Felt's nine. Tailor. Mind the effigy.", hip = 0 },
+	effigy = { name = "Effigy", hp = 100, dmg = 0, speed = 0, range = 0, windup = 1, cd = 1, effigy = 1.75, grist = 0, boss = true, title = "", sub = "", hip = 0 },
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,
 		grist = 350, boss = true, title = "BRO", sub = "Guardian strife. Ironic, but not a joke.", hip = 0 },
 }
@@ -326,6 +334,10 @@ C.invasions = {
 		toast = "FIN is on this floor. He knew you would be here." },
 	{ id = "trace", enemy = "trace", chance = 0.02, hp = 0.45, floors = HIVES,
 		toast = "TRACE is on this floor. He followed you in." },
+	{ id = "doze", enemy = "doze", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "DOZE is on this floor. He set out for it last week." },
+	{ id = "stitch", enemy = "stitch", chance = 0.02, hp = 0.45, floors = HIVES,
+		toast = "STITCH is on this floor. He makes house calls." },
 }
 
 C.objectives = {

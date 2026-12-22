@@ -81,6 +81,19 @@ red hat, its front slanted and its brim down before and up behind; the wide open
 same dragging tail. Breaks: the fin, the collar, one arm out in front. Asymmetry: one eye bigger, the lap to the other side, the bowed leg.
 Attitude: listening to somebody who left.
 
+DOZE, number 2 (01185 and 01180, tied to a chair, which has not made much difference to him). He is slow. A blow takes a while to reach him, and so does
+the idea of hitting back. Off 01185, 252 px to Fin's 332 = 8 studs: the head a bean 41% as wide as he is tall and half as deep, hung out in front of his
+chest; the hat 20% tall and wider at the top; the coat 34% at the hem and hanging off him; trousers that end at his shins. Signature shapes: the bean; the
+blue top hat with its thick rolled brim; the round shoulders with no neck; two round eyes close together over a small frown. Breaks: the head, the
+hat, arms that hang to his ankles. Asymmetry: the tie, the hat, the lap. Attitude: he will get to it.
+
+STITCH, number 9 (01253 full length, 01259 and 01299). The Felt's tailor: he sews up what time has done to a coat, and keeps an effigy of everybody, because
+what happens to it happens to them. Off 01253, 298 px = 9.2 studs: a head like a glove puppet's, square, all jaw and brow, with slits in the crease
+between; the hat low and flat with a brim 55% of him from one torn point to the other; a coat like a pear, 45% across, peaked up behind his head and cut
+to two points in front; under it the seat of his trousers, round, to his shins. Signature shapes: the puppet's jaw; the torn brim; the collar's peaks; the
+pear. Breaks: the brim, the collar, the needle. Asymmetry: the seam down one side of his face, two pins in the corner of his mouth, one pocket.
+Attitude: you are interrupting.
+
 Colours off the panels: skin and cloth the same green, everything drawn round in a darker one, eyes and shirts and nails a bright
 one. The comic has no other shade, so nothing else here does either. ]]
 
@@ -96,7 +109,7 @@ return function(T)
 	local LINE = { color = DARK, ink = 0 }
 	local LIMB = { color = rgb("19A41C"), ink = 0.025, inkColor = rgb("0A5A0E"), crease = 60, soft = 0.3 }
 	local function lit(w) return { color = BRIGHT, ink = w or 0.03, inkColor = DARK, facing = PAPER } end
-	local F = { looks = { itchy = { {} }, cans = { {} }, eggs = { {} }, biscuits = { {} }, crowbar = { {} }, sawbuck = { {} }, clover = { {} }, die = { {} }, fin = { {} }, trace = { {} } }, parts = {}, pose = {}, moves = { "present", "ring", "fumble", "pop", "guard", "parry", "rest", "skip", "jig", "lucky", "pin", "arrive", "scent", "lunge", "trace", "swat" } }
+	local F = { looks = { itchy = { {} }, cans = { {} }, eggs = { {} }, biscuits = { {} }, crowbar = { {} }, sawbuck = { {} }, clover = { {} }, die = { {} }, fin = { {} }, trace = { {} }, doze = { {} }, stitch = { {} }, effigy = { {} } }, parts = {}, pose = {}, moves = { "present", "ring", "fumble", "pop", "guard", "parry", "rest", "skip", "jig", "lucky", "pin", "arrive", "scent", "lunge", "trace", "swat", "sew" } }
 
 	local function groupsOf()
 		local groups = {}
@@ -137,6 +150,7 @@ return function(T)
 		["3"] = { { { 0.24, 0.42 }, { 0, 0.52 }, { -0.22, 0.36 }, { -0.16, 0.1 }, { 0.04, 0.03 }, { -0.2, -0.08 }, { -0.25, -0.34 }, { -0.02, -0.52 }, { 0.26, -0.4 } } },
 		["4"] = { { { 0.24, 0.5 }, { 0.3, -0.04 }, { -0.36, -0.04 } }, { { -0.06, 0.52 }, { -0.16, -0.56 } } },
 		["6"] = { { { -0.2, 0.5 }, { 0.1, 0.4 }, { 0.27, 0.05 }, { 0.24, -0.34 }, { 0, -0.52 }, { -0.24, -0.36 }, { -0.24, -0.08 }, { 0, 0.06 }, { 0.23, -0.1 } } },
+		["9"] = { { { 0.2, -0.5 }, { -0.1, -0.4 }, { -0.27, -0.05 }, { -0.24, 0.34 }, { 0, 0.52 }, { 0.24, 0.36 }, { 0.24, 0.08 }, { 0, -0.06 }, { -0.23, 0.1 } } },
 		["7"] = { { { 0.34, 0.26 }, { 0.34, 0.46 }, { -0.34, 0.46 }, { 0.1, -0.52 } } },
 		["5"] = { { { -0.26, 0.48 }, { 0.2, 0.48 }, { 0.24, 0.04 }, { -0.06, 0.12 }, { -0.28, -0.12 }, { -0.2, -0.42 }, { 0.04, -0.52 }, { 0.26, -0.4 } } },
 	}
@@ -1324,6 +1338,219 @@ return function(T)
 		return groups, V(3.4, 10.4, 3.4)
 	end
 
+	------------------------------------------------------------------ DOZE, STITCH AND STITCH'S EFFIGY
+	do
+		local COBALT, DEEP = rgb("4040FF"), rgb("1C3CBF")
+		local Z_COAT = smooth({ { 1.8, 0 }, { 1.801, 1.66 }, { 2.2, 1.72 }, { 2.8, 1.62 }, { 3.5, 1.46 }, { 4.2, 1.36 }, { 4.7, 1.2 }, { 5.1, 0.86 }, { 5.3, 0.4 }, { 5.301, 0 } }, 2)
+		local ZC, ZK, ZZ, ZD = 0.84, 2.3, -1.5, 0.84
+		local Z_HEAD = ball(5.62, 1.72, 1.06, -0.999, 0.9)
+		local Z_CROWN = smooth({ { 6.2, 0 }, { 6.201, 1.24 }, { 6.8, 1.27 }, { 7.4, 1.33 }, { 7.92, 1.41 }, { 7.98, 1.36 }, { 7.985, 0 } }, 2)
+		local function sag(y) return 0.55 - 1.3 * math.clamp((y - 1.4) / 3.9, 0, 1) ^ 1.8 end
+		function F.parts.doze()
+			local groups, group, add = groupsOf()
+			local torso = group("torso", CF(0, 1.9, 0.4))
+			local coat, front, rear = leaning(Z_COAT, ZC, ZK, 60, sag)
+			add(torso, coat:warp(function(p) -- the hem is up at the sides and down where it laps
+				return p.Y < 2 and V(p.X, p.Y + 0.24 * math.abs(p.X) / 1.7 - 0.12 * math.max(0, 1 - math.abs(p.X - 0.4) / 0.6), p.Z) or p
+			end), cloth(0.06))
+			add(torso, Sculpt.shape():blob(CF(0, 1.92, 0.5), 1.62, 0.62, 1.36, 36), cloth(0.05)) -- all of him that has slid down inside it
+			for s = -1, 1, 2 do -- and the bottoms of his trousers
+				add(torso, lathe(smooth({ { 1.0, 0 }, { 1.001, 0.74 }, { 1.5, 0.76 }, { 1.95, 0.72 }, { 1.951, 0 } }, 2), 1.3, 32, 0.5, 2.6):warp(function(p) return V(p.X + s * 0.8, p.Y, p.Z) end), cloth(0.05))
+			end
+			plate(add, torso, front, { { 0.44, 4.86 }, { 0.42, 4.2 }, { 0.26, 3.6 }, { 0.02, 3.18 }, { -0.2, 3.6 }, { -0.36, 4.2 }, { -0.4, 4.86 } }, 0.02, { color = BRIGHT, ink = 0, facing = PAPER }, { 0, 4.3 })
+			seam(add, torso, front, { { 0.06, 4.6 }, { 0.1, 3.9 }, { 0.02, 3.2 } }, 0.03, 0.02, LINE)
+			for s = -1, 1, 2 do
+				seam(add, torso, front, { { s * 0.62, 4.92 }, { s * 1.05, 4.62 }, { s * 1.12, 4.1 }, { s * 0.84, 3.55 }, { s * 0.42, 3.24 }, { 0.02, 3.13 } }, 0.014, 0.045, LINE) -- lapels like two leaves
+				seam(add, torso, front, { { s * 0.52, 4.72 }, { s * 0.98, 4.58 } }, 0.014, 0.03, LINE)
+				slab(add, torso, front, { { s * 0.08, 4.72 }, { s * 0.6, 4.94 - s * 0.06 }, { s * 0.64, 4.46 - s * 0.06 }, { s * 0.08, 4.58 } }, 0.16, LIMB) -- the tie has slipped too
+			end
+			seam(add, torso, front, { { 0.02, 3.13 }, { 0.26, 2.6 }, { 0.36, 1.74 } }, 0.014, 0.045, LINE)
+			plate(add, torso, front, oval(-0.05, 2.62, 0.15, 0.12, 0), 0.03, LIMB, { -0.05, 2.62 })
+			seam(add, torso, rear, { { 0, 4.8 }, { 0, 1.95 } }, 0.012, 0.03, LINE)
+
+			local head = group("head", CF(0, 5.1, -0.75), "torso")
+			local hang = CF(0, 5.5, -1.0) * A(-0.12, 0, 0.05) * CF(0, -5.5, 1.0)
+			local function addH(g, shape, opts) add(g, shape:place(hang, 1), opts) end
+			addH(head, lathe(Z_HEAD, ZD, 56, ZZ, 2.25), cloth(0.065))
+			local face = skin(Z_HEAD, ZD, 2.25, ZZ)
+			for s = -1, 1, 2 do -- wide open. It has not reached him yet, whatever it is
+				local x, y = s * 0.4, 5.66 + s * 0.02
+				plate(addH, head, face, oval(x, y, 0.27, 0.23, 0), 0.025, { color = DARK, ink = 0 }, { x, y })
+				plate(addH, head, face, oval(x, y, 0.21, 0.175, 0), 0.045, { color = BRIGHT, ink = 0, facing = PAPER }, { x, y })
+			end
+			seam(addH, head, face, { { 0.3, 5.17 }, { 0.2, 5.25 }, { 0, 5.28 }, { -0.2, 5.25 }, { -0.3, 5.16 } }, 0.01, 0.032, LINE)
+			seam(addH, head, face, { { 0.07, 5.1 }, { -0.07, 5.1 } }, 0.01, 0.03, LINE)
+
+			local hat = group("hat", (hang * CF(0, 6.3, ZZ)).Rotation + hang * V(0, 6.3, ZZ), "head")
+			local tilt = CF(0, 6.3, ZZ) * A(-0.03, 0, -0.08) * CF(0, -6.3, -ZZ)
+			local function addT(g, shape, opts) addH(g, shape:place(tilt, 1), opts) end
+			local felt = { color = COBALT, ink = 0.075, inkColor = DEEP }
+			brim(addT, hat, ZZ, 0.95, 1.1, function() return 1.82 end, function(d, k) -- rolled up at the sides, thick at the edge
+				return 6.26 + (0.3 * d.X * d.X - 0.1 * d.Z * d.Z) * k * k
+			end, 0.1, felt)
+			addT(hat, lathe(Z_CROWN, 0.95, 52, ZZ, 2.2), felt)
+			local lid = {}
+			for i = 0, 40 do local a = i / 40 * TAU lid[i + 1] = V(math.cos(a) * 1.3, 7.985, math.sin(a) * 1.3 * 0.95 + ZZ) end
+			addT(hat, wire(lid, 0.03), { color = DEEP, ink = 0 })
+			number(addT, hat, skin(Z_CROWN, 0.95, 2.2, ZZ), 0.18, 7.05, 0.34, "2", DEEP, 0.02)
+
+			for s = -1, 1, 2 do -- nobody is holding these up
+				local L = s < 0 and "L" or "R"
+				local fore, wrist, dir = limb(group, add, "arm" .. L, "fore" .. L, "torso", { { s * 1.15, 4.65, -0.35, 0.125 }, { s * 1.68, 3.9, -0.45, 0.12 }, { s * 1.92, 3.0, -0.6, 0.115 }, { s * 1.98, 2.1, -0.72, 0.11 }, { s * 1.98, 1.45, -0.8, 0.105 } }, 14, LIMB)
+				claw(add, group("hand" .. L, CF(wrist), "fore" .. L), CFrame.lookAt(wrist, wrist + dir, V(s * 0.4, 0, 1)), 0.9, 0.4, -s)
+				local shin, ankle = limb(group, add, "leg" .. L, "shin" .. L, nil, { { s * 1.2, 1.5, 0.45, 0.13 }, { s * 1.48, 1.2, 0.2, 0.12 }, { s * 1.55, 0.85, 0.1, 0.115 }, { s * 1.52, 0.5, 0.15, 0.115 }, { s * 1.5, 0.18, 0.25, 0.125 } }, 14, LIMB)
+				sole(add, group("foot" .. L, CF(ankle), "shin" .. L), ankle, -s * 0.3, 1.4, 0.36, 0.34)
+			end
+			return groups, V(4, 8.1, 4)
+		end
+
+		local YELLOW, MUSTARD, GREY = rgb("FFE600"), rgb("B99400"), rgb("808085")
+		local X_COAT = smooth({ { 2.6, 0 }, { 2.601, 1.84 }, { 3.2, 1.9 }, { 4.0, 1.86 }, { 5.0, 1.68 }, { 6.0, 1.42 }, { 6.7, 1.12 }, { 7.2, 0.7 }, { 7.4, 0.25 }, { 7.401, 0 } }, 2)
+		local X_SEAT = smooth({ { 0.88, 0 }, { 0.881, 0.5 }, { 1.0, 1.0 }, { 1.4, 1.44 }, { 2.1, 1.7 }, { 3.0, 1.76 }, { 3.4, 1.7 }, { 3.401, 0 } }, 2)
+		local X_HEAD = smooth({ { 5.7, 0 }, { 5.701, 1.36 }, { 5.8, 1.5 }, { 6.2, 1.52 }, { 6.64, 1.46 }, { 6.72, 1.41 }, { 6.8, 1.43 }, { 7.08, 1.37 }, { 7.18, 1.26 }, { 7.28, 1.35 }, { 7.6, 1.3 }, { 7.95, 1.22 }, { 8.0, 1.16 }, { 8.001, 0 } }, 2)
+		local X_CROWN = smooth({ { 7.95, 0 }, { 7.951, 1.12 }, { 8.4, 1.14 }, { 8.75, 1.22 }, { 9.0, 1.34 }, { 9.06, 1.3 }, { 9.065, 0.01 } }, 2)
+		local XC, XK, XZ, XD, XH = 0.82, 2.4, -1.35, 0.86, 4.4
+		local function bow(y) return 0.6 - 1.05 * math.clamp((y - 0.9) / 6.5, 0, 1) ^ 1.7 end
+		function F.parts.stitch()
+			local groups, group, add = groupsOf()
+			local torso = group("torso", CF(0, 2.6, 0.4))
+			local coat, front, rear = leaning(X_COAT, XC, XK, 72, bow)
+			add(torso, coat:warp(function(p) -- cut away behind the two points in front
+				if p.Y > 2.7 then return p end
+				return V(p.X, p.Y + 0.3 - (p.Z < 0.3 and 0.95 * math.max(0, 1 - math.abs(math.abs(p.X) - 0.6) / 0.6) or 0.15), p.Z)
+			end), cloth(0.065))
+			local seat, lap, back = leaning(X_SEAT, XC, XK, 60, bow)
+			add(torso, seat, cloth(0.06))
+			local hem = {}
+			for i = 0, 44 do local x = 1.7 - 3.4 * i / 44 hem[i + 1] = { x, 2.9 - 0.95 * math.max(0, 1 - math.abs(math.abs(x) - 0.6) / 0.6) } end
+			seam(add, torso, function(x, y) local p = lap(x, y) return p + outward(lap, x, y) * 0.13 end, hem, 0.03, 0.055, LINE)
+			seam(add, torso, lap, { { 0.04, 2.7 }, { 0, 1.8 }, { -0.06, 1.0 } }, 0.012, 0.075, LINE)
+			seam(add, torso, back, { { 0, 2.9 }, { 0, 1.0 } }, 0.012, 0.06, LINE)
+			plate(add, torso, front, { { 0.5, 5.85 }, { 0.2, 5.0 }, { -0.14, 4.4 }, { -0.36, 5.1 }, { -0.5, 5.85 } }, 0.02, { color = BRIGHT, ink = 0, facing = PAPER }, { -0.05, 5.4 })
+			seam(add, torso, front, { { 0.1, 5.6 }, { -0.12, 4.5 } }, 0.03, 0.018, LINE)
+			for i = 0, 1 do plate(add, torso, front, oval(-0.16 - 0.05 * i, 5.3 - 0.27 * i, 0.035, 0.035, 0), 0.04, LIMB, { -0.16 - 0.05 * i, 5.3 - 0.27 * i }) end
+			for s = -1, 1, 2 do
+				seam(add, torso, front, { { s * 0.56, 5.95 }, { -0.14, 4.32 } }, 0.014, 0.05, LINE)
+				slab(add, torso, front, { { s * 0.1, 5.68 }, { s * 0.78, 5.86 }, { s * 0.78, 5.38 }, { s * 0.1, 5.52 } }, 0.2, LIMB)
+			end
+			add(torso, Sculpt.shape():blob(CF(front(0, 5.6) + V(0, 0, -0.18)), 0.17, 0.17, 0.13, 14), LIMB)
+			seam(add, torso, front, { { -0.14, 4.32 }, { -0.36, 3.9 }, { -0.4, 3.4 }, { -0.1, 2.85 } }, 0.014, 0.05, LINE)
+			for _, y in { 3.92, 3.24 } do
+				local p = front(-0.74, y)
+				local c = CFrame.lookAt(p, p + outward(front, -0.74, y))
+				add(torso, disc(c, 0.13, -0.03, 0.05, 18), LIMB)
+				add(torso, disc(c, 0.075, 0.02, 0.06, 14), { color = GREEN, ink = 0 })
+			end
+			seam(add, torso, front, { { -0.72, 5.18 }, { -0.62, 4.6 }, { -1.18, 4.62 }, { -1.3, 5.22 }, { -0.72, 5.18 } }, 0.014, 0.03, LINE) -- the pocket he keeps nothing in
+			for s = -1, 1, 2 do -- a collar in two peaks, up behind his head
+				add(torso, T.sheet(18, 8, function(u, v)
+					local a = -0.5 + u * (math.pi / 2 + 0.5)
+					local up = 0.12 + 1.75 * math.max(0, 1 - math.abs(a - 0.62) / 1.12) ^ 1.25
+					local q = 1.18 + 0.42 * v * math.min(1, up)
+					return V(s * math.cos(a) * q, 6.55 + up * v + 0.2 * math.sin(a), math.sin(a) * q * 0.86 + bow(6.6) + 0.06)
+				end, function(p) return V(0, p.Y, bow(6.6)) end, 0.1, GREEN, GREEN), cloth(0.065))
+			end
+
+			local head = group("head", CF(0, 6.2, -0.8), "torso")
+			local hang = CF(0, 6.3, -0.9) * A(-0.07, 0, -0.05) * CF(0, -6.3, 0.9)
+			local function addH(g, shape, opts) add(g, shape:place(hang, 1), opts) end
+			local function jut(p) return V(p.X, p.Y, p.Z - 0.2 * math.clamp((7.0 - p.Y) / 0.8, 0, 1) - 0.07 * math.clamp((p.Y - 7.2) / 0.1, 0, 1)) end -- jaw and brow
+			addH(head, lathe(X_HEAD, XD, 68, XZ, XH):warp(function(p) return p.Z < XZ + 0.4 and jut(p) or p end), cloth(0.065))
+			local flat = skin(X_HEAD, XD, XH, XZ)
+			local function face(x, y) return jut(flat(x, y)) end
+			seam(addH, head, face, { { 1.3, 6.6 }, { 0.8, 6.74 }, { 0, 6.78 }, { -0.8, 6.74 }, { -1.3, 6.6 } }, 0.012, 0.05, LINE)
+			for s = -1, 1, 2 do
+				local w = s < 0 and 0.4 or 0.32
+				plate(addH, head, face, { { s * 0.6 - w, 7.17 }, { s * 0.6 - w * 0.3, 7.25 }, { s * 0.6 + w * 0.5, 7.24 }, { s * 0.6 + w, 7.17 }, { s * 0.6 + w * 0.3, 7.12 }, { s * 0.6 - w * 0.5, 7.12 } }, 0.12, lit(0.045), { s * 0.6, 7.18 })
+				seam(addH, head, face, { { s * 0.1, 7.27 }, { s * 0.6, 7.36 }, { s * 1.12, 7.32 } }, 0.02, 0.05, LINE)
+				seam(addH, head, face, { { s * 0.3, 7.0 }, { s * 0.8, 7.03 } }, 0.01, 0.02, LINE)
+			end
+			seam(addH, head, face, { { 0.28, 7.86 }, { 0.36, 7.6 } }, 0.01, 0.022, LINE)
+			local cut = { { -0.1, 7.92 }, { -0.24, 7.62 }, { -0.3, 7.3 }, { -0.42, 6.95 }, { -0.62, 6.62 }, { -0.7, 6.2 }, { -0.74, 5.86 } } -- where he took himself in
+			seam(addH, head, face, cut, 0.012, 0.024, LINE)
+			for i = 1, #cut - 1 do
+				for j = 0, 1 do
+					local k = (j + 0.4) / 2
+					local x, y = cut[i][1] + (cut[i + 1][1] - cut[i][1]) * k, cut[i][2] + (cut[i + 1][2] - cut[i][2]) * k
+					seam(addH, head, face, { { x + 0.11, y + 0.025 }, { x - 0.11, y - 0.025 } }, 0.016, 0.02, LINE)
+				end
+			end
+			for i = 0, 1 do -- two pins, where he won't lose them
+				local a = face(-0.98 - 0.06 * i, 6.7)
+				local b = a + V(-0.42 - 0.1 * i, 0.34 - 0.16 * i, -0.4)
+				addH(head, wire({ a, a:Lerp(b, 0.5), b }, 0.022), { color = rgb("202020"), ink = 0 })
+				addH(head, Sculpt.shape():blob(CF(b), 0.075, 0.075, 0.075, 10), { color = rgb("FFF3A0"), ink = 0.015, inkColor = MUSTARD })
+			end
+
+			local hat = group("hat", (hang * CF(0, 7.95, XZ)).Rotation + hang * V(0, 7.95, XZ), "head")
+			local tilt = CF(0, 7.95, XZ) * A(0.05, 0.12, 0.06) * CF(0, -7.95, -XZ)
+			local function addT(g, shape, opts) addH(g, shape:place(tilt, 1), opts) end
+			local white = { color = WHITE, ink = 0.06, inkColor = GREY }
+			local function reach(d) -- worn out before and behind to a point, and frayed on the way there
+				return 1.66 + 1.5 * math.abs(d.Z) ^ 9 - 0.12 * math.max(0, 1 - math.abs(d.X * d.Z + 0.42) / 0.05)
+			end
+			brim(addT, hat, XZ, 1, 0.9, reach, function(d, k) return 8.0 + 0.08 * d.X * d.X * k * k + (d.Z < 0 and 0.2 or 0.3) * d.Z * k * k end, 0.045, white)
+			addT(hat, T.sheet(8, 10, function(u, v) -- the stripe goes on down it
+				local x = (u * 2 - 1) * 0.5
+				local far = 1.05 + 1.35 * v * (1 - math.abs(x) * 0.75)
+				return V(x, 8.06 - 0.2 * v * v, XZ - far)
+			end, function(p) return p - V(0, 1, 0) end, 0.02, YELLOW, YELLOW), { color = YELLOW, ink = 0 })
+			addT(hat, striped(X_CROWN, 1, 2.6, 0.55, XZ, YELLOW), white)
+			number(addT, hat, skin(X_CROWN, 1, 2.6, XZ), 0.02, 8.52, 0.29, "9", MUSTARD, 0.02)
+
+			for s = -1, 1, 2 do
+				local L = s < 0 and "L" or "R"
+				local fore, wrist, dir = limb(group, add, "arm" .. L, "fore" .. L, "torso", s > 0 and { { 1.4, 6.1, -0.3, 0.14 }, { 2.05, 5.2, -0.3, 0.135 }, { 2.2, 4.25, -0.8, 0.13 }, { 1.75, 3.95, -1.6, 0.12 }, { 1.25, 4.25, -2.15, 0.115 } }
+					or { { -1.4, 6.1, -0.3, 0.14 }, { -2.15, 5.2, -0.1, 0.135 }, { -2.5, 4.2, -0.15, 0.13 }, { -2.55, 3.3, -0.45, 0.12 }, { -2.5, 2.65, -0.85, 0.115 } }, 14, LIMB)
+				local hand = group("hand" .. L, CF(wrist), "fore" .. L)
+				claw(add, hand, CFrame.lookAt(wrist, wrist + dir, s > 0 and V(0.2, 1, 0) or V(0, 0.4, -1)), 0.95, 0.85, -s)
+				if s > 0 then -- a needle, and what is in it
+					local n = wrist + V(-0.2, 0.1, -0.36)
+					add(hand, wire({ n + V(0.42, 0.02, 0.18), n, n + V(-0.75, 0.05, -0.75) }, 0.035), { color = rgb("E8E8EE"), ink = 0.02, inkColor = GREY })
+					local thread = {}
+					for i = 0, 18 do local u = i / 18 thread[i + 1] = n + V(0.42 + 0.3 * math.sin(u * 7) * u ^ 0.5, 0.02 - 2.0 * u, 0.18 + 0.2 * u) end
+					add(hand, wire(thread, 0.022), { color = BRIGHT, ink = 0 })
+				end
+				local shin, ankle = limb(group, add, "leg" .. L, "shin" .. L, nil, { { s * 1.55, 2.95, 0.4, 0.17 }, { s * 1.8, 2.2, 0.22, 0.14 }, { s * 1.85, 1.4, 0.15, 0.125 }, { s * 1.76, 0.75, 0.22, 0.12 }, { s * 1.7, 0.22, 0.3, 0.13 } }, 14, LIMB)
+				sole(add, group("foot" .. L, CF(ankle), "shin" .. L), ankle, -s * 0.5, 1.4, 0.32, 0.4)
+			end
+			return groups, V(4.4, 9.2, 4.2)
+		end
+
+		-- What he does to it happens to somebody (01256, 01298): white cloth with a striped cord for a collar, in the hat of whoever it is. The comic hangs them
+		-- up by that cord; here it is on the stand he keeps a coat on (01253), because this is a game for children.
+		function F.parts.effigy()
+			local groups, group, add = groupsOf()
+			local torso = group("torso", CF(0, 0.4, 0.5)) -- it rocks on its stand
+			local linen = { color = rgb("ECECF0"), ink = 0.075, inkColor = GREY, crease = 60, soft = 0.35 }
+			add(torso, lathe(smooth({ { 1.7, 0 }, { 1.701, 0.8 }, { 2.0, 1.02 }, { 3.0, 0.94 }, { 4.0, 0.92 }, { 4.5, 0.7 }, { 4.75, 0.42 }, { 4.76, 0 } }, 2), 0.62, 44, 0, 2.6), linen)
+			for s = -1, 1, 2 do
+				add(torso, Sculpt.shape():tube({ V(s * 0.3, 4.05, 0), V(s * 1.0, 4.1, 0), V(s * 1.6, 4.0, 0), V(s * 1.95, 3.95, 0) }, { 0.42, 0.46, 0.46, 0.32 }, 20), linen)
+				add(torso, Sculpt.shape():tube({ V(s * 0.4, 2.3, 0), V(s * 0.52, 1.6, 0), V(s * 0.62, 0.95, 0), V(s * 0.68, 0.55, 0) }, { 0.5, 0.5, 0.5, 0.34 }, 20), linen)
+			end
+			local head = group("head", CF(0, 4.7, 0), "torso")
+			add(head, lathe(ball(5.55, 0.98, 1.05, -0.999, 0.999), 0.85, 44, 0, 2), linen)
+			local dome = smooth({ { 6.0, 0 }, { 6.001, 1.04 }, { 6.35, 1.03 }, { 6.7, 0.9 }, { 6.95, 0.6 }, { 7.05, 0.25 }, { 7.07, 0.01 } }, 2)
+			local white = { color = WHITE, ink = 0.06, inkColor = GREY }
+			add(head, striped(smooth({ { 5.95, 0.01 }, { 5.951, 1.15 }, { 5.98, 1.32 }, { 6.08, 1.42 }, { 6.2, 1.42 }, { 6.26, 1.28 }, { 6.27, 0.01 } }, 2), 0.92, 2, 0.42, 0, YELLOW), white)
+			add(head, striped(dome, 0.92, 2.1, 0.42, 0, YELLOW), white)
+			local rope = Sculpt.shape()
+			local coil = {}
+			for i = 0, 28 do local a = i / 28 * TAU coil[i + 1] = V(math.cos(a) * 0.52, 4.72, math.sin(a) * 0.42) end
+			rope:tube(coil, table.create(29, 0.17), 12)
+			add(torso, rope:paint(function(c) return math.floor(math.atan2(c.Z, c.X) / TAU * 14 + c.Y * 2) % 2 == 0 and GREEN or DARK end), { color = GREEN, ink = 0.03, inkColor = DARK })
+			local iron, stand = { color = rgb("3A3A40"), ink = 0.03, inkColor = rgb("1A1A1E") }, group("stand", CF(0, 0.4, 0.5))
+			add(torso, wire({ V(0, 0.5, 0.75), V(0, 2, 0.75), V(0, 4.3, 0.62) }, 0.11), iron)
+			for i = 0, 2 do local a = i * TAU / 3 + math.pi / 2 add(stand, wire({ V(0, 0.75, 0.75), V(math.cos(a) * 0.6, 0.42, 0.75 + math.sin(a) * 0.6), V(math.cos(a) * 1.15, 0.06, 0.75 + math.sin(a) * 1.15) }, 0.09), iron) end
+			for _, q in { { 0.35, 3.3 }, { -0.4, 2.7 }, { 0.1, 2.3 } } do -- where it has been mended before
+				local at = skin(smooth({ { 1.7, 0.8 }, { 2.0, 1.02 }, { 3.0, 0.94 }, { 4.0, 0.92 } }, 2), 0.62, 2.6, 0)
+				seam(add, torso, at, { { q[1] - 0.2, q[2] }, { q[1] + 0.2, q[2] + 0.06 } }, 0.012, 0.022, LINE)
+				for i = -1, 1 do seam(add, torso, at, { { q[1] + i * 0.13, q[2] - 0.08 }, { q[1] + i * 0.13 + 0.03, q[2] + 0.12 } }, 0.014, 0.018, LINE) end
+			end
+			return groups, V(3, 7, 2)
+		end
+	end
+
 	-- Where Sawbuck throws you (01273-01277): the red and blue desert under its lime sky, the two moons half down behind a town. Studs, standing on
 	-- the floor at the origin. All of it is lit evenly, but none of it glows: neon this big, on a floor with bloom, whites out the screen.
 	local function sky(hex) return Color3.fromHex(hex):Lerp(Color3.fromRGB(52, 52, 58), 0.36) end
@@ -2320,6 +2547,115 @@ return function(T)
 			q.hat = CF(0.5 * h, 2.2 * h, 1.2 * math.sin(h * math.pi)) * A(-0.9 * h, 0, 0.5 * h)
 		end
 		return wear(r, dt, q, body, 0.12 * q.s * q.go + 0.08 * q.breath)
+	end
+	--[[ DOZE does everything at the speed of a man asleep. Attack: an arm goes up, and up, and some time later comes down, and all of him after it.
+	He feels a blow when it gets to him. Beaten: he has not noticed. Then he goes over, like a tree in no hurry. ]]
+	function F.pose.doze(r, dt, t)
+		local q = gait(r, dt, t, 0.3, 5)
+		local slow = math.sin(q.w * 0.45)
+		q.breath, q.lift = math.sin(q.w * 0.6), 0.05 * math.abs(q.s) * q.go
+		q.nod, q.look, q.lean = 0.05 * q.breath, 0.12 * slow, -0.05 * q.go
+		q.roll = 0.07 * q.s * q.go
+		q.arm.L, q.arm.R = -0.12 * q.s * q.go + 0.04 * q.breath, 0.12 * q.s * q.go + 0.04 * q.breath
+		q.leg.L, q.leg.R = 0.4 * q.s * q.go, -0.4 * q.s * q.go
+		if r.act == "present" then -- he begins to look up at you
+			local k = t - r.actT
+			if k < 3.6 then
+				local e = ease(k / 2.2) * (1 - ease((k - 3) / 0.6))
+				q.nod, q.arm.R, q.fore.R, q.out.R = 0.32 * e, 1.5 * e, 0.5 * e, 0.2 * e -- is he waving?
+			else r.act = nil end
+		end
+		if r.atkT then
+			local k, W = t - r.atkT, r.atkW
+			if k < W then
+				local e = math.clamp(k / W, 0, 1)
+				e = e * e * (3 - 2 * e)
+				q.arm.R, q.fore.R, q.out.R, q.arm.L = 2.85 * e, 0.3 * e, 0.15 * e, -0.3 * e
+				q.lean, q.nod, q.roll, q.look = 0.2 * e, 0.22 * e, 0.08 * e, 0
+			elseif k < W + 1.3 then
+				local e = ease((k - W) / 0.12) * (1 - ease((k - W - 0.6) / 0.7))
+				q.arm.R, q.fore.R, q.lean, q.nod, q.lift = 1.0 * e, 0, -0.5 * e, -0.15 * e, -0.15 * e
+				q.arm.L, q.leg.L, q.leg.R = -0.5 * e, 0.35 * e, -0.35 * e
+			else r.atkT = nil end
+		end
+		flinch(r, t, q)
+		local body
+		if r.dieT then
+			local k = t - r.dieT
+			local f = math.clamp((k - 0.45) / 1.0, 0, 1) ^ 2.4
+			body = CF(0, 1.35 * f, 0.6 * f) * A(1.5 * f, 0, 0.03 * math.sin(k * 5) * (1 - f)) -- straight back
+			q.nod, q.look, q.lean = 0.1 * f, 0, 0
+			q.arm.L, q.arm.R, q.out.L, q.out.R = 0.2 * f, 0.2 * f, 0.7 * f, 0.7 * f
+			q.leg.L, q.leg.R = 0.15 * f, 0.05 * f
+			local h = math.clamp((k - 0.9) / 0.6, 0, 1)
+			q.hat = CF(0, 0.9 * h, 0.6 * math.sin(h * math.pi)) * A(0.5 * h, 0, 0)
+		end
+		return wear(r, dt, q, body, 0)
+	end
+
+	--[[ STITCH is always half way through something: the needle hand never stops. Attack: he measures you, and puts the needle in. "sew": bent over the
+	effigy, both hands at it. Beaten: down on one side with his back to it all. ]]
+	function F.pose.stitch(r, dt, t)
+		local q = gait(r, dt, t, 0.4, 9)
+		local tick = math.sin(q.w * 5) * (math.sin(q.w * 0.8) > -0.3 and 1 or 0)
+		q.arm.R, q.fore.R, q.yaw.R = q.arm.R * 0.4 + 0.06 * tick, 0.16 * tick, 0.08 * tick
+		q.nod, q.look, q.lean = -0.05 + 0.02 * q.breath, 0.14 * math.sin(q.w * 0.6), -0.05 * q.go
+		q.twist = 0.07 * q.s * q.go
+		if r.act == "present" then -- he runs his eye over you: chest, sleeve, inside leg
+			local k = t - r.actT
+			if k < 3 then
+				local e = ease(k / 0.4) * (1 - ease((k - 2.6) / 0.4))
+				local step = math.floor(math.min(k, 2.4) / 0.6)
+				q.nod = spring(r, "size", ({ 0.18, 0.02, -0.18, 0.1, 0.1 })[step + 1] * e, dt, 90, 11)
+				q.look, q.roll = ({ 0.25, -0.25, 0.1, 0, 0 })[step + 1] * e, 0.06 * e
+				q.arm.R, q.fore.R = 0.5 * e, 0.4 * e
+			else r.act = nil end
+		elseif r.act == "sew" then
+			local k = t - r.actT
+			local e = ease(k / 0.3)
+			local s, c = math.sin(k * 15), math.cos(k * 15)
+			q.lean, q.nod, q.look = -0.2 * e, -0.12 * e + 0.02 * s, 0
+			q.arm.R, q.fore.R, q.yaw.R, q.out.R = (0.55 + 0.22 * s) * e, (0.35 + 0.3 * c) * e, 0.18 * s * e, 0.1 * e
+			q.arm.L, q.fore.L, q.yaw.L = (1.35 + 0.05 * c) * e, 0.35 * e, -0.25 * e
+			if k > 6 then r.act = nil end
+		elseif r.act == "rest" then r.act = nil end
+		if r.atkT then
+			local k, W = t - r.atkT, r.atkW
+			if k < W then
+				local e = ease(k / (W * 0.8))
+				q.arm.R, q.fore.R, q.out.R, q.twist, q.lean, q.back = -0.7 * e, 1.0 * e, 0.35 * e, 0.45 * e, 0.1 * e, 0.3 * e
+				q.arm.L = 1.1 * e
+			elseif k < W + 0.5 then
+				local e = ease((k - W) / 0.06) * (1 - ease((k - W - 0.2) / 0.3))
+				q.arm.R, q.fore.R, q.twist, q.lean, q.back = 0.75 * e, 0.15 * e, -0.5 * e, -0.28 * e, -0.9 * e
+				q.arm.L, q.leg.L, q.leg.R = -0.6 * e, 0.45 * e, -0.4 * e
+			else r.atkT = nil end
+		end
+		flinch(r, t, q)
+		local body
+		if r.dieT then
+			local k = t - r.dieT
+			local f = math.clamp((k - 0.35) / 0.6, 0, 1) ^ 2.4
+			local b = 0.16 * math.abs(math.sin(math.clamp((k - 0.95) / 0.3, 0, 1) * math.pi))
+			body = CF(0.5 * f, 1.85 * f + b, 0) * A(0, 0.3 * f, 1.42 * f)
+			q.twist, q.look, q.nod, q.lean, q.roll = 0, 0, -0.1 * f, 0, 0
+			q.arm.L, q.arm.R, q.fore.R, q.yaw.R = 0.5 * f, 0.4 * f, 0, 0
+			q.leg.L, q.leg.R = 0.7 * f, 0.25 * f
+			local h = math.clamp((k - 0.5) / 0.8, 0, 1)
+			q.hat = CF(-0.5 * h, 1.4 * h, -1.0 * math.sin(h * math.pi)) * A(0, 0, 1.2 * h)
+		end
+		return wear(r, dt, q, body, 0)
+	end
+
+	-- It stands there. Hit it and it rocks; somebody else goes "ow".
+	function F.pose.effigy(r, dt, t)
+		if r.hurtT and r.hurtT ~= r.seen then
+			r.seen = r.hurtT
+			r.kick = (r.kick or 1) > 0 and -1 or 1
+		end
+		local k = r.hurtT and t - r.hurtT or 9
+		local w = 0.02 * math.sin(t * 1.7 + r.seed) + (r.kick or 0) * 0.34 * math.exp(-k * 1.6) * math.cos(k * 7)
+		return CF(), { torso = A(w * 0.6, 0.12 * math.sin(t * 0.9 + r.seed) + w, w), head = A(-0.1, 0, 0.16 + w * 0.5) }
 	end
 	return F
 end
