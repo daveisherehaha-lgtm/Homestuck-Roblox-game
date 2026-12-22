@@ -345,7 +345,7 @@ local function bossThink(e, target)
 		local feet = target.Position.Y - target.Size.Y / 2 - (th and th.HipHeight or 0) -- stand him level with the target's feet, not its middle
 		local back = target.Position - target.CFrame.LookVector * 5
 		local behind = V(back.X, feet + e.hum.HipHeight + e.root.Size.Y / 2, back.Z)
-		Combat.fx("blink", { pos = e.root.Position, color = "111111" })
+		Combat.fx("blink", { pos = e.root.Position, to = behind, model = e.model, color = "111111" })
 		e.model:PivotTo(CFrame.lookAt(behind, V(target.Position.X, behind.Y, target.Position.Z)))
 		e.nextAttack = math.max(e.nextAttack, now() + 0.3)
 	end

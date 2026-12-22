@@ -143,6 +143,10 @@ local function createPanel()
 	action("VICTORY ANIM", "playVictory", Color3.fromRGB(64, 74, 110))
 	action("TEST SPEED", "speed", Color3.fromRGB(59, 83, 104))
 	action("RESET CHARACTER", "reset", Color3.fromRGB(71, 59, 86))
+	makeButton(actions, "SHOWCASE: BRO", UDim2.new(), UDim2.fromOffset(126, 32), Color3.fromRGB(110, 78, 30), function() -- on this client only
+		if require(script.Parent:WaitForChild("Showcase")).open("bro") then panel.Visible = false
+		else setStatus("Close the menu first: the showcase opens from the lobby.", Color3.fromRGB(255, 174, 110)) end
+	end)
 
 	statusLabel = makeLabel(panel, "Ready. Grant everything first, then pick a character.", 11, UDim2.fromOffset(16, 220), MUTED, Enum.Font.Gotham)
 	statusLabel.Size = UDim2.new(1, -30, 0, 28)

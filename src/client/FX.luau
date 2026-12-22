@@ -16,6 +16,7 @@ local Strife = require(script.Parent.Strife)
 local S = require(script.Parent.Style)
 local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
+local Ink = require(script.Parent.Ink)
 
 local FX = {}
 FX.ui, FX.comps, FX.poses, FX.impulse = nil, nil, nil, nil -- wired by Main
@@ -266,6 +267,12 @@ local projs, orbs, H = {}, {}, {}
 local recent = {}
 local function styleFor(color) return recent[color] end
 
+-- The sculpted body of someone who has drawn effects of their own (client/Ink), or nil.
+local function drawn(model)
+	local body, kind = Creatures.body(model)
+	return body and Ink.has(kind) and body or nil
+end
+
 function H.hit(d)
 	local char = d.by and d.by.Character
 	local who = char and Characters.list[char:GetAttribute("CharId") or ""]
@@ -277,7 +284,9 @@ function H.hit(d)
 	if d.by == player then Strife.voice(aspect, "hit", d.crit and 0.4 or 0.2) end
 	highlight(d.model, "FFFFFF", 0.08, 0.3)
 	Creatures.flinch(d.model)
-	sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or 9, d.crit and 45 or 28)
+	if not (drawn(d.model) and Ink.hit(d.pos, d.crit and 2.6 or 1.5)) then
+		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or 9, d.crit and 45 or 28)
+	end
 	if d.crit then punch(3) end
 	if d.by == player then
 		FX.ui.comboHit(d.crit)
@@ -461,7 +470,15 @@ function H.dodge(d)
 	if d.char == player.Character then FX.sound("dodge", 0.4) end
 end
 
-function H.blink(d) if not Kits.quiet(d.color) then flash(d.pos, d.color, 7) end end
+function H.blink(d)
+	local body = d.to and drawn(d.model)
+	if body then
+		local down = V(0, d.model.HumanoidRootPart.Size.Y / 2 + d.model.Humanoid.HipHeight, 0)
+		Ink.step(body, d.pos - down, d.to - down)
+	elseif not Kits.quiet(d.color) then
+		flash(d.pos, d.color, 7)
+	end
+end
 
 function H.rewind(d)
 	H.trail({ from = d.from, to = d.to, color = d.color })
@@ -675,6 +692,11 @@ function H.telegraph(d)
 		FX.poses.track(d.model)
 		FX.poses.play(d.model, "foe_strike", d.dur / 0.7)
 	end
+	local body = d.kind ~= "line" and drawn(d.model)
+	if body then
+		Ink.slash(body, d.dur)
+		if Ink.ring(d.pos, d.radius, d.dur) then return end
+	end
 	if d.kind == "line" then
 		local len = (d.to - d.from).Magnitude
 		local p = fxPart({ Size = V(0.4, 0.1, len), Color = "FF3030", Material = "Neon", Transparency = 0.5,
@@ -710,7 +732,17 @@ function H.meteor(d)
 end
 
 function H.death(d)
+	local body = drawn(d.model)
 	if d.model then Creatures.die(d.model) end
+	if body then -- he goes down on a knee, and then he is gone
+		Ink.hit(d.pos, 3.4)
+		Ink.leave(body, 2.6)
+		Strife.checks(d.pos, 14, 14)
+		Strife.sound("thunder", 0.6, 0.7)
+		shake(0.7, 0.5)
+		FX.sound("slam", 0.6)
+		return
+	end
 	sparks(d.pos, d.color, d.boss and 70 or 20, d.boss and 80 or 40)
 	Strife.checks(d.pos, d.boss and 26 or 8, d.boss and 22 or 7)
 	Strife.sound(d.boss and "thunder" or "snap", d.boss and 0.8 or 0.25, d.boss and 0.7 or 1)
@@ -932,7 +964,13 @@ function H.bossintro(d)
 	local face = CFrame.lookAlong(d.at, look.Magnitude > 0.01 and look or V(0, 0, 1))
 	FX.poses.track(d.model)
 	FX.poses.play(d.model, "foe_reveal", 3.8)
-	highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
+	local body = drawn(d.model)
+	if body and Creatures.play(d.model, "present") then -- a person makes an entrance of their own; the glasses catch the light as the head comes up
+		Ink.arrive(body)
+		task.delay(1.5, Ink.shine, body, 1.5)
+	else
+		highlight(d.model, "EDEBF0", 4) -- an inked edge, or a black carapace is only a hole in the sky
+	end
 	local slammed = false
 	local ground = d.at.Y - 6 -- Runs spawns bosses 6 studs up
 	local function shot(from, look) return CFrame.lookAt(V(from.X, math.max(from.Y, ground + 1.5), from.Z), look) end
@@ -952,7 +990,7 @@ function H.bossintro(d)
 			clear = Strife.page({ big = d.title, small = d.sub or "", color = B.hex("BD2438"), hold = 1.4 })
 			Strife.sound("thunder", 0.5, 0.7)
 			FX.sound("slam", 0.8)
-			ring(d.at - V(0, h * 0.4, 0), h * 2.5, "E00707", 0.8)
+			if not body then ring(d.at - V(0, h * 0.4, 0), h * 2.5, "E00707", 0.8) end
 		end
 		local a = 1 - (1 - (k - 0.62) / 0.38) ^ 3
 		return shot(face * V(-h * 0.5, -h * 0.1, -h * (1.2 + a)), d.at + V(0, h * 0.1, 0)), 62 + 10 * a, h * 2

@@ -1966,173 +1966,9 @@ local function held(p, dir, wrist)
 	return CFrame.fromMatrix(p, x, z:Cross(x), z)
 end
 
---[[ BRO, Dave's guardian (act5act2 02766 full length in colour, 02871 head on, 02874 his glove and the sword's grip, 02880 the
-stance, 02883 his shades from inside, 02892 from behind). Measured: cap and head 26% of him (7.75 studs), shirt and belt 28%,
-legs 41%; the head 0.6 as wide as it is tall; the shades 1.45 heads across; his feet half his height apart (02766).
-Signature shapes: shades that end in points well clear of his face; hair swept up in a blade each side of the cap; black
-trousers belling out over his shoes; the long pale sword. Breaks: the sword arm out from the shoulder, the guard up, the cap's
-peak, daylight between the legs. Asymmetry: he is left-handed in every panel with the sword (02766, 02880, 02892), so it is in
-his left, and the right is a fist held up in front. Attitude: planted, side on, not in a hurry. Face: nothing on it but the
-shades, as drawn. White with a black line round him, as drawn; fingerless gloves, a white buckle, three eyelets a shoe. ]]
-U.BRO = { {} }
-local BRO_BLADE = V(-0.5, -0.72, -0.46).Unit -- which way the sword points at rest
-local function broParts()
-	local groups = {}
-	local function group(name, joint, parent) local g = { name = name, joint = joint, parent = parent, shapes = {} } table.insert(groups, g) return g end
-	local function add(g, shape, opts) table.insert(g.shapes, { shape, opts }) end
-	local function lined(hex, w) return { color = rgb(hex), ink = w or 0.038, inkColor = BLACK } end
-	local skin_, shirt, hair = lined("FFFFFF"), lined("E6E6E6"), lined("FFFFFF", 0.032)
-	local black = { color = BLACK, ink = 0.04 }
-	local GREY, DARK = rgb("6E6D6A"), rgb("505050")
-	local flatBlack = { color = BLACK, ink = 0 }
-
-	-- shirt, belt and buckle; the trousers' seat stays with the legs
-	local SHIRT = { { 3.74, 0 }, { 3.75, 0.72 }, { 3.9, 0.755 }, { 4.3, 0.73 }, { 4.75, 0.79 }, { 5.1, 0.87 }, { 5.3, 0.84 }, { 5.45, 0.68 }, { 5.55, 0.48 }, { 5.62, 0.32 }, { 5.63, 0 } }
-	local D, K = 0.56, 2.5
-	local hips = group("hips", CF(0, 3.5, 0))
-	add(hips, lathe({ { 2.86, 0 }, { 2.87, 0.3 }, { 3.0, 0.56 }, { 3.3, 0.7 }, { 3.62, 0.71 }, { 3.63, 0 } }, 0.6, 40, 0, K), black)
-	local BELT = { { 3.54, 0 }, { 3.541, 0.745 }, { 3.79, 0.745 }, { 3.791, 0 } }
-	add(hips, lathe(BELT, 0.6, 44, 0, K), { color = DARK, ink = 0.03, inkColor = BLACK })
-	plate(add, hips, skin(BELT, 0.6, K, 0), { { 0.17, 3.77 }, { 0.17, 3.56 }, { -0.17, 3.56 }, { -0.17, 3.77 } }, 0.05, lined("FFFFFF", 0.025), { 0, 3.665 })
-	local torso = group("torso", CF(0, 3.7, 0))
-	add(torso, lathe(SHIRT, D, 48, 0, K):warp(function(p) -- it hangs over the belt, a bit fuller at the back
-		local f = math.clamp((4.2 - p.Y) / 0.45, 0, 1)
-		return V(p.X, p.Y, p.Z * (1 + 0.08 * f))
-	end), shirt)
-	local chest = skin(SHIRT, D, K, 0)
-	for _, q in { { 0.34, 3.95, 0.52, 4.35 }, { -0.4, 3.92, -0.5, 4.22 } } do -- two creases off the belt
-		local p, r = curve(10, function(t) local x, y = q[1] + (q[3] - q[1]) * t, q[2] + (q[4] - q[2]) * t return chest(x, y) + V(0, 0, -0.012), 0.016 * (1 - t) end)
-		add(torso, Sculpt.shape():tube(p, r, 6), flatBlack)
-	end
-	add(torso, Sculpt.shape():tube({ V(0, 5.4, 0.02), V(0, 5.62, -0.01), V(0, 5.95, -0.05) }, { 0.25, 0.235, 0.22 }, 20), skin_) -- his neck
-	add(torso, hoop(CF(0, 5.6, -0.005) * A(math.pi / 2 + 0.1, 0, 0), 0.27, 0.036, 26), shirt) -- the neck of the shirt
-
-	-- the head: long and narrow to a chin, and nothing on it but the shades
-	local HEAD = smooth({ { 5.72, 0 }, { 5.73, 0.12 }, { 5.8, 0.24 }, { 5.95, 0.38 }, { 6.15, 0.51 }, { 6.4, 0.6 }, { 6.75, 0.635 }, { 7.1, 0.62 }, { 7.15, 0 } }, 3)
-	local HD, HZ = 0.95, -0.08
-	local head = group("head", CF(0, 5.75, -0.03), "torso")
-	add(head, lathe(HEAD, HD, 44, HZ), skin_)
-	for s = -1, 1, 2 do
-		local function lens(out)
-			return { V(0, 6.3, -0.745 - out), V(s * 0.3, 6.42, -0.69 - out), V(s * 0.62, 6.545, -0.585 - out), V(s * 0.93, 6.66, -0.43 - out), V(s * 0.66, 6.38, -0.55 - out), V(s * 0.4, 6.13, -0.655 - out), V(s * 0.2, 6.2, -0.72 - out) }
-		end
-		local mid = CF(s * 0.43, 6.36, -0.62)
-		add(head, Sculpt.shape():loft({ { cf = mid * CF(0, 0, 0.03), pts = lens(-0.03) }, { cf = mid * CF(0, 0, -0.03), pts = lens(0.03) } }, 7), { color = BLACK, ink = 0.012 })
-		add(head, Sculpt.shape():tube({ V(s * 0.72, 6.5, -0.5), V(s * 0.69, 6.46, -0.2), V(s * 0.66, 6.42, 0.1) }, { 0.035, 0.035, 0.03 }, 8), flatBlack) -- the arms, back into his hair
-	end
-	-- hair: a cap of it round the back, a blade swept up past the cap each side, and the ends sticking out behind
-	add(head, lathe({ { 5.98, 0 }, { 6.0, 0.36 }, { 6.12, 0.52 }, { 6.4, 0.65 }, { 6.8, 0.685 }, { 7.04, 0.67 }, { 7.05, 0 } }, 0.9, 44, 0.04):warp(function(p)
-		return p.Z < -0.12 and V(p.X * 0.93, p.Y, -0.12 + (p.Z + 0.12) * 0.55) or p -- off his face
-	end), hair)
-	for s = -1, 1, 2 do
-		for _, q in {
-			{ { 0.5, 6.02, 0.02, 0.2 }, { 0.72, 6.42, 0.08, 0.23 }, { 0.92, 6.9, 0.12, 0.14 }, { 1.06, 7.42, 0.14, 0 } }, -- the big one, up past the cap
-			{ { 0.58, 6.7, -0.14, 0.15 }, { 0.7, 6.92, -0.12, 0.11 }, { 0.75, 7.16, -0.08, 0 } }, -- a tuft in front of it
-			{ { 0.5, 6.12, 0.2, 0.22 }, { 0.86, 6.28, 0.3, 0.17 }, { 1.2, s > 0 and 6.78 or 6.7, 0.36, 0 } }, -- and under it, further out
-			{ { 0.42, 5.98, 0.16, 0.19 }, { 0.72, 5.98, 0.26, 0.14 }, { 1.04, s > 0 and 6.2 or 6.28, 0.32, 0 } },
-			{ { 0.46, 6.5, 0.42, 0.24 }, { 0.7, 6.5, 0.72, 0.17 }, { 0.84, 6.76, 1.0, 0 } }, -- round the back
-			{ { 0.34, 6.2, 0.46, 0.22 }, { 0.5, 6.06, 0.72, 0.15 }, { 0.7, s > 0 and 6.2 or 6.08, 0.98, 0 } },
-			{ { 0.22, 6.62, 0.52, 0.24 }, { 0.3, 6.5, 0.84, 0.17 }, { 0.36, s > 0 and 6.6 or 6.72, 1.16, 0 } },
-			{ { 0.16, 6.1, 0.44, 0.2 }, { 0.22, 5.86, 0.62, 0.13 }, { 0.3, 5.72, 0.86, 0 } },
-		} do
-			for _, c in q do c[1] *= s end
-			add(head, tubeOf(q, 14, 12, 0.55), hair)
-		end
-	end
-	add(head, tubeOf({ { 0.02, 6.4, 0.5, 0.24 }, { -0.04, 6.22, 0.84, 0.16 }, { -0.1, 6.3, 1.16, 0 } }, 12, 12, 0.6), hair)
-
-	-- the cap: a grey front, darker sides and back, a long peak
-	local CAP = smooth({ { 6.94, 0 }, { 6.941, 0.7 }, { 7.05, 0.715 }, { 7.25, 0.7 }, { 7.45, 0.62 }, { 7.6, 0.49 }, { 7.7, 0.31 }, { 7.75, 0.12 }, { 7.76, 0 } }, 3)
-	add(head, lathe(CAP, 1.02, 48, -0.02):paint(function(c)
-		local a = math.deg(math.atan2(c.X, -(c.Z + 0.02) / 1.02))
-		return math.abs(a) < 52.5 and GREY or DARK
-	end), { color = GREY, ink = 0.032, inkColor = BLACK })
-	add(head, Sculpt.shape():blob(CF(0, 7.76, -0.02) * A(math.pi / 2, 0, 0), 0.075, 0.075, 0.035, 12), { color = DARK, ink = 0.014, inkColor = BLACK })
-	for s = -1, 1, 2 do -- the seams between the panels
-		local a = math.rad(52.5) * s
-		local p, r = curve(16, function(t)
-			local y = 6.97 + 0.76 * t
-			local R = lerpKeys(CAP, y) + 0.004
-			return V(math.sin(a) * R, y, -0.02 - math.cos(a) * R * 1.02), 0.012
-		end)
-		add(head, Sculpt.shape():tube(p, r, 6), flatBlack)
-	end
-	local peak = CF(0, 7.02, -0.42) * A(-0.2, 0, 0) -- -Z runs out along it, and down a little
-	local bp, br = {}, {}
-	for i, q in { { 0, 0.62 }, { 0.3, 0.63 }, { 0.55, 0.6 }, { 0.74, 0.52 }, { 0.88, 0.4 }, { 0.97, 0.24 }, { 1.0, 0 } } do bp[i], br[i] = peak * V(0, 0, -q[1]), q[2] end
-	add(head, Sculpt.shape():tube(bp, br, 28, 0.085):warp(function(p)
-		local q = peak:PointToObjectSpace(p)
-		return peak * V(q.X, q.Y - 0.42 * q.X * q.X, q.Z)
-	end), { color = GREY, ink = 0.028, inkColor = BLACK })
-
-	-- arms: long, out of wide sleeves
-	local ARMS = {
-		L = { { -0.7, 5.2, 0, 0.21 }, { -1.14, 5.02, 0.08, 0.19 }, { -1.58, 4.82, 0.1, 0.165 }, { -1.98, 4.72, -0.12, 0.16 }, { -2.36, 4.66, -0.38, 0.135 } },
-		R = { { 0.7, 5.2, 0, 0.21 }, { 1.1, 4.74, 0.1, 0.19 }, { 1.36, 4.26, -0.08, 0.17 }, { 1.2, 4.5, -0.62, 0.16 }, { 0.92, 4.86, -1.02, 0.135 } },
-	}
-	for L, ctrl in ARMS do
-		local low, p = limb(group, add, "arm" .. L, "fore" .. L, "torso", ctrl, skin_)
-		local arm = groups[#groups - 1]
-		local a, b = p[1], p[11]
-		local d = (p[15] - p[3]).Unit
-		add(arm, Sculpt.shape():tube({ a - d * 0.16, a + d * 0.1, a:Lerp(b, 0.7), b, b + d * 0.14 }, { 0.27, 0.31, 0.32, 0.345, 0.365 }, 22, 0.94), shirt)
-		-- the hand: a black glove with the fingers cut off it (02874)
-		local wrist, along = p[41], (p[41] - p[37]).Unit
-		local dir = L == "L" and BRO_BLADE or V(-0.35, 0.5, 0.1)
-		local at = wrist + along * 0.2
-		local hand = L == "L" and group("handL", CF(wrist), "foreL") or low
-		local grip = held(at, dir, wrist)
-		local R = L == "L" and 0.135 or 0.1
-		add(hand, Sculpt.shape():tube({ wrist - along * 0.12, wrist - along * 0.1, wrist + along * 0.1 }, { 0.155, 0.17, 0.17 }, 16), black)
-		add(hand, Sculpt.shape():blob(grip * CF(R + 0.03, 0.01, 0), 0.12, 0.17, 0.235, 16), black)
-		for f = 0, 3 do
-			local z = 0.17 - f * 0.112
-			local function knuckle(a0, a1, w0, w1)
-				local q, w = curve(6, function(t) local th = a0 + (a1 - a0) * t return grip * V(math.cos(th) * (R + 0.03), math.sin(th) * (R + 0.03), z), w0 + (w1 - w0) * t end)
-				return Sculpt.shape():tube(q, w, 10)
-			end
-			add(hand, knuckle(0.5, 1.75, 0.068, 0.068), { color = BLACK, ink = 0.02 })
-			add(hand, knuckle(1.7, 3.9, 0.056, 0.05), lined("FFFFFF", 0.022))
-		end
-		add(hand, Sculpt.shape():tube({ grip * V(R, -0.1, -0.12), grip * V(R * 0.4, -R - 0.05, -0.19), grip * V(-R * 0.6, -R - 0.03, -0.2) }, { 0.07, 0.062, 0.05 }, 10), lined("FFFFFF", 0.022))
-		if L == "L" then -- the sword: a black grip with white studs, a round guard, a long white blade with a little curve
-			grip *= A(0, 0, math.pi / 2) -- turned in his hand, so the flat of the blade is what you see from the front
-			add(hand, Sculpt.shape():tube({ grip * V(0, 0, 0.72), grip * V(0, 0, 0.68), grip * V(0, 0, 0.64), grip * V(0, 0, -0.38) }, { 0.07, 0.1, 0.085, 0.085 }, 14, 1.25), black)
-			for i, z in { 0.52, 0.33, -0.3 } do
-				for s = -1, 1, 2 do add(hand, Sculpt.shape():blob(grip * CF(s * 0.085, 0, z), 0.022, 0.05, 0.05, 8), { color = WHITE, ink = 0 }) end
-			end
-			add(hand, Sculpt.shape():tube({ grip * V(0, 0, -0.38), grip * V(0, 0, -0.4), grip * V(0, 0, -0.44), grip * V(0, 0, -0.46) }, { 0.24, 0.27, 0.27, 0.24 }, 22), black)
-			local steel = {}
-			for i = 0, 9 do
-				local t = i / 9
-				local c = grip * CF(0, 0.16 * t * t, -0.44 - 3.7 * t)
-				local w = t > 0.88 and 0.115 * (1 - t) / 0.12 or 0.13 - 0.017 * t
-				steel[i + 1] = t == 1 and { cf = c, rx = 0, ry = 0 } or { cf = c, pts = { c * V(0, 0.13, 0), c * V(0.034, 0.04, 0), c * V(0, 0.13 - w * 2, 0), c * V(-0.034, 0.04, 0) } }
-			end
-			add(hand, Sculpt.shape():loft(steel, 4), { color = rgb("F4F6F8"), ink = 0.028, inkColor = rgb("2A2A2E") })
-			add(hand, Sculpt.shape():tube({ grip * V(0, 0.01, -0.45), grip * V(0, 0.01, -0.6) }, { 0.15, 0.14 }, 12, 0.45), { color = rgb("B9B9BD"), ink = 0.02, inkColor = BLACK })
-		end
-	end
-
-	-- trousers that bell over grey shoes with dark toes
-	local LEGS = {
-		R = { { 0.36, 3.12, 0, 0.37 }, { 0.7, 2.3, -0.12, 0.345 }, { 0.98, 1.55, -0.2, 0.31 }, { 1.18, 0.88, -0.2, 0.36 }, { 1.34, 0.3, -0.18, 0.47 } },
-		L = { { -0.36, 3.12, 0, 0.37 }, { -0.74, 2.3, 0.1, 0.345 }, { -1.06, 1.55, 0.2, 0.31 }, { -1.28, 0.88, 0.32, 0.36 }, { -1.46, 0.3, 0.44, 0.47 } },
-	}
-	for L, ctrl in LEGS do
-		local s = L == "L" and -1 or 1
-		local shin, p = limb(group, add, "leg" .. L, "shin" .. L, nil, ctrl, black)
-		local ft = CF(p[41].X, 0, p[41].Z) * A(0, L == "L" and 0.75 or -0.42, 0)
-		local function sole(shape) return shape:warp(function(v) return v.Y < 0.03 and V(v.X, 0.03, v.Z) or v end) end
-		add(shin, sole(Sculpt.shape():blob(ft * CF(0, 0.15, -0.3), 0.29, 0.25, 0.72, 24, 0.15)), { color = GREY, ink = 0.03, inkColor = BLACK })
-		add(shin, sole(Sculpt.shape():blob(ft * CF(0, 0.11, -0.8), 0.27, 0.17, 0.3, 20)), { color = DARK, ink = 0.03, inkColor = BLACK })
-		add(shin, sole(Sculpt.shape():blob(ft * CF(0, 0.06, -0.34), 0.31, 0.07, 0.78, 24, 0.1)), { color = DARK, ink = 0.024, inkColor = BLACK })
-		for side = -1, 1, 2 do
-			for i = 0, 2 do add(shin, Sculpt.shape():blob(ft * CF(side * (0.225 - i * 0.012), 0.27 - i * 0.022, -0.48 - i * 0.12), 0.03, 0.03, 0.03, 8), flatBlack) end
-		end
-	end
-	return groups, V(2.4, 7.8, 1.6)
-end
+-- BRO is a person: client/HumanBro, built with client/Human.
+local Bro = require(script.Parent.HumanBro)
+U.BRO = Bro.looks
 
 --[[ SNOWMAN, the Felt's eight ball (int-1 01343 and 01347 full length, 01345_1 the whip arm and her hat from below; act5act1 02554
 head on, with the universe showing in her clothes). Measured (10.3 studs to the crown): the brim 55% of her height across, the
@@ -2328,7 +2164,7 @@ end
 ------------------------------------------------------------------ assembly
 local KINDS = { imp = { parts = impParts, looks = U.IMPS }, ogre = { parts = ogreParts, looks = U.OGRES }, basilisk = { parts = basiliskParts, looks = U.BASILISKS },
 	lich = { parts = lichParts, looks = U.LICHES }, jacknoir = { parts = jackParts, looks = U.JACKS }, lilcal = { parts = calParts, looks = U.CAL },
-	blackking = { parts = kingParts, looks = U.KINGS }, bro = { parts = broParts, looks = U.BRO }, snowman = { parts = snowParts, looks = U.SNOWMAN } }
+	blackking = { parts = kingParts, looks = U.KINGS }, bro = { parts = Bro.parts, looks = U.BRO }, snowman = { parts = snowParts, looks = U.SNOWMAN } }
 local CREW_PARTS = { spades = spadesParts, clubs = clubsParts, hearts = heartsParts, diamonds = diamondsParts }
 for kind, looks in U.CREW do KINDS[kind] = { parts = CREW_PARTS[kind], looks = looks } end
 
@@ -2417,6 +2253,13 @@ end
 function U.animate(model) rigOf(model) end
 -- windup: seconds the claws are raised before they come down (the server's telegraph).
 function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.clock(), windup or 0.4 end
+-- One of a person's own moves ("present", "victory"...: client/HumanBro's MOVES). Returns whether this kind has it.
+function U.play(model, name)
+	local r = rigOf(model)
+	if r.kind ~= "bro" or not table.find(Bro.moves, name) then return false end
+	r.act, r.actT, r.actW = name, os.clock(), 0
+	return true
+end
 function U.hurt(model) local r = rigOf(model) r.hurtT = os.clock() end
 function U.die(model) local r = rigOf(model) r.dieT = os.clock() end
 
@@ -3075,68 +2918,6 @@ local function kingPose(r, dt, t)
 	capSprings(r, P, dt, (r.dieT and 0 or lean) + headX, roll + headZ, droop)
 	return body, P
 end
---[[ BRO does not move at all; then he has already moved. Idle: stone still, a breath you could miss. Run: bent right over with
-both arms trailing behind him, faster than he should be. Attack: the sword goes back over his shoulder, and is through you.
-Hurt: he sways out of it. Death: down on one knee with the sword stood in the floor, head bowed. ]]
-local function broPose(r, dt, t)
-	local P = {}
-	local go = math.min(r.speed / 9, 1)
-	r.phase += dt * (2 + r.speed * 0.62)
-	local s = math.sin(r.phase)
-	local breath = math.sin(t * 1.4 + r.seed) * 0.012 * (1 - go)
-	local lift, back = 0.1 * go + math.abs(math.cos(r.phase)) * 0.14 * go, 0
-	local lean, yaw, roll = -0.5 * go + breath, -s * 0.08 * go, 0
-	local headX, headY = 0.38 * go - breath, 0
-	local arm, side, fore = { L = -0.75 * go, R = -1.5 * go }, { L = 0.35 * go, R = 0.1 * go }, { L = 0, R = -0.9 * go }
-	local leg = { L = s * 0.95 * go, R = -s * 0.95 * go }
-	local shin = { L = math.min(0, s - 0.3) * 1.1 * go, R = math.min(0, -s - 0.3) * 1.1 * go }
-	local tuck, hand = 0.24 * go, I
-	if r.atkT then
-		local k, W = t - r.atkT, r.atkW
-		local a, z, f, l, y, w = 0, 0, 0, 0, 0, 1
-		if k < W then
-			local e = ease(k / W)
-			a, z, f, l, y = 2.35 * e, 0.25 * e, 0.45 * e, 0.1 * e, 0.55 * e
-		elseif k < W + 0.09 then
-			local e = (k - W) / 0.09
-			a, z, f, l, y = 2.35 - 2.0 * e, 0.25 + 0.75 * e, 0.45 - 0.45 * e, 0.1 - 0.38 * e, 0.55 - 1.35 * e
-		elseif k < W + 0.6 then
-			w = 1 - ease((k - W - 0.2) / 0.4)
-			a, z, l, y = 0.35 * w, 1.0 * w, -0.28 * w, -0.8 * w
-		else
-			r.atkT, w = nil, 0
-		end
-		arm.L, side.L, fore.L, lean, yaw = arm.L * (1 - w) + a, side.L * (1 - w) + z, f, lean * (1 - w) + l, yaw * (1 - w) + y
-		arm.R, fore.R = arm.R * (1 - w) - 0.35 * w, fore.R * (1 - w)
-		headX, headY = headX * (1 - w) - l * 0.7, -y * 0.75 -- his eyes never leave you
-	end
-	if r.hurtT then
-		local k = (t - r.hurtT) / 0.3
-		if k < 1 then
-			local h = k < 0.15 and k / 0.15 or (1 - (k - 0.15) / 0.85) ^ 2
-			back, roll, lean, headX = 0.35 * h, 0.2 * h, lean + 0.2 * h, headX - 0.1 * h
-		else
-			r.hurtT = nil
-		end
-	end
-	local body = CF(0, lift, back) * A(0, yaw, 0)
-	if r.dieT then
-		local e, f = ease((t - r.dieT) / 0.4), ease((t - r.dieT - 0.35) / 0.5)
-		body = CF(0, -1.22 * e, 0)
-		lean, roll, headX, headY, tuck = -0.16 * e, 0, -0.5 * f, 0, 0
-		leg.R, shin.R, leg.L, shin.L = 1.2 * e, -1.2 * e, -0.05 * e, -1.45 * e
-		arm.L, side.L, fore.L, arm.R, side.R, fore.R = 0.45 * e, 0.3 * e, 0, -0.5 * f, 0, -0.6 * f
-		local down = (A(0.45 - 0.16, 0, 0.3):Inverse() * V(0, -1, 0)).Unit
-		hand = CFrame.fromAxisAngle(BRO_BLADE:Cross(down).Unit, math.acos(math.clamp(BRO_BLADE:Dot(down), -1, 1)) * e)
-	end
-	P.torso, P.head, P.handL = A(lean, 0, roll), A(headX, headY, -roll * 0.6), hand
-	for _, L in { "L", "R" } do
-		local out = L == "L" and -1 or 1
-		P["arm" .. L], P["fore" .. L] = A(arm[L], 0, side[L]), A(fore[L], 0, 0)
-		P["leg" .. L], P["shin" .. L] = A(leg[L], 0, -out * tuck), A(shin[L], 0, 0)
-	end
-	return body, P
-end
 --[[ SNOWMAN has all the time there is. Idle: weight from hip to hip, the coils turning on her hand, her face following the room.
 Walk: long crossing strides, tails swinging late. Attack: the arm goes up and the loops fall out of the whip; as it comes
 down every link does what her arm did, a moment after the link before it, so the crack runs out to the end. Then it winds
@@ -3216,7 +2997,7 @@ local function snowPose(r, dt, t)
 	end
 	return body, P
 end
-local POSES = { blackking = kingPose, bro = broPose, snowman = snowPose, imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
+local POSES = { blackking = kingPose, bro = Bro.pose, snowman = snowPose, imp = impPose, ogre = ogrePose, basilisk = basiliskPose, lich = lichPose, jacknoir = jackPose, lilcal = calPose }
 for kind in U.CREW do POSES[kind] = crewPose end
 
 RunService.PreRender:Connect(function(dt)
@@ -3230,12 +3011,15 @@ RunService.PreRender:Connect(function(dt)
 		r.lastPos = pos
 		r.speed += (math.min(v, 24) - r.speed) * math.min(1, dt * 8)
 		if (pos - cam).Magnitude > 220 then continue end
+		r.root, r.scale = root, model:GetScale() -- for people, who keep their feet where they put them (client/Human)
 		local body, P = POSES[r.kind](r, dt, t)
-		local s = model:GetScale() -- poses are drawn at scale 1; ScaleTo has already scaled the parts and C1s
+		local s = r.scale -- poses are drawn at scale 1; ScaleTo has already scaled the parts and C1s
 		body = body.Rotation + body.Position * s
 		local world = {}
 		for _, j in r.order do
-			local c0 = (j.parent and world[j.parent] or body) * CF(j.at * s) * (P[j.name] or I)
+			local q = P[j.name] or I
+			if r.person and s ~= 1 then q = q.Rotation + q.Position * s end
+			local c0 = (j.parent and world[j.parent] or body) * CF(j.at * s) * q
 			world[j.name] = c0 * CF(-j.at * s)
 			for _, m in j.motors do m.C0 = c0 end
 		end

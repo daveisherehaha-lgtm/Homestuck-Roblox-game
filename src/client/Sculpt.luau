@@ -142,6 +142,36 @@ local function normals(s)
 	return N
 end
 
+--[[ For people (client/Human): a pale body lit like a ball reads as a balloon, so its light can be told where the planes are.
+crease: degrees; an edge sharper than this stays a hard edge. soft: 0 to 1, how far the light is evened out towards PAPER.
+Returns three normals per triangle, in the order of s.T (normals(s) has already faced the triangles). ]]
+local PAPER = V(0, 0.75, -0.66).Unit
+local function corners(s, crease, soft)
+	local F, at, out = {}, {}, {}
+	for i, t in s.T do
+		local n = (s.P[t[2]] - s.P[t[1]]):Cross(s.P[t[3]] - s.P[t[1]])
+		F[i] = n
+		for k = 1, 3 do
+			local list = at[t[k]]
+			if list then table.insert(list, i) else at[t[k]] = { i } end
+		end
+	end
+	local edge = math.cos(math.rad(crease or 180))
+	for i, t in s.T do
+		local mine, row = F[i].Magnitude > 1e-9 and F[i].Unit or nil, {}
+		for k = 1, 3 do
+			local sum = Vector3.zero
+			for _, j in at[t[k]] do
+				if not mine or (F[j].Magnitude > 1e-9 and F[j].Unit:Dot(mine) >= edge) then sum += F[j] end
+			end
+			local n = sum.Magnitude > 1e-9 and sum.Unit or mine or V(0, 1, 0)
+			row[k] = n:Lerp(PAPER, soft or 0).Unit
+		end
+		out[i] = row
+	end
+	return out
+end
+
 -- One mesh from many layers: { shape, normals, inflate, flip, color }. A flipped layer is all its own colour (ink).
 local function make(layers)
 	local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
@@ -163,11 +193,12 @@ local function make(layers)
 			vid[i] = em:AddVertex(p - centre)
 			nid[i] = em:AddNormal(l.flip and -l.N[i] or l.N[i])
 		end
-		for _, t in l.shape.T do
+		for i, t in l.shape.T do
 			local a, b, c = t[1], t[2], t[3]
 			if l.flip then b, c = c, b end
 			local f = em:AddTriangle(vid[a], vid[b], vid[c])
-			em:SetFaceNormals(f, { nid[a], nid[b], nid[c] })
+			local own = l.corner and l.corner[i]
+			em:SetFaceNormals(f, own and { em:AddNormal(own[1]), em:AddNormal(own[2]), em:AddNormal(own[3]) } or { nid[a], nid[b], nid[c] })
 			local col = not l.flip and t.c or l.color
 			local key = col:ToHex()
 			cid[key] = cid[key] or em:AddColor(col, 1)
@@ -197,7 +228,8 @@ lot, not a pair each: a crowd of creatures made of hundreds of little parts halv
 Returns { body = MeshPart, ink = MeshPart or nil, offset, inkOffset } where offset is the mesh's centre in the shapes'
 own space (place a part at frame * CFrame.new(offset)).
 opts: color (base colour for unpainted triangles), ink (outline thickness, 0 = none), inkColor,
-facing (one normal for the whole surface, so it is lit evenly and reads as flat paper: eyes, teeth). ]]
+facing (one normal for the whole surface, so it is lit evenly and reads as flat paper: eyes, teeth),
+crease and soft (planes and evener light, for people: see corners). ]]
 function Sculpt.build(list)
 	local body, ink = {}, {}
 	for _, item in list do
@@ -205,7 +237,8 @@ function Sculpt.build(list)
 		local base = opts.color or Color3.new(1, 1, 1)
 		local N = normals(shape)
 		local lit = opts.facing and table.create(#N, opts.facing) or N -- only the lighting: the outline still follows the shape
-		table.insert(body, { shape = shape, N = lit, inflate = 0, color = base })
+		table.insert(body, { shape = shape, N = lit, inflate = 0, color = base,
+			corner = (opts.crease or opts.soft) and corners(shape, opts.crease, opts.soft) or nil })
 		local thick = opts.ink or 0.06
 		if thick > 0 then
 			local inkCol = opts.inkColor

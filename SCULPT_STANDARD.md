@@ -77,3 +77,16 @@ I measured these from the code and from a Studio lineup with the crew (`referenc
 
 - Every model still builds into one body mesh and one ink mesh per joint, so there are few parts.
 - Triangle counts stay at or below Jack's. Each model is built once and its copies are clones.
+
+## 5. Humans
+
+Humans go wrong differently from creatures: smooth tubes make them mannequins. `client/Human.luau` holds the method and `client/HumanBro.luau` is the example. The bar is Jack, Snowman and the Black King.
+
+- **Head:** planes, not an egg. Brow, cheek, jaw and chin each turn a corner, and the nose stands off the face. Brows and mouth must read at game distance.
+- **Hair:** flat tapering locks that start inside the skull and sweep one way. Never cones stuck on.
+- **Clothes:** their own colour, cut and hem, wider than the body inside. Folds only where cloth pulls: armpit, elbow, crotch, knee.
+- **Stance:** weight on one leg, hips and shoulders tilted against each other, two hands doing different things.
+- **Movement:** feet stay planted, the body stops before the clothes and hair do, and each character has habits of their own.
+- **Shared code is for building and moving only.** Faces, hair, clothes and habits are made for each character.
+- **Effects** use `client/Ink.luau`: solid shapes with an ink line, taken from the real path of the blade. The white is a mid grey in neon; any paler and the game's bloom hides the ink line.
+- **Look at it in a real fight as well as on the stage.** The night lands light a character very differently.

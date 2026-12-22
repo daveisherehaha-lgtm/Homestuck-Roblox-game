@@ -138,3 +138,7 @@ Models face -Z. Put the camera at -Z looking +Z; the viewer's left is the model'
 - **Header comment:** each character's header lists the panels it was measured from and the design answers.
 - **HANDOFF.md:** say what you checked in Studio and what you didn't.
 - **Commit message:** say what you checked in Studio.
+
+## Humans
+
+For any human, read section 5 of `SCULPT_STANDARD.md` first, build with `client/Human.luau`, and use `client/HumanBro.luau` as the example. Effects come from `client/Ink.luau`. Look at the result in the showcase (lobby, F4) and in a real fight.

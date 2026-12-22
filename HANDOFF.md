@@ -1282,3 +1282,28 @@ On the branch `phase1/black-king-and-crew`. `main` was not touched. Backup of `s
 
 ### Next
 Squarewave and Sawtooth, once the owner has seen the comparison sheet. Then the rest of the list in the audit above.
+
+## 2026-12-22 (later): how human characters are made, with Bro rebuilt as the test
+
+On the branch `phase1/black-king-and-crew`. Backup of `src/` from before: `backups/src-2026-12-22-before-human-overhaul`. The owner's bar for humans: Jack Noir, Snowman and the Black King.
+
+### What's in
+- **`client/Human.luau`**: the shared way to build and move a human (faces, hair locks, folded cloth, hands, planted feet, moves). It builds geometry and motion only; each character brings their own shapes.
+- **`client/HumanBro.luau`**: Bro rebuilt from nothing with it. 67,692 triangles (Jack is 68,998). He has an idle with habits (shades, cap, neck), a walk, a run, a braking stop, an entrance, and a victory he plays when a player he was fighting goes down.
+- **`client/Ink.luau`**: effects drawn in ink instead of lit up: slash, hit star, dust, speed cuts, black after-images, a brushed danger ring. No lights and no particles; most are gone in half a second. Only Bro uses them so far (`client/FX.luau`). The ring marks the same area as the old disc.
+- **`client/Showcase.luau`**: a stage to look at a character from every side and play every move. Open it from the lobby: F4, then SHOWCASE: BRO. This is on the viewer's own screen only.
+- `server/Enemies.luau`: the blink message also says where he lands and who he is. Health, damage, cooldowns and hitboxes are unchanged.
+
+### Checked in Studio (muted, Play solo)
+- Showcase: front, three-quarter, face and line-up views; walk, run, victory, swing, flash step and beaten buttons. Closing it put the lighting, camera and HUD back exactly.
+- All poses (idle, habits, walk, run, stop, swing, flinch, entrance, victory, defeat) looked at from several sides.
+- In a session at John's house: his intro, swings, blinks, kneel and exit with nothing left behind, and his victory over a downed player. 60 fps, worst frame 19 ms.
+- Jack, Snowman and the Black King still spawn and stand as before. No script errors from the game.
+
+### How it was tested, and what was NOT checked
+- A test hook spawned Bro, killed him and killed the player. A fight from full health and the random guardian event were not played through.
+- In the showcase, the SIDE, BACK, FEET, SHADES, CAP, NECK, ENTRANCE and HIT buttons were not pressed (the poses themselves were looked at elsewhere).
+- Phones and weak devices; two players; the published place.
+
+### Next
+The owner looks at Bro. If he passes, the next humans follow the same way, two at a time, and the ink effects can replace the flat red danger discs the other enemies and the Reckoning meteors still use.

@@ -102,6 +102,16 @@ local function rigOf(model)
 	return r
 end
 
+-- The sculpted body standing in for a model, and its kind.
+function Creatures.body(model)
+	local b = model and bodies[model]
+	if b then return b.body, model:GetAttribute("Kind") end
+	return nil
+end
+function Creatures.play(model, name) -- a person's own move (client/Underlings U.play)
+	local b = bodies[model]
+	return b ~= nil and U.play(b.body, name)
+end
 -- Each returns true if it animated something (FX sends a humanoid boss without a sculpted body to Poses instead).
 function Creatures.windup(model, dur)
 	local b = bodies[model]
