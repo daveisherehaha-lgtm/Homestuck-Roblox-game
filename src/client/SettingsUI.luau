@@ -30,7 +30,7 @@ function SettingsUI.build(parent, opts)
 		{ S.border(P.paper, 3) })
 	local bar = new("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = P.paper, BorderSizePixel = 0, Parent = win })
 	text({ Text = "SKAIANET // CONTROL PANEL", Size = UDim2.new(1, -60, 1, 0), Position = UDim2.fromOffset(14, 0), FontFace = S.PIXEL, TextSize = 12, TextColor3 = P.void, Parent = bar })
-	Kit.chip({ Text = "X", Size = UDim2.fromOffset(28, 24), Position = UDim2.new(1, -34, 0, 5), Parent = bar }, function() opts.onClose() end, P.blood)
+	Kit.chip({ Name = "Close", Text = "X", Size = UDim2.fromOffset(28, 24), Position = UDim2.new(1, -34, 0, 5), Parent = bar }, function() opts.onClose() end, P.blood)
 
 	local pages, tabs, refresh = {}, {}, {}
 	local function open(name)

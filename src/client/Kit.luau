@@ -160,6 +160,8 @@ end
 function Kit.page(win, w, h, margin, opts)
 	opts = opts or {}
 	local scale, home, pan, x = new("UIScale", { Parent = win }), win.Parent, nil, nil
+	local own = opts.onClose and win:FindFirstChild("Close", true) -- its own X. On a phone there is a bigger one, and one is enough
+	if opts.onClose and not own then win.DescendantAdded:Connect(function(d) if d.Name == "Close" and not own then own = d own.Visible = not Kit.short() end end) end -- the menu fills its settings in later
 	local function follow()
 		if not pan then return end
 		pan.Visible, x.Visible = win.Visible, win.Visible and opts.onClose ~= nil
@@ -167,6 +169,7 @@ function Kit.page(win, w, h, margin, opts)
 	end
 	local function go()
 		local vp, size = workspace.CurrentCamera.ViewportSize, Settings.values.size
+		if own then own.Visible = not Kit.short() end
 		if not Kit.short() then
 			if pan then win.Parent = home pan:Destroy() x:Destroy() pan, x = nil, nil end
 			scale.Scale = opts.under and 1 or math.clamp(math.min(vp.X / (w + margin), vp.Y / (h + margin)), 0.3, 1.6) * math.min(size, 1.1)

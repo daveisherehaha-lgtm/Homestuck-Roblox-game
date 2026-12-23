@@ -102,7 +102,7 @@ local function run()
 	local boss = Enemies.spawn("blackking", CFrame.new(root.Position + V(0, 6, -40)), r.id, {})
 	boss.hum.WalkSpeed = 0
 	local was = r.boss r.boss = boss
-	task.wait(1)
+	task.wait(5) -- its entrance is a cinematic of 3.7 s on every screen, and nobody is shown a sticker during one (client/Stickers)
 	local ok2, why2 = req(b, "sticker", "use", "testa")
 	check("B holds one up in front of a boss", ok2, why2)
 	local wide = until_(1.2, function() return ask(a, "popwide") end)

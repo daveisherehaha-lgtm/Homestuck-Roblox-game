@@ -122,7 +122,7 @@ function S.window(props, title, barColor, onClose)
 		new("Frame", { Size = UDim2.fromOffset(8, 8), Position = UDim2.new(1, -134 + i * 8, 0, 5 + i % 2 * 8), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = bar })
 	end
 	if onClose then
-		local x = S.button({ Text = "X", Size = UDim2.fromOffset(20, 18), Position = UDim2.new(1, -24, 0, 4), TextSize = 12 }, onClose)
+		local x = S.button({ Name = "Close", Text = "X", Size = UDim2.fromOffset(20, 18), Position = UDim2.new(1, -24, 0, 4), TextSize = 12 }, onClose)
 		x.Parent = bar
 	end
 	local body = new("Frame", { Size = UDim2.new(1, 0, 1, -28), Position = UDim2.fromOffset(0, 28), BackgroundTransparency = 1, Parent = w })
