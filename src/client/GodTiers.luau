@@ -76,7 +76,7 @@ function wake.john(x) -- the wind gets there first
 end
 function wake.rose(x) -- every ray there is, and then only the one
 	for i = 0, 9 do after(x, i * 0.09, function() local a = i * 2.4 x.beam(V(math.cos(a) * 14, 16, math.sin(a) * 14), V(0, 0.5, 0), i % 2 == 0 and hex("FFE9A8") or hex("FFB46A"), 0.18, 0.5, true) x.snd("ping", 0.25, 0.8 + i * 0.1) end) end
-	after(x, 1.05, function() x.pillar(hex("FFF0B0"), 0.8, 4) x.flash(4, WHITE, 0.4) end)
+	after(x, 1.05, function() x.beam(V(0, 22, 0), V(0, 4.2, 0), hex("FFF0B0"), 0.9, 0.7, true) x.ring(12, hex("FFE9A8"), 0.6, -2.7) x.flash(2.2, WHITE, 0.4, V(0, 4.2, 0)) end) -- it stops above her head: a pillar round her was a white screen
 end
 function wake.dave(x) -- twelve strokes, each with one of him in it
 	for i = 0, 5 do after(x, i * 0.2, function()
@@ -87,9 +87,8 @@ function wake.dave(x) -- twelve strokes, each with one of him in it
 	end) end
 	after(x, 1.2, function() x.ring(18, hex("E00707"), 0.6, -2.7) end)
 end
-function wake.jade(x) -- small green suns, and the size of things coming loose
-	x.cubes({ n = 9, r = 7, h = 7, dur = 1.6, speed = 1.1, size = 1.3, color = hex("4AC925"), converge = true })
-	for i = 0, 3 do after(x, 0.2 + i * 0.3, function() local a = i * 1.7 x.flash(3 + i, hex("7DFF4A"), 0.35, V(math.cos(a) * 4, 1 + i * 0.6, math.sin(a) * 4)) x.snd("lightning", 0.35, 1.3 + i * 0.1) end) end
+function wake.jade(x) -- small green suns. The cubes round her are her own sequence's
+	for i = 0, 3 do after(x, 0.2 + i * 0.3, function() local a = i * 1.7 x.flash(1.6 + i * 0.5, hex("7DFF4A"), 0.35, V(math.cos(a) * 4, 1 + i * 0.6, math.abs(math.sin(a)) * 4)) x.snd("lightning", 0.35, 1.3 + i * 0.1) end) end
 	after(x, 1.2, function() x.ring(22, hex("4AC925"), 0.6, 0.5, 0.15) end)
 end
 function wake.jane(x) -- something grows
@@ -98,7 +97,7 @@ function wake.jane(x) -- something grows
 end
 function wake.roxy(x) -- a hole in the page, and her on the wrong side of it
 	x.highlight(hex("100A1C"), 0.15, 1.5)
-	x.cubes({ n = 12, r = 8, h = 6, dur = 1.5, speed = 0.8, size = 0.9, color = hex("140E22"), material = "SmoothPlastic", converge = true })
+	x.cubes({ n = 12, r = 5.5, h = 6, dur = 1.5, speed = 0.8, size = 0.55, color = hex("140E22"), material = "SmoothPlastic", converge = true })
 	x.snd("bass", 0.7, 0.35)
 	for i = 0, 2 do after(x, 0.3 + i * 0.3, function() x.ring(9 - i * 2, hex("FF6FF2"), 0.5, -1 + i * 1.4, 0.1) end) end
 	after(x, 1.25, function() x.flash(4.5, hex("100A1C"), 0.4) x.snd("snap", 0.6, 1.4) end)
