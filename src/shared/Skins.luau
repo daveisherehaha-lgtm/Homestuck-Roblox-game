@@ -6,7 +6,7 @@
   first and then bought; `season` can be bought only while the holiday lasts, and the holiday comes back every year. Nothing here is chance and nothing is for Robux.
 A profile keeps p.Skins = { [id] = true } for what was bought, p.Wear = { [character] = skin }, p.SkinPay = { [set, or "w_" .. character] = true }, p.Plate.
 wear = { { where, asset, { pos, turn, size, layer } } }: `where` is an Enum.AccessoryType; it has to be the kind the catalog files the asset under, or Roblox leaves the piece off without a word;
-a layer makes it layered clothing, higher over lower.
+No layered (3D) clothes on anybody, the owner's rule: clothes are the flat `shirt` and `pants`. `layer` still works in server/Avatar and is not used.
 bare = true takes the player's own hats and the rest off, all but the hair, for what covers the whole head. ]]
 
 local Shared = script.Parent
@@ -85,8 +85,8 @@ skin("trickster", "karkat", "karkat_trick", { name = "TRICKSTER KARKAT", rarity 
 	wear = {}, note = "His blood tastes of cherry. He has asked you not to know that, in a voice you've never heard him use, nicely." })
 
 ------------------------------------------------------------------ THE MENAGERIE
-skin("beasts", "dave", "dave_crow", { name = "MURDER OF ONE", rarity = "Rare", buy = true, color = "5A4A78", fx = "feathers", pants = 7845213321,
-	wear = { { "Shirt", 14231198861, { layer = 1 } }, { "Back", 99895035735682 }, { "Neck", 125278276908374 }, { "Shoulder", 78882896214972 } }, note = "They come to his window because he leaves the good crisps out. He says he doesn't." })
+skin("beasts", "dave", "dave_crow", { name = "MURDER OF ONE", rarity = "Rare", buy = true, color = "5A4A78", fx = "feathers", shirt = 4589228725, pants = 7845213321,
+	wear = { { "Back", 99895035735682 }, { "Neck", 125278276908374 }, { "Shoulder", 78882896214972 } }, note = "They come to his window because he leaves the good crisps out. He says he doesn't." })
 skin("beasts", "rose", "rose_cat", { name = "MISTRESS OF JASPERS", rarity = "Rare", buy = true, color = "B536DA", fx = "stars", shirt = 74333864486202,
 	wear = { { "Hat", 12171960190 }, { "Waist", 16319397291 } }, note = "He had one thing to tell her, and it was meow. She has been thinking about it since the funeral." })
 skin("beasts", "jade", "jade_dog", { name = "GOOD DOG, BEST FRIEND", rarity = "Rare", buy = true, color = "4AC925", fx = "guardian", shirt = 111542714184996, pants = 87315457644622,
@@ -121,28 +121,28 @@ skin("beasts", "gamzee", "gamzee_goat", { name = "WAITING BY THE SEA", rarity = 
 	wear = { { "Hat", 83991940271890 }, { "Waist", 76170510835752 } }, note = "His goat was at sea, mostly. He kept a plate for it." })
 
 ------------------------------------------------------------------ ANCESTRAL AWAKENING: seven are in the Archive; the others left less behind
-skin("ancestors", "vriska", "vriska_mindfang", { name = "MARQUISE SPINNERET MINDFANG", rarity = "Epic", get = ancestor("mindfang"), color = "2A6AE0", fx = "webs", idle = "smug", shirt = 14686412891, pants = 14686422494,
-	wear = { { "Jacket", 120264900553387, { layer = 3 } }, { "Face", 10386097167 }, { "Waist", 78491910468961 } }, note = "She has the diary. She has read the diary until the diary fell apart. Now she has the coat." })
-skin("ancestors", "eridan", "eridan_dualscar", { name = "ORPHANER DUALSCAR", rarity = "Epic", get = ancestor("dualscar"), color = "A03AE0", fx = "bubbles", shirt = 17594119413, pants = 14686467200,
-	wear = { { "Jacket", 78144232672655, { layer = 3 } }, { "Face", 95813655017682 } }, note = "Two scars, one ship, and a joke that got him executed." })
+skin("ancestors", "vriska", "vriska_mindfang", { name = "MARQUISE SPINNERET MINDFANG", rarity = "Epic", get = ancestor("mindfang"), color = "2A6AE0", fx = "webs", idle = "smug", shirt = 122642362362708, pants = 116502404430637,
+	wear = { { "Face", 10386097167 }, { "Waist", 78491910468961 } }, note = "She has the diary. She has read the diary until the diary fell apart. Now she has the coat." })
+skin("ancestors", "eridan", "eridan_dualscar", { name = "ORPHANER DUALSCAR", rarity = "Epic", get = ancestor("dualscar"), color = "A03AE0", fx = "bubbles", shirt = 11227909007, pants = 14686467200,
+	wear = { { "Face", 95813655017682 } }, note = "Two scars, one ship, and a joke that got him executed." })
 skin("ancestors", "terezi", "terezi_redglare", { name = "NEOPHYTE REDGLARE", rarity = "Epic", get = ancestor("redglare"), color = "E0302E", fx = "embers", idle = "rigid", shirt = 11702918952, pants = 11702920972,
 	wear = { { "Back", 98800900036494 }, { "Face", 15010636710 } }, note = "She put a pirate in the dock. It was going very well, right up to the audience." })
-skin("ancestors", "equius", "equius_darkleer", { name = "THE E%ECUTOR DARKLEER", rarity = "Epic", get = ancestor("darkleer"), color = "3A5AE0", shirt = 80382934370137, pants = 14686446270,
-	wear = { { "Jacket", 16034569930, { layer = 3 } }, { "Back", 73274117472252 }, { "Face", 17837460944 } }, note = "He was told to shoot one last arrow, and looked down it, and didn't." })
+skin("ancestors", "equius", "equius_darkleer", { name = "THE E%ECUTOR DARKLEER", rarity = "Epic", get = ancestor("darkleer"), color = "3A5AE0", shirt = 11905736474, pants = 14686446270,
+	wear = { { "Back", 73274117472252 }, { "Face", 17837460944 } }, note = "He was told to shoot one last arrow, and looked down it, and didn't." })
 skin("ancestors", "gamzee", "gamzee_highblood", { name = "THE GRAND HIGHBLOOD", rarity = "Epic", get = ancestor("highblood"), color = "8A3AF0", fx = "paint", idle = "rigid", shirt = 70919217867991, pants = 14686457478,
 	wear = { { "Back", 90571982047381 }, { "Face", 101760371535677 } }, note = "His court was painted in every colour there is. It wasn't paint." })
-skin("ancestors", "tavros", "tavros_summoner", { name = "THE SUMMONER", rarity = "Epic", get = ancestor("summoner"), color = "D88A2A", fx = "embers", idle = "cool", shirt = 85429842892509, pants = 14686193744,
-	wear = { { "Jacket", 132806654339345, { layer = 3 } }, { "Back", 88109171290351 } }, note = "The first of them with wings. He raised an army out of everybody who'd ever been told to know their place." })
+skin("ancestors", "tavros", "tavros_summoner", { name = "THE SUMMONER", rarity = "Epic", get = ancestor("summoner"), color = "D88A2A", fx = "embers", idle = "cool", shirt = 14659857812, pants = 14686193744,
+	wear = { { "Back", 88109171290351 } }, note = "The first of them with wings. He raised an army out of everybody who'd ever been told to know their place." })
 skin("ancestors", "feferi", "feferi_condesce", { name = "HER IMPERIOUS CONDESCENSION", rarity = "Epic", get = ancestor("condesce"), color = "F03A9A", fx = "psionic_pink", idle = "smug", shirt = 114071533887148, pants = 92165867048274,
 	wear = { { "Hat", 17837701704 } }, note = "It fits. She took it off again, looked at it for a while, and put it at the back of the cupboard." })
-skin("ancestors", "karkat", "karkat_signless", { name = "THE SIGNLESS", rarity = "Epic", get = file("karkat", 75), color = "C83232", fx = "embers", idle = "gentle", pants = 17658676348,
-	wear = { { "Jacket", 17284154171, { layer = 3 } } }, note = "He remembered a kinder world, and said so to anyone who'd listen, and they made him stop." })
-skin("ancestors", "kanaya", "kanaya_dolorosa", { name = "THE DOLOROSA", rarity = "Epic", get = file("kanaya", 75), color = "2AA05A", fx = "dust", idle = "prim", shirt = 14686380984, pants = 14686386185,
-	wear = { { "DressSkirt", 127085883602878, { layer = 2 } } }, note = "She found somebody else's child in a crater, and ran away with him, and that's how all of it began." })
+skin("ancestors", "karkat", "karkat_signless", { name = "THE SIGNLESS", rarity = "Epic", get = file("karkat", 75), color = "C83232", fx = "embers", idle = "gentle", shirt = 4987520185, pants = 17658676348,
+	wear = {}, note = "He remembered a kinder world, and said so to anyone who'd listen, and they made him stop." })
+skin("ancestors", "kanaya", "kanaya_dolorosa", { name = "THE DOLOROSA", rarity = "Epic", get = file("kanaya", 75), color = "2AA05A", fx = "dust", idle = "prim", shirt = 17096188074, pants = 17096193402,
+	wear = {}, note = "She found somebody else's child in a crater, and ran away with him, and that's how all of it began." })
 skin("ancestors", "sollux", "sollux_psiioniic", { name = "THE PSIIONIIC", rarity = "Epic", get = file("sollux", 75), color = "F0D000", fx = "psionic", shirt = 9680564923, pants = 9680566677,
 	wear = { { "Face", 14959905905 } }, note = "He was strong enough to pull a ship across the sky, and so that's what they used him for." })
-skin("ancestors", "nepeta", "nepeta_disciple", { name = "THE DISCIPLE", rarity = "Epic", get = file("nepeta", 75), color = "8AAA2A", fx = "dust", idle = "gentle", pants = 14686372354,
-	wear = { { "Shirt", 14836301273, { layer = 2 } }, { "Back", 122245425941900 }, { "Waist", 78588045734171 } }, note = "She wrote down every word he said, on the wall of a cave, in whatever she had." })
+skin("ancestors", "nepeta", "nepeta_disciple", { name = "THE DISCIPLE", rarity = "Epic", get = file("nepeta", 75), color = "8AAA2A", fx = "dust", idle = "gentle", shirt = 80571688001900, pants = 14686372354,
+	wear = { { "Back", 122245425941900 }, { "Waist", 78588045734171 } }, note = "She wrote down every word he said, on the wall of a cave, in whatever she had." })
 skin("ancestors", "aradia", "aradia_handmaid", { name = "THE HANDMAID", rarity = "Epic", get = file("aradia", 75), color = "4AE02A", fx = "clockwork", idle = "sway", shirt = 78561887759738, pants = 106372410197498,
 	wear = { { "Back", 129525745768633 } }, note = "She worked for somebody very polite for a very long time, and she was trying to hand in her notice." })
 
@@ -171,30 +171,30 @@ skin("dreams", "sollux", "sollux_ghost", { name = "HALF OF HIM", rarity = "Rare"
 	wear = { { "Hat", 134755194336163 } }, note = "One of his eyes is dead and the other one isn't. He says that's typical." })
 
 ------------------------------------------------------------------ THE WARDROBIFIER: what the kids really made, off the alchemiter (shared/Cards)
-skin("alchemy", "john", "john_wiseguy", { name = "WISE GUY SLIME SUIT", rarity = "Epic", get = card("wiseguysuit"), color = "2EC44A", fx = "cards_green",
-	wear = { { "Jacket", 82646954199666, { layer = 3 } }, { "Pants", 110318683618310, { layer = 1 } } }, note = "Cards come out of the sleeves whether you want one or not." })
-skin("alchemy", "dave", "dave_aces", { name = "FOUR ACES SUITED", rarity = "Epic", get = card("fouraces"), color = "D8302E", fx = "cards", idle = "cool",
-	wear = { { "Jacket", 134162552321061, { layer = 3 } }, { "Pants", 100866649490560, { layer = 1 } } }, note = "Black on black. He looks as if he's about to rob something and be extremely fair about it." })
-skin("alchemy", "rose", "rose_squiddle", { name = "VELVET SQUIDDLEKNIT DRESS", rarity = "Epic", get = card("squiddledress"), color = "9A3AE0", fx = "horrors", idle = "prim", shirt = 74333864486202,
-	wear = { { "DressSkirt", 109575058119377, { layer = 2 } } }, note = "The most comfortable thing anybody ever went grimdark in." })
-skin("alchemy", "jade", "jade_eclectica", { name = "DRESS OF ECLECTICA", rarity = "Epic", get = card("eclectica"), color = "5AA8F0", fx = "stars",
-	wear = { { "DressSkirt", 81987507848435, { layer = 2 } } }, note = "Blue ruffles and blue shoes, out of a portrait of somebody else entirely." })
-skin("alchemy", "jade", "jade_threeam", { name = "THREE IN THE MORNING DRESS", rarity = "Epic", get = card("threeam"), color = "3AD850", fx = "midnight", idle = "prim", pants = 7601196569,
-	wear = { { "DressSkirt", 113469028376780, { layer = 2 } } }, note = "It is always about that time." })
+skin("alchemy", "john", "john_wiseguy", { name = "WISE GUY SLIME SUIT", rarity = "Epic", get = card("wiseguysuit"), color = "2EC44A", fx = "cards_green", shirt = 17631012610, pants = 17642503680,
+	wear = {}, note = "Cards come out of the sleeves whether you want one or not." })
+skin("alchemy", "dave", "dave_aces", { name = "FOUR ACES SUITED", rarity = "Epic", get = card("fouraces"), color = "D8302E", fx = "cards", idle = "cool", shirt = 7903625295, pants = 16839368361,
+	wear = {}, note = "Black on black. He looks as if he's about to rob something and be extremely fair about it." })
+skin("alchemy", "rose", "rose_squiddle", { name = "VELVET SQUIDDLEKNIT DRESS", rarity = "Epic", get = card("squiddledress"), color = "9A3AE0", fx = "horrors", idle = "prim", shirt = 134048545933285, pants = 116788984147332,
+	wear = {}, note = "The most comfortable thing anybody ever went grimdark in." })
+skin("alchemy", "jade", "jade_eclectica", { name = "DRESS OF ECLECTICA", rarity = "Epic", get = card("eclectica"), color = "5AA8F0", fx = "stars", shirt = 86587301000855, pants = 118660009306180,
+	wear = {}, note = "Blue ruffles and blue shoes, out of a portrait of somebody else entirely." })
+skin("alchemy", "jade", "jade_threeam", { name = "THREE IN THE MORNING DRESS", rarity = "Epic", get = card("threeam"), color = "3AD850", fx = "midnight", idle = "prim", shirt = 16000201749, pants = 16000271824,
+	wear = {}, note = "It is always about that time." })
 
 ------------------------------------------------------------------ HIGH DAYS
 skin("seasons", "john", "john_pumpkin", { name = "WHAT PUMPKIN?", rarity = "Rare", buy = true, season = "halloween", color = "F08A1E", fx = "leaves", bare = true, shirt = 70594814340315, pants = 8493755497,
 	wear = { { "Hat", 14714870398 } }, note = "There was a pumpkin here a minute ago." })
-skin("seasons", "dave", "dave_bones", { name = "DEAD DAVE NUMBER FOUR", rarity = "Rare", buy = true, season = "halloween", color = "F06A1E", fx = "leaves", pants = 7845213321,
-	wear = { { "Shirt", 81306774704836, { layer = 3 } } }, note = "There are a few of him lying about. He thought that somebody ought to make it festive." })
-skin("seasons", "kanaya", "kanaya_drinker", { name = "RAINBOW DRINKER", rarity = "Epic", buy = true, season = "halloween", color = "F0F4EC", fx = "glow", idle = "prim", shirt = 14686380984, pants = 14686386185,
-	wear = { { "Jacket", 127233738701254, { layer = 3 } }, { "Face", 76985235498571 } }, note = "She only ever read about them. Then she died, got up, and glowed in the dark with rage." })
-skin("seasons", "karkat", "karkat_perigee", { name = "PERIGEE'S LEAST WILLING HELPER", rarity = "Rare", buy = true, season = "perigee", color = "C8322E", fx = "snow", pants = 14686269936,
-	wear = { { "Sweater", 113982199252382, { layer = 3 } }, { "Hat", 15532370865 } }, note = "It's a holiday about a monstrous lusus coming down your chimney. Humans took the fun out of it." })
-skin("seasons", "jade", "jade_perigee", { name = "HOME FOR THE HOLIDAYS", rarity = "Rare", buy = true, season = "perigee", color = "3AA84A", fx = "snow", pants = 87315457644622,
-	wear = { { "Sweater", 134401192315621, { layer = 3 } }, { "Hat", 101081303 } }, note = "She hung a stocking up for the dog. The dog brought back a whole tree." })
-skin("seasons", "rose", "rose_perigee", { name = "KNITTED UNDER PROTEST", rarity = "Rare", buy = true, season = "perigee", color = "A85AE0", fx = "snow", idle = "prim",
-	wear = { { "Sweater", 107479030043683, { layer = 3 } }, { "Neck", 121538572174857 } }, note = "Her mother has framed the pattern. It's a very aggressive frame." })
+skin("seasons", "dave", "dave_bones", { name = "DEAD DAVE NUMBER FOUR", rarity = "Rare", buy = true, season = "halloween", color = "F06A1E", fx = "leaves", shirt = 134145734649337, pants = 7845213321,
+	wear = {}, note = "There are a few of him lying about. He thought that somebody ought to make it festive." })
+skin("seasons", "kanaya", "kanaya_drinker", { name = "RAINBOW DRINKER", rarity = "Epic", buy = true, season = "halloween", color = "F0F4EC", fx = "glow", idle = "prim", shirt = 117745521877886, pants = 92177044239222,
+	wear = { { "Face", 76985235498571 } }, note = "She only ever read about them. Then she died, got up, and glowed in the dark with rage." })
+skin("seasons", "karkat", "karkat_perigee", { name = "PERIGEE'S LEAST WILLING HELPER", rarity = "Rare", buy = true, season = "perigee", color = "C8322E", fx = "snow", shirt = 75536724149052, pants = 14686269936,
+	wear = { { "Hat", 15532370865 } }, note = "It's a holiday about a monstrous lusus coming down your chimney. Humans took the fun out of it." })
+skin("seasons", "jade", "jade_perigee", { name = "HOME FOR THE HOLIDAYS", rarity = "Rare", buy = true, season = "perigee", color = "3AA84A", fx = "snow", shirt = 1160126203, pants = 87315457644622,
+	wear = { { "Hat", 101081303 } }, note = "She hung a stocking up for the dog. The dog brought back a whole tree." })
+skin("seasons", "rose", "rose_perigee", { name = "KNITTED UNDER PROTEST", rarity = "Rare", buy = true, season = "perigee", color = "A85AE0", fx = "snow", idle = "prim", shirt = 103972838588836, pants = 12585607354,
+	wear = { { "Neck", 121538572174857 } }, note = "Her mother has framed the pattern. It's a very aggressive frame." })
 skin("seasons", "john", "john_birthday", { name = "THIRTEEN YEARS OLD TODAY", rarity = "Rare", buy = true, season = "fourthirteen", color = "3AD860", fx = "confetti", idle = "bouncy", shirt = 79460465099973, pants = 8493755497,
 	wear = { { "Hat", 5199296786 } }, note = "A young man stands in his bedroom. It's his birthday, and there is so much cake." })
 skin("seasons", "karkat", "karkat_wriggling", { name = "WRIGGLING DAY", rarity = "Rare", buy = true, season = "sixtwelve", color = "8A8A96", fx = "confetti", shirt = 139077854836371, pants = 14686269936,
@@ -207,8 +207,8 @@ skin("secret", "aradia", "aradia_bot", { name = "ARADIABOT", rarity = "Secret", 
 	note = "Equius built her a body. He built in a chip that would make her like him. She found the chip." })
 skin("secret", "dave", "dave_sprite", { name = "DAVESPRITE", rarity = "Secret", get = secret("fourthirteen", "Defeat something at 4:13 on the session's clock."), color = "FF9A1E", fx = "sprite", idle = "adrift", body = "FFA53A", shirt = 111340443716843,
 	wear = { { "Back", 80046916895669 } }, note = "He came back from the future that went wrong, put himself in a sprite with a dead bird, and made it look easy." })
-skin("secret", "karkat", "karkat_ecto", { name = "ECTOBIOLOGIST ON DUTY", rarity = "Secret", get = stat("bonds", 20, "Find out what 20 pairs of people are to each other."), color = "4AE04A", fx = "slime", shirt = 14686249701, pants = 14686269936,
-	wear = { { "Jacket", 15628395409, { layer = 3 } }, { "Face", 14959896165 } }, note = "He made everybody in a machine, in one afternoon, and then found out what it was that he'd got wrong." })
+skin("secret", "karkat", "karkat_ecto", { name = "ECTOBIOLOGIST ON DUTY", rarity = "Secret", get = stat("bonds", 20, "Find out what 20 pairs of people are to each other."), color = "4AE04A", fx = "slime", shirt = 72910837360401, pants = 14686269936,
+	wear = { { "Face", 14959896165 } }, note = "He made everybody in a machine, in one afternoon, and then found out what it was that he'd got wrong." })
 
 ------------------------------------------------------------------ MASTERED: one each, for the tenth level of their mastery (shared/Mastery). Never sold, never found.
 -- What they would have on if they had won at being themselves. All 36 share the ring of ten pips on the floor (client/SkinFX), so that anybody can see what it took.
