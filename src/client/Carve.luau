@@ -8,9 +8,9 @@ local worked, hopeless = false, false -- hopeless: nothing was ever built, so me
 
 local busy = 0 -- how many are being built now: no more than four, so that it is rarely refused at all
 
-local function build(list)
+local function build(list, cell)
 	for try = 1, TRIES do
-		local ok, out = pcall(Sculpt.build, list)
+		local ok, out = pcall(Sculpt.build, list, cell)
 		if ok then worked = true return out end
 		if hopeless or try == TRIES or not string.find(tostring(out), "no EditableMesh", 1, true) then
 			if try == TRIES and not worked then hopeless = true end
@@ -21,10 +21,10 @@ local function build(list)
 	return nil
 end
 
-return function(list)
+return function(list, cell) -- cell: see Sculpt.build
 	while busy >= 4 do task.wait() end
 	busy += 1
-	local ok, out = pcall(build, list)
+	local ok, out = pcall(build, list, cell)
 	busy -= 1
 	if not ok then error(out, 0) end
 	return out

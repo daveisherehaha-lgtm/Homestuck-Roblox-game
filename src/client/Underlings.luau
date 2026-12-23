@@ -2207,6 +2207,14 @@ for kind, looks in U.FOREBEARS do KINDS[kind] = { parts = Forebears.parts[kind],
 for kind, looks in U.ENGLISH do KINDS[kind] = { parts = English.parts[kind], looks = looks } end
 for kind, looks in U.DENIZENS do KINDS[kind] = { parts = Denizens.parts[kind], looks = looks } end
 
+--[[ What comes in crowds is built twice: as it was sculpted, and again with a fifth of the triangles or fewer for when it is far off (Sculpt.build's cell). A copy keeps
+both sets of parts and only one of them is in the world (swap). Nobody else: there are
+one or two of them at a time, and clothes in layers, faces and thin things in the hand don't survive it (looked at: Snowman, the Condesce). ]]
+local CROWDS = { imp = true, ogre = true, basilisk = true, lich = true, turtle = true, salamander = true, crocodile = true, iguana = true }
+local CELL = 0.28 -- studs, on a body drawn at scale 1
+local FAR = 6.5 -- so many times its own height away, but never nearer than NEAR studs
+local NEAR = 36 -- both on a screen 900 high; nearer on a smaller one, where there is less to see
+
 local function assemble(kind, groups, size)
 	local model = Instance.new("Model")
 	model.Name = kind
@@ -2215,13 +2223,21 @@ local function assemble(kind, groups, size)
 	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch = true, false, false, false
 	root.Parent = model
 	model.PrimaryPart = root
+	local plain = false
 	for _, g in groups do
 		local built = require(script.Parent.Carve)(g.shapes)
 		if g.mat then built.body.Material = g.mat end -- how it takes the light: only where a sculpt asks
-		for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset } } do
+		local far
+		if CROWDS[kind] and not plain then
+			local ok, out = pcall(require(script.Parent.Carve), g.shapes, CELL * math.clamp(size.Y / 5, 0.7, 2.5))
+			if ok then far = out else plain = true warn("[Underlings] " .. kind .. " has no far body: " .. tostring(out)) end
+		end
+		if far and g.mat then far.body.Material = g.mat end
+		for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset }, far and { far.body, far.offset } or nil } do
 			local mp, off = pair[1], pair[2]
 			if mp then
 				mp.Anchored, mp.Name = false, g.name
+				if far and mp == far.body then mp:SetAttribute("Far", true) end
 				local m = Instance.new("Motor6D")
 				m.Name, m.Part0, m.Part1 = g.name, root, mp
 				m.C0, m.C1 = g.joint, CF(g.joint.Position - off)
@@ -2231,6 +2247,7 @@ local function assemble(kind, groups, size)
 			end
 		end
 	end
+	if plain then for _, p in model:GetChildren() do if p:GetAttribute("Far") then p:Destroy() end end end -- all of it or none
 	return model
 end
 
@@ -2263,17 +2280,18 @@ local I = CFrame.identity
 local function rigOf(model)
 	local r = rigs[model]
 	if r then return r end
-	local joints, order = {}, {}
+	local joints, order, far = {}, {}, {}
 	for _, m in model:GetDescendants() do
 		if m:IsA("Motor6D") then
 			local j = joints[m.Name]
 			if not j then
-				j = { name = m.Name, at = m.C0.Position, parent = m:GetAttribute("Chain"), motors = {} }
+				j = { name = m.Name, at = m.C0.Position, parent = m:GetAttribute("Chain"), motors = {}, away = {} } -- [motor] = the part it moves
 				joints[m.Name] = j
 			end
-			table.insert(j.motors, m)
+			if m.Parent:GetAttribute("Far") then j.away[m] = m.Parent table.insert(far, m.Parent) else j.motors[m] = m.Parent end
 		end
 	end
+	for _, p in far do p.Parent = nil end
 	local placed = {}
 	repeat -- parents before children
 		local moved = false
@@ -2284,10 +2302,40 @@ local function rigOf(model)
 			end
 		end
 	until not moved
-	r = { kind = model.Name, order = order, phase = math.random() * 6, speed = 0, springs = {}, seed = math.random() * 100, flip = model:GetAttribute("Flip") or 1 }
+	r = { kind = model.Name, order = order, phase = math.random() * 6, speed = 0, springs = {}, seed = math.random() * 100, flip = model:GetAttribute("Flip") or 1,
+		far = false, lod = #far > 0, tall = model.PrimaryPart and model.PrimaryPart.Size.Y / model:GetScale() or 5, awayScale = model:GetScale() }
 	rigs[model] = r
-	model.Destroying:Once(function() rigs[model] = nil end)
+	model.Destroying:Once(function()
+		rigs[model] = nil
+		for _, j in order do for _, p in j.away do p:Destroy() end end
+	end)
 	return r
+end
+-- The sculpted parts out of the world and the plain ones in, or back. What is out of the model misses ScaleTo, so it catches up here. (The lists
+-- hold the part and not only its motor: nothing else would keep it from being thrown away.)
+local function swap(model, r, root)
+	local s = model:GetScale()
+	local k = s / r.awayScale
+	r.far, r.awayScale = not r.far, s
+	for _, j in r.order do
+		local was, now = j.motors, j.away
+		j.motors, j.away = now, was
+		local m0, old = next(was)
+		for _, p in was do if p.CastShadow then old = p end end -- the shape, not its outline
+		for m, p in now do
+			if k ~= 1 then
+				p.Size *= k
+				m.C1 = m.C1.Rotation + m.C1.Position * k
+			end
+			if old then p.Transparency, p.LocalTransparencyModifier = old.Transparency, 0 end
+			if old and r.far then p.Color, p.Material = old.Color, old.Material end -- a shape in the dark (client/Gallery) stays one
+			if m0 then m.C0 = m0.C0 end
+			p.CFrame = root.CFrame * m.C0 * m.C1:Inverse()
+			p.Parent = model
+			m.Part0, m.Part1 = root, p
+		end
+		for _, p in was do p.LocalTransparencyModifier = 0 p.Parent = nil end
+	end
 end
 
 function U.animate(model) rigOf(model) end
@@ -3081,6 +3129,8 @@ for kind, pose in Denizens.pose do POSES[kind] = pose end
 RunService.PreRender:Connect(function(dt)
 	dt = math.min(dt, 0.1)
 	local cam, t = workspace.CurrentCamera.CFrame.Position, os.clock()
+	local lens = workspace.CurrentCamera
+	local zoom = 70 / math.max(lens.FieldOfView, 10) * math.clamp(lens.ViewportSize.Y / 900, 0.6, 1.3) -- a long lens sees further
 	for model, r in rigs do
 		local root = model.PrimaryPart
 		if not root or not model:IsDescendantOf(workspace) then continue end
@@ -3088,7 +3138,13 @@ RunService.PreRender:Connect(function(dt)
 		local v = r.lastPos and (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(r.lastPos.X, 0, r.lastPos.Z)).Magnitude / dt or 0
 		r.lastPos = pos
 		r.speed += (math.min(v, 24) - r.speed) * math.min(1, dt * 8)
-		if (pos - cam).Magnitude > 220 then continue end
+		local d = (pos - cam).Magnitude
+		if r.lod then
+			local edge = math.max(NEAR, r.tall * model:GetScale() * FAR) * zoom
+			if r.far then edge *= 0.92 end -- so that it doesn't go to and fro on the line
+			if (d > edge) ~= r.far then swap(model, r, root) end
+		end
+		if d > 220 then continue end
 		r.root, r.scale = root, model:GetScale() -- for people, who keep their feet where they put them (client/Human)
 		local body, P = POSES[r.kind](r, dt, t)
 		local s = r.scale -- poses are drawn at scale 1; ScaleTo has already scaled the parts and C1s
@@ -3099,7 +3155,7 @@ RunService.PreRender:Connect(function(dt)
 			if r.person and s ~= 1 then q = q.Rotation + q.Position * s end
 			local c0 = (j.parent and world[j.parent] or body) * CF(j.at * s) * q
 			world[j.name] = c0 * CF(-j.at * s)
-			for _, m in j.motors do m.C0 = c0 end
+			for m in j.motors do m.C0 = c0 end
 		end
 	end
 end)

@@ -127,6 +127,43 @@ function Shape:merge(other)
 	return self
 end
 
+--[[ The same surface with far fewer triangles, for a body seen from a distance: points that share a cube of side cell become one, in the middle of
+them, and a triangle with two corners in one cube goes. Anything thinner than the cube disappears, so small shapes get a smaller cube. ]]
+function Shape:thin(cell)
+	local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
+	local function bad(p) return p.X ~= p.X or p.Y ~= p.Y or p.Z ~= p.Z end -- not a number: a sculpt has one here and there, and the engine lets it be
+	for _, p in self.P do if not bad(p) then lo, hi = lo:Min(p), hi:Max(p) end end
+	local e = hi - lo
+	local wide = { e.X, e.Y, e.Z }
+	table.sort(wide)
+	cell = math.min(cell, math.max(wide[2] * 0.45, 0.02))
+	local out, of, count, at = Sculpt.shape(), {}, {}, {}
+	for i, p in self.P do
+		if bad(p) or bad(self.core[i]) then continue end
+		local q = (p - lo) / cell
+		local key = V(math.round(q.X), math.round(q.Y), math.round(q.Z))
+		local id = at[key]
+		if not id then
+			id = addv(out, Vector3.zero, Vector3.zero)
+			at[key], count[id] = id, 0
+		end
+		out.P[id] += p out.core[id] += self.core[i] count[id] += 1
+		of[i] = id
+	end
+	for id, n in count do out.P[id] /= n out.core[id] /= n end
+	local had = {}
+	for _, t in self.T do
+		local a, b, c = of[t[1]], of[t[2]], of[t[3]]
+		if not (a and b and c) or a == b or b == c or c == a then continue end
+		local x, z = math.min(a, b, c), math.max(a, b, c)
+		local key = V(x, a + b + c - x - z, z)
+		if had[key] then continue end
+		had[key] = true
+		table.insert(out.T, { a, b, c, c = t.c })
+	end
+	return out
+end
+
 -- Face every triangle away from its vertices' cores, then average smooth normals.
 local function normals(s)
 	local N = {}
@@ -229,18 +266,24 @@ Returns { body = MeshPart, ink = MeshPart or nil, offset, inkOffset } where offs
 own space (place a part at frame * CFrame.new(offset)).
 opts: color (base colour for unpainted triangles), ink (outline thickness, 0 = none), inkColor,
 facing (one normal for the whole surface, so it is lit evenly and reads as flat paper: eyes, teeth),
-crease and soft (planes and evener light, for people: see corners). ]]
-function Sculpt.build(list)
+crease and soft (planes and evener light, for people: see corners).
+cell: build the body for a distance instead (Shape:thin): one mesh, shapes and outlines together. nil if nothing of it is left. ]]
+function Sculpt.build(list, cell)
 	local body, ink = {}, {}
+	if cell then ink = body end
 	for _, item in list do
 		local shape, opts = item[1], item[2] or {}
+		if cell then
+			shape = shape:thin(cell)
+			if #shape.T == 0 then continue end
+		end
 		local base = opts.color or Color3.new(1, 1, 1)
 		local N = normals(shape)
 		local lit = opts.facing and table.create(#N, opts.facing) or N -- only the lighting: the outline still follows the shape
 		table.insert(body, { shape = shape, N = lit, inflate = 0, color = base,
-			corner = (opts.crease or opts.soft) and corners(shape, opts.crease, opts.soft) or nil })
+			corner = (not cell and opts.crease or opts.soft) and corners(shape, not cell and opts.crease or nil, opts.soft) or nil })
 		local thick = opts.ink or 0.06
-		if thick > 0 then
+		if thick > (cell and 0.015 or 0) then -- a finer line than that can't be seen from there
 			local inkCol = opts.inkColor
 			if not inkCol then -- the comic's rule: black outlined in grey, colours in a darker shade of themselves
 				local lum = base.R * 0.3 + base.G * 0.59 + base.B * 0.11
@@ -257,8 +300,9 @@ function Sculpt.build(list)
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = true, false, false, false, true
 		return p, centre
 	end
+	if cell and #body == 0 then return nil end
 	out.body, out.offset = finish(body)
-	if #ink > 0 then
+	if #ink > 0 and not cell then
 		out.ink, out.inkOffset = finish(ink)
 		out.ink.CastShadow = false
 	end
