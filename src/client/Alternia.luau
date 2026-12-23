@@ -804,23 +804,26 @@ function LAND.feferi(k)
 	for i, q in { { -44, 34, 34 }, { 52, -20, 36 }, { 12, 72, 24 } } do k:mark(q[1], q[2], 0, q[3], "0C4A4A", 0.05 + i * 0.008, 0.12) end
 end
 
-for name, paint in SKY do
-	MAKE["sky_" .. name] = function(k) paint(k, Random.new(413)) return V(2 * R, 2 * R, 2 * R) end
-	MAKE["land_" .. name] = function(k) LAND[name](k) return V(2 * R, 100, 2 * R) end
-end
-
-for name, make in MAKE do
-	local chart = name:sub(1, 4) == "sky_" and GLOWING or LIT
-	Moons.MAKE[name] = function(k)
-		local size, seen = make(k), {}
-		for _, t in k.s.T do
-			local key = t.c:ToHex()
-			seen[key] = seen[key] or mixed(t.c, chart)
-			t.c = seen[key]
+function Alternia.register(list) -- shapes for the kit, in the panels' own colours
+	for name, make in list do
+		local chart = name:sub(1, 4) == "sky_" and GLOWING or LIT
+		Moons.MAKE[name] = function(k)
+			local size, seen = make(k), {}
+			for _, t in k.s.T do
+				local key = t.c:ToHex()
+				seen[key] = seen[key] or mixed(t.c, chart)
+				t.c = seen[key]
+			end
+			return size
 		end
-		return size
 	end
 end
+local function scenery(name, sky, land)
+	MAKE["sky_" .. name] = function(k) sky(k, Random.new(413)) return V(2 * R, 2 * R, 2 * R) end
+	MAKE["land_" .. name] = function(k) land(k) return V(2 * R, 100, 2 * R) end
+end
+for name, sky in SKY do scenery(name, sky, LAND[name]) end
+Alternia.register(MAKE)
 
 ------------------------------------------------------------------ what stands between the fight and the horizon
 local FAR = {}
@@ -831,6 +834,15 @@ local function ring(rng, n, r0, r1, fn, skipAhead)
 		if skipAhead and abs(h) < skipAhead then continue end
 		fn(h, rng:NextNumber(r0, r1), i)
 	end
+end
+-- For client/TrollLands, which paints ten more places with all this.
+Alternia.MAKE, Alternia.noise, Alternia.rise, Alternia.ring, Alternia.outline = MAKE, noise, rise, ring, outline
+function Alternia.paint(name, sky, land, far)
+	local was = MAKE
+	MAKE = {}
+	scenery(name, sky, land)
+	Alternia.register(MAKE)
+	MAKE, FAR[name] = was, far
 end
 function FAR.karkat(put, at, rng)
 	ring(rng, 18, 175, 330, function(h, d, i) put("stack" .. i % 3 + 1, at(h, d, 2 + rise(140, 420, d) * 8), rng:NextNumber(1.6, 2.6)) end, 14)

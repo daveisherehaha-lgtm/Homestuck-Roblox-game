@@ -14,6 +14,7 @@ local Mesa = require(script.Parent.Mesa)
 local Rooftop = require(script.Parent.Rooftop)
 local Machines = require(script.Parent.Machines)
 local Grounds = require(script.Parent.Grounds)
+local TrollGrounds, HomeGrounds = require(script.Parent.TrollGrounds), require(script.Parent.HomeGrounds)
 
 local World = {}
 local V = Vector3.new
@@ -685,80 +686,6 @@ local function smuppet(cf, rng, p) -- one of Bro's puppets: a soft body, a round
 	K.ball(1.6, cf * CFrame.new(0.8, 1.4, 0), c, nil, p)
 	for z = -1, 1, 2 do K.ball(0.4, cf * CFrame.new(1.3, 1.7, z * 0.35), B.hex(DAVE.ink), nil, p) end
 end
-local function sword(cf, len, p) -- stuck in the roof where it landed
-	K.part(V(0.25, len, 0.7), cf * CFrame.new(0, len / 2 - 0.6, 0), "D8DCE2", "Metal", p)
-	K.part(V(1.6, 0.3, 0.4), cf * CFrame.new(0, len - 0.5, 0), "2A2A2E", "Metal", p)
-	K.part(V(0.4, 1.6, 0.4), cf * CFrame.new(0, len + 0.3, 0), "1A1A1E", "Fabric", p)
-end
-local function roofProps(gull) return function(cf, rng, p, out) -- Dave's roof and Dirk's: the same block, crows or gulls
-	local crow = function(c, s, q) return crow(c, s, q, gull) end
-	local rel = cf.Position - out.center
-	if rel.Z < -70 and math.abs(rel.X) < 40 then return end -- the stair hut and the alchemiter
-	if rel.Magnitude > 80 then -- roof plant along the edge: an AC unit, a vent stack, crows on everything
-		if rng:NextNumber() < 0.6 then
-			local g = cf * CFrame.Angles(0, rng:NextNumber(0, 3), 0)
-			block(V(10, 6, 8), g * CFrame.new(0, 3, 0), "C4C0B8", p, "Metal").CanCollide = true
-			cyl(0.4, 5.4, g * CFrame.new(0, 6.2, 0), "3A3C40", p, "Metal") -- the fan
-			for i = -2, 2 do block(V(0.2, 5, 0.3), g * CFrame.new(i * 1.8, 3, -4.05), "8A8680", p, "Metal") end
-			for i = 1, rng:NextInteger(1, 3) do crow(g * CFrame.new(rng:NextNumber(-4, 4), 6, rng:NextNumber(-3, 3)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1, p) end
-		else
-			local h = rng:NextInteger(5, 9)
-			cyl(h, 2.4, cf * CFrame.new(0, h / 2, 0), DAVE.metal, p, "Metal").CanCollide = true
-			cyl(0.6, 3.6, cf * CFrame.new(0, h + 0.3, 0), "4A4E54", p, "Metal")
-			crow(cf * CFrame.new(0, h + 0.6, 0) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1.1, p)
-		end
-	else -- what came down on the roof: a heap of smuppets and swords, crows picking over it
-		for i = 1, rng:NextInteger(3, 5) do smuppet(cf * CFrame.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3)), rng, p) end
-		for i = 1, rng:NextInteger(1, 2) do sword(cf * CFrame.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4)) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 3), rng:NextNumber(-0.4, 0.4)), rng:NextNumber(4, 6), p) end
-		crow(cf * CFrame.new(rng:NextNumber(4, 6), 0, rng:NextNumber(-2, 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 1, p)
-	end
-end end
-props.dave, props.dirk = roofProps(false), roofProps(true)
-local function roofBase(o, p) -- what Dave's and Dirk's roofs share: the stair hut, the radio tower, the parapet
-	local base = CFrame.new(o + V(0, 0, -92))
-	-- the stair hut with its door (act4_01645, the box on the corner)
-	block(V(16, 12, 12), base * CFrame.new(-18, 6, -4), DAVE.wall, p, "Concrete").CanCollide = true
-	block(V(17, 0.8, 13), base * CFrame.new(-18, 12.4, -4), DAVE.parapet, p, "Concrete")
-	block(V(3.6, 7, 0.4), base * CFrame.new(-16, 3.5, 2.1), "5A4A3A", p, "Metal")
-	-- the radio tower behind it all, red light on top
-	local t = base * CFrame.new(-4, 0, -14)
-	local H = 90
-	for _, c in { V(-3, 0, -3), V(3, 0, -3), V(-3, 0, 3), V(3, 0, 3) } do
-		local foot, top = t.Position + c, t.Position + c * 0.15 + V(0, H, 0)
-		block(V(0.6, (top - foot).Magnitude, 0.6), CFrame.lookAt((foot + top) / 2, top) * CFrame.Angles(math.pi / 2, 0, 0), "2A2A30", p, "Metal")
-	end
-	for i = 1, 11 do
-		local y, k = i * H / 12, 1 - i / 12 * 0.85
-		block(V(6 * k + 0.6, 0.4, 0.4), t * CFrame.new(0, y, -3 * k), "2A2A30", p, "Metal")
-		block(V(6 * k + 0.6, 0.4, 0.4), t * CFrame.new(0, y, 3 * k), "2A2A30", p, "Metal")
-		block(V(0.4, 0.4, 6 * k + 0.6), t * CFrame.new(-3 * k, y, 0), "2A2A30", p, "Metal")
-		block(V(0.4, 0.4, 6 * k + 0.6), t * CFrame.new(3 * k, y, 0), "2A2A30", p, "Metal")
-	end
-	neon(K.ball(2, t * CFrame.new(0, H + 1, 0), B.hex("FF2A1A"), nil, p), 30)
-	-- the parapet that runs round the roof, low enough to fight over
-	for _, s in { { V(230, 3, 2), V(0, 1.5, 114) }, { V(230, 3, 2), V(0, 1.5, -114) }, { V(2, 3, 230), V(114, 1.5, 0) }, { V(2, 3, 230), V(-114, 1.5, 0) } } do
-		block(s[1], CFrame.new(o + s[2]), DAVE.parapet, p, "Concrete")
-	end
-	return base
-end
-local function daveRoof(o, p)
-	local base = roofBase(o, p)
-	-- the alchemiter: a white machine with the round pad, its scanner arm on a pole (act4_01737)
-	local a = base * CFrame.new(10, 0, 2)
-	block(V(16, 2.4, 14), a * CFrame.new(0, 1.2, 0), "F2F2F4", p).CanCollide = true
-	cyl(1.2, 12, a * CFrame.new(-1, 3, 0), "FAFAFC", p)
-	K.spirograph(a * CFrame.new(-1, 3.65, 0) * CFrame.Angles(math.pi / 2, 0, 0), 3.4, 2.2, 7, 0.18, B.hex("9A9AA6"), 0.2, p)
-	cyl(16, 0.8, a * CFrame.new(6.5, 10, -5), "C8CACE", p, "Metal")
-	block(V(2.6, 3.4, 3.4), a * CFrame.new(5, 16, -5) * CFrame.Angles(0, 0.6, 0), "F2F2F4", p)
-	neon(block(V(1.4, 1.4, 0.3), a * CFrame.new(4, 15, -6.6), "A6FF45", p))
-	-- the toilet Jade dropped through the roof (page 3336)
-	local w = base * CFrame.new(28, 0, 14) * CFrame.Angles(0, 0.5, 0)
-	block(V(3.6, 0.8, 3.6), w * CFrame.new(0, 0.4, 0), "F2F2F4", p)
-	cyl(2, 2.6, w * CFrame.new(0, 1.8, 0.4), "FAFAFC", p)
-	block(V(3, 3.6, 1.2), w * CFrame.new(0, 3, -1.4), "FAFAFC", p)
-	block(V(3.2, 0.4, 3), w * CFrame.new(0, 3, 0.3), "EDEDF0", p)
-end
-
 --[[ Jade's island before entry (act 3, pages 2701, 2842-2845; act 5, pages 4889-4898): green hills rolling down to the sea,
 the volcano, the frog temple's ruins in the grass, and Grandpa's white tower going up and up. Bright day. ]]
 local JADE = { grass = "7EC42A", hill = "6AB024", bush = "3E9A1E", ruin = "5E6E62", tower = "F4F4F6", band = "E0E0E6" }
@@ -976,20 +903,6 @@ end
 
 --[[ Dirk's apartment (act 6, page 6752, act6_04840-04841): the same block as Dave's, generations on, on its column of
 girders in the sea that covers everything. Seagulls instead of crows; one big AC unit by the radio tower. ]]
-local function dirkRoof(o, p)
-	local base = roofBase(o, p)
-	local ac = base * CFrame.new(10, 0, -10)
-	block(V(15, 7, 15), ac * CFrame.new(0, 3.5, 0), "B8B8BC", p, "Metal").CanCollide = true
-	for x = -1, 1, 2 do
-		for z = -1, 1, 2 do
-			cyl(0.4, 5.6, ac * CFrame.new(x * 3.6, 7.2, z * 3.6), "4A4C52", p, "Metal")
-			K.part(V(0.3, 0.3, 5), ac * CFrame.new(x * 3.6, 7.45, z * 3.6) * CFrame.Angles(0, x * z * 0.6, 0), "8A8C92", "Metal", p)
-		end
-	end
-	for i = -3, 3 do block(V(0.25, 5.6, 0.3), ac * CFrame.new(i * 2, 3.5, 7.6), "8A8C92", p, "Metal") end
-	for i = 1, 4 do crow(ac * CFrame.new(-5 + i * 2.5, 7.4, 6) * CFrame.Angles(0, i, 0), 1, p, true) end
-end
-
 --[[ The alpha kids' Lands (act 6). Land of Crypts and Helium, Jane's (act6_05543-05545): a grey world at night, white bare
 trees, obelisks, a winding pale path, and the skeletons of huge things lying in the dark. ]]
 local LOCAH = { ground = "5A5A60", stone = "8A8A90", tree = "F4F4F6", bone = "2E5670" }
@@ -1050,42 +963,6 @@ local function locahSkeleton(o, p) -- the big one: a skull, a long neck and back
 	end
 	for i = 1, 8 do K.ball(2.4 - i * 0.2, base * CFrame.new(0, 10 - i * 1.1, 18 + i * 3.4), c, nil, p) end -- the tail
 	obelisk(CFrame.new(o + V(42, 0, -100)), 46, p)
-end
-
---[[ Land of Mounds and Xenon, Jake's (act6_05656-05658, 06205): green mounds stepped in terraces under purple-black cloud,
-and rings of red standing stones. Xenon burns blue-white in the stones; standing by one sharpens you (the "rain" lights). ]]
-local LOMAX = { grass = "1E5A1E", terrace = "2A6E24", stone = "8E1E16", xenon = "C8E0FF" }
-local function terraces(cf, w, steps, p, solid)
-	for i = 0, steps - 1 do
-		local k = 1 - i / steps
-		local c = cyl(1.6, w * k, cf * CFrame.new(0, 0.8 + i * 1.6, 0), i % 2 == 0 and LOMAX.terrace or LOMAX.grass, p, "Grass")
-		c.CanCollide = solid and i < 2
-	end
-end
-local function trilithon(cf, s, p) -- two red uprights and a lintel (act6_06205)
-	for x = -1, 1, 2 do block(V(2.6, 9, 2.2) * s, cf * CFrame.new(x * 2.6 * s, 4.5 * s, 0), LOMAX.stone, p, "Rock") end
-	block(V(8.4, 2, 2.6) * s, cf * CFrame.new(0, 10 * s, 0), LOMAX.stone, p, "Rock").CanCollide = false
-end
-function props.mounds(cf, rng, p, out)
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	local rel = cf.Position - out.center
-	if rel.Magnitude > 80 then
-		if rng:NextNumber() < 0.55 then terraces(g, rng:NextNumber(18, 28), rng:NextInteger(3, 5), p, true)
-		else trilithon(g, rng:NextNumber(1, 1.3), p) end
-	else -- a red stone with xenon burning in it
-		block(V(3, 5, 2.4), g * CFrame.new(0, 2.5, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.1, 0.1)), LOMAX.stone, p, "Rock")
-		neon(K.ball(2, g * CFrame.new(0, 5.8, 0), B.hex(LOMAX.xenon), nil, p), 20)
-		table.insert(out.lights, cf.Position + V(0, 1, 0))
-	end
-end
-local function henge(o, p) -- the stone circle on the far side, a stepped mound rising behind it
-	local c = CFrame.new(o + V(0, 0, -96))
-	terraces(c * CFrame.new(0, 0, -14), 60, 7, p, true)
-	for i = 0, 7 do
-		local a = i / 8 * math.pi * 2
-		trilithon(c * CFrame.new(math.cos(a) * 20, 0, math.sin(a) * 12 + 8) * CFrame.Angles(0, -a + math.pi / 2, 0), 1.4, p)
-	end
-	neon(K.ball(4, c * CFrame.new(0, 3, 8), B.hex(LOMAX.xenon), nil, p), 40)
 end
 
 --[[ Land of Tombs and Krypton, Dirk's (act6_05634-05635): a forest of black-green spires, every one a tomb with windows,
@@ -1149,19 +1026,7 @@ local function boulder(cf, rng, color, p)
 	local s = rng:NextNumber(4, 9)
 	B.ellipsoid(V(s * 1.4, s, s * 1.2), B.hex(color), cf * CFrame.new(0, s * 0.3, 0) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), p).Material = Enum.Material.Slate
 end
--- A solid stand-in, put together by fn(m), that each player's client/Moons dresses as the real thing (and leaves as it is where meshes aren't allowed).
-local function dressed(realm, piece, cf, h, p, fn)
-	local m = Instance.new("Model")
-	m.Name = "MoonPiece"
-	fn(m)
-	m.WorldPivot = cf
-	m:SetAttribute("Realm", realm)
-	m:SetAttribute("Piece", piece)
-	m:SetAttribute("H", h)
-	CollectionService:AddTag(m, "MoonPiece")
-	m.Parent = p
-	return m
-end
+local dressed = K.dressed
 local function smallHive(cf, s, body, win, awning, kind, rng, p) -- one of the neighbours
 	dressed("alternia", kind .. rng:NextInteger(1, 3), cf, 28 * s, p, function(m) trollHive(cf, s, body, win, awning, m) end)
 end
@@ -1513,210 +1378,6 @@ local function veilLab(o, p)
 	end
 end
 
---[[ The troll Lands (act 5 act 1). Each troll's hive came into the Medium with them, so it stands in its Land as the
-landmark. Kanaya's and Eridan's Lands are never named or shown in the comic, so they aren't built. ]]
-
--- Pulse and Haze, Karkat's (act5_02059): red ground, black jagged rock, purple haze.
-function props.pulse(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	local h = rng:NextNumber(6, 18)
-	for i = 0, 2 do K.part(V(3, h * (1 - i * 0.25), 3), g * CFrame.new(i * 2 - 2, h * (1 - i * 0.25) / 2 - 1, 0) * CFrame.Angles(0, 0, (i - 1) * 0.35), B.hex("140A0E"), "Slate", p, i == 0 and SOLID or nil) end
-	if rng:NextNumber() < 0.4 then neon(cyl(0.2, rng:NextNumber(5, 9), g * CFrame.new(5, 0.1, 0), "E01020", p), 12) end -- a vein, pulsing
-end
-local function pulseHive(o, p)
-	karkatHive(o, p)
-	local cf = face(o + V(0, 0, -95), o)
-	block(V(8, 9, 0.6), cf * CFrame.new(-2, 44, -3.4) * CFrame.Angles(0, 0, 0.3), "0A0A0E", p) -- the hole blown in it
-	local chalk = { "008282", "FFFFFF", "FF4040", "40C040", "FFD800" }
-	for i = 1, 14 do -- Terezi's drawings
-		neon(block(V(0.4, 2 + i % 3, 0.2), cf * CFrame.new(5 - i * 1.9, 3 + (i * 7 % 6), -13.3) * CFrame.Angles(0, 0, i * 1.7), chalk[i % #chalk + 1], p))
-	end
-	for i = 1, 6 do neon(block(V(1.2, 0.2, 30), CFrame.new(o + V(-40 + i * 12, 0.1, -60)) * CFrame.Angles(0, i * 0.4, 0), "C80A1A", p), 16) end
-end
-
--- Quartz and Melody, Aradia's (act5_02189): her chunk of field and broken hive among giant jagged quartz.
-local function quartz(cf, h, w, p, color)
-	K.part(V(w, h, w), cf * CFrame.new(0, h / 2 - 1, 0) * CFrame.Angles(0, math.pi / 4, 0), B.hex(color or "BCE6F8"), "Glass", p, { CanCollide = true, Transparency = 0.15 })
-	K.part(V(w * 0.7, w * 0.7, w * 0.7), cf * CFrame.new(0, h - 1, 0) * CFrame.Angles(math.pi / 4, math.pi / 4, 0), B.hex(color or "BCE6F8"), "Glass", p, { Transparency = 0.15 })
-end
-function props.quartz(cf, rng, p, out)
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	for i = 0, rng:NextInteger(1, 3) do
-		quartz(g * CFrame.new(i * 3 - 3, 0, (i % 2) * 2) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), 0, rng:NextNumber(-0.3, 0.3)), rng:NextNumber(6, 20) * (1 - i * 0.2), rng:NextNumber(2.4, 4), p, i == 0 and "D8F2FF" or nil)
-	end
-end
-local function quartzHive(o, p)
-	aradiaHive(o, p)
-	for s = -1, 1, 2 do
-		for k = 0, 2 do quartz(CFrame.new(o + V(s * (48 + k * 12), 0, -100 + k * 8)) * CFrame.Angles(0, 0, s * (0.2 + k * 0.1)), 60 - k * 14, 10 - k * 2, p) end
-	end
-end
-
--- Caves and Silence, Equius's (act5_02277, 02283): a dark blue bed of rock full of cave mouths; stone stairs, and water
--- falling in glowing threads.
-function props.caves(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = CFrame.lookAt(cf.Position, V(out.center.X, cf.Position.Y, out.center.Z))
-	if (cf.Position - out.center).Magnitude > 80 and rng:NextNumber() < 0.6 then -- a cave mouth in a hump of rock
-		B.ellipsoid(V(22, 16, 14), B.hex("123048"), g * CFrame.new(0, 2, 3), p).Material = Enum.Material.Slate
-		B.ellipsoid(V(7, 9, 4), B.hex("02060A"), g * CFrame.new(0, 3, -3.4), p)
-	elseif rng:NextNumber() < 0.5 then -- falling water
-		local h = rng:NextNumber(16, 28)
-		neon(block(V(1.4, h, 1.4), g * CFrame.new(0, h / 2, 0), "40E0F0", p), 14).Transparency = 0.3
-		neon(cyl(0.2, 5, g * CFrame.new(0, 0.1, 0), "40E0F0", p)).Transparency = 0.4
-	else
-		boulder(g, rng, "1A3A54", p)
-	end
-end
-local function cavesHive(o, p)
-	equiusHive(o, p)
-	local cf = face(o + V(0, 0, -97), o)
-	for k = 0, 7 do block(V(14, 1.2, 3), cf * CFrame.new(-30, 0.6 + k * 1.2, -k * 3) , "2A4A64", p, "Slate") end -- the stair up the rock
-	for s = -1, 1, 2 do neon(block(V(2, 60, 2), cf * CFrame.new(s * 40, 30, 10), "40E0F0", p), 30).Transparency = 0.3 end
-end
-
--- Sand and Zephyr, Tavros's (act5_02348-02349): his hive on its patch of grass in red sand, under a swirling yellow sky.
-function props.sand(cf, rng, p, out)
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	B.ellipsoid(V(rng:NextNumber(14, 26), rng:NextNumber(4, 9), rng:NextNumber(10, 18)), B.hex(rng:NextNumber() < 0.5 and "D0561E" or "E8902A"), g, p).Material = Enum.Material.Sand
-end
-local function sandHive(o, p)
-	cyl(1, 70, CFrame.new(o + V(0, 0.4, -95)), "2A5A1E", p, "Grass")
-	tavrosHive(o, p)
-end
-
--- Maps and Treasure, Vriska's (act5_02372, 02515): islands of pink rock topped with green in a sunset sea; treasure.
-function props.maps(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	local pick = rng:NextNumber()
-	if pick < 0.35 then -- a treasure chest, spilling boonbucks
-		block(V(5, 3, 3.4), g * CFrame.new(0, 1.5, 0), "7A4A1E", p, "Wood").CanCollide = true
-		block(V(5.2, 1.4, 3.6), g * CFrame.new(0, 3.4, -0.6) * CFrame.Angles(-0.6, 0, 0), "8A5A26", p, "Wood")
-		neon(block(V(4, 0.6, 2.6), g * CFrame.new(0, 3.1, 0), "FFD040", p), 10)
-	elseif pick < 0.7 then -- a pink rock with green on top
-		local h = rng:NextNumber(6, 14)
-		K.cyl(h, rng:NextNumber(6, 10), g * CFrame.new(0, h / 2, 0), B.hex("C04A8A"), "Rock", p, SOLID)
-		K.ball(rng:NextNumber(8, 12), g * CFrame.new(0, h, 0), B.hex("4A8A2A"), "Grass", p)
-	else
-		bareTree(g, rng:NextNumber(14, 20), "6A4A2A", "5AA02A", rng, p)
-	end
-end
-local function mapsHive(o, p)
-	local cf = face(o + V(0, 0, -98), o)
-	cyl(10, 60, cf * CFrame.new(0, 3, 4), "C04A8A", p, "Rock").CanCollide = true
-	K.ball(50, cf * CFrame.new(0, 4, 4), B.hex("4A8A2A"), "Grass", p)
-	vriskaHive(o + V(0, 10, 0), p)
-end
-
--- Dew and Glass, Feferi's (act5_02465): her castle stands inside a huge glass bowl on curly green grass.
-function props.dew(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	if rng:NextNumber() < 0.6 then -- a curl of grass
-		local c = B.hex(({ "6ADA3A", "E0A030", "40B0E0" })[rng:NextInteger(1, 3)])
-		for k = 0, 6 do K.part(V(0.8, 2.6, 0.8), g * CFrame.new(0, 1 + k * 1.6, 0) * CFrame.Angles(0, 0, k * 0.5) * CFrame.new(k * 0.4, 0, 0), c, nil, p) end
-	else -- a dewdrop the size of a boulder
-		K.ball(rng:NextNumber(4, 8), g * CFrame.new(0, 3, 0), B.hex("C8F0FF"), "Glass", p, { Transparency = 0.4, CanCollide = true })
-	end
-end
-local function dewBowl(o, p)
-	feferiCastle(o, p)
-	local c = face(o + V(0, 0, -98), o)
-	K.ball(96, c * CFrame.new(0, 36, 0), B.hex("E0F8FF"), nil, p, { Transparency = 0.82, CastShadow = false }) -- plastic, not Glass: Glass renders this dark
-	cyl(46, 92, c * CFrame.new(0, 20, 0), "5AB8F0", p).Transparency = 0.6 -- the water in it
-end
-
--- Tents and Mirth, Gamzee's (act5_02472): a striped platform, floating circus balls, tents and blue lamps below.
-local function circusBall(cf, d, p)
-	K.ball(d, cf, B.hex("E8601A"), nil, p)
-	neon(block(V(d * 0.3, d * 0.3, 0.2), cf * CFrame.new(0, 0, -d / 2), "FFE040", p))
-end
-local function tent(cf, h, color, p)
-	for k = 0, 3 do cyl(h / 4, h * (0.8 - k * 0.2), cf * CFrame.new(0, h / 8 + k * h / 4, 0), k % 2 == 0 and color or "E8E0F0", p, "Fabric").CanCollide = k == 0 end
-end
-function props.tents(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	local pick = rng:NextNumber()
-	if pick < 0.4 then tent(g, rng:NextNumber(10, 18), ({ "4A2A9A", "2A4AC0", "8A2A9A" })[rng:NextInteger(1, 3)], p)
-	elseif pick < 0.7 then circusBall(g * CFrame.new(0, rng:NextNumber(4, 12), 0), rng:NextNumber(3, 6), p)
-	else -- a blue lamp on a pole
-		K.cyl(10, 0.5, g * CFrame.new(0, 5, 0), B.hex("2A2A3A"), "Metal", p)
-		neon(K.ball(1.8, g * CFrame.new(0, 10.6, 0), B.hex("40A0FF"), nil, p), 20)
-	end
-end
-local function tentsHive(o, p)
-	local cf = face(o + V(0, 0, -98), o)
-	for k = 0, 5 do cyl(3, 76 - k * 1.2, cf * CFrame.new(0, 1.5 + k * 3, 0), k % 2 == 0 and "E8601A" or "C8201A", p, "Fabric").CanCollide = true end
-	gamzeeHive(o + V(0, 18, 0), p)
-	for i = 1, 6 do circusBall(cf * CFrame.new(math.cos(i) * 36, 22 + i * 4, math.sin(i) * 12), 6 + i % 3 * 2, p) end
-end
-
--- Brains and Fire, Sollux's (act5_02513): red ground, black sky, flames everywhere and brains floating in the air.
-function props.brains(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	if rng:NextNumber() < 0.55 then -- a tongue of flame
-		local h = rng:NextNumber(6, 14)
-		for k = 0, 2 do neon(K.part(V(h * 0.3 * (1 - k * 0.25), h * (1 - k * 0.2), 1), g * CFrame.new((k - 1) * 1.6, h * (1 - k * 0.2) / 2, 0) * CFrame.Angles(0, 0, (k - 1) * 0.25), B.hex(k == 1 and "FF7A1A" or "E01A1A"), nil, p), k == 1 and 18 or nil) end
-	else -- a brain, adrift
-		local b = g * CFrame.new(0, rng:NextNumber(6, 14), 0)
-		for s = -1, 1, 2 do B.ellipsoid(V(2.2, 2.6, 4), B.hex("F0A0B8"), b * CFrame.new(s * 1.05, 0, 0), p) end
-	end
-end
-local function brainsHive(o, p) solluxHive(o, p) end
-
--- Thought and Flow, Terezi's (act5_02522-02524): green hills under a teal sky of synapses; a stone wall.
-function props.thought(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	if rng:NextNumber() < 0.5 then -- a piece of the stone wall
-		local w = rng:NextNumber(8, 16)
-		block(V(w, rng:NextNumber(5, 9), 2.4), g * CFrame.new(0, 3, 0), "7A7A80", p, "Cobblestone").CanCollide = true
-	else -- a node of thought, humming
-		local n = neon(K.ball(2.4, g * CFrame.new(0, rng:NextNumber(8, 14), 0), B.hex("60FFC8"), nil, p), 16)
-		n.Transparency = 0.2
-		B.ellipsoid(V(9, 4, 6), B.hex("3A8A2A"), g, p).Material = Enum.Material.Grass
-	end
-end
-local function thoughtHive(o, p)
-	tereziTree(o, p)
-	local cf = face(o + V(0, 0, -80), o)
-	for i = -2, 2 do block(V(16, 10 - math.abs(i) * 2, 3), cf * CFrame.new(i * 18, 5 - math.abs(i), 0), "7A7A80", p, "Cobblestone").CanCollide = true end
-end
-
--- Little Cubes and Tea, Nepeta's (act5_02531): a sugar desert; cat teakettles on sugar mounds, stairs of sugar cubes.
-local function kettle(cf, s, p)
-	K.ball(6 * s, cf * CFrame.new(0, 3 * s, 0), B.hex("F4F0F8"), nil, p, SOLID)
-	K.part(V(1 * s, 1 * s, 5 * s), cf * CFrame.new(0, 3.6 * s, -4.6 * s) * CFrame.Angles(-0.6, 0, 0), B.hex("F4F0F8"), nil, p) -- the spout
-	B.part({ Shape = Enum.PartType.Cylinder, Size = V(0.6 * s, 4.4 * s, 4.4 * s), CFrame = cf * CFrame.new(0, 6.2 * s, 0) * CFrame.Angles(0, 0, 0), Color = "1A1A1A", Material = "SmoothPlastic", Parent = p }) -- the handle
-	for x = -1, 1, 2 do -- a black cat painted on the side
-		K.part(V(0.6 * s, 0.9 * s, 0.2), cf * CFrame.new(x * 0.7 * s, 4.4 * s, -3.05 * s) * CFrame.Angles(0, 0, x * 0.5), B.hex("1A1A1A"), nil, p)
-	end
-	K.ball(1.6 * s, cf * CFrame.new(0, 3.4 * s, -2.7 * s), B.hex("1A1A1A"), nil, p)
-end
-function props.cubes(cf, rng, p, out)
-	if blocksLandmark(cf, out) then return end
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 6.3), 0)
-	local pick = rng:NextNumber()
-	if pick < 0.45 then -- a stair of sugar cubes
-		for k = 0, rng:NextInteger(3, 6) do block(V(3, 3, 3), g * CFrame.new(0, 1.5 + k * 1.5, k * 2.6), "F8F8FC", p, "Sand").CanCollide = true end
-	elseif pick < 0.8 then
-		B.ellipsoid(V(rng:NextNumber(14, 24), rng:NextNumber(8, 14), rng:NextNumber(12, 20)), B.hex("F0F0F6"), g, p).Material = Enum.Material.Sand
-	else
-		kettle(g, rng:NextNumber(0.6, 0.9), p)
-	end
-end
-local function cubesHive(o, p)
-	local cf = face(o + V(0, 0, -98), o)
-	B.ellipsoid(V(70, 40, 40), B.hex("F0F0F6"), cf * CFrame.new(0, 6, 6), p).Material = Enum.Material.Sand
-	kettle(cf * CFrame.new(0, 22, 4), 3.4, p)
-	nepetaCave(o + V(62, 0, 24), p)
-end
-
-
 local landmarks = {
 	prospit = function(o, p)
 		K.moon("prospit", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 96, 18, p, true)
@@ -1726,14 +1387,11 @@ local landmarks = {
 	end,
 	john = house,
 	rose = roseHouse,
-	dave = daveRoof,
 	jade = jadeTower,
 	jane = function(o, p) house(o, p, true) end,
 	jake = jakeHouse,
 	roxy = roxyHouse,
-	dirk = dirkRoof,
 	crypts = locahSkeleton,
-	mounds = henge,
 	tombs = lotakSpires,
 	karkat = karkatHive,
 	aradia = aradiaHive,
@@ -1748,19 +1406,14 @@ local landmarks = {
 	eridan = eridanWreck,
 	feferi = feferiCastle,
 	veil = veilLab,
-	pulse = pulseHive,
-	quartz = quartzHive,
-	caves = cavesHive,
-	sand = sandHive,
-	maps = mapsHive,
-	dew = dewBowl,
-	tents = tentsHive,
-	brains = brainsHive,
-	thought = thoughtHive,
-	cubes = cubesHive,
 }
 for id, build in Grounds.props do props[id] = build end
 for id, build in Grounds.marks do landmarks[id] = build end
+TrollGrounds.setMarks(landmarks) -- the trolls' ten Lands: their hives came into the Medium with them
+for _, G in { TrollGrounds, HomeGrounds } do -- HomeGrounds: Dave's roof, Dirk's, Mounds and Xenon
+	for id, build in G.props do props[id] = build end
+	for id, build in G.marks do landmarks[id] = build end
+end
 function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever cover one side has the other has too
 	local f = Content.floors[id]
 	local m = Instance.new("Model")

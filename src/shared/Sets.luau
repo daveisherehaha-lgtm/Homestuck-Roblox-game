@@ -352,4 +352,18 @@ function K.moon(realm, piece, cf, w, h, d, parent, solid)
 	return m
 end
 
+-- A solid stand-in, put together by fn(m), that each player's client/Moons dresses as the real thing (and leaves as it is where meshes aren't allowed).
+function K.dressed(realm, piece, cf, h, p, fn)
+	local m = Instance.new("Model")
+	m.Name = "MoonPiece"
+	fn(m)
+	m.WorldPivot = cf
+	m:SetAttribute("Realm", realm)
+	m:SetAttribute("Piece", piece)
+	m:SetAttribute("H", h)
+	CollectionService:AddTag(m, "MoonPiece")
+	m.Parent = p
+	return m
+end
+
 return K

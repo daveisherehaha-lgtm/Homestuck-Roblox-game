@@ -423,8 +423,11 @@ local function template(realm, piece)
 		local ok, err = pcall(function()
 			local k = kit(TONE[realm])
 			local size = MAKE[piece](k, realm)
+			local bright = #k.s.T == 0 -- nothing to it but light: a flame, falling water
+			if bright then k.s, k.lit = k.lit, k.s end
 			local built = require(script.Parent.Carve)({ { k.s, { ink = 0 } } })
 			built.body.CastShadow = false -- a whole city's shadows cost more than they show
+			if bright then built.body.Material = Enum.Material.Neon end
 			built.body.Name = piece
 			local made = { part = built.body, offset = built.offset, size = size }
 			if #k.lit.T > 0 then

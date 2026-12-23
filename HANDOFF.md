@@ -2215,3 +2215,20 @@ This went through the "not checked" lists. No rule, number, save or model change
 **For the audit:** the bot had everything `grantEverything` gives (rung 50, all upgrades, about 394 health). With that, depth 1 takes 90 to 130 seconds and the Black King there 15 to 35. A new player's pace was not measured.
 
 **Not checked:** a person playing the trials (the bot knows the answers, so this says nothing about how hard they are); the alpha sessions at a new player's strength; everything in the list above this section.
+
+## 23 December 2026: PLAN2 Stage 2, maps rebuilt (newest)
+
+`AUDIT.md` is Stage 1 of `PLAN2.md`: every map, model, menu and system graded, with the order of work. This is Stage 2, worst first. Backup from before it: `backups/src-2026-12-23-before-plan2`.
+
+**The trolls' ten Lands** (`client/TrollLands`, `server/TrollGrounds`): were C to D (a square slab, neon discs for a sky). Each is now painted from its own panels on the kit that made Alternia: sky, land to the horizon, the things that stand on it, and the troll's hive at the far end. Colours were read off the panels (`shared/Paint` mixes them for the game's light).
+
+**Dave's roof, Dirk's roof, Mounds and Xenon** (`client/Homes`, `server/HomeGrounds`): the same treatment. Dave: lava, clockwork, the storeys Rose piled up, the alchemiter, crows. Dirk: the block on rusting girders, a flat blue sea, waves of teal cloud, gulls. Jake's Land: terraced hills, rings of red stones, the thread of smoke.
+
+**How it works**
+- The server puts down plain solid stones with `K.dressed(realm, piece, cf, height, parent, fn)` (`shared/Sets`); each client swaps their look for the mesh of that name. Without meshes the plain stones and the old skies stay.
+- Cover is about what it was: same number of things, much the same footprints, same spots. Lava, ice, gusts and the xenon lights work as before. Damage, enemies and rewards were not touched.
+- A big flat piece of sky sags in front of the ones behind it: cut it into rows (`Kit:swell`). A shape made only of light (flames, water) is allowed now (`Moons`).
+
+**Checked in Studio (muted):** all thirteen looked at from the landing; no script errors. Whole sessions fought by the bot through Maps and Treasure (Vriska: won) and Cubes and Tea (Nepeta: lost to Jack Noir with its last life); it was never stuck on either Land. Caves and Silence draws about 48,000 triangles in 137 calls, Dave's roof about 88,000 in 145, both before any enemies.
+
+**Not checked:** sessions on the other eight Lands and on the two roofs and Mounds; the look without meshes; a phone or slow PC.

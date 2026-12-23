@@ -5,7 +5,7 @@ Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
-- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `PLAN.md` is the first one, done; its rules still hold.
+- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold.
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
@@ -83,6 +83,7 @@ Read these before you change anything:
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
+  - `TrollLands` paints the trolls' ten Lands and `Homes` Dave's roof, Dirk's and Jake's Land, on `Alternia`'s kit; `server/TrollGrounds` and `server/HomeGrounds` put down the solid stones they dress.
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
   - `Far` leaves out, on this screen only, the places too far away to see.

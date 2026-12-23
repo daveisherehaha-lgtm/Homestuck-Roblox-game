@@ -227,7 +227,7 @@ C.floors = {
 	rosehouse = { name = "Rose's House", ground = "4E6A3A", accent = "B536DA", mat = "Grass", fog = "1A1C22", fogEnd = 300,
 		ambient = "8A8EA0", props = "rose", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Amethyst" } },
 	-- Dave's roof after entry, on its column of girders over the lava (act 4, pages 3545, 3718). Crows on everything.
-	daveapt = { name = "Dave's Apartment", ground = "8C8274", accent = "E00707", mat = "Concrete", fog = "2A0A06", fogEnd = 420,
+	daveapt = { name = "Dave's Apartment", ground = "A5988A", accent = "E00707", mat = "SmoothPlastic", fog = "2A0A06", fogEnd = 420,
 		ambient = "A07060", props = "dave", mechanic = "none", enemies = { imp = 5, ogre = 2 }, grist = { "Build", "Rust" } },
 	-- Jade's island before entry: green hills, the volcano, the frog temple's ruins, Grandpa's tower (act 3, pages 2842-2845).
 	jadehouse = { name = "Jade's Island", ground = "7EC42A", accent = "4AC925", mat = "Grass", fog = "BFE6FF", fogEnd = 700,
@@ -242,7 +242,7 @@ C.floors = {
 	roxyhouse = { name = "Roxy's House", ground = "C4C4C8", accent = "FF6FF2", mat = "Concrete", fog = "F2E6B8", fogEnd = 520,
 		ambient = "B0AA98", props = "roxy", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Build", "Mercury" } },
 	-- Dirk's apartment: Dave's block, generations on, on its girders in the sea that covers the world (act6_04840-04841).
-	dirkapt = { name = "Dirk's Apartment", ground = "8C8274", accent = "F2A400", mat = "Concrete", fog = "40C8D8", fogEnd = 520,
+	dirkapt = { name = "Dirk's Apartment", ground = "A5988A", accent = "F2A400", mat = "SmoothPlastic", fog = "40C8D8", fogEnd = 520,
 		ambient = "80A8B0", props = "dirk", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Garnet" } },
 	-- Inside it: where PvBots begins (shared/Bots). server/DirkRoom builds it, so there are no props to scatter, and nothing here is on a route.
 	dirkroom = { name = "Dirk's Room", ground = "F2F2F4", accent = "F2740A", mat = "SmoothPlastic", fog = "40C8D8", fogEnd = 520,
@@ -252,7 +252,7 @@ C.floors = {
 	locah = { name = "Land of Crypts and Helium", ground = "5A5A60", accent = "00D5F2", mat = "Slate", fog = "3A3A40", fogEnd = 360,
 		ambient = "707078", props = "crypts", mechanic = "lowgrav", enemies = { imp = 4, lich = 2, ogre = 1 }, grist = { "Shale", "Marble", "Quartz" } },
 	-- Mounds and Xenon: green terraced mounds, red standing stones, xenon lamps that sharpen you (act6_05656, 06205).
-	lomax = { name = "Land of Mounds and Xenon", ground = "1E4A1A", accent = "C8E0FF", mat = "Grass", fog = "120A20", fogEnd = 360,
+	lomax = { name = "Land of Mounds and Xenon", ground = "22742A", accent = "C8E0FF", mat = "SmoothPlastic", fog = "120A20", fogEnd = 360,
 		ambient = "405A48", props = "mounds", mechanic = "rain", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Uranium", "Garnet", "Build" } },
 	-- Tombs and Krypton: a forest of black-green spires under green and orange lightning; gusts howl through (act6_05634).
 	lotak = { name = "Land of Tombs and Krypton", ground = "1E2A2A", accent = "3CFF8A", mat = "Slate", fog = "0E1E14", fogEnd = 340,
@@ -296,34 +296,34 @@ C.floors = {
 		ambient = "3A6A70", props = "feferi", mechanic = "lowgrav", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Build", "Ruby" } },
 	-- The troll Lands (act 5 act 1). Kanaya's and Eridan's are never named or shown in the comic, so they aren't built.
 	-- Karkat's: red ground, black jagged rock, purple haze (act5_02059).
-	lopah = { name = "Land of Pulse and Haze", ground = "5A0A10", accent = "626262", mat = "Slate", fog = "101018", fogEnd = 600,
+	lopah = { name = "Land of Pulse and Haze", ground = "4B4449", accent = "626262", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "8A5060", props = "pulse", mechanic = "none", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Garnet", "Tar", "Ruby" } },
 	-- Aradia's: giant jagged quartz around her chunk of field (act5_02189).
-	loqam = { name = "Land of Quartz and Melody", ground = "3A6A3A", accent = "A10000", mat = "Grass", fog = "101018", fogEnd = 600,
+	loqam = { name = "Land of Quartz and Melody", ground = "99FFFF", accent = "A10000", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "8AA8C8", props = "quartz", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Quartz", "Diamond", "Garnet" } },
 	-- Tavros's: red sand under a swirling yellow sky; the wind blows (act5_02348).
-	losaz = { name = "Land of Sand and Zephyr", ground = "C8581E", accent = "A15000", mat = "Sand", fog = "101018", fogEnd = 600,
+	losaz = { name = "Land of Sand and Zephyr", ground = "A17418", accent = "A15000", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "C8A070", props = "sand", mechanic = "gust", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Amber", "Rust", "Gold" } },
 	-- Sollux's: flames and floating brains; the fire burns (act5_02513).
-	lobaf = { name = "Land of Brains and Fire", ground = "8A1A10", accent = "A1A100", mat = "Basalt", fog = "101018", fogEnd = 600,
+	lobaf = { name = "Land of Brains and Fire", ground = "461D1D", accent = "A1A100", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "8A4030", props = "brains", mechanic = "lava", enemies = { imp = 4, ogre = 1, lich = 1 }, grist = { "Ruby", "Amber", "Gold" } },
 	-- Nepeta's: a sugar desert, cat teakettles, stairs of sugar cubes; sugar is slippery (act5_02531).
-	lolcat = { name = "Land of Little Cubes and Tea", ground = "F0F0F6", accent = "416600", mat = "Sand", fog = "101018", fogEnd = 600,
+	lolcat = { name = "Land of Little Cubes and Tea", ground = "F0F0FF", accent = "416600", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "D0D0C0", props = "cubes", mechanic = "slick", enemies = { imp = 5, ogre = 1 }, grist = { "Quartz", "Chalk", "Uranium" } },
 	-- Terezi's: green hills under a teal sky of synapses, a stone wall (act5_02522).
-	lotaf = { name = "Land of Thought and Flow", ground = "2E6A2A", accent = "008282", mat = "Grass", fog = "101018", fogEnd = 600,
+	lotaf = { name = "Land of Thought and Flow", ground = "1D8E4E", accent = "008282", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "5A9A8A", props = "thought", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Chalk", "Uranium", "Cobalt" } },
 	-- Vriska's: pink rock islands in a sunset sea, treasure (act5_02372, 02515).
-	lomat = { name = "Land of Maps and Treasure", ground = "C88A5A", accent = "005682", mat = "Sand", fog = "101018", fogEnd = 600,
+	lomat = { name = "Land of Maps and Treasure", ground = "74870D", accent = "005682", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "C89A8A", props = "maps", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Gold", "Cobalt", "Amber" } },
 	-- Equius's: dark blue rock full of caves, water falling in glowing threads (act5_02277, 02283).
-	locas = { name = "Land of Caves and Silence", ground = "102A40", accent = "000056", mat = "Slate", fog = "101018", fogEnd = 600,
+	locas = { name = "Land of Caves and Silence", ground = "006481", accent = "000056", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "4A6A8A", props = "caves", mechanic = "none", enemies = { imp = 4, ogre = 2 }, grist = { "Mercury", "Cobalt", "Tar" } },
 	-- Gamzee's: a striped platform, circus balls, tents and blue lamps (act5_02472).
-	lotam = { name = "Land of Tents and Mirth", ground = "4A2A6A", accent = "2B0057", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
+	lotam = { name = "Land of Tents and Mirth", ground = "FF6518", accent = "2B0057", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "9A7AA8", props = "tents", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Amethyst", "Amber", "Ruby" } },
 	-- Feferi's: her castle in a giant glass bowl on curly grass (act5_02465).
-	lodag = { name = "Land of Dew and Glass", ground = "3A9A2A", accent = "77003C", mat = "Grass", fog = "101018", fogEnd = 600,
+	lodag = { name = "Land of Dew and Glass", ground = "2EB310", accent = "77003C", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "9AC8B8", props = "dew", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Diamond", "Quartz", "Ruby" } },
 	-- The Veil: the belt of meteors before Derse, neutral ground, with the labs on it and hardly any pull (act 4, pages 3667-3678; act4_01768).
 	veil = { name = "The Veil", ground = "9A9A9A", accent = "C8C8D0", mat = "SmoothPlastic", fog = "000000", fogEnd = 900,
