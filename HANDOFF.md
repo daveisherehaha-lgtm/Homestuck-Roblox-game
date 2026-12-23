@@ -1908,3 +1908,18 @@ The main menu's Character Database already shows anyone you don't own as a corru
 **Our own guesses, for the owner to change:** the shares, the locks, the grist, every title, and which feat goes with whom. The lines on the pages are written for this game, not the comic's words.
 
 **Next:** Phase 4 (the Ancestor Archive), when the owner says so.
+
+## 23 December 2026, later: the Ancestor Archive, Phase 4 (IN PROGRESS)
+
+Design, so that whoever picks this up can carry on. Backup from before it: `backups/src-2026-12-23-before-archive`.
+
+**Who:** the seven the plan names: Mindfang, Dualscar, the Grand Highblood, Darkleer, Redglare, the Summoner, the Condesce (she already has a body, `client/Condesce`).
+The Signless, the Disciple, the Dolorosa, the Psiioniic and the Handmaid are only in the documents for now.
+
+**Sources:** Doc Scratch's fairy tale 05953-05971, Mindfang's journal 05406-05419, 05642-05659, Aranea's summary 06902-06905. Sheets: `references/ancestors/journal.png` and `tale.png`.
+The comic draws all of them as black figures with only their colours, sign and horns showing. Leave out what isn't fit for Roblox (slavery, the hanging, gore) and write our own words.
+
+**What each one gets:** a way of being discovered (all different, some hard), an archive profile (third tab of FILES), four documents found by doing different things,
+an encounter in a place of its own (you step into the page from the archive, and others in the hall may follow you in), a goal inside that fight, a picture, and one heirloom nobody else gives.
+**Where:** a new room behind the reading room in the Trophy Hall, where Doc Scratch is, since he is the one who tells the tale.
+**Files:** `shared/Ancestors` (data and rules), `server/Archive` (finding, paying, encounters), `server/AncestorFights` (their moves), `client/Archive` (room, tab, pictures), `client/AncestorFX`, and the bodies, two at a time.
