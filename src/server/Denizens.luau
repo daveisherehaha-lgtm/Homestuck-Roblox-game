@@ -12,6 +12,7 @@ local Content = require(Shared.Content)
 local Exhibits = require(Shared.Exhibits)
 local Den = require(Shared.Denizens)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 
 local Denizens = {}
@@ -143,7 +144,7 @@ function Denizens.enter(pl, id)
 	pl:SetAttribute("Zone", nil) -- or the imps up at the pipe would still be after them (server/Enemies)
 	pl:SetAttribute("Safe", def.at + Den.SPAWN) -- where falling or respawning puts you (Main, client/Main)
 	pl:SetAttribute("Denizen", id) -- client/Lairs puts him there while this is set
-	pl.Character:PivotTo(CFrame.lookAt(def.at + Den.SPAWN, def.at + V(0, 4, 0)))
+	Place(pl.Character, CFrame.lookAt(def.at + Den.SPAWN, def.at + V(0, 4, 0)))
 	Data.toast(pl, def.name, def.color)
 end
 function Denizens.leave(pl, stay) -- stay: something else is about to move them (the gate button)
@@ -153,7 +154,7 @@ function Denizens.leave(pl, stay) -- stay: something else is about to move them 
 	pl:SetAttribute("Safe", home[pl] and home[pl].safe)
 	pl:SetAttribute("Zone", home[pl] and home[pl].zone)
 	home[pl] = nil
-	if not stay and pl.Character then pl.Character:PivotTo(CF(WAYS[id].back)) end
+	if not stay and pl.Character then Place(pl.Character, CF(WAYS[id].back)) end
 end
 Players.PlayerRemoving:Connect(function(pl) home[pl] = nil end)
 

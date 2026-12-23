@@ -221,25 +221,25 @@ C.floors = {
 		ambient = "C8B8E8", props = "bubble", mechanic = "lowgrav", enemies = {}, grist = { "Quartz" } },
 	-- John's house just after entry: the yard on its pillar of rock in the fog, LOWAS's oil seeping in (act 1, pages 2155-2191).
 	-- Only imps and an ogre: the first underlings John met there.
-	johnhouse = { name = "John's House", ground = "37C24A", accent = "36C2F2", mat = "Grass", fog = "14141C", fogEnd = 380,
+	johnhouse = { name = "John's House", ground = "54F764", accent = "36C2F2", mat = "SmoothPlastic", fog = "14141C", fogEnd = 380,
 		ambient = "8A8AA0", props = "john", mechanic = "none", enemies = { imp = 6, ogre = 1 }, grist = { "Build", "Shale" } },
 	-- Rose's back lawn the night she entered: rain, the forest burning, Mom's wizard statues, Jaspers' tomb (act 2, pages 2294-2313).
-	rosehouse = { name = "Rose's House", ground = "4E6A3A", accent = "B536DA", mat = "Grass", fog = "1A1C22", fogEnd = 300,
+	rosehouse = { name = "Rose's House", ground = "8D7171", accent = "B536DA", mat = "SmoothPlastic", fog = "1A1C22", fogEnd = 300,
 		ambient = "8A8EA0", props = "rose", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Amethyst" } },
 	-- Dave's roof after entry, on its column of girders over the lava (act 4, pages 3545, 3718). Crows on everything.
 	daveapt = { name = "Dave's Apartment", ground = "A5988A", accent = "E00707", mat = "SmoothPlastic", fog = "2A0A06", fogEnd = 420,
 		ambient = "A07060", props = "dave", mechanic = "none", enemies = { imp = 5, ogre = 2 }, grist = { "Build", "Rust" } },
 	-- Jade's island before entry: green hills, the volcano, the frog temple's ruins, Grandpa's tower (act 3, pages 2842-2845).
-	jadehouse = { name = "Jade's Island", ground = "7EC42A", accent = "4AC925", mat = "Grass", fog = "BFE6FF", fogEnd = 700,
+	jadehouse = { name = "Jade's Island", ground = "8FF512", accent = "4AC925", mat = "SmoothPlastic", fog = "BFE6FF", fogEnd = 700,
 		ambient = "C0D8B0", props = "jade", mechanic = "none", enemies = { imp = 4, basilisk = 2 }, grist = { "Build", "Chalk" } },
 	-- The alpha kids' homes (act 6). Jane's is John's house generations earlier, in autumn (act6_04129).
-	janehouse = { name = "Jane's House", ground = "A89A62", accent = "00D5F2", mat = "Grass", fog = "E8DCC0", fogEnd = 600,
+	janehouse = { name = "Jane's House", ground = "AF9F6E", accent = "00D5F2", mat = "SmoothPlastic", fog = "E8DCC0", fogEnd = 600,
 		ambient = "B0A890", props = "jane", mechanic = "none", enemies = { imp = 5, ogre = 1 }, grist = { "Build", "Cobalt" } },
 	-- Jake's island: jungle, vines, pumpkins and Grandma's stone house (act6_04216-04233); the frog temple out in the lagoon.
-	jakeisland = { name = "Jake's Island", ground = "5A4426", accent = "1F9B1F", mat = "Ground", fog = "BFE6FF", fogEnd = 650,
+	jakeisland = { name = "Jake's Island", ground = "563512", accent = "1F9B1F", mat = "SmoothPlastic", fog = "BFE6FF", fogEnd = 650,
 		ambient = "8AA080", props = "jake", mechanic = "none", enemies = { imp = 4, ogre = 1, basilisk = 1 }, grist = { "Build", "Uranium" } },
 	-- Roxy's world: the carapacians' white city built around the Lalonde house, under a yellow sky (act6_04849-04850).
-	roxyhouse = { name = "Roxy's House", ground = "C4C4C8", accent = "FF6FF2", mat = "Concrete", fog = "F2E6B8", fogEnd = 520,
+	roxyhouse = { name = "Roxy's House", ground = "A8A8A8", accent = "FF6FF2", mat = "SmoothPlastic", fog = "F2E6B8", fogEnd = 520,
 		ambient = "B0AA98", props = "roxy", mechanic = "none", enemies = { imp = 4, lich = 2 }, grist = { "Build", "Mercury" } },
 	-- Dirk's apartment: Dave's block, generations on, on its girders in the sea that covers the world (act6_04840-04841).
 	dirkapt = { name = "Dirk's Apartment", ground = "A5988A", accent = "F2A400", mat = "SmoothPlastic", fog = "40C8D8", fogEnd = 520,

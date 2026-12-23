@@ -11,6 +11,7 @@ local Progress = require(Shared.Progress)
 local Exhibits = require(Shared.Exhibits)
 local Bots = require(Shared.Bots)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
@@ -126,7 +127,7 @@ local function toLobby(pl)
 	pl:SetAttribute("Run", nil)
 	pl:SetAttribute("Floor", nil)
 	Net.State:FireClient(pl, "hud", { clear = true })
-	if pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
+	if pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end
 end
 
 local function clearSpot(run) -- a point on the enemy ring (70 studs out, or the room's own), away from the spawn and from every player
@@ -160,7 +161,7 @@ local function placeAtSpawn(run, pl, i, shield)
 				e.stunUntil = math.max(e.stunUntil, now() + 2)
 			end
 		end
-		pl.Character:PivotTo(at)
+		Place(pl.Character, at)
 	end
 end
 Runs.placeAtSpawn = placeAtSpawn
@@ -729,7 +730,7 @@ end
 
 function Runs.enterGate(pl)
 	if Runs.get(pl) or not pl.Character then return end
-	pl.Character:PivotTo(CFrame.new(Content.GATE_PAD + V(0, 4, 0)))
+	Place(pl.Character, CFrame.new(Content.GATE_PAD + V(0, 4, 0)))
 end
 
 Players.PlayerRemoving:Connect(function(pl)

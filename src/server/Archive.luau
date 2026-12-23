@@ -15,6 +15,7 @@ local Content = require(Shared.Content)
 local An = require(Shared.Ancestors)
 local Paint = require(Shared.Paint)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
@@ -349,7 +350,7 @@ function Archive.enter(pl)
 	pl:SetAttribute("Gallery", nil)
 	pl:SetAttribute("Safe", SPAWN)
 	pl:SetAttribute("Archive", true)
-	pl.Character:PivotTo(CFrame.lookAt(SPAWN, SPAWN - V(0, 0, 10)))
+	Place(pl.Character, CFrame.lookAt(SPAWN, SPAWN - V(0, 0, 10)))
 	Data.push(pl)
 	Data.toast(pl, "THE ANCESTOR ARCHIVE", "2ED73A")
 	return true
@@ -399,7 +400,7 @@ local function out(pl, stay) -- back into the archive
 		if not stay and pl.Character then
 			local i = table.find(An.order, pg.id)
 			local c = Archive.alcove(i) * CF(0, 4, -14)
-			pl.Character:PivotTo(CFrame.lookAt(c.Position, V(O.X, c.Y, O.Z)) * A(0, math.pi, 0))
+			Place(pl.Character, CFrame.lookAt(c.Position, V(O.X, c.Y, O.Z)) * A(0, math.pi, 0))
 			Data.refreshBody(pl, true)
 		end
 		Data.push(pl)
@@ -500,7 +501,7 @@ local function into(pl, pg)
 	pg.players[pl], inside[pl] = true, pg
 	pl:SetAttribute("Safe", pg.o + V(0, 4, 26))
 	pl:SetAttribute("Zone", pg.zone)
-	pl.Character:PivotTo(CFrame.lookAt(pg.o + V(n * 5 * (n % 2 == 0 and 1 or -1), 4, 26), pg.o + V(0, 4, 0)))
+	Place(pl.Character, CFrame.lookAt(pg.o + V(n * 5 * (n % 2 == 0 and 1 or -1), 4, 26), pg.o + V(0, 4, 0)))
 	local hum = pl.Character:FindFirstChildOfClass("Humanoid")
 	pg.died[pl] = hum.Died:Connect(function()
 		if pg.over then return end
@@ -560,7 +561,7 @@ function Archive.leave(pl, stay) -- stay: something else is about to move them (
 	pl:SetAttribute("Safe", nil)
 	if not stay and pl.Character then
 		Gallery.enter(pl)
-		pl.Character:PivotTo(CF(Content.GALLERY + V(30, 4, -66)))
+		Place(pl.Character, CF(Content.GALLERY + V(30, 4, -66)))
 	end
 end
 Players.PlayerRemoving:Connect(function(pl) out(pl, true) end)

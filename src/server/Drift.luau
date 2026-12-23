@@ -16,6 +16,7 @@ local Characters = require(Shared.Characters)
 local L = require(Shared.Bonds)
 local R = require(Shared.Research)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Adventure = require(script.Parent.Adventure)
 local Bonds = require(script.Parent.Bonds)
@@ -211,7 +212,7 @@ local function letGo(b) -- it drifts off, with whoever is in it
 	if b.id ~= held then return end
 	for _, pl in inside(b.c.Position, 25) do
 		if pl:GetAttribute("Zone") then continue end
-		pl.Character:PivotTo(CF(pl:GetAttribute("Safe") or O + V(0, 4, 8)))
+		Place(pl.Character, CF(pl:GetAttribute("Safe") or O + V(0, 4, 8)))
 		if not Bonds.secret(pl, "adrift") then Data.toast(pl, "YOU WAKE UP SOMEWHERE ELSE", "A6FF45") end
 	end
 end

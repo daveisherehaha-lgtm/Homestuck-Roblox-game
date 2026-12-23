@@ -10,6 +10,7 @@ local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Research = require(script.Parent.Research)
 
@@ -182,7 +183,7 @@ function Dreams.build()
 	K.ball(0.8, h * CF(2.2, 3.1, 2.6), INK, "SmoothPlastic", m)
 	fragment(HIDDEN, h * CF(0, 3, -4))
 	local up = World.prompt(solid(V(3, 0.4, 3), h * CF(-7, 0.2, -5), hex("9FD8FF"), "Neon"), "Float up", "BACK TO THE MEETING PLACE", 8)
-	up.Triggered:Connect(function(pl) if pl.Character then pl.Character:PivotTo(SPAWN) end end)
+	up.Triggered:Connect(function(pl) if pl.Character then Place(pl.Character, SPAWN) end end)
 
 	for pr, mem in fragments do
 		pr.Triggered:Connect(function(pl) Dreams.remember(pl, mem) end)
@@ -221,7 +222,7 @@ function Dreams.enter(pl)
 	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
 	pl:SetAttribute("Floor", "dreams")
 	pl:SetAttribute("Safe", SPAWN.Position) -- where falling off or respawning puts you (Main, client/Main)
-	pl.Character:PivotTo(SPAWN)
+	Place(pl.Character, SPAWN)
 	Data.toast(pl, "YOU FALL ASLEEP", "A6FF45")
 end
 
@@ -229,7 +230,7 @@ function Dreams.wake(pl, stay) -- stay: something else is about to move them (th
 	if not Dreams.inside(pl) then return end
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
-	if not stay and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
+	if not stay and pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end
 end
 
 return Dreams

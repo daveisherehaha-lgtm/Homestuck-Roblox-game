@@ -58,6 +58,7 @@ Read these before you change anything:
   - `Skins` is buying and wearing skins, plates and outfits. `Social` counts goals, badges, boards and cards; `Party` is parties and a private server's commands. `Shop` asks Roblox which passes somebody owns (none exist).
   - `Machines` builds the Totem Lathe, the Punch Designix, the Cruxtruder and the Quest Bed in the lobby, after the comic's panels.
   - `Grounds` is what stands about on the floors of the four Lands, the Dream Bubble and the Battlefield, and the salamanders' houses. `World` calls it.
+  - `Place` puts a player somewhere: always use it, never `PivotTo` by itself (a seated player took the sofa along).
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -83,7 +84,7 @@ Read these before you change anything:
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
-  - `TrollLands` paints the trolls' ten Lands and `Homes` Dave's roof, Dirk's and Jake's Land, on `Alternia`'s kit; `server/TrollGrounds` and `server/HomeGrounds` put down the solid stones they dress.
+  - `TrollLands` paints the trolls' ten Lands and `Homes` Dave's roof, Dirk's and Jake's Land, `Houses` the homes of John, Rose, Jade, Jane, Jake and Roxy, on `Alternia`'s kit; `server/TrollGrounds` and `server/HomeGrounds` put down the solid stones they dress.
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
   - `Far` leaves out, on this screen only, the places too far away to see.

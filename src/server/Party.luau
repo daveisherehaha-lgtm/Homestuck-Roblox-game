@@ -10,6 +10,7 @@ local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local K = require(Shared.Social)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local Runs = require(script.Parent.Runs)
 local Pvp = require(script.Parent.Pvp)
 local Social = require(script.Parent.Social)
@@ -98,12 +99,12 @@ function Party.hosted(pl, what)
 		local root, n = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart"), 0
 		if not root or Runs.get(pl) or Pvp.inMatch(pl) then return false, "Finish this one first." end
 		Pvp.fetch(pl)
-		pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN))
+		Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN))
 		for _, o in Players:GetPlayers() do
 			if o == pl or not o.Character or Runs.get(o) or not Pvp.free(o) then continue end
 			n += 1
 			Pvp.fetch(o)
-			o.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN + Vector3.new(math.sin(n * 0.9) * 7, 0, math.cos(n * 0.9) * 7)))
+			Place(o.Character, CFrame.new(Content.LOBBY_SPAWN + Vector3.new(math.sin(n * 0.9) * 7, 0, math.cos(n * 0.9) * 7)))
 			Data.toast(o, pl.DisplayName:upper() .. " CALLED EVERYBODY TOGETHER", "FFC94D")
 		end
 		return true, n == 0 and "Nobody is free just now." or n .. (n == 1 and " person" or " people") .. " called."

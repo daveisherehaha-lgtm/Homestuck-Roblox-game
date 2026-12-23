@@ -15,6 +15,7 @@ local MenuWorld = require(script.Parent.MenuWorld)
 local Moons = require(script.Parent.Moons)
 local Alternia = require(script.Parent.Alternia)
 require(script.Parent.Homes) -- Dave's roof, Dirk's and Jake's Land
+require(script.Parent.Houses) -- John, Jane, Jade and Roxy at home
 require(script.Parent.TrollLands) -- adds the trolls' ten Lands to it
 local Veil = require(script.Parent.Veil)
 local U = require(script.Parent.Underlings)
@@ -37,13 +38,13 @@ local LOOK = {
 	derse = { 0.28, 2, 23, "A080C8", "B090D8", { 0.14, 1, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
 	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
-	johnhouse = { 0.35, 2, 23, "5A6488", "66709C", { 0.22, 1.7, 0, "8C94B0", "12141E" }, { "F0F4FF", 0.06, 0.12 } }, -- LOWAS night over the fog
-	rosehouse = { 0.7, 2.2, 23.5, "6E7690", "7A84A4", { 0.24, 1.6, 0, "6A5058", "1A0C0C" }, { "F4EEF0", -0.05, 0.12 } }, -- storm, fire under it
+	johnhouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "2E2E2D", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
+	rosehouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "582020", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
 	daveapt = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "5A1408", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Homes paints it
-	jadehouse = { 0.1, 2.6, 13.5, "A0B0A8", "B8C8C0", { 0.12, 0.6, 0.2, "BFE6FF", "6AA0D8" }, { "FFFFFF", 0.18, 0.08 } }, -- the one bright noon
-	janehouse = { 0.15, 2.4, 15, "B0A890", "C8BEA0", { 0.14, 0.8, 0.1, "E8DCC0", "A08860" }, { "FFF4E8", 0.1, 0.08 } }, -- an autumn afternoon
-	jakeisland = { 0.1, 2.4, 13, "8AA080", "A0B890", { 0.16, 0.8, 0.15, "C8E8FF", "5A9AD8" }, { "F4FFF0", 0.2, 0.1 } }, -- jungle noon
-	roxyhouse = { 0.2, 2.2, 17.4, "B0AA98", "C8C0A8", { 0.22, 1.2, 0.2, "FFEBA0", "C8A050" }, { "FFF0C8", -0.1, 0.1 } }, -- grey city, yellow sky
+	jadehouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "1ED3FF", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
+	janehouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "A8EDFF", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
+	jakeisland = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "1A5420", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
+	roxyhouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "FFF7C4", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
 	dirkapt = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "30D1DF", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Homes paints it
 	dirkroom = { -0.25, 1.5, 14, "8E929A", "989CA4", { 0.06, 0.4, 0, "40D0E0", "0A6A80" }, { "FFFFFF", 0.08, 0.1 } }, -- white as drawn, but not so bright that white shirts vanish in it
 	locah = { 1, 2.4, 0, "8A8A92", "9A9AA2", { 0.22, 1.2, 0, "4A4A52", "101014" }, { "F2F2F6", -0.55, 0.15 } }, -- grey, as the panels are
@@ -169,6 +170,7 @@ local function moonOnChain(at, d, color, skylineColor, realm) -- a plain ball un
 end
 
 -- Every land: a broken edge instead of a ruler-straight one, checks set into the ground, a gate in the sky, and somebody's house.
+local again = false -- a floor falling back on its old look already has its gate and its falling checks
 local function common(rock, ground, opts)
 	for i = 1, opts.bare and 0 or 44 do -- rubble along the edge hides where the floor stops
 		local at = polar(i, 44, 0, 0)
@@ -181,6 +183,7 @@ local function common(rock, ground, opts)
 		local k = 1 - i / 16
 		P(V(236 * k * rng:NextNumber(0.85, 1), 14, 236 * k * rng:NextNumber(0.85, 1)), CF(rng:NextNumber(-6, 6), -8 - i * 10, rng:NextNumber(-6, 6)) * A(0, i * 0.6, 0), rock:Lerp(BLACK, i / 22), "Slate")
 	end
+	if again then return end
 	if not opts.plain then -- checks from the landing to the middle: the game board shows through everywhere
 		for i = 0, 22 do
 			for s = -1, 1 do
@@ -276,6 +279,19 @@ function BUILD.johnhouse() -- the yard on its pillar of torn-up rock, a sea of f
 	for i = 1, 5 do GL(polar(i, 5, 420, rng:NextNumber(70, 170), 0.3), 300, hex("3C52A8"), 0.6) end
 end
 
+local function meteors()
+	if again then return end
+	local nextRock = 0
+	table.insert(steps, function(t) -- the meteors that set it all off
+		if t < nextRock then return end
+		nextRock = t + 1.5 + math.random() * 2.5
+		local from = V(math.random(-500, 500), 360, math.random(-500, -200))
+		local to = from + V(math.random(-120, 120), -360, math.random(40, 160))
+		local p = P(V(5, 5, 26), CFrame.lookAt(from, to), "FF9A4A", "Neon", NEON)
+		TweenService:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Linear), { CFrame = C * CFrame.lookAt(to, to + (to - from)) }):Play()
+		Debris:AddItem(p, 1.6)
+	end)
+end
 function BUILD.rosehouse() -- the night Rose entered: rain, the forest on fire all round, the meteors coming down (act2_00399)
 	local rock = hex("4A3E34")
 	common(rock, hex("3E5230"), { plain = true, homeless = true, checks = 6 })
@@ -292,16 +308,7 @@ function BUILD.rosehouse() -- the night Rose entered: rain, the forest on fire a
 		end
 	end
 	for i = 1, 9 do GL(polar(i, 9, 260, rng:NextNumber(20, 60), 0.3), 260, hex(i % 2 == 0 and "FF5A1E" or "C8240E"), 0.45) end
-	local nextRock = 0
-	table.insert(steps, function(t) -- the meteors that set it all off
-		if t < nextRock then return end
-		nextRock = t + 1.5 + math.random() * 2.5
-		local from = V(math.random(-500, 500), 360, math.random(-500, -200))
-		local to = from + V(math.random(-120, 120), -360, math.random(40, 160))
-		local p = P(V(5, 5, 26), CFrame.lookAt(from, to), "FF9A4A", "Neon", NEON)
-		TweenService:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Linear), { CFrame = C * CFrame.lookAt(to, to + (to - from)) }):Play()
-		Debris:AddItem(p, 1.6)
-	end)
+	meteors()
 end
 
 function BUILD.daveapt() -- the roof on its column of beams and girders, the sea of lava far below (act4_01645)
@@ -638,7 +645,9 @@ local function hive(troll, o, plain) -- plain: what to build without meshes, if 
 			local ok, err = pcall(function()
 				local still = function() return F == f and f.Parent ~= nil end
 				if Alternia.round(troll, c, f, mine, still) or not still() then return end
+				again = true
 				plain()
+				again = false
 			end)
 			if not ok and err ~= "left" then warn("[Arena]", troll, err) end
 		end)
@@ -646,6 +655,14 @@ local function hive(troll, o, plain) -- plain: what to build without meshes, if 
 end
 BUILD.daveapt = hive("daveapt", { plain = true, gate = 150, also = function() flock(14, hex("141216"), hex("201C22"), 40, 150) end }, BUILD.daveapt)
 BUILD.dirkapt = hive("dirkapt", { plain = true, gate = 160, also = function() flock(18, hex("F4F6F8"), hex("C8CDD4"), 40, 160) end }, BUILD.dirkapt)
+BUILD.johnhouse = hive("johnhouse", { plain = true }, BUILD.johnhouse)
+BUILD.janehouse = hive("janehouse", { plain = true }, BUILD.janehouse)
+BUILD.jadehouse = hive("jadehouse", { plain = true, gate = 240 }, BUILD.jadehouse)
+BUILD.roxyhouse = hive("roxyhouse", { plain = true, gate = 150 }, BUILD.roxyhouse)
+BUILD.rosehouse = hive("rosehouse", { plain = true, also = meteors }, BUILD.rosehouse)
+BUILD.jakeisland = hive("jakeisland", { plain = true, gate = 200, also = function() -- the sun, where it gets in (6120)
+	for i, x in { -58, -8, 30, 74 } do P(V(({ 16, 30, 12, 22 })[i], 190, 1), CF(x, 60, -46 + i * 14) * A(0, 0, 0.42), hex("E8FFE0"), "Neon", { Transparency = 0.93, CastShadow = false }) end
+end }, BUILD.jakeisland)
 BUILD.lomax = hive("lomax", { bolts = { hex("E8E0FF"), hex("B8C8FF") } }, BUILD.lomax)
 BUILD.karkathive = hive("karkat", { rock = "3A3A40", ground = "2A4A2A", bands = { "6A2A8A", "8A1030" }, hills = { "1E4A2A", "2A5A30" }, hives = { "4A4A50", "FF7A1A" } })
 BUILD.aradiahive = hive("aradia", { rock = "2A3A2A", ground = "2E5A2A", bands = { "1E5A6A", "0E2A3A" }, hills = { "2E5A2A", "1E4A24" },

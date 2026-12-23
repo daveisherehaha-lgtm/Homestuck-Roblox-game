@@ -15,6 +15,7 @@ local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local Research = require(script.Parent.Research)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
@@ -298,7 +299,7 @@ function Story.knock(pl)
 	end
 	pl:SetAttribute("Safe", HIDE_SPAWN)
 	pl:SetAttribute("Hideout", true)
-	pl.Character:PivotTo(CFrame.lookAt(HIDE_SPAWN, HIDE + V(0, 4, -8)))
+	Place(pl.Character, CFrame.lookAt(HIDE_SPAWN, HIDE + V(0, 4, -8)))
 	if not crew(p).seen then
 		crew(p).seen = true
 		Data.toast(pl, "THE MIDNIGHT CREW", "BD2438")
@@ -380,7 +381,7 @@ function Story.takeBall(pl)
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", o + V(0, 4, 16))
 	pl:SetAttribute("Zone", zone)
-	pl.Character:PivotTo(CFrame.lookAt(o + V(0, 4, 16), o + V(0, 4, 0)))
+	Place(pl.Character, CFrame.lookAt(o + V(0, 4, 16), o + V(0, 4, 0)))
 	local e = Enemies.spawn("snowman", CFrame.lookAt(o + V(0, 6, 4), o + V(0, 6, 16)), zone, { quiet = true, floor = o })
 	e.table = V(55, 0, 32) -- to its rails (buildTable): the balls come back off them
 	e.hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false) -- she can't die: the universe goes with her
@@ -455,7 +456,7 @@ function Story.leave(pl, stay) -- the back room's door, the gate button, or leav
 	if pl:GetAttribute("Hideout") then
 		pl:SetAttribute("Hideout", nil)
 		pl:SetAttribute("Safe", nil)
-		if not stay and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
+		if not stay and pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end
 	end
 end
 Players.PlayerRemoving:Connect(function(pl)

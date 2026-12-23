@@ -15,6 +15,7 @@ local Characters = require(Shared.Characters)
 local Paint = require(Shared.Paint)
 local As = require(Shared.Ascents)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Research = require(script.Parent.Research)
@@ -452,7 +453,7 @@ local function out(pl, stay) -- back to the lobby
 	pl:SetAttribute("Zone", nil)
 	pl:SetAttribute("Safe", nil)
 	g:tell("out")
-	if not stay and pl.Character then pl.Character:PivotTo(CFrame.lookAt(V(40, 5, 22), V(40, 5, 36))) end -- by the Quest Bed
+	if not stay and pl.Character then Place(pl.Character, CFrame.lookAt(V(40, 5, 22), V(40, 5, 36))) end -- by the Quest Bed
 	if Combat.rootOf(pl) then -- however they left: what they were trying on comes off, unless they have earned it
 		if not g.won then pl.Character:SetAttribute("Form", "O") Avatar.apply(pl) end
 		Data.refreshBody(pl, true)
@@ -517,7 +518,7 @@ function Ascents.start(pl) -- the Quest Bed, or the button in the file
 	Avatar.trial[pl] = id
 	Combat.reset(pl)
 	Avatar.apply(pl)
-	pl.Character:PivotTo(CFrame.lookAt(o + As.SPAWN, o + V(0, 4, 0)))
+	Place(pl.Character, CFrame.lookAt(o + As.SPAWN, o + V(0, 4, 0)))
 	g.died = pl.Character:FindFirstChildOfClass("Humanoid").Died:Connect(function() out(pl, true) end) -- they come back in the lobby
 	g:tell("in", { o = o })
 	task.spawn(play, g)

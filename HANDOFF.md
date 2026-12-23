@@ -2216,7 +2216,7 @@ This went through the "not checked" lists. No rule, number, save or model change
 
 **Not checked:** a person playing the trials (the bot knows the answers, so this says nothing about how hard they are); the alpha sessions at a new player's strength; everything in the list above this section.
 
-## 23 December 2026: PLAN2 Stage 2, maps rebuilt (newest)
+## 23 December 2026: PLAN2 Stage 2, maps rebuilt
 
 `AUDIT.md` is Stage 1 of `PLAN2.md`: every map, model, menu and system graded, with the order of work. This is Stage 2, worst first. Backup from before it: `backups/src-2026-12-23-before-plan2`.
 
@@ -2232,3 +2232,20 @@ This went through the "not checked" lists. No rule, number, save or model change
 **Checked in Studio (muted):** all thirteen looked at from the landing; no script errors. Whole sessions fought by the bot through Maps and Treasure (Vriska: won) and Cubes and Tea (Nepeta: lost to Jack Noir with its last life); it was never stuck on either Land. Caves and Silence draws about 48,000 triangles in 137 calls, Dave's roof about 88,000 in 145, both before any enemies.
 
 **Not checked:** sessions on the other eight Lands and on the two roofs and Mounds; the look without meshes; a phone or slow PC.
+
+## 23 December 2026: PLAN2 Stage 2, the kids' homes, and a sofa that froze people (newest)
+
+**The homes of John, Rose, Jade, Jane, Jake and Roxy** (`client/Houses`, `server/HomeGrounds`), each from its panels, listed at the top of `client/Houses`:
+- John: the house with its balcony, the car, the tree with the tyre, the swings, the whole lot on a pillar of striped rock over a sea of curling cloud.
+- Jane: the same house and street generations earlier, in autumn, with neighbours.
+- Jade: five greens of hill, broken temple stones, the lagoon, the volcano, Grandpa's white tower.
+- Rose: the lawn by firelight, burning pines, Mom's wizards, Jaspers' mausoleum with the generator. Her house is the same model as Roxy's, by firelight.
+- Jake: vines over brown earth, pumpkins, the fallen top of Grandma's tower, and one gap in the trees with the frog temple, the volcano and the ruin on its hill.
+- Roxy: the chessboard city, her house on its struts, the observatory, carapacians and their pumpkins.
+- The old props for all six are gone from `World.luau`. The old skies in `Arena` stay as the look without meshes.
+
+**A real bug, fixed:** somebody sitting on the lobby's sofa when their session began took the sofa cushion with them and stood frozen on the floor. Every teleport of a player now goes through `server/Place`, which stands them up first. Use `Place(char, cf)`, never `char:PivotTo` by itself.
+
+**Checked in Studio (muted):** all six looked at from the landing, no script errors. The bot cleared the first floor of all six (13 to 29 seconds each), never stuck. Started a session sitting on the sofa: landed on their feet, the sofa stayed where it was. From the landing, before any enemies: Jane 128,000 triangles in 139 calls, Jade 59,000 in 78, Roxy 85,000 in 134, Jake 170,000 in 78.
+
+**Not checked:** John's and Rose's numbers; the look without meshes; the six on a phone or slow PC; the other places `Place` is used (Trophy Hall, trials, dreams, strifes, parties) other than by reading them, until the two-player tests are run again.

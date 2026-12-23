@@ -12,6 +12,7 @@ local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
 local Combat = require(script.Parent.Combat)
@@ -154,7 +155,7 @@ function Training.enter(pl)
 	pl:SetAttribute("Floor", "rooftop")
 	pl:SetAttribute("Safe", SPAWN) -- where falling or respawning puts you (Main)
 	pl:SetAttribute("Zone", ZONE)
-	pl.Character:PivotTo(CF(SPAWN))
+	Place(pl.Character, CF(SPAWN))
 	Data.toast(pl, "THE ROOFTOP · CLEAR DRILL WAVES TO CLIMB THE ECHELADDER", "FF5A5A")
 end
 
@@ -163,7 +164,7 @@ function Training.leave(pl, stay) -- stay: something else is about to move them 
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
 	pl:SetAttribute("Zone", nil)
-	if not stay and pl.Character then pl.Character:PivotTo(CF(Content.LOBBY_SPAWN)) end
+	if not stay and pl.Character then Place(pl.Character, CF(Content.LOBBY_SPAWN)) end
 end
 
 return Training

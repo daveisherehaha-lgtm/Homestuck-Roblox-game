@@ -7,6 +7,7 @@ local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Avatar = require(script.Parent.Avatar)
 local Combat = require(script.Parent.Combat)
@@ -132,7 +133,7 @@ lobby.returnPad.Touched:Connect(function(hit)
 	local pl = Players:GetPlayerFromCharacter(hit.Parent)
 	if pl and not padDebounce[pl] then
 		padDebounce[pl] = true
-		pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN))
+		Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN))
 		task.delay(1, function() padDebounce[pl] = nil end)
 	end
 end)
@@ -162,7 +163,7 @@ local function onCharacter(pl, char)
 	end)
 	task.delay(0.6, function() -- asleep or adventuring: dying keeps you where you were (server/Dreams, server/Adventure)
 		local safe = pl:GetAttribute("Safe")
-		if safe and pl.Character == char then char:PivotTo(CFrame.new(safe)) end
+		if safe and pl.Character == char then Place(char, CFrame.new(safe)) end
 	end)
 	hum.Died:Connect(function() Runs.onDeath(pl) end)
 	updatePester()

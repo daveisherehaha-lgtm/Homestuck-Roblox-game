@@ -11,6 +11,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local B = require(Shared.Builders)
@@ -101,7 +102,7 @@ local function toLobby(pl)
 	if pl.Character then
 		local ff = pl.Character:FindFirstChildOfClass("ForceField")
 		if ff then ff:Destroy() end
-		pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN))
+		Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN))
 		Data.refreshBody(pl, true)
 	end
 end
@@ -190,7 +191,7 @@ local function enter(m, pl, team, cf)
 	local ff = Instance.new("ForceField") -- nobody can be hit before the count of three
 	ff.Parent = char
 	task.delay(4, ff.Destroy, ff)
-	char:PivotTo(cf)
+	Place(char, cf)
 	hum.MaxHealth, hum.Health = Pvp.HP, Pvp.HP
 	local e = { pvp = true, dummy = true, player = pl, match = m.id, team = team, alive = true, root = root, hum = hum, model = char,
 		radius = 1.5, def = { boss = true, name = pl.DisplayName }, stunUntil = 0, color = pl:GetAttribute("TextColor") }
@@ -333,7 +334,7 @@ function Pvp.ready(pl)
 	if shown[pl] then ready[pl] = not ready[pl] or nil end
 end
 function Pvp.stepOff(pl) -- off the gate
-	if shown[pl] and not inMatch(pl) and pl.Character then pl.Character:PivotTo(CFrame.new(Content.LOBBY_SPAWN)) end
+	if shown[pl] and not inMatch(pl) and pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end
 end
 ------------------------------------------------------------------ looking for a strife
 local seeking, seekers, since = {}, {}, {} -- [player] = mode; and the players in the order they started
@@ -372,7 +373,7 @@ function Pvp.join(pl, other) -- onto the gate somebody else is on (server/Party)
 	p.hold = now() + 3
 	table.insert(p.order, pl)
 	local a = #p.order / Pvp.MODES[p.mode].size * math.pi * 2
-	pl.Character:PivotTo(CFrame.new(p.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
+	Place(pl.Character, CFrame.new(p.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
 	return true
 end
 local function gather() -- once a second: whoever wants the same strife, on different gates or on none, ends up on one gate
@@ -402,7 +403,7 @@ local function gather() -- once a second: whoever wants the same strife, on diff
 			table.insert(to.order, pl)
 			if Pvp.fetch then Pvp.fetch(pl) end -- out of the Trophy Hall, a dream... (Main)
 			local a = #to.order / def.size * math.pi * 2
-			pl.Character:PivotTo(CFrame.new(to.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
+			Place(pl.Character, CFrame.new(to.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
 			Data.toast(pl, "STRIFE FOUND · " .. def.name, def.color)
 		end
 	end

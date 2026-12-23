@@ -12,6 +12,7 @@ local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Exhibits = require(Shared.Exhibits)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Dreams = require(script.Parent.Dreams)
 local Story = require(script.Parent.Story)
@@ -323,7 +324,7 @@ function Gallery.enter(pl)
 	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
 	pl:SetAttribute("Safe", SPAWN) -- where falling or respawning puts you (Main, client/Main)
 	pl:SetAttribute("Gallery", true) -- client/Gallery puts the exhibits out while this is set
-	pl.Character:PivotTo(CFrame.lookAt(SPAWN, SPAWN - V(0, 0, 10)))
+	Place(pl.Character, CFrame.lookAt(SPAWN, SPAWN - V(0, 0, 10)))
 	Data.push(pl)
 	Data.toast(pl, "THE TROPHY HALL", "EDEBF0")
 end
@@ -331,7 +332,7 @@ function Gallery.leave(pl, stay) -- stay: something else is about to move them (
 	if not pl:GetAttribute("Gallery") then return end
 	pl:SetAttribute("Gallery", nil)
 	pl:SetAttribute("Safe", nil)
-	if not stay and pl.Character then pl.Character:PivotTo(CFrame.lookAt(DOOR + V(-9, 4, 0), DOOR + V(-20, 4, 0))) end
+	if not stay and pl.Character then Place(pl.Character, CFrame.lookAt(DOOR + V(-9, 4, 0), DOOR + V(-20, 4, 0))) end
 end
 
 function Gallery.read(pl, set, id) -- a document they have already found, to read again

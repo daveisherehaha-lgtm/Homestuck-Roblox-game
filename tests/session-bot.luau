@@ -1,6 +1,6 @@
 -- Fights a whole session by itself: walks, swings, uses abilities, picks boons, takes the gates, meets the boss; _G.L is what happened. Paste into execute_luau (Client), out of the main menu.
 -- Server first, for a certain route: TestHook:Invoke("force", "none", "jane"). Then Client: _G.play("jane") (their id). Then Server, once the attribute Run is set and 3 s later: TestHook:Invoke("brief", true).
--- Then Client: return _G.till(55), again until it says done. Next one: Request "leave", 3.5 s, _G.lives = nil table.clear(_G.L).
+-- Then Client: return _G.till(55), again until it says done. Next one: _G.gen += 1, Request "leave", 3.5 s, _G.lives = nil table.clear(_G.L).
 local RS, H = game.ReplicatedStorage, game:GetService("HttpService")
 local Net = require(RS.Shared.Net) local R = RS:FindFirstChild("Request", true)
 local pl = game.Players.LocalPlayer
@@ -14,16 +14,17 @@ local res, offer
 Net.FX.OnClientEvent:Connect(function(k, d) if k == "results" then res = d say(("RESULTS win=%s boss=%s floors=%s/%s grade=%s secs=%s falls=%s"):format(tostring(d.win), tostring(d.boss), tostring(d.floors), tostring(d.total), tostring(d.grade), tostring(d.seconds), tostring(d.me and d.me.falls))) end end)
 Net.State.OnClientEvent:Connect(function(k, d) if k == "boons" then offer = d.offer end end)
 local V = Vector3.new
+_G.gen = 0 -- raise it to stop a bot that is still playing
 _G.fight = function()
-	res = nil
+	res = nil _G.gen += 1 local mine = _G.gen
 	local last, stuck, at0, lastA, lastB, hp0, deaths = nil, 0, V(), {0,0,0}, 0, nil, 0
 	local taken, fights, saw = 0, 0, {}
 	local best, bestT = nil, os.clock()
-	while not res do
+	while not res and _G.gen == mine do
 		task.wait(0.12)
 		local b = workspace:GetAttribute("Brief") b = b and H:JSONDecode(b)
 		local c = pl.Character local hum = c and c:FindFirstChildOfClass("Humanoid") local root = c and c:FindFirstChild("HumanoidRootPart")
-		if not b or not root then continue end
+		if not b or not root or not hum then continue end
 		if b.idx ~= last then last = b.idx say(("floor %d/%d %s: %s event=%s lives=%s hp=%d/%d"):format(b.idx, b.of, b.fid, b.obj, tostring(b.event), tostring(b.lives), hum.Health, hum.MaxHealth)) best = nil bestT = os.clock() end
 		if b.lives ~= _G.lives then if _G.lives and b.lives < _G.lives then say("fell, lives " .. b.lives) end _G.lives = b.lives end
 		for _, f in b.foes do if not saw[f[1]] then saw[f[1]] = true say("met " .. f[1] .. " hp " .. f[3]) end end

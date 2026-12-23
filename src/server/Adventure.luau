@@ -12,6 +12,7 @@ local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
+local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
 local Folk = require(script.Parent.Folk)
@@ -286,7 +287,7 @@ function Adventure.go(pl, id) -- from the lobby, or from one Land to the next
 	pl:SetAttribute("Floor", id)
 	pl:SetAttribute("Safe", place.spawn) -- where falling off or respawning puts you (Main, client/Main)
 	pl:SetAttribute("Zone", "adv_" .. id)
-	pl.Character:PivotTo(CF(place.spawn))
+	Place(pl.Character, CF(place.spawn))
 	Data.toast(pl, place.name, place.color)
 end
 function Adventure.enter(pl) Adventure.go(pl, "lowas") end
@@ -297,7 +298,7 @@ function Adventure.leave(pl, stay) -- stay: something else is about to move them
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
 	pl:SetAttribute("Zone", nil)
-	if not stay and pl.Character then pl.Character:PivotTo(CF(Content.LOBBY_SPAWN)) end
+	if not stay and pl.Character then Place(pl.Character, CF(Content.LOBBY_SPAWN)) end
 end
 
 ------------------------------------------------------------------ the imps at the old pipe
