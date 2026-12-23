@@ -38,6 +38,7 @@ local Mastery = require(script.Parent.Mastery)
 local Social = require(script.Parent.Social)
 local Stickers = require(script.Parent.Stickers)
 local Party = require(script.Parent.Party)
+local Guide = require(script.Parent.Guide)
 require(script.Parent.BossFights) -- what is said in them, and what the ground does in their second half
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
@@ -253,6 +254,10 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c, d)
 		return Avatar.preview(pl, a, b, c, d)
 	elseif cmd == "select" then
 		return select(pl, a, b, c == true) -- c: the player's "short cinematics" setting
+	elseif cmd == "guide" then
+		return Guide.ask(pl, a)
+	elseif cmd == "pin" then
+		return Guide.pin(pl, a)
 	elseif cmd == "prefs" then
 		Data.setPrefs(pl, a)
 		return true

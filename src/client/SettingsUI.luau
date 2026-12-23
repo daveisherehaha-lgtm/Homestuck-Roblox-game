@@ -10,7 +10,7 @@ local Audio = require(script.Parent.Audio)
 local P, new, text = S.P, S.new, S.text
 
 local SettingsUI = { listening = false } -- listening: the next key belongs to a binding, not to the menu
-local W, H = 640, 590
+local W, H = 640, 640
 
 local ROWS = {
 	{ "music", "MUSIC", "The tune the void hums to itself." },
@@ -21,6 +21,7 @@ local ROWS = {
 	{ "flashes", "GLITCHES AND FLASHES", "Turn off if flickering light bothers you.", { { "ON", true }, { "OFF", false } } },
 	{ "events", "UNEXPLAINED EVENTS", "The menu does things. This asks it not to.", { { "ON", true }, { "OFF", false } } },
 	{ "stickers", "OTHER PEOPLE'S STICKERS", "Off: only your own pop up.", { { "ON", true }, { "OFF", false } } },
+	{ "camera", "CAMERA SPEED", "How far the mouse turns the view.", { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 } }, 34 },
 	{ "size", "INTERFACE SIZE", "Bigger is easier on phones and TVs.", { { "SMALL", 0.85 }, { "NORMAL", 1 }, { "LARGE", 1.15 } } },
 }
 
@@ -55,7 +56,7 @@ function SettingsUI.build(parent, opts)
 			options = {}
 			for v = 0, 5 do options[v + 1] = { tostring(v), v } end
 		end
-		local w = d[4] and 78 or 34
+		local w = d[5] or d[4] and 78 or 34
 		for j, o in options do
 			local b, paint = Kit.chip({ Text = o[1], Size = UDim2.fromOffset(w, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10 - (#options - j) * (w + 6), 0.5, 0), Parent = r },
 				function() Settings.set(name, o[2]) end)

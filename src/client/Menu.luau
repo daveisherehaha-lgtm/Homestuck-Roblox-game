@@ -112,8 +112,8 @@ end
 ------------------------------------------------------------------ pages
 local back = Kit.chip({ Text = "<== BACK", Size = UDim2.fromOffset(150, 42), Position = UDim2.fromOffset(20, 18), TextSize = 18, FontFace = S.HEAVY, Visible = false, ZIndex = 30, Parent = gui }, function() go("home") end)
 local holder = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = gui })
-local fitFrame = new("Frame", { Size = UDim2.fromOffset(640, 590), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = holder })
-local fitScale = Kit.page(fitFrame, 640, 590, 90, { onClose = function() go("home") end, bottom = 22 })
+local fitFrame = new("Frame", { Size = UDim2.fromOffset(640, 640), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = holder })
+local fitScale = Kit.page(fitFrame, 640, 640, 90, { onClose = function() go("home") end, bottom = 22 })
 local _, openSettings = SettingsUI.build(fitFrame, { onClose = function() go("home") end, onReplay = function() Menu.replay() end })
 
 local credits = new("Frame", { Size = UDim2.fromOffset(600, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.36, 0.5), BackgroundColor3 = P.paper, BorderSizePixel = 0, Rotation = -0.7, Visible = false, Parent = gui }, { S.border(P.void, 5) })

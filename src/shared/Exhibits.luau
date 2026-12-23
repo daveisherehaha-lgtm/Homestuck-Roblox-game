@@ -9,6 +9,8 @@ local Content = require(Shared.Content)
 local Characters = require(Shared.Characters)
 local Companions = require(Shared.Companions)
 local Progress = require(Shared.Progress)
+local Research = require(Shared.Research)
+local Bonds = require(Shared.Bonds)
 
 local X = {}
 local V = Vector3.new
@@ -155,11 +157,12 @@ function X.tally(p)
 	for _, d in X.docs do if X.doc(p, d) then docs += 1 end end
 	for _, id in Companions.order do if p.Comps[id] then comps += 1 end end
 	for _, a in X.cast do for _, id in a.ids do all += 1 if p.Owned[id .. "_O"] then cast += 1 end end end
-	return { { "FOES", foes, #X.foes }, { "DOCUMENTS", docs, #X.docs }, { "SPRITES", comps, #Companions.order }, { "CAST", cast, all } }
+	return { { "FOES", foes, #X.foes }, { "DOCUMENTS", docs, #X.docs }, { "SPRITES", comps, #Companions.order }, { "CAST", cast, all },
+		{ "SECRETS", Bonds.solved(p), #Bonds.secretOrder }, { "BONDS", Bonds.count(p), #Bonds.order }, { "QUESTS", Progress.stat(p, "quests"), 6 }, { "FILES", Research.complete(p), #Characters.order } }
 end
 
 do -- self-check: an empty save shows nothing, old saves keep what they had
-	local p = { Discoveries = {}, Crew = {}, Lore = {}, Memories = {}, Comps = {}, Owned = {} }
+	local p = { Discoveries = {}, Crew = {}, Lore = {}, Memories = {}, Comps = {}, Owned = {}, Files = {}, Clears = {} }
 	for _, t in X.tally(p) do assert(t[2] == 0 and t[3] > 0, "an empty save has " .. t[1]) end
 	p.KingDefeated, p.Crew.outcome, p.Discoveries.eggs = true, "spared", { seen = 1, beaten = 1 }
 	assert(X.foe(p, "blackking") == 2 and X.foe(p, "snowman") == 2 and X.foe(p, "biscuits") == 2 and X.foe(p, "imp") == 0)

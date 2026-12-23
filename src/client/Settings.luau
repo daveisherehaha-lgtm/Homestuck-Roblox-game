@@ -65,6 +65,8 @@ function Settings.label(action) -- what to press for an action on the device in 
 	end
 	return Settings.keyName(Settings.keys[action])
 end
+local TURN = { 0.4, 0.7, 1, 1.5, 2.2 }
+Settings.onChange(function() UserInputService.MouseDeltaSensitivity = TURN[Settings.values.camera] end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function() changed(false) end)
 
 return Settings

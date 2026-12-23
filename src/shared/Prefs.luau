@@ -10,6 +10,7 @@ Prefs.values = {
 	flashes = { true, { true, false } }, -- false: no glitch bars, strobes or full-screen flashes
 	events = { true, { true, false } }, -- the menu world's occasional surprises
 	size = { 1, { 0.85, 1, 1.15 } },
+	camera = { 3, { 1, 2, 3, 4, 5 } }, -- how far the mouse turns the view (client/Settings)
 	music = { 3, { 0, 1, 2, 3, 4, 5 } },
 	ambience = { 4, { 0, 1, 2, 3, 4, 5 } },
 	sfx = { 4, { 0, 1, 2, 3, 4, 5 } },

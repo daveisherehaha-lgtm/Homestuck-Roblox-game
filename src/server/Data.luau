@@ -46,6 +46,7 @@ local function default()
 		Mastery = {}, -- shared/Mastery
 		Stickers = {}, Quick = {}, -- shared/Stickers
 		Badges = {}, Face = {}, Outfits = {}, -- shared/Social. Week and Holiday are made when they begin
+		Guide = { n = {} }, -- shared/Objectives
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -109,6 +110,7 @@ function Data.load(player)
 			return
 		elseif state == "ok" then
 			for k, v in res do p[k] = v end
+			if not res.Guide and (p.Kills > 0 or p.FloorsCleared > 0) then p.Guide.off = true end -- they know how this goes (server/Guide)
 			p._lock = id
 			for key in table.clone(p.Owned) do -- characters that have left the roster
 				if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end

@@ -6,8 +6,12 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progress = require(Shared.Progress)
 local Boons = require(Shared.Boons)
+local Objectives = require(Shared.Objectives)
+local Characters = require(Shared.Characters)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
+local Settings = require(script.Parent.Settings)
+local Audio = require(script.Parent.Audio)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
 local player = Players.LocalPlayer
@@ -64,26 +68,70 @@ return function(UI, kit)
 		end
 	end
 
-	------------------------------------------------------------------ GOALS (three a day, plus lifetime milestones)
+	------------------------------------------------------------------ GOALS: what to do now (shared/Objectives), three a day, and a lifetime of them
 	local goalMenu, gBody = window(860, 540, "TOTEM LATHE // GOALS", C.sylladex)
 	menus.goals = goalMenu
-	local resetL = text({ Text = "", Size = UDim2.fromOffset(310, 16), Position = UDim2.fromOffset(16, 10), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = gBody })
-	text({ Text = "LIFETIME", Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(338, 10), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = gBody })
-	local function goalList(x, w)
-		return new("ScrollingFrame", { Size = UDim2.new(0, w, 1, -60), Position = UDim2.fromOffset(x, 32), BackgroundTransparency = 1, BorderSizePixel = 0,
-			ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = gBody },
+	local pages, tabs, page = {}, {}, "now"
+	for i, t in { { "now", "WHAT NOW" }, { "goals", "TODAY AND LIFETIME" } } do
+		pages[t[1]] = new("Frame", { Name = t[1], Size = UDim2.new(1, 0, 1, -72), Position = UDim2.fromOffset(0, 46), BackgroundTransparency = 1, Visible = i == 1, Parent = gBody })
+		tabs[t[1]] = button({ Name = "Tab" .. i, Text = t[2], Size = UDim2.fromOffset(200, 30), Position = UDim2.fromOffset(14 + (i - 1) * 208, 8), TextSize = SZ.heading }, function() page = t[1] UI.showGoals() end)
+		tabs[t[1]].Parent = gBody
+	end
+	local resetL = text({ Text = "", Size = UDim2.fromOffset(310, 16), Position = UDim2.fromOffset(16, 2), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = pages.goals })
+	text({ Text = "LIFETIME · PRESS A REWARD TO KEEP THAT GOAL ON YOUR SCREEN", Size = UDim2.fromOffset(500, 16), Position = UDim2.fromOffset(338, 2), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = pages.goals })
+	local function goalList(on, x, w, y)
+		return new("ScrollingFrame", { Size = UDim2.new(0, w, 1, -y), Position = UDim2.fromOffset(x, y), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = pages[on] },
 			{ new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 				new("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) }) })
 	end
-	local dailyList, mileList = goalList(12, 310), goalList(334, 514)
+	local dailyList, mileList = goalList("goals", 12, 310, 22), goalList("goals", 334, 514, 22)
+	local nowLeft, nowRight = goalList("now", 12, 412, 0), goalList("now", 436, 412, 0)
 	local goalMsg = text({ Text = "", Size = UDim2.new(1, -28, 0, 16), Position = UDim2.new(0, 14, 1, -22), FontFace = S.BOLD, TextSize = SZ.caption, Parent = gBody })
+	local again = button({ Name = "FirstStepsAgain", Text = "SHOW THE FIRST STEPS", Size = UDim2.fromOffset(200, 30), Position = UDim2.new(1, -214, 0, 8), TextSize = SZ.heading }, function()
+		if request("guide", "on") then UI.close() end
+	end)
+	again.Parent = gBody
+
+	local TINT = { MAIN = C.sburb, ["OUT THERE"] = C.sylladex, ["THIS WEEK"] = C.gold, ["THE HOLIDAY"] = C.danger } -- whoever you are being gets their own colour
+	local function clear(list) for _, ch in list:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end end
+	local function showNow(p)
+		clear(nowLeft) clear(nowRight)
+		local heads = {}
+		for i, e in Objectives.list(p) do
+			local list = (e.group == "MAIN" or e.group == "OUT THERE") and nowLeft or nowRight
+			local tint = TINT[e.group] or hex(Characters.list[p.Selected].color)
+			if not heads[e.group] then
+				heads[e.group] = true
+				text({ Text = e.group, Size = UDim2.new(1, -14, 0, 20), FontFace = S.COMIC, TextSize = SZ.title, LayoutOrder = i * 2 - 1, Parent = list })
+			end
+			local f = card({ Name = e.key, Size = UDim2.new(1, -14, 0, 84), LayoutOrder = i * 2, BackgroundColor3 = e.done and C.white or C.paper, Parent = list })
+			new("Frame", { Size = UDim2.new(0, 6, 1, 0), BackgroundColor3 = tint, BorderSizePixel = 0, Parent = f })
+			text({ Text = e.text .. ".", Size = UDim2.new(1, -124, 0, 36), Position = UDim2.fromOffset(16, 6), FontFace = S.CLEAN, TextSize = 16, TextWrapped = true, TextColor3 = e.fresh and C.dim or C.ink, Parent = f })
+			text({ Text = e.note or "", Size = UDim2.new(1, -124, 0, 16), Position = UDim2.fromOffset(16, 43), FontFace = S.CLEAN, TextSize = 13, TextColor3 = C.dim, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+			local back = new("Frame", { Size = UDim2.new(1, -184, 0, 8), Position = UDim2.fromOffset(16, 66), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = f })
+			new("Frame", { Size = UDim2.fromScale(e.have / e.need, 1), BackgroundColor3 = e.done and C.health or C.sburb, BorderSizePixel = 0, Parent = back })
+			text({ Text = string.format("%d/%d", e.have, e.need), Size = UDim2.fromOffset(52, 14), Position = UDim2.new(1, -160, 0, 63), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = f })
+			text({ Text = e.pays or "", Size = UDim2.fromOffset(94, 30), Position = UDim2.new(1, -104, 0, 8), FontFace = S.BOLD, TextSize = SZ.caption, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, Parent = f })
+			local pinned = p.Pin == e.key
+			button({ Name = "Pin", Text = e.done and "CLAIM" or pinned and "PINNED" or "PIN", Size = UDim2.fromOffset(94, 32), Position = UDim2.new(1, -104, 1, -42), TextSize = SZ.heading }, function()
+				if e.done then showMessage(goalMsg, request("claim", e.kind, e.id)) else showMessage(goalMsg, request("pin", e.key)) end
+			end, (e.done or pinned) and "command" or "plain").Parent = f
+		end
+	end
 
 	function UI.showGoals()
 		local p = UI.profile
 		if not p then return end
-		for _, list in { dailyList, mileList } do
-			for _, ch in list:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end
+		UI.guided("goals")
+		for id, f in pages do
+			f.Visible = id == page
+			tabs[id].BackgroundColor3, tabs[id].TextColor3 = id == page and C.ink or C.paper, id == page and C.paper or C.ink
+			tabs[id]:SetAttribute("Base", tabs[id].BackgroundColor3:ToHex())
 		end
+		again.Visible = not Objectives.guiding(p)
+		if page == "now" then return showNow(p) end
+		clear(dailyList) clear(mileList)
 		local left, dailies = 86400 - os.time() % 86400, 0
 		resetL.Text = string.format("TODAY · NEW GOALS IN %dH %02dM", left // 3600, left % 3600 // 60)
 		for i, g in Progress.goals(p) do
@@ -98,12 +146,11 @@ return function(UI, kit)
 			new("Frame", { Size = UDim2.fromScale(g.have / g.need, 1), BackgroundColor3 = g.done and C.health or C.sburb, BorderSizePixel = 0, Parent = back })
 			text({ Text = string.format("%d/%d", g.have, g.need) .. (g.steps and string.format("   STEP %d OF %d", g.step, g.steps) or ""), Size = UDim2.new(1, side, 0, 14),
 				Position = UDim2.fromOffset(16, 48), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = f })
-			local b = button({ Text = (g.done and "CLAIM " or "") .. "+" .. g.reward .. " GRIST", Size = day and UDim2.new(1, -30, 0, 38) or UDim2.fromOffset(160, 38),
+			local key = g.kind .. ":" .. g.id
+			local b = button({ Text = (g.done and "CLAIM " or p.Pin == key and "PINNED " or "") .. "+" .. g.reward .. " GRIST", Size = day and UDim2.new(1, -30, 0, 38) or UDim2.fromOffset(160, 38),
 				Position = day and UDim2.new(0, 16, 1, -48) or UDim2.new(1, -170, 0, 16) }, function()
-				local ok, msg = request("claim", g.kind, g.id)
-				showMessage(goalMsg, ok, msg)
-			end, g.done and "command" or "plain")
-			b.Active = g.done
+				if g.done then showMessage(goalMsg, request("claim", g.kind, g.id)) else showMessage(goalMsg, request("pin", key)) end
+			end, (g.done or p.Pin == key) and "command" or "plain")
 			b.Parent = f
 		end
 		if dailies == 0 then
@@ -111,12 +158,84 @@ return function(UI, kit)
 		end
 	end
 
-	-- The goal closest to finished stays on screen, so there is always a next thing.
+	------------------------------------------------------------------ the first steps: one panel where the pinned goal goes, until they are done or put away
+	local SHUT = 28
+	local steps = card({ Name = "FirstSteps", Size = UDim2.fromOffset(286, SHUT), Position = UDim2.new(1, -302, 0, 92), Visible = false, Parent = gui })
+	local shut, atStep = false, nil
+	local head = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, SHUT), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = steps })
+	local headT = text({ Text = "", Size = UDim2.new(1, -86, 1, 0), Position = UDim2.fromOffset(10, 0), FontFace = S.COMIC, TextSize = 18, TextTruncate = Enum.TextTruncate.AtEnd, Parent = head })
+	local skip = button({ Name = "Skip", Text = "SKIP", TextSize = 12 }, function() request("guide", "off") end)
+	skip.Parent = head
+	local inner = new("Frame", { Size = UDim2.new(1, -20, 0, 0), Position = UDim2.fromOffset(10, SHUT + 6), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = steps },
+		{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	local stepName = text({ Text = "", Size = UDim2.new(1, 0, 0, 22), FontFace = S.COMIC, TextSize = SZ.title, LayoutOrder = 1, Parent = inner })
+	local stepText = text({ Text = "", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, LayoutOrder = 2, Parent = inner })
+	local TOUCH = { light = "HIT", heavy = "HEAVY", dodge = "DODGE", block = "BLOCK" } -- what the buttons on a touch screen say (Main.client)
+	local stepParts = {}
+	for i = 1, 2 do
+		local f = new("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1, LayoutOrder = 2 + i, Parent = inner })
+		stepParts[i] = { f = f, box = new("Frame", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(2, 5), BorderSizePixel = 0, Parent = f }, { S.border() }),
+			t = text({ Text = "", Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(26, 0), FontFace = S.BOLD, Parent = f }),
+			key = center({ Text = "", Size = UDim2.fromOffset(78, 20), Position = UDim2.new(1, -80, 0, 2), BackgroundTransparency = 0, BackgroundColor3 = C.ink, TextColor3 = S.P.green, FontFace = S.BOLD, TextSize = 12, Parent = f }) }
+	end
+	local stepB = button({ Name = "StepGo", Text = "", Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 5, TextSize = 18 }, function()
+		local at = UI.profile and Objectives.step(UI.profile)
+		if not at then request("guide", "collect") elseif at.open == "gate" then request("enter") elseif at.open == "album" then UI.openAlbum("make") elseif at.open then UI.open(at.open) end
+	end, "command")
+	stepB.Parent = inner
+	local function fitSteps() steps.Size = UDim2.fromOffset(286, shut and SHUT or SHUT + 16 + inner.AbsoluteSize.Y / math.max(head.AbsoluteSize.X / 286, 0.01)) inner.Visible = not shut end
+	inner:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSteps)
+	Kit.sized(function() -- a thumb needs more to put it away with
+		SHUT = Kit.short() and 44 or 28
+		head.Size, inner.Position = UDim2.new(1, 0, 0, SHUT), UDim2.fromOffset(10, SHUT + 6)
+		skip.Size, skip.Position = UDim2.fromOffset(Kit.short() and 76 or 50, SHUT - 8), UDim2.new(1, Kit.short() and -80 or -56, 0, 4)
+		fitSteps()
+	end)
+	head.Activated:Connect(function() shut = not shut fitSteps() end)
+	local function guideUp(p) return Objectives.guiding(p) and not UI.offering and not player:GetAttribute("Match") and not (Kit.short() and player:GetAttribute("Run")) end
+	function UI.guided(id) -- a window that is one of the steps has been opened
+		local p = UI.profile
+		if not p or not Objectives.guiding(p) or (p.Guide.n[id] or 0) >= Objectives.counted[id] then return end
+		task.spawn(request, "guide", id)
+	end
+	local function paintSteps(p)
+		local at, n = Objectives.step(p)
+		local run = player:GetAttribute("Run") ~= nil
+		steps.Visible = guideUp(p) and not (run and (not at or at.open and at.open ~= "gate")) -- nobody goes shopping in the middle of a fight
+		if not steps.Visible then return end
+		headT.Text = string.format("FIRST STEPS · %d OF %d", n, #Objectives.guide)
+		stepName.Text = at and at.title or "THAT IS ALL OF THEM"
+		stepText.Text = at and at.text or "The rest is more fun to find out."
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		for i, r in stepParts do
+			local d = at and at.parts[i]
+			r.f.Visible = d ~= nil
+			if not d then continue end
+			local have = Objectives.part(p, d)
+			r.box.BackgroundColor3 = have >= d.n and C.sburb or C.white
+			r.t.Text = d.text .. (d.n > 1 and string.format(" %d/%d", have, d.n) or "")
+			local key = d.key and (touch and TOUCH[d.key] or not touch and Settings.label(d.key))
+			r.key.Visible, r.key.Text = key ~= nil and key ~= false, key or ""
+		end
+		stepB.Visible = not at or at.open ~= nil and not run
+		S.setCommand(stepB, not at and (p.Guide.paid and "DONE" or "COLLECT " .. Objectives.PAY .. " GRIST") or at.button or "")
+		local id = at and at.title or ""
+		if atStep and atStep ~= id then
+			Audio.play("select", 0.7)
+			head.BackgroundColor3 = C.white
+			tween(head, 0.6, { BackgroundColor3 = C.sburb })
+		end
+		atStep = id
+		fitSteps()
+	end
+	Settings.onChange(function() if UI.profile then paintSteps(UI.profile) end end) -- another key, or another device
+
+	-- One goal stays on screen, so there is always a next thing (shared/Objectives.next says which).
 	local track = button({ Text = "", Size = UDim2.fromOffset(286, 44), Position = UDim2.new(1, -302, 0, 92), Visible = false }, function()
 		if not player:GetAttribute("Run") then UI.open("goals") end
 	end)
 	track.Parent = gui
-	local trackT = text({ Text = "", Size = UDim2.new(1, -20, 0, 18), Position = UDim2.fromOffset(10, 5), FontFace = S.BOLD, TextSize = SZ.caption,
+	local trackT = text({ Text = "", Size = UDim2.new(1, -20, 0, 18), Position = UDim2.fromOffset(10, 5), FontFace = S.CLEAN, TextSize = 14,
 		TextTruncate = Enum.TextTruncate.AtEnd, Parent = track })
 	local trackBack = new("Frame", { Size = UDim2.new(1, -20, 0, 8), Position = UDim2.fromOffset(10, 27), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = track })
 	local trackFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = trackBack })
@@ -124,20 +243,20 @@ return function(UI, kit)
 	function UI.refreshProgress(p, goalBtn, upBtn) -- after every profile update
 		if upMenu.Visible then UI.showUpgrades() end
 		if goalMenu.Visible then UI.showGoals() end
-		local ready, afford, top = 0, 0, nil
-		for _, g in Progress.goals(p) do
-			if g.done then ready += 1 end
-			top = top or g
-		end
+		paintSteps(p)
+		local ready, afford = 0, 0
+		for _, g in Progress.goals(p) do if g.done then ready += 1 end end
 		for _, id in Progress.upgradeOrder do
 			local cost = Progress.upgradeCost(id, p.Upgrades[id] or 0)
 			if cost and p.Grist >= cost then afford += 1 end
 		end
-		goalBtn.Text = "==> GOALS" .. (ready > 0 and string.format(" · %d DONE", ready) or "")
-		upBtn.Text = "==> UPGRADES" .. (afford > 0 and string.format(" · %d READY", afford) or "")
-		track.Visible = top ~= nil and not (Kit.short() and player:GetAttribute("Run")) -- on a phone the boons need its place
-		if not top then return end
-		trackT.Text = top.done and string.format("DONE: %s · +%d", top.text:upper(), top.reward) or string.format("%s · %d/%d", top.text:upper(), top.have, top.need)
+		if goalBtn then
+			goalBtn.Text = "==> GOALS" .. (ready > 0 and string.format(" · %d DONE", ready) or "")
+			upBtn.Text = "==> UPGRADES" .. (afford > 0 and string.format(" · %d READY", afford) or "")
+		end
+		local top, pinned = Objectives.next(p)
+		track.Visible = not steps.Visible and not (Kit.short() and player:GetAttribute("Run")) -- on a phone the boons need its place
+		trackT.Text = (top.done and "DONE" or pinned and "PINNED" or top.group) .. " · " .. top.text .. (top.done and " · " .. top.pays or top.need > 1 and string.format(" · %d/%d", top.have, top.need) or "")
 		trackFill.BackgroundColor3 = top.done and C.health or C.sburb
 		tween(trackFill, 0.3, { Size = UDim2.fromScale(top.have / top.need, 1) })
 	end
@@ -192,7 +311,8 @@ return function(UI, kit)
 			S.border().Parent = center({ Text = b.name:sub(1, 1) .. (n > 1 and n or ""), Size = UDim2.fromOffset(28, 28), BackgroundTransparency = 0, BackgroundColor3 = col,
 				TextColor3 = S.onColor(col), FontFace = S.HEAVY, TextSize = SZ.heading, LayoutOrder = i, Parent = chips })
 		end
-		boonF.Visible = d.offer ~= nil
+		boonF.Visible, UI.offering = d.offer ~= nil, d.offer ~= nil
+		if UI.profile then UI.refreshProgress(UI.profile) end -- the first steps make room for them
 		if not d.offer then shown = nil return end
 		boonHead.Text = "CHOOSE A BOON" .. (d.more > 0 and string.format(" · %d MORE", d.more) or "")
 		rerollB.Visible, rerollB.Text = d.rerolls > 0, string.format(touch and "REROLL\n%d LEFT" or "[4] REROLL · %d LEFT", d.rerolls)

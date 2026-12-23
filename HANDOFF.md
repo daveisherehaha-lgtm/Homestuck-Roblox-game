@@ -2291,7 +2291,7 @@ Backup from before it: `backups/src-2026-12-23-before-stage3`.
 
 **Not checked:** commands followed to all three by playing; the clock running out; giving up blood in the choice; Itchy, Clover, Die and Stitch meddling; the phone layout of the event line and the boon cards; PvBots with events and turned bosses; an audience with two people; how hard any of it feels to a person.
 
-## 23 December 2026: PLAN2 Stage 4 (character mastery) and PLAN3 (profiles and stickers) (newest)
+## 23 December 2026: PLAN2 Stage 4 (character mastery) and PLAN3 (profiles and stickers)
 
 Backup from before it: `backups/src-2026-12-23-before-stage4`.
 
@@ -2318,3 +2318,40 @@ Backup from before it: `backups/src-2026-12-23-before-stage4`.
 **Not checked:** a controller (L3, d-pad, B); the mastery window and INPUT MAPPING on a phone; the slip for a new sticker; the switch for numbers and the background on the profile; the furthest PvBots room; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad); any of it saving in a published place.
 
 **Next, in order:** 1. the two lists above. 2. Ask the owner whether the 20 older skins with 3D clothes (`layer = ` in `shared/Skins`) should be changed too. 3. PLAN2 Stage 5 (world and exploration): consorts that move about and react to who you play, a hidden room with a puzzle in each Land, rare visitors, more to do in the Dream Bubbles, companions that react to bosses and places. 4. Stage 6 (menus and progression: tutorial, objective tracker, alchemy journal, Trophy Hall, camera sensitivity). 5. Stage 7 (performance, first Light and Rain on foot, then everything tested).
+
+## 23 December 2026: flat clothes, PLAN2 Stage 5 (the world) and Stage 6 (menus and progression) (newest)
+
+Backups: `backups/src-2026-12-23-before-flat-clothes`, `-before-stage5`, `-before-stage6`.
+
+**Flat clothes** (`10d80b1`): no skin has 3D clothes any more.
+
+**The unseen list** (`885f84a`): Back on the main menu works. On a phone every window has one X (some had two). Two-player part 14: 38 of 38.
+
+**Stage 5, the world** (`da5f989`)
+- `server/Life`: consorts walk about, stop for you, gather for a story, and say something of their own to certain characters. Eight visitors turn up in the Lands. Loose thoughts drift in the Dream Bubbles (catching twelve is a secret), and there are six more ghosts.
+- `server/Rooms`: four hidden puzzle rooms, one under each Land's quest map. Everybody in a room shares it; it resets when it is empty.
+- Companions have something to say about Lands, bosses and friends. 28 secrets now.
+- Fixed on the way: the talk window stayed open when you travelled.
+
+**Stage 6, menus and progression**
+- `shared/Objectives`: everything there is to do, read from the save; counts nothing itself. `server/Guide`: the first steps and the pin.
+- **First steps**: eight short steps for a new player, in the corner where the pinned goal goes. They can be skipped, and brought back from GOALS. 150 grist, once. Somebody with progress already doesn't see them.
+- **GOALS** opens on WHAT NOW: the main objective, what people in the Lands have asked for, what whoever you're playing could still prove, this week. Any line can be pinned, and stays on the screen. Something to collect goes before the pin.
+- **Alchemy**: the notes say how many recipes you have made, which you have the cards for and what they cost. A near miss says so: the wrong sign, one card short, one too many (`K.near` in `shared/Cards`).
+- **Trophy Hall**: the board over the mantel also counts secrets, bonds, quests and files.
+- **Settings**: CAMERA SPEED, five steps, for the mouse.
+
+**Saves gained:** `Guide`, `Pin`, `Prefs.values.camera`; from Stage 5, what `Life` and `Rooms` keep.
+
+**For testing:** `tools/solo.ps1` puts `SessionBot` and `TrialsBot` in every copy. `TestHook` has `call`, `get` (both hand back copies), `talk` and `room`. On the simulated phone a click's x is the picture's x, and its y is the picture's y minus 58.
+
+**Checked in Studio (muted), no script errors**
+- Stage 5: all four rooms by their real doors, solved, reset; walkers, stories, visitors, thoughts, ghosts; a bot session won as Jane. Two players, part 9: all passed, with the new rooms and quests in it. (It failed four first: the keeper greets John, so the test needed one more answer.)
+- Stage 6: every first step by real clicks and keys, the boon and the floor by the bot; pay, and no second pay; skip and bring back; pin; a wrong pin refused; the near miss; GOALS and the steps on a phone (Galaxy A06).
+
+**Not checked**
+- CAMERA SPEED by feel: the setting reaches Roblox, but a simulated mouse can't turn the camera. Try it by hand.
+- A real controller. A save from before the first steps in a published place (Studio doesn't save).
+- Stage 5's rooms on a phone; the other ghosts' conversations; the furthest PvBots room; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad).
+
+**Next:** PLAN2 Stage 7. Light and Rain on foot first (400,000 to 530,000 triangles), then full testing.

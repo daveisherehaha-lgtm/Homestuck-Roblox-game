@@ -130,6 +130,7 @@ end)
 local tabs = {}
 local fresh = {} -- new since their page was last read
 local function turn(to) -- to another page, with something of it picked
+	if to == "make" then UI.guided("album") end
 	for id in fresh do if tab == K.list[id].page then fresh[id] = nil end end
 	tab = to
 	msg.Text = ""
@@ -322,6 +323,7 @@ local function picture(c_, id, dark) -- what is in one of the four places
 	end
 	c_.view.ImageColor3 = dark and P.void or C.white
 end
+local NEAR = { other = "THOSE BELONG TOGETHER, BUT NOT LIKE THAT. TRY THE OTHER SIGN.", more = "THAT IS THE START OF SOMETHING. IT WANTS ONE MORE CARD.", less = "TWO OF THOSE GET ALONG. ONE OF THEM IS IN THE WAY." }
 function mix()
 	local p = UI.profile
 	if not p then return end
@@ -338,7 +340,7 @@ function mix()
 	cell[4].t.Visible, cell[4].t.Text = list ~= nil and not id, "?"
 	cell[4].code.Text = list and K.combine(list) or ""
 	outName.Text = not list and "PUT IN TWO CARDS, OR THREE. && MAKES A THING THAT IS BOTH, || ONE THAT IS EITHER."
-		or not id and "IT WOULD MAKE SOMETHING. NOBODY COULD SAY WHAT." or K.list[id].name .. (have and " · YOU HAVE ONE" or " · " .. K.cost(id) .. " GRIST")
+		or not id and (NEAR[K.near(list)] or "IT WOULD MAKE SOMETHING. NOBODY COULD SAY WHAT.") or K.list[id].name .. (have and " · YOU HAVE ONE" or " · " .. K.cost(id) .. " GRIST")
 	outName.Size = O(LEFT - (list and 40 or 30), 20)
 	outName.TextSize = list and 14 or 11
 	S.enable(makeB, list ~= nil and not have)
@@ -349,7 +351,7 @@ end
 local notes = new("ScrollingFrame", { Name = "Notes", Size = O(WIDE + 6, 510), Position = O(X, 48), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, Visible = false,
 	AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }), new("UIPadding", { PaddingLeft = UDim.new(0, 2), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 6) }) })
-text({ Text = "RECIPE NOTES", Size = U2(1, -14, 0, 24), FontFace = S.COMIC, TextSize = 22, LayoutOrder = -200, Parent = notes })
+local notesHead = text({ Text = "RECIPE NOTES", Size = U2(1, -14, 0, 24), FontFace = S.COMIC, TextSize = 22, LayoutOrder = -200, Parent = notes })
 local rows = {}
 for i, id in K.on("made") do
 	if not K.list[id].made then continue end
@@ -385,8 +387,11 @@ local function paintBench(p)
 		if picks[id] then picks[id].b.Visible = has end
 	end
 	pickHead.Text = n == 0 and "YOU HAVE NOTHING TO PUT IN YET. OBJECTS LIE ABOUT ON THE FLOORS OF A SESSION, UNDER A THREAD OF LIGHT." or "YOUR CARDS: " .. n .. " · " .. p.Grist .. " GRIST"
+	local made, every = 0, 0
 	for id, r in rows do
 		local c, have, known, all = K.list[id], K.has(p, id), 0, 0
+		every += 1
+		if have then made += 1 end
 		local words = {}
 		for k, v in c.made do
 			if k % 2 == 1 then
@@ -394,12 +399,13 @@ local function paintBench(p)
 				if K.has(p, v) then known += 1 table.insert(words, K.list[v].name) else table.insert(words, "?") end
 			else table.insert(words, have and v or "+") end
 		end
-		r.name.Text = have and c.name or known == all and "??? · YOU HAVE WHAT IT TAKES" or "???"
+		r.name.Text = have and c.name or known == all and "??? · YOU HAVE THE CARDS · " .. K.cost(id) .. " GRIST" or "???"
 		r.how.Text = table.concat(words, "  ")
 		r.f.BackgroundColor3 = not have and known == all and P.green or C.white
 		r.f.LayoutOrder = have and 100 + all or known == all and -100 or -known
 		r.f.Visible = have or known > 0
 	end
+	notesHead.Text = string.format("RECIPE NOTES · %d OF %d MADE", made, every)
 	mix()
 end
 

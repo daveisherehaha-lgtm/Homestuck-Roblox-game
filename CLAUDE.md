@@ -65,6 +65,8 @@ Read these before you change anything:
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
   - `Mastery` counts each character's levels and challenges; `Stickers` gives, keeps and shows stickers.
+  - `Life` is who walks about in the Lands, the stories, the visitors and the loose thoughts; `Rooms` the four hidden rooms under them.
+  - `Guide` counts a new player's first steps and keeps the pinned goal.
 - **Client:**
   - `Main.client` binds input and abilities.
   - `UI` is the lobby side menu and its windows.
@@ -91,19 +93,21 @@ Read these before you change anything:
   - `TrollLands` paints the trolls' ten Lands and `Homes` Dave's roof, Dirk's and Jake's Land, `Houses` the homes of John, Rose, Jade, Jane, Jake and Roxy, `Shores` Light and Rain, Heat and Clockwork, Krypton and the Dream Bubble, on `Alternia`'s kit; `server/TrollGrounds` and `server/HomeGrounds` put down the solid stones they dress.
   - `BossFX` draws the ground of a boss fight's second half and of an audience.
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
+  - `ProgressUI` is GOALS, the upgrades, the boons, the first steps and the pinned goal.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
   - `Far` leaves out, on this screen only, the places too far away to see.
   - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
   - `Mastery` is the mastery window and its ceremony, `Stand` the poses it gives, `Moves` the moves and finishers. `Profile` is the profile card, on `Cardwork`'s pieces; `Stickers` the collection, the tray and the pop-up.
 - **Shared:**
+  - `Objectives` is everything there is to do next, read from the save: the first steps, the main objective, the Lands, whoever you play, the week. A save keeps `Guide` and `Pin`.
   - `Mastery` has the levels, challenges and rewards; `Marks` the 36 signs as ink strokes; `Stickers` the list (empty until the art comes). Saves keep `Mastery`, `MasteryDay`, `Finish`, `Reach`, `Stickers`, `Quick`.
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
   - `Duels` holds the rules between players: balance, places, clock, teams and pay. Sessions never use it.
   - `Research` has the files on the 36 characters and what unlocks them, `FoeFiles` the 30 others, `Keepsakes` the objects found for them.
   - `Ancestors` has the seven ancestors: how they are found, their files, heirlooms and signs. A save keeps `Anc[id]` and `Heirloom`.
   - `Cards` has every card, code, recipe and trinket; `Things` the models of the objects. A save keeps `Cards`, `Trinkets`, `Looks` and `CardPay`.
-  - `Bonds` has the 48 connections, their scenes and documents, and the 22 secrets. A save keeps `Bonds`, `White`, `Ghosts`, `BondPay`.
+  - `Bonds` has the 48 connections, their scenes and documents, and the 28 secrets. A save keeps `Bonds`, `White`, `Ghosts`, `BondPay`.
   - `Boons` has every boon and how a hand is dealt, `Events` every event and twist, `Bosses` every boss's second half and lines.
   - `Skins` has every skin, collection, holiday and plate. A save keeps `Skins`, `Wear`, `SkinPay`, `Plate`, `Outfits`.
   - `Social` has the goals, badges, backgrounds and boards. A save keeps `Week`, `Holiday`, `Badges`, `Face`.

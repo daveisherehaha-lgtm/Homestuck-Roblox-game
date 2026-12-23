@@ -1158,7 +1158,7 @@ require(script.Parent.ProgressUI)(UI, { gui = gui, menus = menus, window = windo
 ------------------------------------------------------------------ open / close
 menus.settings = require(script.Parent.SettingsUI).build(gui, { onClose = function() UI.close() end })
 menus.settings.Visible = false
-Kit.page(menus.settings, 640, 590, 0, { under = scale, onClose = function() UI.close() end })
+Kit.page(menus.settings, 640, 640, 0, { under = scale, onClose = function() UI.close() end })
 function UI.open(name, tab)
 	local m = menus[name]
 	if not m then return end
@@ -1173,6 +1173,7 @@ function UI.open(name, tab)
 	if name == "profile" then
 		showPage(tab or "stats")
 	elseif name == "characters" then
+		UI.guided("characters")
 		local p = UI.profile
 		showChar(p and p.Selected or "john", tab or (p and p.Form) or "O")
 	elseif name == "companions" then

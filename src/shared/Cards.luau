@@ -235,6 +235,20 @@ for id, c in K.list do
 end
 function K.fromCode(code) return byCode[code] end
 function K.result(parts) return recipes[K.key(parts)] end
+-- How close a guess that makes nothing came: "other" (the right cards, the wrong signs), "more" (part of something with three), "less" (two of the three make something).
+local function sorted(parts) local out = {} for i = 1, #parts, 2 do table.insert(out, parts[i]) end table.sort(out) return out end
+local sets = {}
+for _, c in K.list do if c.made then table.insert(sets, sorted(c.made)) end end
+function K.near(parts)
+	local mine, best = sorted(parts), nil
+	for _, s in sets do
+		local both = 0
+		for _, id in s do if table.find(mine, id) then both += 1 end end
+		if both == #s and #s == #mine then return "other" end
+		if both == #mine and #s > #mine then best = "more" elseif both == #s and #s < #mine then best = best or "less" end
+	end
+	return best
+end
 function K.cost(id) local c = K.list[id] return c.cost or K.rarity[c.rarity].cost end
 function K.copyCost(id) return K.list[id].code and K.cost(id) or math.max(200, K.cost(id) * 2) end -- typed in from its code instead of put together
 function K.copies(id) local c = K.list[id] return c.page == "objects" or c.page == "made" and not c.given end -- what the alchemiter can make: things, not people

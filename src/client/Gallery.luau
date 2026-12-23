@@ -281,8 +281,8 @@ local function open()
 	folder.Parent = workspace
 	local top = sign(V(15, 6.4, 0.3), CF(O + V(0, 18.6, -47.4)) * A(0, math.pi, 0), 40)
 	line(top, 0.04, 0.4, S.COMIC, P.gold, "THE TROPHY HALL")
-	for i = 1, 4 do
-		hall.counts[i] = S.text({ Size = UDim2.new(0.5, -20, 0.2, 0), Position = UDim2.new((i - 1) % 2 * 0.5, 10, 0.5 + (i - 1) // 2 * 0.23, 0), FontFace = S.BOLD, TextScaled = true, TextColor3 = P.paper, Text = "",
+	for i = 1, 8 do
+		hall.counts[i] = S.text({ Size = UDim2.new(0.5, -20, 0.115, 0), Position = UDim2.new((i - 1) % 2 * 0.5, 10, 0.46 + (i - 1) // 2 * 0.13, 0), FontFace = S.BOLD, TextScaled = true, TextColor3 = P.paper, Text = "",
 			TextXAlignment = Enum.TextXAlignment.Center, Parent = top })
 	end
 	for _, f in X.foes do table.insert(hall.foes, foe(f)) end
