@@ -2372,7 +2372,7 @@ Backup from before it: `backups/src-2026-12-23-before-stage7`.
 - The test of part 9 went back to where the frog keeper had been; he walks about. The game was right.
 
 **Tested (muted, no script errors)**
-- Two players, all parts, today: 1 (43), 2 (26), 3 (29), 4 (24), 5 (31), 6 (49), 7 (35), 8 (36), 9 (43), 10 (41), 11 (38), 13 (24), 14 (38). Three players, part 12: 38.
+- Two players, all parts, today: 1 (45), 2 (26), 3 (29), 4 (24), 5 (31), 6 (49), 7 (35), 8 (36), 9 (43), 10 (41), 11 (38), 13 (24), 14 (38). Three players, part 12: 38.
 - All ten God Tier trials, played to the end by the bot.
 - Whole sessions won as Karkat (PC) and Jade (phone). PvBots by skipping from boss to boss, to room 45.
 - On a phone: the first steps, GOALS, settings, the album and the alchemiter.
