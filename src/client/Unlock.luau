@@ -101,7 +101,7 @@ return function(request, id, form, onBe)
 
 	local flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.paper, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20, Parent = back })
 	local t0, inked = os.clock(), false
-	local pose = Poses.get(god and "fly" or "show_" .. c.idle) or {}
+	local pose = Poses.get(god and "fly_" .. id or "show_" .. c.idle) or {}
 	showing = RunService.RenderStepped:Connect(function()
 		local t = os.clock() - t0
 		rays.Rotation = t * 9

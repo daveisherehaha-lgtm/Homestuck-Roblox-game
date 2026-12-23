@@ -2442,6 +2442,7 @@ end
 do -- the ancestors' own moves, on their pages in the archive
 	local pages = require(script.Parent.AncestorFX)({ fxPart = fxPart, tween = tween, lane = lane, disc = disc, prop = prop, shout = shout, rootOf = rootOf, feet = feet, boom = boom, pulse = pulse, shake = shake, flash = flash, sound = FX.sound, zone = H.zone, FX = FX })
 	for kind, f in pages do H[kind] = f end
+	for kind, f in require(script.Parent.GodTiers).handlers({ fxPart = fxPart, tween = tween, shout = shout, FX = FX }) do H[kind] = f end
 end
 
 function H.emote(d) -- an earned emote (server/Main checks it), seen by everyone nearby

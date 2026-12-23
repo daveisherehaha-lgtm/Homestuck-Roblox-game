@@ -229,6 +229,10 @@ return function(UI, gui, overlay)
 		local s = slots[slot]
 		if s and cd > 0 then s.cdEnd, s.cdDur, s.ready = os.clock() + cd, cd, false end
 	end
+	function Hud.cooldownCut(slot, by) -- some of the wait is taken off
+		local s = slots[slot]
+		if s and s.cdEnd then s.cdEnd -= by end
+	end
 	function Hud.aspect(n)
 		if n >= 100 and vial < 100 then
 			for _, s in slots do if s.ult then ready(s, true) end end

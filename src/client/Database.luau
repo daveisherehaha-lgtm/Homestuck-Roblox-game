@@ -188,7 +188,7 @@ local function stageIt() -- puts the subject on the stage; files not yet recover
 		World.ring(V(0, 2.4, 0), 14, bright(c.color), 0.6)
 		if has then
 			startFx(aspectOf(c), f == "GT")
-			Dolls.pose(d, f == "GT" and "show_bouncy" or "show_" .. c.idle, 2.4)
+			Dolls.pose(d, f == "GT" and "god_" .. id or "show_" .. c.idle, 2.4)
 			Audio.cue(aspectOf(c), f == "GT")
 		else
 			Audio.play("glitch", 0.7)

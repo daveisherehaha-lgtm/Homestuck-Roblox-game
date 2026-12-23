@@ -14,6 +14,7 @@ local CompanionSprites = require(Shared.CompanionSprites)
 local Content = require(Shared.Content)
 local S = require(script.Parent.Style)
 local Poses = require(script.Parent.Poses)
+local GodTiers = require(script.Parent.GodTiers)
 local Settings = require(script.Parent.Settings)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
@@ -78,7 +79,7 @@ end
 
 ------------------------------------------------------------------ combat HUD
 local Hud = require(script.Parent.Hud)(UI, gui, overlay)
-UI.refreshAbilities, UI.cooldown, UI.setAspect, UI.boss, UI.bossBar = Hud.refresh, Hud.cooldown, Hud.aspect, Hud.boss, Hud.bossBar
+UI.refreshAbilities, UI.cooldown, UI.cooldownCut, UI.setAspect, UI.boss, UI.bossBar = Hud.refresh, Hud.cooldown, Hud.cooldownCut, Hud.aspect, Hud.boss, Hud.bossBar
 Settings.onChange(function() rescale() Hud.refresh() end)
 ------------------------------------------------------------------ session objective
 local obj = new("Frame", { Size = UDim2.fromOffset(540, 74), Position = UDim2.new(0.5, -270, 0, 14), BackgroundColor3 = S.P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = gui }, { S.border(S.P.paper, 2) })
@@ -417,7 +418,7 @@ showChar = function(id, form)
 		info.GroupTransparency, info.Position = 1, UDim2.fromOffset(736, 12)
 		tween(info, 0.3, { GroupTransparency = 0, Position = UDim2.fromOffset(720, 12) })
 	end
-	poseName, idleName = form == "GT" and "fly" or POSE[c.idle], c.idle
+	poseName, idleName = form == "GT" and "fly_" .. id or POSE[c.idle], c.idle
 	-- stage palette: canon colour, darkened for the backdrop, aspect word set huge behind the figure
 	local aspectWord = c.classpect:match(" of (%a+)$") or ""
 	stage.BackgroundColor3 = col:Lerp(C.ink, form == "GT" and 0.35 or 0.55)
@@ -712,7 +713,7 @@ local function avatarView(props, win)
 	local v = { frame = f, win = win, world = new("WorldModel", { Parent = f }), joints = {}, seed = math.random() * 5 }
 	f.CurrentCamera = new("Camera", { FieldOfView = 34, CFrame = CFrame.lookAt(Vector3.new(0, 0.6, -12.5), Vector3.new(0, 0.1, 0)), Parent = f })
 	function v.set(char, stance, color)
-		v.stance = stance
+		v.stance = stance == "victory" and GodTiers.victory(char) or stance
 		if color then f.BackgroundColor3 = hex(color):Lerp(C.ink, 0.5) end
 		local look = char and (char:GetAttribute("CharId") or "") .. (char:GetAttribute("Form") or "") -- a new outfit needs a new copy
 		if char == v.char and look == v.look and v.model then return end

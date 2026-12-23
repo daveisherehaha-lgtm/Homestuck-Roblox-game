@@ -642,7 +642,7 @@ C.list = {
 for _, id in C.order do assert(C.list[id], "no character data for " .. id) end
 
 -- Transformation timeline, shared so the server swaps the outfit exactly when every client's reveal effect covers it.
-C.TRANSFORM = { O = { reveal = 1.4, total = 3.6 }, GT = { reveal = 2.4, total = 5.2 }, quick = { reveal = 0.25, total = 1 } }
+C.TRANSFORM = { O = { reveal = 1.4, total = 3.6 }, GT = { reveal = 3, total = 5.8 }, quick = { reveal = 0.25, total = 1 } }
 
 function C.form(id, form)
 	local c = C.list[id]

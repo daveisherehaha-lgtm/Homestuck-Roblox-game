@@ -240,6 +240,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		elseif math.random() < 0.1 + mod("crit") then
 			crit, mult = true, mult * (1.5 + mod("critMult"))
 		end
+		if Combat.gift then mult, crit = Combat.gift(attacker, e, opts, st, mult, crit) end -- set by GodTier, like beaten, dodged and rise below
 	end
 	local dmg = math.max(1, math.floor(amount * mult + 0.5))
 	if e.minHp then dmg = math.min(dmg, math.max(0, math.floor(e.hum.Health - e.minHp))) end -- server/Story: Snowman yields, never dies
@@ -285,6 +286,7 @@ function Combat.procs(e, dmg, attacker, mod)
 	if e.hum.Health <= 0 then
 		local _, h = rootOf(attacker)
 		if h and not e.dummy then h.Health = math.min(h.MaxHealth, h.Health + mod("siphon")) end
+		if Combat.beaten then Combat.beaten(attacker, e) end
 		local blast = mod("blast")
 		if blast > 0 then
 			Combat.fx("burst", { pos = at, radius = 11, color = "FF7A1F" })
@@ -338,6 +340,7 @@ function Combat.damagePlayer(player, amount)
 		Data.toast(player, "SECOND DAWN: not yet.", "F2A400")
 		return
 	end
+	if amount >= hum.Health and Combat.rise and Combat.rise(player, st, root, hum) then return end
 	local before = hum.Health
 	hum:TakeDamage(amount)
 	markCombat(player)
@@ -1904,6 +1907,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 		st.lastDodge, st.iframe = t, t + 0.35
 		if Data.mod(player, "afterimage") > 0 and not (st.luck and st.luck.hits > 0) then st.luck = { hits = 1, mult = 1.75 } end
 		Combat.fx("dodge", { char = char })
+		if Combat.dodged then Combat.dodged(player, st, root) end
 	elseif kind == "ability" and (extra == 1 or extra == 2 or extra == 3) then
 		Combat.cast(player, st, char, root, aim, extra)
 	end

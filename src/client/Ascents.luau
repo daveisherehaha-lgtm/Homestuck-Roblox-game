@@ -440,10 +440,15 @@ local function begin(d) -- a fresh go at it
 		if t >= 0 or id == "roxy" or id == "jade" or id == "vriska" or id == "jane" then g.frame(math.max(t, 0), dt) end
 	end)
 end
-local ON = {}
+local ON, pets = {}, nil
+local function company(on) -- a companion floating beside you is in the way of nearly all of these
+	if on and pets then pets.Parent, pets = workspace, nil elseif not on and not pets then pets = workspace:FindFirstChild("Companions") if pets then pets.Parent = nil end end
+end
 ON["in"] = function(d)
 	gui.Enabled = true
+	company(false)
 	UI.close()
+	task.delay(0.15, function() workspace.CurrentCamera.CFrame = CFrame.lookAt(d.o + As.SPAWN + V(0, 7, 13), d.o + V(0, 5, 0)) end) -- the default camera carries on from wherever it is put
 	go = { o = d.o, id = d.id, folder = new("Folder", { Parent = workspace }) }
 	UI.title(As.list[d.id].trial[1], Characters.list[d.id].name .. "  //  " .. Characters.list[d.id].classpect, Characters.list[d.id].color, 3)
 	head.Text, how.Text, tally.Text = As.list[d.id].trial[1], As.list[d.id].trial[2], ""
@@ -465,7 +470,7 @@ function ON.over(d)
 	if go and go.conn then go.conn:Disconnect() go.conn = nil end
 	if d.won then shout("YOU RISE", P.gold, 2.6) Strife.sound("thunder", 0.6, 1) Audio.play("sparkle") else shout("AGAIN", P.paper, 2) end
 end
-function ON.out() shut() gui.Enabled = false end
+function ON.out() shut() company(true) gui.Enabled = false end
 Net.FX.OnClientEvent:Connect(function(kind, d)
 	if kind == "ascended" then
 		local a, c = As.list[d.id], Characters.list[d.id]

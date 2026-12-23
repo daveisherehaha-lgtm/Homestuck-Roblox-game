@@ -25,6 +25,7 @@ local Exiles = require(script.Parent.Exiles)
 local Hangout = require(script.Parent.Hangout)
 local Research = require(script.Parent.Research)
 local Ascents = require(script.Parent.Ascents)
+require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
 World.setupLighting()
 local lobby = World.buildLobby()

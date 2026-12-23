@@ -431,7 +431,7 @@ local function animate(char, root, t, dt, seed, fighting)
 	s.idleW = approach(s.idleW or 0, (idleFn and idleFn == s.idleFn) and 1 or 0, 10, dt)
 	if idleFn ~= s.idleFn and s.idleW < 0.08 then s.idleFn = idleFn end
 	local idle = s.idleFn and s.idleFn(t + seed) or {}
-	local hold = char:GetAttribute("Blocking") and P.block or (flying and P.fly) or nil
+	local hold = char:GetAttribute("Blocking") and P.block or (flying and (P["fly_" .. id] or P.fly)) or nil
 	s.holdW = approach(s.holdW or 0, hold and 1 or 0, 16, dt)
 	s.hold_ = hold or s.hold_
 	-- in the air: tuck on the way up, reach out on the way down

@@ -72,7 +72,42 @@ f.OnInvoke = function(cmd, a, b)
 		if a == "lives" and g then g.lives = b return end
 		return ("%s lives=%s n=%s t=%.1f tries=%s form=%s owned=%s deed=%s bed=%s sel=%s"):format(tostring(pl:GetAttribute("Zone")), g and g.lives or "-", g and tostring(g.n) or "-", g and g.t0 and g:t() or -1, g and g.tries or "-", tostring(pl.Character:GetAttribute("Form")), tostring(p.Owned[p.Selected .. "_GT"]), tostring(m.deed), tostring(m.bed), p.Selected)
 	end
-	if cmd == "anc" then -- a: id. How far an ancestor's file is
+	if cmd == "trait" then -- in a session: every God Tier's trait measured against the same blow from somebody without one. Needs grantEverything first
+		local out = {}
+		local function be(id, form) p.Selected, p.Form = id, form pl.Character:SetAttribute("CharId", id) pl.Character:SetAttribute("Form", form) Combat.reset(pl) end
+		local was, wasForm = p.Selected, p.Form
+		local rnd, fx = math.random, Combat.fx
+		local root = pl.Character.HumanoidRootPart
+		local seen = {}
+		Combat.fx = function(k, d) if k == "gift" or k == "godrise" then seen[d.id] = (seen[d.id] or 0) + 1 end return fx(k, d) end
+		local function foe(dist, hp) local e = Enemies.spawn("imp", root.CFrame * CFrame.new(0, 1, -dist), pl:GetAttribute("Run"), { quiet = true }) e.floor = Vector3.new(20000, 0, 0) e.stunUntil = os.clock() + 1e5 e.hum.MaxHealth, e.hum.Health = 4000, 4000 * (hp or 1) e.root.Anchored = true return e end
+		local function hit(e, n) local sum, worst = 0, 0 for _ = 1, n or 1 do local h = e.hum.Health Combat.damageEnemy(e, 100, pl, {}) local d = h - e.hum.Health sum += d worst = math.max(worst, d) e.hum.Health = h end return sum, worst end
+		local function check(n, ok, d) table.insert(out, (ok and "ok   " or "FAIL ") .. n .. "  [" .. tostring(d) .. "]") end
+		-- crits are chance: read the plain blow as the smallest of twelve
+		local function plain(e) local least = 1e9 for _ = 1, 12 do least = math.min(least, (hit(e))) end return least end
+		be("karkat", "O") local far, near, low = foe(60), foe(3), foe(6, 0.2)
+		local base = plain(near)
+		be("jade", "GT") check("jade: 60 studs off hits a quarter harder", math.abs(plain(far) / base - 1.25) < 0.03 and plain(near) / base < 1.03, plain(far) / base)
+		be("dirk", "GT") check("dirk: a foe on its last quarter", math.abs(plain(low) / base - 1.25) < 0.03 and plain(near) == base, plain(low) / base)
+		be("rose", "GT") local fresh = foe(8) local first = hit(fresh) check("rose: the first blow is a crit, the rest are not all", first >= base * 1.45 and plain(fresh) == base, first / base)
+		be("roxy", "GT") Combat.state(pl).quietT = os.clock() - 4 local a1 = hit(near) check("roxy: out of nowhere, once", a1 >= base * 1.45 and plain(near) == base and seen.roxy == 1, a1 / base)
+		be("vriska", "GT") local got = {} for i = 1, 16 do got[i] = hit(near) end check("vriska: the eighth and the sixteenth", got[8] >= base * 1.95 and got[16] >= base * 1.95 and seen.vriska == 2, got[8] / base .. " " .. got[16] / base)
+		be("john", "GT") near.root.Anchored = false near.stunUntil = 0 Combat.dodged(pl, Combat.state(pl), root) check("john: a dodge throws them back", near.root.AssemblyLinearVelocity.Magnitude > 40 and seen.john == 1, near.root.AssemblyLinearVelocity.Magnitude) near.root.Anchored = true
+		be("dave", "GT") local st = Combat.state(pl) st.cds[1] = os.clock() + 5 Combat.dodged(pl, st, root) check("dave: a second off", math.abs(st.cds[1] - os.clock() - 4) < 0.1, st.cds[1] - os.clock())
+		local hum = pl.Character.Humanoid
+		be("jane", "GT") hum.Health = hum.MaxHealth * 0.5 local h0 = hum.Health local dead = foe(5) dead.hum.Health = 1 Combat.damageEnemy(dead, 100, pl, {}) check("jane: a beaten foe mends her", math.abs((hum.Health - h0) / hum.MaxHealth - 0.04) < 0.01, (hum.Health - h0) / hum.MaxHealth)
+		be("aradia", "GT") local one, two = foe(45), foe(48) two.root.CFrame = one.root.CFrame * CFrame.new(5, 0, 0) one.hum.Health = 1 local t0 = two.hum.Health Combat.damageEnemy(one, 100, pl, {}) task.wait(0.6) check("aradia: it strikes once more", two.hum.Health < t0, t0 - two.hum.Health)
+		be("jake", "GT") local s2 = Combat.state(pl) s2.iframe = 0 hum.Health = hum.MaxHealth local x1 = Combat.damagePlayer(pl, 20) hum.Health = hum.MaxHealth * 0.3 local x2 = Combat.damagePlayer(pl, 20) check("jake: a quarter less when low", x1 and x2 and x2 / x1 < 0.8, tostring(x1) .. "/" .. tostring(x2))
+		hum.Health = 10 Combat.damagePlayer(pl, 5000) check("gets up once", hum.Health > hum.MaxHealth * 0.45 and seen.jake == 1, hum.Health)
+		Combat.state(pl).iframe = 0 hum.Health = 1e3 be("karkat", "O") hum.Health = hum.MaxHealth Combat.state(pl).iframe = 0
+		check("and not twice, and not without it", not Combat.rise(pl, Combat.state(pl), root, hum), "")
+		for e in Combat.enemies do if e.hum.MaxHealth == 4000 then e.model:Destroy() end end
+		Combat.fx = fx
+		be(was, wasForm)
+		return table.concat(out, "\n")
+	end
+	if cmd == "anc" then
+ -- a: id. How far an ancestor's file is
 		local An = require(game.ReplicatedStorage.Shared.Ancestors)
 		return ("%d%% %s told=%s track=%s title=%s heirloom=%s"):format(An.percent(p, a), game.HttpService:JSONEncode(p.Anc[a] or {}), tostring(An.told(p, a)), tostring(p.Track), tostring(p.Title), tostring(p.Heirloom))
 	end

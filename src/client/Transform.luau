@@ -22,7 +22,8 @@ local player = Players.LocalPlayer
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local hex = B.hex
 local WHITE, INK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
-local GT_PRE = 1.0
+local GodTiers = require(script.Parent.GodTiers)
+local GT_PRE = GodTiers.PRE
 local active = false -- the local player's own cinematic owns the camera -- seconds the God Tier prelude adds before a character's own sequence
 
 local SND = {
@@ -76,7 +77,7 @@ local function context(d)
 	local char = d.char
 	local root = char:FindFirstChild("HumanoidRootPart")
 	local c = Characters.list[d.id]
-	local x = { char = char, root = root, c = c, col = hex(c.color), mine = char == player.Character, gt = d.form == "GT", alive = true }
+	local x = { char = char, root = root, id = d.id, c = c, col = hex(c.color), mine = char == player.Character, gt = d.form == "GT", alive = true }
 	local _, yaw = root.CFrame:ToOrientation()
 	local rot = A(0, yaw, 0)
 	function x.origin() return CF(root.Position) * rot end -- follows the root (God Tier rises) but never turns
@@ -949,11 +950,11 @@ end }
 ------------------------------------------------------------------ God Tier ascension prelude (aspect colour)
 local function ascend(x)
 	local col = x.col:Lerp(WHITE, 0.25)
-	x.pose("t_sky", 1.0, true)
-	x.pillar(col, 1.3, 7)
+	x.pose("t_sky", GT_PRE, true)
+	x.pillar(col, 1.3, 4)
+	GodTiers.wake(x, x.id)
 	x.snd("ping", 0.6, 0.5, 2) x.snd("bass", 0.6, 0.45)
 	for i = 0, 3 do task.delay(i * 0.22, function() if x.alive then x.ring(4 + i * 2, col, 0.7, -2.8 + i * 1.4) end end) end
-	x.motes(20, col, true, 9, 1.0, 0.25)
 	x.grade({ Brightness = 0.12, Contrast = 0.15, TintColor = WHITE:Lerp(x.col, 0.18) }, 0.6)
 	task.delay(GT_PRE + Characters.TRANSFORM.O.reveal + 0.1, function() -- the hood and pajamas arrive: a bigger reveal
 		if not x.alive then return end
@@ -962,7 +963,7 @@ local function ascend(x)
 		x.grade({ Brightness = 0, Contrast = 0, TintColor = WHITE }, 0.8)
 	end)
 end
-local GT_CAM = { { 0, V(0, -1.6, -11), V(0, 2.5, 0), 48 }, { 1.0, V(0, 0.2, -8), V(0, 2, 0), 52 } }
+local GT_CAM = { { 0, V(0, -1.6, -11), V(0, 2.5, 0), 48 }, { GT_PRE, V(0, 0.2, -8), V(0, 2, 0), 52 } }
 
 ------------------------------------------------------------------ camera
 local function camAt(keys, t)
@@ -1011,7 +1012,7 @@ function T.play(d, ui)
 		if x.gt then ascend(x) x.shift = GT_PRE end
 		seq.run(x)
 		cover(x, seq.cover[1], hex(seq.cover[2]), Characters.TRANSFORM.O.reveal)
-		x.at(2.75, function() x.pose(seq.final, tl.total - 2.75 - x.shift + 0.6, true) end)
+		x.at(2.75, function() x.pose(x.gt and "god_" .. d.id or seq.final, tl.total - 2.75 - x.shift + 0.6, true) end)
 	end
 
 	local mine = x.mine

@@ -164,7 +164,7 @@ local whisper = new("Frame", { Name = "Whisper", Size = U2(1, -14, 0, 0), Automa
 	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 8) }), text({ Name = "T", Text = "BETWEEN YOU AND THEM", Size = U2(1, -20, 0, 18), Position = O(10, 7), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = P.cyan }) })
 local whisperT = whisper.T
 local whispered = text({ Text = "", Size = U2(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 27), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = whisper })
--- the ten who rise: what it takes, and what is known of it afterwards. First in the file once the file itself is no longer what's missing.
+-- the ten who rise: what it takes, and what is known of it afterwards. At the end of the file while the file itself is what's missing.
 local god = new("Frame", { Name = "GodTier", Size = U2(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = P.void, BorderSizePixel = 0, Visible = false, LayoutOrder = 19, Parent = list },
 	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 9) }) })
 local godT = text({ Text = "", Size = U2(1, -180, 0, 26), Position = O(10, 6), FontFace = S.COMIC, TextSize = 22, TextColor3 = P.gold, Parent = god })
@@ -187,7 +187,7 @@ local function paintGod(p, id)
 	god.Visible = a ~= nil
 	if not a then return end
 	local risen, to = As.risen(p, id), As.next(p, id)
-	god.LayoutOrder = (risen or to == "file") and 19 or 0
+	god.LayoutOrder = (not risen and to == "file") and 19 or 0
 	godT.Text = risen and "GOD TIER" or string.format("THE ASCENT · %d OF %d", As.count(p, id), #As.STEPS)
 	for i, step in As.STEPS do
 		local s, has = godSteps[i], As.done(p, id, step)
