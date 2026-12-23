@@ -441,7 +441,8 @@ return function(T)
 		task.delay(0.4, T.FX.ui.title, a.name:upper(), a.role, a.glow, 2.6)
 	end
 	function out.pageend(d)
-		for model, s in table.clone(on) do s.off = true s.stop() Creatures.play(model, "rest") end -- it's over: he lowers the bow
+		for _, s in table.clone(on) do s.off = true s.stop() end
+		if d.mercy and d.model then Creatures.play(d.model, "rest") end -- he lowers the bow
 		if me:GetAttribute("Zone") ~= d.zone then return end
 		task.delay(1.4, function()
 			Audio.play("impact", 0.7)

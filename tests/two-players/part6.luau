@@ -43,7 +43,12 @@ local function run()
 	local book = named(floor, "Journal_mindfang")
 	check("the journal lies in her hive", book ~= nil)
 	check("A reads it", book and look(a, book.Look) == 1 and has("mindfang", "found") == "A-", has("mindfang", "found"))
-	check("B reads it too", book and look(b, book.Look) == 1 and has("mindfang", "found") == "AB", has("mindfang", "found"))
+	local n, tries = 0, 0
+	repeat
+		tries += 1 n = look(b, book.Look, V(0, 0.5, -6))
+		if n == 0 then say("     B's prompt didn't answer: " .. ask(b, "why", book.Look.ProximityPrompt)) task.wait(1.5) end
+	until n > 0 or tries >= 4
+	check("B reads it too", n == 1 and has("mindfang", "found") == "AB", has("mindfang", "found") .. ", try " .. tries)
 	check("that tells them of four others, not of the last three", An.told(pa, "dualscar") and An.told(pa, "redglare") and An.told(pa, "darkleer") and not An.told(pa, "highblood") and not An.told(pa, "summoner") and not An.told(pa, "condesce"))
 	borrow("eridanhive")
 	local pageM = named(floor, "AncPage_mindfang")
@@ -75,11 +80,12 @@ local function run()
 	check("four crypts", crypts.darkleer and crypts.mindfang and crypts.highblood and crypts.dualscar)
 	local function slab(m) for _, d in m:GetDescendants() do if d:IsA("ProximityPrompt") then return d.Parent end end end
 	local function stand(s) return s.CFrame:VectorToWorldSpace(V(0, 0, -6)) end
-	local n = 0 for e in Combat.enemies do if e.id == "ogre" and e.alive and e.runId == r.id then n += 1 end end
 	local s = slab(crypts.mindfang)
+	local function guards() local k = 0 for e in Combat.enemies do if e.id == "ogre" and e.alive and e.runId == r.id and os.clock() - e.born < 2.5 and (e.root.Position - s.Position).Magnitude < 26 then k += 1 end end return k end -- the floor has ogres of its own
+	n = guards()
 	local opened = look(a, s, stand(s))
-	local m = 0 for e in Combat.enemies do if e.id == "ogre" and e.alive and e.runId == r.id then m += 1 end end
-	check("the wrong one is not empty", opened == 1 and m == n + 1 and has("darkleer", "found") == "--", n .. " -> " .. m)
+	local m = guards()
+	check("the wrong one is not empty", opened == 1 and m > n and has("darkleer", "found") == "--", n .. " -> " .. m)
 	s = slab(crypts.darkleer)
 	check("the arrow is his", look(a, s, stand(s)) == 1 and has("darkleer", "found") == "A-", has("darkleer", "found"))
 

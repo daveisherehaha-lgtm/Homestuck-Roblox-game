@@ -1603,4 +1603,5 @@ task.spawn(function()
 	end
 end)
 
+Enemies.faceTo = faceTo -- server/Archive: Darkleer's last arrow
 return Enemies

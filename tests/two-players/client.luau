@@ -66,6 +66,11 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		local top = g and g:FindFirstChildOfClass("Frame")
 		for _, f in top and top.Visible and top:GetChildren() or {} do if f:IsA("Frame") then n += 1 end end
 		return n
+	elseif cmd == "why" then -- what could keep a prompt from answering
+		local p = ... local at, cam = p.Parent.Position, workspace.CurrentCamera
+		local _, seen = cam:WorldToViewportPoint(at)
+		local open = {} for _, g in pl.PlayerGui:GetChildren() do if g:IsA("ScreenGui") and g.Enabled and g:FindFirstChildWhichIsA("Frame") then local n = 0 for _, c in g:GetChildren() do if c:IsA("GuiObject") and c.Visible then n += 1 end end if n > 0 then table.insert(open, g.Name) end end end
+		return ("%.1f studs off, on screen %s, camera %s %.0f studs off, prompts %s, windows %s"):format((pl.Character:GetPivot().Position - at).Magnitude, tostring(seen), cam.CameraType.Name, (cam.CFrame.Position - at).Magnitude, tostring(game:GetService("ProximityPromptService").Enabled), table.concat(open, ","))
 	elseif cmd == "pagemenu" then for _, d in pl.PlayerGui:GetDescendants() do if d:IsA("TextLabel") or d:IsA("TextButton") then if d.Text:find("LEAVE THE PAGE", 1, true) and d.Visible then return true end end end return false
 	elseif cmd == "echo" then local g = pl.PlayerGui:FindFirstChild("EchoTag") return g and g.T.Text or nil
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)

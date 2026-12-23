@@ -432,7 +432,7 @@ local function won(pg, mercy)
 		if again then Data.addGrist(pl, 60) Data.toast(pl, "+60 GRIST", "2ED73A") end
 		task.spawn(Data.save, pl)
 	end
-	Combat.fx("pageend", { model = e.model, pos = pg.o, id = pg.id, title = mercy and "HE LOWERS THE BOW" or "THE PAGE IS CLOSED", text = a.last, zone = pg.zone })
+	Combat.fx("pageend", { model = e.model, pos = pg.o, id = pg.id, title = mercy and "HE LOWERS THE BOW" or "THE PAGE IS CLOSED", text = a.last, zone = pg.zone, mercy = mercy })
 	task.delay(7, function() for pl in table.clone(pg.players) do out(pl) end end)
 end
 
@@ -463,12 +463,22 @@ local function begin(pg)
 			e.hum:MoveTo(e.root.Position)
 			Combat.fx("page", { model = e.model, act = "last", shapes = {}, warn = 6.5, pos = e.root.Position })
 			for pl in pg.players do Data.toast(pl, "HE HAS YOU IN HIS SIGHTS. HE ISN'T LETTING GO.", "A8B4E8") end
-			pg.struck = nil
-			task.wait(2.5) -- time to see what is happening
+			local function aim() -- he keeps it on whoever is nearest
+				local best, far
+				for pl in pg.players do
+					local r = Combat.rootOf(pl)
+					local d = r and (r.Position - e.root.Position).Magnitude
+					if d and (not far or d < far) then best, far = r, d end
+				end
+				if best then Enemies.faceTo(e, best.Position) end
+			end
+			local t = os.clock()
+			while e.alive and not pg.gone and os.clock() - t < 2.5 do aim() RunService.Heartbeat:Wait() end -- time to see what is happening
 			e.minHp, e.hum.Health = nil, math.max(e.hum.Health, 1)
 			local calm, hp = os.clock(), e.hum.Health
 			while e.alive and not pg.gone and os.clock() - calm < 4 do
 				RunService.Heartbeat:Wait()
+				aim()
 				if e.hum.Health < hp then -- somebody hit him: then it is a fight after all, to the end
 					Combat.fx("pageoff", { model = e.model })
 					Combat.fx("page", { model = e.model, act = "loosed", shapes = {}, warn = 0, pos = e.root.Position })

@@ -51,6 +51,7 @@ Read these before you change anything:
   - `Exiles` is Can Town, the mail carrier and their errand, the court and the campfire in the lobby.
   - `Hangout` is Dad's study (piano, safe, inventory chest), the horn pile, the turntables and the Echeladder in the lobby.
   - `Research` runs the character files: finds, echoes, feats, what a followed file does to a session, milestones and titles.
+  - `Archive` is the Ancestor Archive: how each ancestor is found, the room in the book, and the pages people step into (scenes, talk, winning). `AncestorFights` decides their moves. It listens to `Research.hook`, so that `Runs` never requires it.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -68,6 +69,7 @@ Read these before you change anything:
   - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `Condesce` sculpts the Condesce, on the same helpers.
   - `English` sculpts Lord English, on the same helpers. He is an exhibit only (`Exhibits.arrived`), not an enemy.
+  - `Forebears` is the bench and the motion for the six ancestors; `ForebearsA`, `B` and `C` hold two bodies each (the seventh is `Condesce`). `AncestorFX` draws their moves, `Archive` their figures and pictures in the room, `Signs` their signs in windows.
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
@@ -76,6 +78,8 @@ Read these before you change anything:
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
   - `Duels` holds the rules between players: balance, places, clock, teams and pay. Sessions never use it.
   - `Research` has the files on the 36 characters and what unlocks them, `FoeFiles` the 30 others, `Keepsakes` the objects found for them.
+  - `Ancestors` has the seven ancestors: how they are found, their files, heirlooms and signs. A save keeps `Anc[id]` and `Heirloom`.
+  - `Paint` corrects a written colour for Roblox's lighting (`lit`, `glowing`).
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 
@@ -92,7 +96,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby and 5 for the character files): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files and 6 for the Ancestor Archive): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 
