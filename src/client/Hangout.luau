@@ -8,6 +8,7 @@ local Net = require(Shared.Net)
 local X = require(Shared.Hangout)
 local S = require(script.Parent.Style)
 local UI = require(script.Parent.UI)
+local Kit = require(script.Parent.Kit)
 local Audio = require(script.Parent.Audio)
 
 local me = Players.LocalPlayer
@@ -32,6 +33,9 @@ local window, body = S.window({ Size = UDim2.fromOffset(W + 24, 292), Position =
 window.Name, body.Name = "Piano", "Keys"
 UI.adopt("piano", window)
 local fit = new("UIScale", { Parent = window })
+local tiny = window:FindFirstChildWhichIsA("TextButton", true) -- the X in the bar: too small for a finger
+local shut = Kit.chip({ Name = "Shut", Text = "X", FontFace = S.COMIC, TextSize = 24, Size = UDim2.fromOffset(44, 36), Position = UDim2.new(1, 10, 0, 0), Parent = window }, function() UI.close() end, S.P.blood)
+Kit.sized(function() shut.Visible, tiny.Visible = Kit.short(), not Kit.short() end)
 local sheet = new("Frame", { Size = UDim2.fromOffset(W, 96), Position = UDim2.fromOffset(12, 10), BackgroundColor3 = C.white, BorderSizePixel = 0, ClipsDescendants = true, Parent = body }, { S.border(C.ink, 2) })
 for l = 0, 4 do S.rule({ Position = UDim2.fromOffset(12, 28 + l * 10), Size = UDim2.new(1, -24, 0, 1), BackgroundColor3 = C.dim, Parent = sheet }) end
 local heads = {}

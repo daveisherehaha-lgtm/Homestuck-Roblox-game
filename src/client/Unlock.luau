@@ -19,7 +19,7 @@ local P, new, text, tween, hex = S.P, S.new, S.text, S.tween, S.hex
 local CENTER = Enum.TextXAlignment.Center
 local W, H = 1100, 620 -- the page is laid out at this size and scaled to the screen
 
-local gui = new("ScreenGui", { Name = "HSUnlock", IgnoreGuiInset = true, DisplayOrder = 45, ResetOnSpawn = false, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
+local gui = new("ScreenGui", { Name = "HSUnlock", ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 45, ResetOnSpawn = false, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
 local showing -- the connection animating the open page
 
 -- request: UI.request. onBe(id, form): the player wants to be them right now.
@@ -41,7 +41,7 @@ return function(request, id, form, onBe)
 	for i = 0, 7 do -- each bar crosses the centre, so eight make sixteen rays
 		new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(3600, 90), Rotation = i * 22.5, BackgroundColor3 = color, BackgroundTransparency = 0.35, BorderSizePixel = 0, Parent = rays })
 	end
-	local board = {}
+	local board, small = {}, Kit.short() -- a phone: bigger letters, and only one row of each board
 	for s = 0, 1 do -- a running board along the top and the bottom of the page
 		board[s] = new("Frame", { AnchorPoint = Vector2.new(0.5, s), Position = UDim2.fromScale(0.5, s), Size = UDim2.new(1, 160, 0, 48), BackgroundColor3 = P.void, BorderSizePixel = 0, ZIndex = 4, Parent = back })
 		for x = 0, 119 do
@@ -49,9 +49,9 @@ return function(request, id, form, onBe)
 		end
 	end
 
-	local page = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), BackgroundTransparency = 1, ZIndex = 5, Parent = back })
+	local page = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, small and -10 or 0), Size = UDim2.fromOffset(W, H), BackgroundTransparency = 1, ZIndex = 5, Parent = back })
 	local vp = workspace.CurrentCamera.ViewportSize
-	new("UIScale", { Scale = math.clamp(math.min(vp.X / W, (vp.Y - 60) / H), 0.3, 1.5), Parent = page })
+	new("UIScale", { Scale = small and math.min((vp.X - 20) / W, (vp.Y - 48) / 500) or math.clamp(math.min(vp.X / W, (vp.Y - 60) / H), 0.3, 1.5), Parent = page })
 	local view = new("ViewportFrame", { Size = UDim2.fromOffset(560, 640), Position = UDim2.fromOffset(10, -10), BackgroundTransparency = 1, ImageColor3 = Color3.new(), Ambient = Color3.fromRGB(170, 170, 180), LightColor = Color3.new(1, 1, 1),
 		LightDirection = Vector3.new(-0.5, -1, 0.8), ZIndex = 6, Parent = page })
 	view.CurrentCamera = new("Camera", { FieldOfView = 32, CFrame = CFrame.lookAt(Vector3.new(0, 0.4, -12.6), Vector3.new(0, 0.1, 0)), Parent = view })
@@ -98,6 +98,7 @@ return function(request, id, form, onBe)
 	be.Parent = right
 	local later = S.button({ Text = "LATER", Size = UDim2.fromOffset(170, 54), Position = UDim2.fromOffset(318, 510), TextSize = 24, FontFace = S.COMIC, ZIndex = 8, SelectionImageObject = Kit.ring }, close)
 	later.Parent = right
+	Kit.legible(right, 1.35)
 
 	local flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.paper, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20, Parent = back })
 	local t0, inked = os.clock(), false
@@ -105,7 +106,7 @@ return function(request, id, form, onBe)
 	showing = RunService.RenderStepped:Connect(function()
 		local t = os.clock() - t0
 		rays.Rotation = t * 9
-		for s = 0, 1 do board[s].Position = UDim2.new(0.5, (s == 0 and 1 or -1) * (t * 40 % 48), s, 0) end
+		for s = 0, 1 do board[s].Position = UDim2.new(0.5, (s == 0 and 1 or -1) * (t * 40 % 48), s, small and (s * 2 - 1) * 24 or 0) end
 		if model then
 			model:PivotTo(CFrame.new(0, god and math.sin(t * 1.6) * 0.18 + 0.2 or 0, 0) * CFrame.Angles(0, math.sin(t * 0.7) * 0.35 + (inked and 0 or 0.6), 0))
 			local idle = Poses.idle(c.idle, t)

@@ -12,6 +12,7 @@ local Paint = require(Shared.Paint)
 local As = require(Shared.Ascents)
 local S = require(script.Parent.Style)
 local UI = require(script.Parent.UI)
+local Kit = require(script.Parent.Kit)
 local Audio = require(script.Parent.Audio)
 local Strife = require(script.Parent.Strife)
 local U = require(script.Parent.Underlings)
@@ -28,15 +29,21 @@ local go -- { id, o, t0, folder, col, frame = what to do each frame, ... } while
 local gui = new("ScreenGui", { Name = "Ascent", ResetOnSpawn = false, IgnoreGuiInset = false, DisplayOrder = 6, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
 local slip = new("Frame", { Name = "Slip", Size = O(560, 84), AnchorPoint = Vector2.new(0.5, 0), Position = U2(0.5, 0, 0, 10), BackgroundColor3 = P.void, BorderSizePixel = 0, Parent = gui }, { S.border(P.gold, 4) })
 local scale = new("UIScale", { Parent = slip })
-local function fit() scale.Scale = math.clamp((workspace.CurrentCamera.ViewportSize.X - 40) / 760, 0.5, 1) end
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-fit()
 local head = text({ Text = "", Size = U2(1, -200, 0, 32), Position = O(14, 6), FontFace = S.COMIC, TextSize = 28, TextColor3 = P.gold, Parent = slip })
 local how = text({ Text = "", Size = U2(1, -28, 0, 36), Position = O(14, 40), FontFace = S.CLEAN, TextSize = 16, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = P.paper, Parent = slip })
 local tally = text({ Text = "", Size = O(170, 32), Position = U2(1, -184, 0, 6), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.COMIC, TextSize = 28, TextColor3 = P.paper, Parent = slip })
 local pips = new("Frame", { Size = O(200, 12), Position = U2(0, 14, 1, 8), BackgroundTransparency = 1, Parent = slip }, { new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5) }) })
 local big = text({ Text = "", Size = UDim2.fromScale(1, 0.14), Position = UDim2.fromScale(0, 0.26), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 64, TextColor3 = P.paper, Parent = gui })
 local bigInk = new("UIStroke", { Color = P.void, Thickness = 5, Parent = big })
+local function snug() slip.Size = O(560, Kit.short() and how.TextBounds.Y < 24 and 66 or 84) end -- a phone has no room for an empty second line
+how:GetPropertyChangedSignal("TextBounds"):Connect(snug)
+Kit.sized(function() -- on a phone: small, and under the health card, so that the first ring or light can be seen beneath it
+	local small = Kit.short()
+	scale.Scale = small and 0.68 or math.clamp((workspace.CurrentCamera.ViewportSize.X - 40) / 760, 0.5, 1)
+	slip.Position = U2(0.5, 0, 0, small and 20 or 10)
+	big.Position, big.TextSize = UDim2.fromScale(0, small and 0.32 or 0.26), small and 40 or 64
+	snug()
+end)
 local function lives(n, of)
 	for _, c in pips:GetChildren() do if c:IsA("Frame") then c:Destroy() end end
 	for i = 1, of do new("Frame", { Size = O(18, 12), BackgroundColor3 = i <= n and P.green or P.void, BorderSizePixel = 0, Parent = pips }, { S.border(P.void, 2) }) end

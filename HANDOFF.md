@@ -2181,6 +2181,13 @@ This went through the "not checked" lists. No rule, number, save or model change
 
 **Three players** (`tests/two-players/part12`): a whole session, one going home, one falling, the boss and the pay; a strife watched by the third; STOP; a walk-out while watching; a free for all where the first to fall watches the other two. With a fourth it would also play a 2 v 2.
 
+**Then, the last pages on a phone** (simulated Galaxy A06)
+- **Piano:** an X big enough for a finger. Keys answer a tap and the notes on the stand turn green.
+- **God Tier trials** (`client/Ascents`): the banner is smaller and sits under the health card; it hid the first ring. Pesterchum stays away during one.
+- **Unlock page** (`client/Unlock`): bigger, one row of board at each edge, and it now covers the whole screen. BE KARKAT was tapped and worked.
+- **Pesterchum** stands behind open windows on a phone.
+- Afterwards the piano, the unlock page and a trial were looked at on a PC: as before. Two-player parts 2, 3, 5 and 8 passed just before these changes, 7 and 4 after them.
+
 **Smaller things fixed**
 - The credits cut off the last outfit makers. All are named now.
 - The settings panel hung over the right edge of small windows.
@@ -2190,8 +2197,7 @@ This went through the "not checked" lists. No rule, number, save or model change
 **Checked in Studio (muted):** all windows, the lobby, a session, a boss, the results, a conversation, the strife bars and the new-skin slip at phone size; the lobby, the main menu, some windows, the gate and a fight at PC size; every place in the world with `Far` on. Parts 1, 4, 6, 7, 9, 10, 11 (two players) and 12 (three): no failures left, no script errors. After the very last layout changes (`Kit.sized`, the character database, the slips, the boons) only parts 1 and 4 were run again, and the database was looked at on both phones and at PC size.
 
 **Not checked:**
-- Parts 2, 3, 5 and 8 since these changes.
 - A real phone, a real slow PC, a controller.
 - Four players: this PC has room for three. The 2 v 2 is written and has not been played by four clients.
-- On a phone: the piano, the God Tier trials and an unlock page.
+- On a phone: a trial played to its end (all ten were started and looked at), and the unlock page of a God Tier.
 - `StreamingEnabled` is off in the places `build.ps1` makes. If it is on in the Team Create place, look at the floors there once.
