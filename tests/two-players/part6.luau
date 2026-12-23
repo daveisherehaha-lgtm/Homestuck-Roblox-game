@@ -16,7 +16,16 @@ local a, b = table.unpack(Players:GetPlayers())
 local function ask(pl, ...) return R:InvokeClient(pl, ...) end
 local function req(pl, ...) task.wait(0.35) return ask(pl, "req", ...) end
 local V = Vector3.new
-local function look(pl, part, off) local at = part.Position ask(pl, "stand", at + (off or V(0, 0.5, 6)), at) task.wait(0.9) return ask(pl, "use", part:FindFirstChildOfClass("ProximityPrompt")) end
+local function look(pl, part, off) -- how often it went off. The arrival's own camera can still be in the way of a first press: then it is pressed again
+	local at, pr = part.Position, part:FindFirstChildOfClass("ProximityPrompt")
+	for try = 1, 4 do
+		ask(pl, "stand", at + (off or V(0, 0.5, 6)), at) task.wait(0.9)
+		local n = ask(pl, "use", pr)
+		if n > 0 then return n end
+		say("     no answer from " .. pr.ObjectText .. ", press " .. try .. ": " .. ask(pl, "why", pr)) task.wait(1)
+	end
+	return 0
+end
 local function named(root, name) for _, d in root:GetDescendants() do if d.Name == name then return d end end end
 
 local function run()
@@ -39,16 +48,15 @@ local function run()
 	for _, pl in { a, b } do Combat.state(pl).iframe = os.clock() + 400 end
 	local r = Runs.get(a)
 	local floor = r.floor.model
-	local function borrow(fid) r.fid = fid Research.hook.furnish(r, r.here, {}) task.wait(0.6) end
+	local function borrow(fid) -- what the floor before had goes first, or two prompts could stand side by side
+		for _, d in floor:GetChildren() do if d.Name:match("^Journal_") or d.Name:match("^AncPage_") or d.Name:match("^Evidence_") or d.Name:match("^Crypt_") then d:Destroy() end end
+		r.fid = fid Research.hook.furnish(r, r.here, {}) task.wait(0.6)
+	end
 	local book = named(floor, "Journal_mindfang")
 	check("the journal lies in her hive", book ~= nil)
 	check("A reads it", book and look(a, book.Look) == 1 and has("mindfang", "found") == "A-", has("mindfang", "found"))
-	local n, tries = 0, 0
-	repeat
-		tries += 1 n = look(b, book.Look, V(0, 0.5, -6))
-		if n == 0 then say("     B's prompt didn't answer: " .. ask(b, "why", book.Look.ProximityPrompt)) task.wait(1.5) end
-	until n > 0 or tries >= 4
-	check("B reads it too", n == 1 and has("mindfang", "found") == "AB", has("mindfang", "found") .. ", try " .. tries)
+	check("B reads it too", book and look(b, book.Look, V(0, 0.5, -6)) == 1 and has("mindfang", "found") == "AB", has("mindfang", "found"))
+	local n
 	check("that tells them of four others, not of the last three", An.told(pa, "dualscar") and An.told(pa, "redglare") and An.told(pa, "darkleer") and not An.told(pa, "highblood") and not An.told(pa, "summoner") and not An.told(pa, "condesce"))
 	borrow("eridanhive")
 	local pageM = named(floor, "AncPage_mindfang")

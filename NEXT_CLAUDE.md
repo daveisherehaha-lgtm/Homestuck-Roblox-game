@@ -34,6 +34,8 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 3: research and unlocks | Done. Files on the 36 characters (`shared/Research`) and the 30 others (`shared/FoeFiles`), run by `server/Research`, shown by `client/Files`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phases 4 to 10 | Not started. Next is Phase 4, the Ancestor Archive, once the owner says yes |
 
+**Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.
+
 Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
 - pushing or merging the branch, publishing, renaming;
