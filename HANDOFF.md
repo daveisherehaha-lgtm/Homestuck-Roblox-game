@@ -2161,7 +2161,7 @@ The owner asked for this once all ten phases were built. Backup from before it: 
 
 **Not checked:** a phone or a slow PC, four players, the spectators' window with a strife in it, the slip for a new skin.
 
-## 23 December 2026, later: phones, slow PCs, three players (newest)
+## 23 December 2026, later: phones, slow PCs, three players
 
 (The headings above say 24 December; the PC's own date was the 23rd. This is the newest work.)
 
@@ -2199,5 +2199,19 @@ This went through the "not checked" lists. No rule, number, save or model change
 **Not checked:**
 - A real phone, a real slow PC, a controller.
 - Four players: this PC has room for three. The 2 v 2 is written and has not been played by four clients.
-- On a phone: a trial played to its end (all ten were started and looked at), and the unlock page of a God Tier.
 - `StreamingEnabled` is off in the places `build.ps1` makes. If it is on in the Team Create place, look at the floors there once.
+
+## 23 December 2026, last: trials and alpha sessions played through; PLAN2.md arrived (newest)
+
+**The owner sent a second master plan: `PLAN2.md`, word for word. Nothing of it is started.** Begin with Stage 1 of its Section 14 (the audit: grades from S to D), then fix the worst first. They asked for it to begin after a compaction. `RUNDOWN.md` is the summary they asked for to pass on.
+
+**Checked in Studio (muted)**
+- All ten God Tier trials, played to their end at phone size (simulated Galaxy A06) by `tests/trials-bot.luau`, which stands and presses where a player would: ten won on the first go, the "has risen" page seen for John, no errors.
+- Whole sessions fought from the first floor to the results by `tests/session-bot.luau` (walks, swings, abilities, boons, gates): Jane at depth 5; Roxy, Dirk and Jake at depth 1; one more on a random route. All won, never stuck, no errors on either side. One lost as Roxy at depth 6: the bot stands still and swings. The lost page showed as it should.
+- The new `TestHook "brief"` tells a bot what the session needs next.
+
+**Fixed:** a character said the same Pesterchum line again and again ("hella yes!!" three times in one box). The same words now wait a minute (`server/Pester`): four kill streaks in 40 seconds, one line. Two-player part 1 after it: 45 checks, all passing.
+
+**For the audit:** the bot had everything `grantEverything` gives (rung 50, all upgrades, about 394 health). With that, depth 1 takes 90 to 130 seconds and the Black King there 15 to 35. A new player's pace was not measured.
+
+**Not checked:** a person playing the trials (the bot knows the answers, so this says nothing about how hard they are); the alpha sessions at a new player's strength; everything in the list above this section.

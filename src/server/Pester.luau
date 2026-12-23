@@ -68,6 +68,7 @@ for id in Characters.list do assert(L[id], "Pester lines missing for " .. id) en
 
 local Pester = {}
 local nextLine = setmetatable({}, { __mode = "k" }) -- player -> os.clock() when they may speak again
+local said = setmetatable({}, { __mode = "k" }) -- the last line each player's character said, and when
 local kills = setmetatable({}, { __mode = "k" }) -- player -> { t = first kill of the streak, n }
 
 local function pick(v) return type(v) == "table" and v[math.random(#v)] or v end
@@ -118,6 +119,9 @@ function Pester.say(pl, kind, force)
 		local _, mc = charOf(mate)
 		text = fill(text, "{ally}", mc and mc.name:match("^%S+") or mate.DisplayName)
 	end
+	local old = said[pl]
+	if not force and old and old.text == text and now - old.t < 60 then return end -- the same words again so soon read as a fault
+	said[pl] = { text = text, t = now }
 	nextLine[pl] = now + 9
 	send(pl, { { handle = c.handle, initials = c.initials, color = c.color, text = text } })
 end

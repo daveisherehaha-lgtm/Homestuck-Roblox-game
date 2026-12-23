@@ -5,7 +5,7 @@ Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
-- `PLAN.md`: the owner's master plan, word for word. Follow its order.
+- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `PLAN.md` is the first one, done; its rules still hold.
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.

@@ -156,6 +156,19 @@ f.OnInvoke = function(cmd, a, b)
 		local t = os.clock() repeat task.wait(0.05) until run.gateOpen or os.clock() - t > 3
 		return ("%s open=%s kills=%d"):format(run.fid, tostring(run.gateOpen), run.kills)
 	elseif cmd == "gate" then Runs.enterGate(pl) return "gate"
+	elseif cmd == "brief" then -- what a bot needs to play the session, as JSON. a: true shows it on workspace's Brief attribute, for the Client, until the session ends
+		local function xyz(v) return { math.floor(v.X * 10) / 10, math.floor(v.Y * 10) / 10, math.floor(v.Z * 10) / 10 } end
+		local function brief()
+			local run = Runs.get(pl) if not run or not run.floor then return nil end
+			local o = { fid = run.fid, idx = run.floorIdx, of = #run.floors, floors = run.floors, obj = run.obj, event = run.event, inv = run.invader and run.invader.id, have = run.progress, want = run.target, open = run.gateOpen, lives = run.lives, foes = {}, orbs = {}, pylons = {}, o = xyz(run.origin), kills = run.kills }
+			if run.gateOpen and run.gatePos then o.gate = xyz(run.gatePos) end
+			for e in Combat.enemies do if e.runId == run.id and e.alive and not e.dummy then table.insert(o.foes, { e.id, xyz(e.root.Position), math.floor(e.hum.Health) }) end end
+			for _, b in run.orbs do if #o.orbs < 12 then table.insert(o.orbs, xyz(b.pos)) end end
+			for _, y in run.pylons or {} do if not y.done then table.insert(o.pylons, xyz(y.pos)) end end
+			return game.HttpService:JSONEncode(o)
+		end
+		if a then task.spawn(function() local miss = 0 while miss < 40 do local b = brief() workspace:SetAttribute("Brief", b) miss = b and 0 or miss + 1 task.wait(0.15) end end) end
+		return brief()
 	elseif cmd == "feats" then -- which feats have been noticed since this was last asked
 		local Q = require(S.Research)
 		if not _G.Feats then

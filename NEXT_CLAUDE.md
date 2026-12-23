@@ -5,7 +5,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 ## Paste this to start the new session
 
 > You're taking over SUPABURB, my Roblox Homestuck game. Clone or pull https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game (branch `phase1/black-king-and-crew`; on this PC it is already checked out).
-> Read `NEXT_CLAUDE.md`, then `CLAUDE.md`, then `PLAN.md` (what I want, in order), then the newest sections at the bottom of `HANDOFF.md`, then `SCULPT_STANDARD.md`.
+> Read `NEXT_CLAUDE.md`, then `CLAUDE.md`, then `PLAN2.md` (what I want now, in order; `PLAN.md` was the first plan and is done), then the newest sections at the bottom of `HANDOFF.md`, then `SCULPT_STANDARD.md`.
 > Use the project skill `supaburb-sculpt` (in `.claude/skills/`) for every character or creature model.
 > Then tell me where things stand and what's next.
 
@@ -15,7 +15,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 - **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
-  2. `PLAN.md`: the owner's master plan, word for word. Its order is binding ("do not jump ahead").
+  2. `PLAN2.md`: the owner's second master plan, word for word: **this is the work now, not started, begin with Stage 1 (the audit) in its Section 14.** `PLAN.md` is the first plan; all ten phases are done and its rules still hold.
   3. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
   4. `README.md`: what's in the game.
   5. `SCULPT_STANDARD.md`: the quality bar for models.
@@ -46,6 +46,8 @@ Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
 - pushing or merging the branch, publishing, renaming;
 - a look at the robots and the Felt in play.
+
+**Bots that play the game for you:** `tests/session-bot.luau` fights a whole session, `tests/trials-bot.luau` plays any God Tier trial. How to use them is at the top of each. `RUNDOWN.md` is a plain summary of the game for other people.
 
 ## How the owner likes to work
 
