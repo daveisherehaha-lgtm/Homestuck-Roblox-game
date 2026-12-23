@@ -2077,3 +2077,53 @@ Backup from before it: `backups/src-2026-12-24-before-skins`.
 - Test: `TestHook "skin"`.
 
 **A bug this found, now fixed:** when Roblox couldn't fetch a player's own avatar, taking a skin off left pieces of it on.
+
+## 24 December 2026: Roblox features and community, Phase 9
+
+**What it is:** a program called Trollian, in the side menu and on a terminal with three screens at the back of the lobby.
+
+- **Parties:** ask somebody along, up to four. A party stays together between sessions, follows its leader to a gate with one press, and is on one side in a 2 v 2. A Roblox party that joins together is a party here on its own.
+- **Boards:** Echeladder, sessions won, strifes won, deepest room, things found, and this week. They are ordered data stores, one number to a player. Studio never writes to them.
+- **This week:** three goals, the same for everybody, plus two during a holiday, and a count of underlings that the whole game adds to, with four steps that pay whoever did their share.
+- **Badges:** 24, three of which go on your card. **Your card:** what others see when they look you up: twelve numbers, a title, badges, and a background that badges unlock.
+- **Private servers:** the owner can call everybody together and keep invaders out.
+- **Friends:** INVITE FRIENDS opens Roblox's own window.
+
+**Where it is in the code**
+- `shared/Social`: goals, holidays, badges, backgrounds, boards, and the numbers. It checks itself when it loads.
+- `server/Social`: counting, paying, boards, cards. `server/Party`: parties and the private server's commands.
+- `client/Trollian`: the window, the slips at the side, and the three screens on the terminal (built in `World.buildLobby`).
+- A save keeps `Week`, `Holiday`, `Badges` and `Face`.
+- Test: `TestHook "social"` (a stat to count, or `"badges"`). A private server's owner in Studio: `workspace:SetAttribute("TestHost", userId)`.
+
+**Only the owner can do these, and the game works without them:**
+- Publish, with API access on. Until then nothing is saved and the boards show only who is there.
+- Make the 24 badges on the Creator Hub and put their ids in the `roblox` field in `shared/Social`.
+- Choose one board as "Active leaderboard" in the Creator Hub, so that it shows in Roblox's own player list.
+
+**Checked in Studio (muted)**
+- Alone: every page by mouse, the terminal, each kind of claim once and not twice, everything refused that should be.
+- Two players, part 11 (new): goals and pay kept apart, the count shared, junk refused, badges and cards seen by the other, the board's order, a whole party from asking to leaving, a session begun and ended together, the private server's commands.
+
+**A bug this found, now fixed:** an invitation that was already answered stayed on screen and kept the "leader is on a gate" message waiting.
+
+**Not checked:** anything that needs a published place (boards, saving, badges on Roblox, Roblox parties, the invite window), a party of four, phones, controllers.
+
+## 24 December 2026: what could be sold, Phase 10
+
+**Nothing is on sale.** `shared/Shop` lists four things a pass could give, each with an empty `pass`. While it is empty no player sees any sign of them.
+
+**What was looked up first** (24 December 2026)
+- Roblox says that publishing somebody else's IP without permission breaks its terms and can cost the content and the account, whether or not it earns anything, and that giving credit doesn't change that. Pages: create.roblox.com/docs/production/publishing/ip-guidelines and /docs/ip-licensing/creators.
+- Passes based on somebody's IP need a licence for sales inside a game. The licence can only be asked for once the game is public.
+- Random things bought with Robux, straight or through a currency, need their odds shown and are forbidden for some players. SUPABURB has none, and grist can't be bought.
+- Homestuck's own old sales FAQ (mspaintadventures.com/salesfaq.html, known only from a search result) gives no general permission to sell Homestuck things; the one exception is single drawings made to order. Nothing newer was found, nor who holds the rights today, nor anything about fan games. Whoever decides to sell something should ask them first.
+
+**So the design is:** nothing of Homestuck's is ever behind a pass (no character, outfit, sign, name or line). Only plain patterns and plain movements, nothing that touches a fight, nothing that saves time, nothing by chance.
+- **Patron:** a gold plate and a gold card background.
+- **Six more emotes:** star jumps, push-ups, a salute, a shrug, a twirl, sitting down.
+- **Four card backgrounds.**
+- **Nine more outfit slots.** Everybody has three, free: OUTFITS in the wardrobe keeps who you are, what they wear and your plate, and puts it all back on with one press.
+- **Private servers:** a setting in the Creator Hub, best free.
+
+**Where it is in the code:** `shared/Shop` (the list, and the rules to read before filling in a pass), `server/Shop` (asks Roblox who owns what at every join; never saved), `client/Shop` (the window). Outfits are in `server/Skins` and `client/Wardrobe`; a save keeps `Outfits`. Test: `TestHook "own"`.

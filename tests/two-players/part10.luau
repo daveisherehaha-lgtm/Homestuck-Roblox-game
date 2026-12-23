@@ -75,6 +75,16 @@ local function run()
 	hum = a.Character.Humanoid
 	check("off again, and nothing but looks was different", skinOn(a) == nil and pieces(a) == usual and hum.MaxHealth == hp and hum.WalkSpeed == speed and math.abs(hum.JumpHeight - jump) < 0.05, table.concat({ tostring(skinOn(a)), pieces(a), usual, hum.MaxHealth, hp, hum.WalkSpeed, speed, hum.JumpHeight, jump }, " "))
 	check("back on", req(a, "dress", "john", "john_trick") and until_(8, function() return skinOn(a) == "john_trick" end))
+	check("an outfit is kept", req(a, "outfit", "keep", 1) and pa.Outfits["1"].who == "john" and pa.Outfits["1"].skin == "john_trick" and pa.Outfits["1"].plate == pa.Plate)
+	check("taken off, and all put on again at once", req(a, "dress", "john") and until_(8, function() return skinOn(a) == nil end) and req(a, "outfit", "wear", 1) and until_(12, function() return skinOn(a) == "john_trick" and not a:GetAttribute("Transforming") end))
+	local odd
+	for _, n in { 0, 1.5, 4, 13, -1, "1", {} } do if req(a, "outfit", "keep", n) or req(a, "outfit", "wear", n) then odd = tostring(n) end end
+	check("three are everybody's, and no more", odd == nil and not req(a, "outfit", "wear", 2), odd)
+	check("what comes with a pass isn't had by asking", not req(a, "plate", "patron") and not req(a, "face", "back", "patron") and not req(a, "face", "back", "polka") and not req(a, "emote", "pushup") and next(pa.Own) == nil)
+	pa.Own.slots, pa.Own.patron = true, true
+	check("and is with it", req(a, "outfit", "keep", 12) and req(a, "face", "back", "patron"))
+	pa.Own = {}
+	check("and is gone again without", not req(a, "outfit", "wear", 12) and require(RS.Shared.Social).face(pa).back == "plain")
 	req(a, "enter") task.wait(1.4) req(b, "enter") task.wait(1.2)
 	task.spawn(req, a, "ready") req(b, "ready")
 	check("they start together", until_(40, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end))

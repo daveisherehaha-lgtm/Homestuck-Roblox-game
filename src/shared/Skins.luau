@@ -15,6 +15,7 @@ local Progress = require(Shared.Progress)
 local Research = require(Shared.Research)
 local Ancestors = require(Shared.Ancestors)
 local Cards = require(Shared.Cards)
+local Shop = require(Shared.Shop)
 
 local K = { list = {}, order = {} }
 
@@ -247,8 +248,11 @@ for _, who in Characters.order do
 	local ids = K.of(who)
 	if #ids >= 2 then K.plates["w_" .. who] = { id = "w_" .. who, who = who, name = first(who):upper() .. "'S WHOLE WARDROBE", left = "★", right = "★", color = Characters.list[who].color, ids = ids, pay = K.PAY.who } end
 end
-function K.whole(p, id) return K.count(p, K.plates[id].ids) == #K.plates[id].ids end
-function K.plated(p) return p.Plate and p.SkinPay and p.SkinPay[p.Plate] and K.plates[p.Plate] or nil end -- the one they wear
+K.plates.patron = { id = "patron", name = "PATRON", left = "★", right = "★", color = "F2C84B", ids = {}, pay = 0, own = "patron" } -- not a collection's: it comes with a pass (shared/Shop)
+function K.whole(p, id) return not K.plates[id].own and K.count(p, K.plates[id].ids) == #K.plates[id].ids end
+function K.gotPlate(p, id) local d = K.plates[id] if d.own then return Shop.owns(p, d.own) end return p.SkinPay ~= nil and p.SkinPay[id] == true end
+function K.plated(p) return p.Plate and K.plates[p.Plate] and K.gotPlate(p, p.Plate) and K.plates[p.Plate] or nil end -- the one they wear
+
 
 do -- self-check
 	local p = { Owned = { jane_GT = true }, Skins = {}, Wear = {}, SkinPay = {}, Cards = {}, Stats = {}, Secrets = {}, Clears = {}, Files = {} }

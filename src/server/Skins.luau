@@ -4,6 +4,7 @@ name; the price, what has to be earned first, the holiday and whose it is are al
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
 local K = require(Shared.Skins)
+local Shop = require(Shared.Shop)
 local Data = require(script.Parent.Data)
 local Avatar = require(script.Parent.Avatar)
 local Runs = require(script.Parent.Runs)
@@ -50,7 +51,8 @@ end
 function Skins.plate(pl, id) -- collect a whole collection's grist and its plate; after that, put the plate on or take it off
 	local p, d = Data.get(pl), type(id) == "string" and K.plates[id]
 	if not p or not d then return false, "There's no such plate." end
-	if not p.SkinPay[id] then
+	if d.own and not K.gotPlate(p, id) then return false, "There's no such plate." end
+	if not K.gotPlate(p, id) then
 		if not K.whole(p, id) then return false, string.format("%d of %d so far.", K.count(p, d.ids), #d.ids) end
 		p.SkinPay[id] = true
 		p.Plate = id
@@ -65,6 +67,29 @@ function Skins.plate(pl, id) -- collect a whole collection's grist and its plate
 	Avatar.apply(pl)
 	Data.push(pl)
 	return true, p.Plate and "On your name." or "Taken off."
+end
+
+------------------------------------------------------------------ outfits: who, in what, with which plate, kept under a number to put on again
+function Skins.keep(pl, n)
+	local p = Data.get(pl)
+	if not p or type(n) ~= "number" or n % 1 ~= 0 or n < 1 or n > Shop.slots(p) then return false, "There's no such slot." end
+	local who = p.Selected
+	local worn = K.worn(p, who)
+	p.Outfits = p.Outfits or {}
+	p.Outfits[tostring(n)] = { who = who, form = p.Form, skin = worn and worn.id or nil, plate = K.plated(p) and p.Plate or nil }
+	Data.push(pl)
+	return true, "Kept."
+end
+function Skins.wearOutfit(pl, n, select) -- select: server/Main's own way of becoming somebody, with all its refusals
+	local p = Data.get(pl)
+	local o = p and type(n) == "number" and n <= Shop.slots(p) and (p.Outfits or {})[tostring(n)]
+	if not o or not Characters.list[o.who] then return false, "Nothing is kept there." end
+	local skin = o.skin and K.list[o.skin] and K.list[o.skin].who == o.who and K.has(p, o.skin) and o.skin or nil
+	local wore, plate = p.Wear[o.who], p.Plate
+	p.Wear[o.who], p.Plate = skin, o.plate and K.plates[o.plate] and K.gotPlate(p, o.plate) and o.plate or nil
+	local ok, m = select(pl, o.who, p.Owned[o.who .. "_" .. tostring(o.form)] and o.form or "O", true)
+	if not ok then p.Wear[o.who], p.Plate = wore, plate end
+	return ok, m
 end
 
 return Skins

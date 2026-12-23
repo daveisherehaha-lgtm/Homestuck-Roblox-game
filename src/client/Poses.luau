@@ -118,6 +118,31 @@ local P = {
 	emote_encore = { { 0, {} }, { 0.18, { RightShoulder = A(2.7, 0, 0.7), LeftShoulder = A(2.7, 0, -0.7), Neck = A(0.3, 0, 0), Waist = A(0.12, 0, 0) } },
 		{ 0.45, { Waist = A(-1.05, 0, 0), RightShoulder = A(0.5, 0, -0.9), RightElbow = A(1.5, 0, 0), LeftShoulder = A(-0.5, 0, -0.5), Neck = A(-0.35, 0, 0) } },
 		{ 0.72, { Waist = A(-1.1, 0, 0), RightShoulder = A(0.5, 0, -0.95), RightElbow = A(1.55, 0, 0), LeftShoulder = A(-0.6, 0, -0.55), Neck = A(-0.4, 0, 0) } }, { 1, {} } },
+	emote_star = (function() -- three of them
+		local down, up = squat({ RightShoulder = A(0, 0, 0.15), LeftShoulder = A(0, 0, -0.15) }, 0.45), { Root = CFrame.new(0, 1.2, 0), RightShoulder = A(0, 0, 2.3), LeftShoulder = A(0, 0, -2.3), RightHip = A(0, 0, 0.45), LeftHip = A(0, 0, -0.45), Neck = A(0.15, 0, 0) }
+		return { { 0, {} }, { 0.08, down }, { 0.2, up }, { 0.34, down }, { 0.48, up }, { 0.62, down }, { 0.76, up }, { 0.9, squat({}, 0.3) }, { 1, {} } }
+	end)(),
+	emote_pushup = (function() -- four of them, on hands and toes
+		local function at(y, tilt, bend) return { Root = CFrame.new(0, y, 0) * A(tilt, 0, 0), RightShoulder = A(1.5 - bend * 0.9, 0, 0.12 + bend * 0.3), LeftShoulder = A(1.5 - bend * 0.9, 0, -0.12 - bend * 0.3), RightElbow = A(bend * 1.5, 0, 0), LeftElbow = A(bend * 1.5, 0, 0), Neck = A(0.45, 0, 0),
+			RightAnkle = A(-0.9, 0, 0), LeftAnkle = A(-0.9, 0, 0) } end
+		local hi, lo = at(-1.35, -1.25, 0), at(-2.05, -1.42, 1)
+		return { { 0, {} }, { 0.1, squat({ RightShoulder = A(1, 0, 0), LeftShoulder = A(1, 0, 0), Waist = A(-0.5, 0, 0) }, 0.8) }, { 0.2, hi }, { 0.29, lo }, { 0.38, hi }, { 0.47, lo }, { 0.56, hi }, { 0.65, lo }, { 0.74, hi }, { 0.8, lo }, { 0.86, hi },
+			{ 0.93, squat({ RightShoulder = A(1, 0, 0), LeftShoulder = A(1, 0, 0), Waist = A(-0.5, 0, 0) }, 0.8) }, { 1, {} } }
+	end)(),
+	emote_salute = { { 0, {} }, { 0.18, { RightShoulder = A(1.55, 0, 0.75), RightElbow = A(2.15, 0, 0), Waist = A(0.08, 0, 0), Neck = A(0.08, 0, 0) } }, { 0.75, { RightShoulder = A(1.55, 0, 0.75), RightElbow = A(2.15, 0, 0), Waist = A(0.08, 0, 0), Neck = A(0.08, 0, 0) } },
+		{ 0.86, { RightShoulder = A(1.6, 0, 0.5), RightElbow = A(0.7, 0, 0) } }, { 1, {} } },
+	emote_shrug = { { 0, {} }, { 0.25, { RightShoulder = A(0.35, 0, 0.55), LeftShoulder = A(0.35, 0, -0.55), RightElbow = A(1.5, 0, 0), LeftElbow = A(1.5, 0, 0), Neck = A(0.05, 0, 0.28), Waist = A(0.06, 0, 0) } },
+		{ 0.7, { RightShoulder = A(0.4, 0, 0.65), LeftShoulder = A(0.4, 0, -0.65), RightElbow = A(1.6, 0, 0), LeftElbow = A(1.6, 0, 0), Neck = A(0.05, 0.1, 0.32), Waist = A(0.06, 0, 0) } }, { 1, {} } },
+	emote_twirl = (function() -- twice round on one toe
+		local out = { { 0, {} }, { 0.08, squat({ Root = A(0, -0.5, 0), RightShoulder = A(0.3, 0, 1.1), LeftShoulder = A(0.3, 0, -1.1) }, 0.3) } }
+		for i = 0, 8 do table.insert(out, { 0.16 + i * 0.085, { Root = CFrame.new(0, 0.25, 0) * A(0, i * math.pi / 2, 0), RightShoulder = A(2.9, 0, 0.25), LeftShoulder = A(2.9, 0, -0.25), RightElbow = A(0.5, 0, 0), LeftElbow = A(0.5, 0, 0), RightHip = A(0.9, 0, 0), RightKnee = A(-1.7, 0, 0) } }) end
+		table.insert(out, { 1, {} })
+		return out
+	end)(),
+	emote_sit = (function()
+		local function at(n) return { Root = CFrame.new(0, -2, 0) * A(0.12, 0, 0), RightHip = A(1.5, 0, 0.25), LeftHip = A(1.75, 0, -0.1), RightKnee = A(-0.15, 0, 0), LeftKnee = A(-0.9, 0, 0), RightShoulder = A(-0.55, 0, 0.3), LeftShoulder = A(-0.55, 0, -0.3), Neck = A(0.05, n, 0) } end
+		return { { 0, {} }, { 0.04, squat({ Waist = A(-0.4, 0, 0) }, 0.8) }, { 0.09, at(0) }, { 0.35, at(0.4) }, { 0.6, at(-0.35) }, { 0.93, at(0) }, { 0.965, squat({ Waist = A(-0.4, 0, 0) }, 0.8) }, { 1, {} } }
+	end)(),
 	-- big humanoid foes: the strike key sits at 0.7, where the server lands the hit
 	foe_strike = { { 0, {} }, { 0.5, squat({ RightShoulder = A(2.8, 0, 0.6), RightElbow = A(0.9, 0, 0), LeftShoulder = A(1.0, 0, 0.3), Waist = A(0.4, -0.7, 0) }, 0.3, -0.25) },
 		{ 0.62, squat({ RightShoulder = A(3.0, 0, 0.6), RightElbow = A(1.1, 0, 0), LeftShoulder = A(1.1, 0, 0.3), Waist = A(0.5, -0.8, 0) }, 0.35, -0.25) },

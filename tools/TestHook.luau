@@ -282,6 +282,7 @@ f.OnInvoke = function(cmd, a, b)
 	elseif cmd == "social" then -- a: a stat to count (b times), "badges" to look for new ones, or nothing: what the week and the card say
 		if a == "badges" then require(S.Social).told(pl) elseif a then Data.bump(pl, a, b or 1) Data.push(pl) end
 		return game.HttpService:JSONEncode({ week = p.Week, holiday = p.Holiday or 0, face = p.Face, badges = p.Badges, total = require(S.Social).total() })
+	elseif cmd == "own" then require(S.Shop).give(pl, a, b == false) return game.HttpService:JSONEncode(p.Own) -- a: a pass of shared/Shop, b: false takes it away
 	elseif cmd == "land" then require(S.Adventure).go(pl, a) return tostring(pl:GetAttribute("Floor")) -- a: lowas, lolar, lohac, lofaf
 	elseif cmd == "adv" then return game.HttpService:JSONEncode(p.Adventure)
 	elseif cmd == "drift" then -- a: landing 1 to 3 or "ghost". b: what it holds, or "go" to let it drift off

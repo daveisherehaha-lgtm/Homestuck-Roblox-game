@@ -5,6 +5,7 @@ Nothing here is sold, and nothing here makes anybody stronger: it pays grist, or
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
+local Shop = require(script.Parent.Shop)
 local Skins = require(Shared.Skins)
 
 local K = {}
@@ -115,10 +116,16 @@ K.backs = {
 	{ id = "furthest", name = "THE FURTHEST RING", color = "13121C", dark = "4A3A7A", pattern = "dots", badge = "secrets" },
 	{ id = "green", name = "FELT", color = "1F7A2E", dark = "0E4A1A", pattern = "checks", badge = "rooms" },
 	{ id = "god", name = "GOD TIER", color = "FF9A1E", dark = "F2C84B", pattern = "slashes", badge = "god" },
+	-- these come with passes, if the owners ever sell any (shared/Shop). Plain patterns: nothing of the comic's is sold
+	{ id = "patron", name = "PATRON", color = "F2C84B", dark = "FFE9A0", pattern = "dots", own = "patron" },
+	{ id = "polka", name = "POLKA", color = "F06A8A", dark = "FFFFFF", pattern = "dots", own = "backs" },
+	{ id = "chequers", name = "CHEQUERS", color = "F4F1E8", dark = "20202A", pattern = "checks", own = "backs" },
+	{ id = "racing", name = "RACING STRIPE", color = "1E6FB0", dark = "FFFFFF", pattern = "slashes", own = "backs" },
+	{ id = "skyline", name = "SKYLINE", color = "F58A4A", dark = "4A2A5A", pattern = "bars", own = "backs" },
 }
 K.back = {}
 for _, b in K.backs do K.back[b.id] = b end
-function K.has(p, id) local b = K.back[id] return b ~= nil and (b.badge == nil or K.wears(p, b.badge)) end
+function K.has(p, id) local b = K.back[id] return b ~= nil and (not b.own or Shop.owns(p, b.own)) and (b.badge == nil or K.wears(p, b.badge)) end
 function K.face(p) -- what is on somebody's card now, with only what is still theirs
 	local c, pins = p.Face or {}, {}
 	for _, id in c.pins or {} do if #pins < K.PINS and K.wears(p, id) then table.insert(pins, id) end end

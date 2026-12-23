@@ -13,6 +13,7 @@ local B = require(Shared.Builders)
 local Characters = require(Shared.Characters)
 local Cards = require(Shared.Cards)
 local K = require(Shared.Skins)
+local Shop = require(Shared.Shop)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
@@ -54,22 +55,23 @@ local function on(page)
 end
 
 ------------------------------------------------------------------ the pages along the top
-local SHORT = { week = "THIS WEEK", trickster = "SUGAR RUSH", beasts = "MENAGERIE", ancestors = "ANCESTRAL", dreams = "ASLEEP", alchemy = "ALCHEMIZED", seasons = "HIGH DAYS", secret = "HAPPENED", plates = "PLATES" }
+local SHORT = { week = "THIS WEEK", trickster = "SUGAR RUSH", beasts = "MENAGERIE", ancestors = "ANCESTRAL", dreams = "ASLEEP", alchemy = "ALCHEMIZED", seasons = "HIGH DAYS", secret = "HAPPENED", plates = "PLATES", outfits = "OUTFITS" }
 local TABS = { "week" }
 for _, s in K.sets do table.insert(TABS, s.id) end
 table.insert(TABS, "plates")
+table.insert(TABS, "outfits")
 local tabs = {}
 local function turn(to)
 	for id in fresh do if tab == K.list[id].set then fresh[id] = nil end end
 	tab = to
 	msg.Text = ""
-	if to ~= "plates" and not table.find(on(to), sel) then
+	if to ~= "plates" and to ~= "outfits" and not table.find(on(to), sel) then
 		sel = on(to)[1]
 		for _, id in on(to) do if fresh[id] then sel = id end end
 	end
 end
 for i, id in TABS do
-	tabs[id] = S.button({ Name = "Tab_" .. id, Text = SHORT[id], Size = O(104, 28), Position = O(14 + (i - 1) * 108, 12), TextSize = 12 }, function()
+	tabs[id] = S.button({ Name = "Tab_" .. id, Text = SHORT[id], Size = O(94, 28), Position = O(14 + (i - 1) * 97, 12), TextSize = 11 }, function()
 		Audio.play("hover")
 		turn(id)
 		paint()
@@ -133,15 +135,47 @@ local function row(id, i)
 	local line = text({ Text = "", Size = O(224, 26), Position = O(230, 29), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextWrapped = true, TextYAlignment = TOP, Parent = f })
 	local go = S.button({ Name = "Go", Text = "", Size = O(126, 34), Position = U2(1, -138, 0, 14), TextSize = 12 }, function()
 		local p = UI.profile
-		if p.SkinPay[id] or K.whole(p, id) then plate(id) else tab = id sel = K.plates[id].ids[1] paint() end
+		if K.gotPlate(p, id) or K.whole(p, id) then plate(id) else tab = id sel = K.plates[id].ids[1] paint() end
 	end)
 	go.Parent = f
-	rows[id] = { face = face, line = line, go = go }
+	rows[id] = { f = f, face = face, line = line, go = go }
 end
 do
 	local i = 0
 	for _, s in K.sets do i += 1 row(s.id, i) end
 	for _, who in Characters.order do if K.plates["w_" .. who] then i += 1 row("w_" .. who, i) end end
+	row("patron", 0)
+end
+
+------------------------------------------------------------------ outfits: who, in what, with which plate, to put on again with one press
+local outF = plateF:Clone()
+outF:ClearAllChildren()
+new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = outF })
+new("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 6), Parent = outF })
+outF.Name, outF.Parent = "Outfits", body
+local slots = {}
+for n = 1, Shop.MORE do
+	local f = new("Frame", { Name = "Slot" .. n, Size = O(LEFT - 26, 62), BackgroundColor3 = C.white, BorderSizePixel = 0, LayoutOrder = n, Parent = outF }, { S.border() })
+	local tag = text({ Text = n .. "", Size = O(62, 62), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 30, TextColor3 = C.white, BackgroundTransparency = 0, BackgroundColor3 = C.ink, Parent = f })
+	local top = text({ Text = "", Size = O(250, 22), Position = O(74, 9), FontFace = S.COMIC, TextSize = 20, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+	local low = text({ Text = "", Size = O(250, 16), Position = O(74, 33), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
+	local function ask(what) return function() local ok, m = UI.request("outfit", what, n) tell(ok, m) paint() end end
+	local wear = S.button({ Name = "Wear", Text = "PUT IT ON", Size = O(112, 34), Position = U2(1, -250, 0, 14), TextSize = 12 }, ask("wear"))
+	local keep = S.button({ Name = "Keep", Text = "KEEP THIS HERE", Size = O(122, 34), Position = U2(1, -132, 0, 14), TextSize = 12 }, ask("keep"))
+	wear.Parent, keep.Parent = f, f
+	slots[n] = { f = f, tag = tag, top = top, low = low, wear = wear }
+end
+local function paintOutfits(p)
+	for n, s in slots do
+		local o = (p.Outfits or {})[tostring(n)]
+		s.f.Visible = n <= Shop.slots(p)
+		s.top.Text = o and Characters.list[o.who].name .. (o.form == "GT" and " · God Tier" or "") or "Empty"
+		s.top.TextColor3 = o and C.ink or C.dim
+		s.low.Text = o and ((o.skin and K.list[o.skin] and K.list[o.skin].name or "The usual clothes") .. (o.plate and K.plates[o.plate] and " · " .. K.plates[o.plate].name or "")):upper() or "NOTHING KEPT HERE YET"
+		local col = o and hex(Characters.list[o.who].color) or C.dim
+		s.tag.BackgroundColor3, s.tag.TextColor3 = col, S.onColor(col)
+		s.wear.Visible = o ~= nil
+	end
 end
 
 ------------------------------------------------------------------ right: the one on the stand
@@ -263,7 +297,8 @@ end
 local function paintPlates(p)
 	for id, r in rows do
 		local d = K.plates[id]
-		local n, paid = K.count(p, d.ids), p.SkinPay[id]
+		local n, paid = K.count(p, d.ids), K.gotPlate(p, id)
+		if d.own then r.f.Visible = paid end
 		r.face.Text = d.left .. " " .. Characters.list[d.who or p.Selected].handle .. " " .. d.right
 		r.face.TextTransparency = (paid or n == #d.ids) and 0 or 0.55
 		r.face.BackgroundTransparency = r.face.TextTransparency
@@ -284,12 +319,15 @@ function paint()
 		b:SetAttribute("Base", b.BackgroundColor3:ToHex())
 		b.New.Visible = new_[k] == true or k == "plates" and (function() for id in K.plates do if not p.SkinPay[id] and K.whole(p, id) then return true end end return false end)()
 	end
+	local outfits = tab == "outfits"
 	local plates = tab == "plates"
-	grid.Visible, foot.Visible, plateF.Visible = not plates, not plates and tab ~= "week", plates
+	outF.Visible = outfits
+	grid.Visible, foot.Visible, plateF.Visible = not plates and not outfits, not plates and not outfits and tab ~= "week", plates
 	local set = K.set(tab)
-	say.Text = plates and "Wear one round your name for everybody to see. A whole collection gives one, and so does everything that one person has." or tab == "week" and "Three things a quarter cheaper until the week turns over, and whatever holiday it happens to be." or set and set.say or "Everything there is for " .. Characters.list[tab:sub(3)].name .. "."
+	say.Text = outfits and "What you have on now, kept under a number: who you are, what they're wearing and the plate round your name." or plates and "Wear one round your name for everybody to see. A whole collection gives one, and so does everything that one person has." or tab == "week" and "Three things a quarter cheaper until the week turns over, and whatever holiday it happens to be." or set and set.say or "Everything there is for " .. Characters.list[tab:sub(3)].name .. "."
 	paintSide(p)
 	if plates then return paintPlates(p) end
+	if outfits then return paintOutfits(p) end
 	local list = on(tab)
 	local cheap = K.featured()
 	for _, t in tiles do t.b.Visible = false end

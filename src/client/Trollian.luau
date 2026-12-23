@@ -9,6 +9,7 @@ local Net = require(Shared.Net)
 local Progress = require(Shared.Progress)
 local Skins = require(Shared.Skins)
 local K = require(Shared.Social)
+local Shop = require(Shared.Shop)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
@@ -346,11 +347,14 @@ end
 local mineP = pages.card
 local _, showMine = cardFrame(mineP, O(3, 3))
 text({ Text = "What anybody sees who looks you up. Badges are put on from their own page, and the title is chosen in FILES.", Size = O(CW, 40), Position = O(3, 390), FontFace = S.CLEAN, TextSize = 14, TextWrapped = true, TextYAlignment = TOP, TextColor3 = C.dim, Parent = mineP })
+local backF = new("ScrollingFrame", { Name = "Backs", Size = O(544, 502), Position = O(443, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, CanvasSize = UDim2.new(), Parent = mineP })
+local extras = S.button({ Name = "Extras", Text = "EXTRAS", Size = O(140, 36), Position = O(3, 440), TextSize = 13, Visible = false }, function() UI.openShop() end)
+extras.Parent = mineP
 local backB = {}
 for i, b in K.backs do
 	local c, r = (i - 1) % 2, (i - 1) // 2
-	local f = S.button({ Name = "Back_" .. b.id, Text = "", Size = O(256, 90), Position = O(446 + c * 266, 3 + r * 100) }, function() local ok, m = UI.request("face", "back", b.id) tell(ok, m) paint(true) end)
-	f.Parent = mineP
+	local f = S.button({ Name = "Back_" .. b.id, Text = "", Size = O(256, 90), Position = O(3 + c * 266, 3 + r * 100) }, function() local ok, m = UI.request("face", "back", b.id) tell(ok, m) paint(true) end)
+	f.Parent = backF
 	local art = new("Frame", { Size = U2(1, 0, 0, 48), BackgroundColor3 = hex(b.color), BorderSizePixel = 0, ClipsDescendants = true, Parent = f })
 	local all_ = new("Frame", { Size = O(424, 144), Position = O(0, -96), BackgroundTransparency = 1, Parent = art })
 	PATTERN[b.pattern](all_, hex(b.dark))
@@ -358,10 +362,13 @@ for i, b in K.backs do
 		line = text({ Text = "", Size = O(240, 14), Position = O(10, 71), FontFace = S.BOLD, TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = C.dim, Parent = f }) }
 end
 local function paintMine(p, fetch)
-	local now = K.face(p)
+	local now, seen_ = K.face(p), 0
+	extras.Visible = UI.canShop()
 	for _, b in K.backs do
 		local t, has = backB[b.id], K.has(p, b.id)
-		t.line.Text = now.back == b.id and "ON YOUR CARD" or has and "YOURS" or "COMES WITH " .. K.badge[b.badge].name
+		t.f.Visible = not b.own or has or Shop.selling(b.own)
+		if t.f.Visible then seen_ += 1 end
+		t.line.Text = now.back == b.id and "ON YOUR CARD" or has and "YOURS" or "COMES WITH " .. (b.own and Shop.item[b.own].name or K.badge[b.badge].name)
 		t.line.TextColor3 = has and C.health or C.dim
 		t.art.BackgroundTransparency = has and 0 or 0.6
 		local col = has and C.white or C.page
@@ -369,6 +376,7 @@ local function paintMine(p, fetch)
 		t.f:SetAttribute("Base", col:ToHex())
 		t.f.UIStroke.Thickness, t.f.UIStroke.Color = now.back == b.id and 4 or 2, now.back == b.id and C.danger or C.ink
 	end
+	backF.CanvasSize = O(0, math.ceil(seen_ / 2) * 100)
 	showMine(seen[me])
 	if fetch or not seen[me] then
 		task.spawn(function()

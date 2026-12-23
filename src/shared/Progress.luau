@@ -148,6 +148,7 @@ P.milestones = {
 	{ id = "cards", stat = "cards", text = "Find %d playing cards that aren't yours", steps = { 4 }, rewards = { 800 } },
 }
 
+local Shop = require(script.Parent.Shop)
 -- Emotes earned out in the world, not bought: the server checks has(p) before anyone sees one (client/Poses plays them).
 P.emotes = {
 	{ id = "glub", name = "GLUB", pose = "emote_glub", dur = 1.4, hint = "Speak to the smallest salamander in its own language.",
@@ -164,7 +165,14 @@ P.emotes = {
 		poseOf = function(p) return p.Form == "GT" and "show_bouncy" or "show_" .. Characters.list[p.Selected].idle end,
 		has = function(p) return Research.percent(p, p.Selected) >= 100 end },
 }
-function P.emote(id) for _, e in P.emotes do if e.id == id then return e end end end
+-- Six plain ones that come with a pass, if the owners ever put it on sale (shared/Shop)
+P.moves = {
+	{ id = "star", name = "STAR JUMPS", pose = "emote_star", dur = 2.6 }, { id = "pushup", name = "PUSH-UPS", pose = "emote_pushup", dur = 3.6 },
+	{ id = "salute", name = "SALUTE", pose = "emote_salute", dur = 2 }, { id = "shrug", name = "SHRUG", pose = "emote_shrug", dur = 1.6 },
+	{ id = "twirl", name = "TWIRL", pose = "emote_twirl", dur = 1.6 }, { id = "sit", name = "TAKE A SEAT", pose = "emote_sit", dur = 9 },
+}
+for _, e in P.moves do e.has = function(p) return Shop.owns(p, "moves") end end
+function P.emote(id) for _, l in { P.emotes, P.moves } do for _, e in l do if e.id == id then return e end end end end
 
 -- Every unfinished or unclaimed goal: { kind, id, text, have, need, reward, done }, closest to finished first.
 function P.goals(p)

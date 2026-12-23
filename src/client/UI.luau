@@ -630,6 +630,7 @@ for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { 
 	end).Parent = eBody
 end
 do -- emotes earned out in the world (shared/Progress emotes); locked ones say where to look
+	local Shop = require(Shared.Shop)
 	local Progress = require(Shared.Progress)
 	text({ Text = "EARNED", Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 184), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = eBody })
 	local earned = {}
@@ -643,7 +644,24 @@ do -- emotes earned out in the world (shared/Progress emotes); locked ones say w
 		b.Parent = eBody
 		earned[e] = b
 	end
+	local more = new("Frame", { Name = "More", Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 340), BackgroundTransparency = 1, Visible = false, Parent = eBody }) -- the six that come with a pass (shared/Shop)
+	text({ Text = "EXTRAS", Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 0), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = more })
+	local extra = {}
+	for i, e in Progress.moves do
+		extra[e] = button({ Text = e.name, Size = UDim2.new(0.5, -14, 0, 36), Position = UDim2.new(((i - 1) % 2) * 0.5, ((i - 1) % 2) == 0 and 10 or 4, 0, 20 + math.floor((i - 1) / 2) * 44) }, function()
+			UI.close()
+			if not e.has(UI.profile) then return UI.openShop() end
+			local ok, msg = request("emote", e.id)
+			if not ok and msg then UI.toast(msg, "BD2438", true) end
+		end)
+		extra[e].Parent = more
+	end
 	emoteMenu:GetPropertyChangedSignal("Visible"):Connect(function()
+		local own = UI.profile ~= nil and Progress.moves[1].has(UI.profile)
+		more.Visible = own or Shop.selling("moves")
+		emoteMenu.Size = UDim2.fromOffset(240, more.Visible and 560 or 408)
+		emoteMenu.Position = UDim2.new(0, 236, 0.5, more.Visible and -280 or -204)
+		for _, b in extra do b.TextColor3 = own and C.ink or C.dim end
 		for e, b in earned do
 			local on = UI.profile ~= nil and e.has(UI.profile)
 			b.Text = on and e.name or "???"

@@ -178,7 +178,7 @@ function Social.face(pl, what, id) -- choose a background, or pin a badge or tak
 	local now = K.face(p)
 	if what == "back" then
 		if not K.back[id] then return false, "There's no such background." end
-		if not K.has(p, id) then return false, "Comes with the badge " .. K.badge[K.back[id].badge].name .. "." end
+		if not K.has(p, id) then return false, K.back[id].own and "That isn't yours." or "Comes with the badge " .. K.badge[K.back[id].badge].name .. "." end
 		now.back = id
 	elseif what == "pin" then
 		if not K.badge[id] then return false, "There's no such badge." end

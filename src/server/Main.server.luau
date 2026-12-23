@@ -30,6 +30,7 @@ local Research = require(script.Parent.Research)
 local Ascents = require(script.Parent.Ascents)
 local Cards = require(script.Parent.Cards)
 local Skins = require(script.Parent.Skins)
+local Shop = require(script.Parent.Shop)
 local Social = require(script.Parent.Social)
 local Party = require(script.Parent.Party)
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
@@ -172,7 +173,10 @@ local function onPlayer(pl)
 	pl.CharacterAdded:Connect(function(char) onCharacter(pl, char) end)
 	if pl.Character then task.spawn(onCharacter, pl, pl.Character) end
 	Data.load(pl)
+	local p = Data.get(pl)
+	if p then p.Own = {} end -- what passes give is asked for afresh, never read from a save
 	Data.push(pl)
+	Shop.check(pl)
 end
 Players.PlayerAdded:Connect(onPlayer)
 for _, pl in Players:GetPlayers() do task.spawn(onPlayer, pl) end
@@ -218,11 +222,13 @@ function Ascents.become(pl, id) local p = Data.get(pl) return select(pl, id, "GT
 ------------------------------------------------------------------ remotes
 Net.Action.OnServerEvent:Connect(Combat.handleAction)
 
-local lastReq = {}
+local lastReq, lastRead = {}, {}
+local READS = { board = true, week = true, card = true } -- asked for by screens on their own: counted apart, so that they never turn away something the player pressed
 Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	local t = os.clock()
-	if (lastReq[pl] or 0) > t - 0.15 then return false, "Slow down." end
-	lastReq[pl] = t
+	local last = READS[cmd] and lastRead or lastReq
+	if (last[pl] or 0) > t - 0.15 then return false, "Slow down." end
+	last[pl] = t
 	local p = Data.get(pl)
 	if not p then return false, "Still loading your profile." end
 	if cmd == "profile" then
@@ -308,6 +314,9 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Skins.dress(pl, a, b)
 	elseif cmd == "plate" then
 		return Skins.plate(pl, a)
+	elseif cmd == "outfit" then
+		if a == "keep" then return Skins.keep(pl, b) end
+		return Skins.wearOutfit(pl, b, select)
 	elseif cmd == "archive" then
 		return Archive.enter(pl)
 	elseif cmd == "ascend" then
@@ -345,4 +354,4 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	end
 	return false, "Unknown request."
 end
-Players.PlayerRemoving:Connect(function(pl) lastReq[pl] = nil end)
+Players.PlayerRemoving:Connect(function(pl) lastReq[pl], lastRead[pl] = nil, nil end)
