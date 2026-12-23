@@ -16,8 +16,9 @@ local function ask(pl, ...) return R:InvokeClient(pl, ...) end
 local function req(pl, ...) task.wait(0.35) return ask(pl, "req", ...) end
 local V = Vector3.new
 local function look(pl, part, off) -- how often it went off. The arrival's own camera can still be in the way of a first press: then it is pressed again
-	local at, pr = part.Position, part:FindFirstChildOfClass("ProximityPrompt")
+	local pr = part:FindFirstChildOfClass("ProximityPrompt")
 	for try = 1, 4 do
+		local at = part.Position -- each time: consorts walk about
 		ask(pl, "stand", at + (off or V(0, 0.5, 6)), at) task.wait(0.9)
 		local n = ask(pl, "use", pr)
 		if n > 0 then return n end
