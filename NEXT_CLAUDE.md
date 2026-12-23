@@ -40,7 +40,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 7: Dream Bubbles, planets, relationships, secrets | Done. `shared/Bonds`, `server/Lands`, `server/Drift`, `server/Bonds`, `client/Bonds`, `client/Consorts`; the last sections of `HANDOFF.md` say what was and wasn't checked |
 | Phase 8: skins and collections | Done. `shared/Skins`, `server/Skins`, `client/Wardrobe`, `client/SkinFX` |
 | Phase 9: Roblox features and community | Done as far as it can be before publishing. `shared/Social`, `server/Social`, `server/Party`, `client/Trollian`. `HANDOFF.md` lists the owner's own steps |
-| Phase 10: optional monetisation | Four passes on sale at the owner's word; grist packs and donations are built and wait for their products. `shared/Shop` has the rules: nothing of Homestuck's behind a pass, nothing by chance |
+| Phase 10: optional monetisation | Four passes, four packs of grist and five donations on sale at the owner's word. `shared/Shop` has the rules: nothing of Homestuck's behind a pass, nothing by chance |
 
 **Done as well (asked for on 23 December, for after all the phases):** redoing the old models: maps, props and anything that looks worse than the newer work. Always from the panels. Done: the lobby's machines (`server/Machines`), the four Lands, the bubble and the Battlefield (`server/Grounds`), the salamander village, John's house, the shared pieces (`shared/Sets`), grist, the Alchemiter, the pads. The last section of HANDOFF.md says what was looked at and left alone.
 

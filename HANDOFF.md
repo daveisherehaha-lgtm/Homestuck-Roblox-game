@@ -2447,21 +2447,22 @@ All of it at the owner's word. Backup from before: `backups/src-2026-12-23-befor
 
 **The four passes exist** on CHECKERFALL (universe 10790974756), on sale, managed pricing off. Their numbers are in `shared/Shop`: PATRON 2129224143 (199 Robux), SIX MORE EMOTES 2129989879 (99), FOUR CARD BACKGROUNDS 2129037889 (79), NINE MORE OUTFIT SLOTS 2132864341 (99). EXTRAS therefore shows for everybody from the next publish on.
 
-**The grist bar opens a window** (`client/Shop`): what you have, what it buys, where it comes from, and four packs for Robux. The packs only show once one of them has a product. Not in a session or a strife.
+**The grist bar opens a window** (`client/Shop`): what you have, what it buys, where it comes from, and four packs for Robux. Not in a session or a strife.
 
-**Donations.** A tip jar in the lobby, between the Cruxtruder and the Wardrobifier, with five amounts. A donation gives nothing but a thank you that everybody on the server sees. Until one has a product the jar is only a jar.
+**Donations.** A tip jar in the lobby, between the Cruxtruder and the Wardrobifier, with five amounts. A donation gives nothing but a thank you that everybody on the server sees.
 
 **TOP SPENDERS**, the board beside the jar: Robux spent here on grist, passes and donations. Read again every minute, and asked for every 20 seconds by whoever stands near. It is one more board of `Social` (`K.spent`), kept out of Trollian and out of every goal.
 - A pass counts once, at its price when Roblox first says that somebody has it. The two owners' passes don't count.
 - Everybody who spends is on it by name; there is no way to hide yet.
 
-**Still needed: nine developer products** (they can't be deleted, so the owner sees the prices first). Each number goes into `product` in `K.packs` and `K.gifts`. Give a donation's product exactly the price in `robux`, or its button stays off.
+**The nine developer products exist** too, made at the owner's word at these prices, managed pricing off; their numbers are in `K.packs` and `K.gifts` (`shared/Shop`). Grist: 1,000 for 49, 3,000 for 129, 8,000 for 299, 20,000 for 699. Donations: 10, 50, 100, 500, 1,000. They can't be deleted, only taken off sale. If a donation's price is changed on Roblox, change `robux` as well, or its button stays off.
 
 **Nobody pays twice, and nobody pays for nothing.** `Data.paid` keeps the last 100 receipts in the save (`Paid`) and says yes to Roblox only when the save went through. Otherwise Roblox asks again on the next visit. A save now also keeps `Spent` and `PassPaid`.
 
 **Checked in Studio (muted, no script errors)**
 - `TestHook "receipts"`, 18 checks: every pack pays what it says, once, also with three receipts at the same moment and in the middle of an owner's test; an unknown product or player is refused; a donation gives no grist; the board has it at once.
-- The grist window and its five buttons on a simulated phone; the window on a PC; the jar's window on both; the bar's button gone in a session; the four passes' real prices read from Roblox.
+- The grist window and its five buttons on a simulated phone; the window on a PC; the jar's window on both; the bar's button gone in a session; the real prices of the four passes and the nine products read from Roblox.
 - Two players: part 11 with six new checks (B donates, both are thanked, A reads it on the board) and part 15, all passing.
 
-**Not checked:** a real purchase, saving, and the board across servers. All three need a published place.
+**Not checked:** Roblox's own purchase box, a real purchase, saving, and the board across servers. All four need the published place.
+- In a test copy the box doesn't come up, for a pass or for a product, and nothing is said about it. Most likely because the copy is a loose file (place 0): since 30 May 2026 a product only sells inside the game it belongs to. So it only works in CHECKERFALL, and **the first thing to try after publishing is one press on GIVE 10.**

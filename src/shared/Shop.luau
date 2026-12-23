@@ -22,18 +22,18 @@ K.items = {
 }
 -- Grist, which can be bought again and again: a developer product each (Monetization, Developer Products), its ID in `product`. The amounts are here, the prices at Roblox.
 K.packs = {
-	{ id = "handful", name = "A HANDFUL", grist = 1000, product = nil, gems = 1 },
-	{ id = "sack", name = "A SACK", grist = 3000, product = nil, gems = 3 },
-	{ id = "barrow", name = "A WHEELBARROW", grist = 8000, product = nil, gems = 5 },
-	{ id = "hoard", name = "A HOARD", grist = 20000, product = nil, gems = 8 },
+	{ id = "handful", name = "A HANDFUL", grist = 1000, product = 3750965932, gems = 1 },
+	{ id = "sack", name = "A SACK", grist = 3000, product = 3750966161, gems = 3 },
+	{ id = "barrow", name = "A WHEELBARROW", grist = 8000, product = 3750966290, gems = 5 },
+	{ id = "hoard", name = "A HOARD", grist = 20000, product = 3750966420, gems = 8 },
 }
 -- Donations: products as well. They give nothing but a thank you that everybody here sees, and they count on the board in the lobby.
 K.gifts = {
-	{ id = "gift10", robux = 10, product = nil },
-	{ id = "gift50", robux = 50, product = nil },
-	{ id = "gift100", robux = 100, product = nil },
-	{ id = "gift500", robux = 500, product = nil },
-	{ id = "gift1000", robux = 1000, product = nil },
+	{ id = "gift10", robux = 10, product = 3750966721 },
+	{ id = "gift50", robux = 50, product = 3750966868 },
+	{ id = "gift100", robux = 100, product = 3750967021 },
+	{ id = "gift500", robux = 500, product = 3750967162 },
+	{ id = "gift1000", robux = 1000, product = 3750967331 },
 }
 function K.packOf(product) -- the pack or the donation a product stands for
 	if product == nil then return nil end
