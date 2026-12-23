@@ -82,6 +82,7 @@ local LOOK = {
 }
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name, grade.Enabled, grade.Parent = "HS_ArenaGrade", false, Lighting
+local air -- the Atmosphere, also while it is put away
 local function setLook(id)
 	local l = LOOK[id]
 	local function soft(code, k) -- keep the land in the light without dyeing the people standing in it
@@ -92,9 +93,17 @@ local function setLook(id)
 	local function go(o, props) TweenService:Create(o, TweenInfo.new(0.8), props):Play() end
 	Lighting.ClockTime = l[3]
 	go(Lighting, { ExposureCompensation = l[1], Brightness = l[2], Ambient = soft(l[4], 0.5), OutdoorAmbient = soft(l[5], 0.5) })
-	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	air = air or Lighting:FindFirstChildOfClass("Atmosphere")
+	local atm = air
+	if atm and not atm.Parent then atm.Parent, Lighting.FogEnd = Lighting, 100000 end
 	if atm then go(atm, { Density = l[6][1], Haze = l[6][2], Glare = l[6][3], Color = soft(l[6][4], 0.15), Decay = hex(l[6][5]) }) end
 	grade.TintColor, grade.Saturation, grade.Contrast = hex(l[7][1]), l[7][2], l[7][3]
+	if game:GetService("Players").LocalPlayer:GetAttribute("Twist") == "dark" then -- the lights are out (shared/Events). Fog only shows while there is no Atmosphere, which can't get this thick
+		air.Parent = nil
+		Lighting.FogColor, Lighting.FogStart, Lighting.FogEnd = hex("0A0A12"), 25, 105
+		go(Lighting, { ExposureCompensation = l[1] - 0.7 })
+		grade.TintColor = hex("B8BCDC")
+	end
 end
 
 ------------------------------------------------------------------ the place being built: C is its centre, F its folder

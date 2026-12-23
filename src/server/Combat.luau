@@ -62,6 +62,13 @@ function Combat.devFill(player) -- Studio only (Main's dev "ult"): a full Aspect
 	pushAspect(player, st)
 end
 
+function Combat.fill(player, n) -- some of an Aspect Vial
+	local st = Combat.state(player)
+	if (st.ultLock or 0) > now() then return end
+	st.aspect = math.min(100, st.aspect + n)
+	pushAspect(player, st)
+end
+
 local function segDist(a, b, p)
 	local ab = b - a
 	local t = ab.Magnitude > 0 and math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1) or 0
@@ -232,7 +239,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	if e.shrinkUntil and e.shrinkUntil > t then mult *= 1.5 end
 	local st = attacker and Combat.state(attacker)
 	local mod = function(key) return attacker and Data.mod(attacker, key) or 0 end
-	if st then
+	if st and not opts.flat then -- flat: a share of damage already dealt (server/Boons)
 		mult *= (1 + (Data.rung(attacker) - 1) * 0.04) * buff(st, "dmg") * (1 + mod("dmg"))
 		if st.luck and st.luck.hits > 0 and not opts.echo then -- an echo is too small to spend luck on
 			crit, mult = true, mult * (st.luck.mult + mod("critMult"))
@@ -240,6 +247,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		elseif math.random() < 0.1 + mod("crit") then
 			crit, mult = true, mult * (1.5 + mod("critMult"))
 		end
+		if Combat.worth then mult, crit = Combat.worth(attacker, e, opts, st, mult, crit) end -- set by server/Boons, like struck, casted, evaded, soften and stung
 		if Combat.gift then mult, crit = Combat.gift(attacker, e, opts, st, mult, crit) end -- set by GodTier, like beaten, dodged and rise below
 	end
 	local dmg = math.max(1, math.floor(amount * mult + 0.5))
@@ -261,7 +269,10 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	end
 	e.hum:TakeDamage(dmg)
 	Combat.fx("hit", { pos = e.root.Position, n = dmg, crit = crit, model = e.model, by = attacker, melee = opts.melee, weight = weightOf(opts), dir = opts.dir })
-	if attacker and not opts.proc then Combat.procs(e, dmg, attacker, mod) end
+	if attacker and not opts.proc then
+		if Combat.struck then Combat.struck(attacker, e, dmg, crit, st) end
+		Combat.procs(e, dmg, attacker, mod)
+	end
 	if opts.knock and not e.def.boss then
 		local dir = opts.dir or (attacker and attacker.Character and (e.root.Position - attacker.Character:GetPivot().Position)) or V(0, 0, 0)
 		if dir.Magnitude > 0.01 then dir = dir.Unit end
@@ -281,8 +292,20 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 end
 
 -- Boon effects that trigger on a hit. Their own damage is marked `proc`, so they never trigger each other.
+local function ignite(e, attacker, ember)
+	if (e.burnUntil or 0) >= now() or e.hum.Health <= 0 then return end
+	e.burnUntil = now() + 2.1
+	Combat.fx("mark", { model = e.model, dur = 2, color = "FF7A1F" })
+	task.spawn(function()
+		for _ = 1, 3 do
+			task.wait(0.65)
+			Combat.damageEnemy(e, 6 * ember, attacker, { proc = true })
+		end
+	end)
+end
 function Combat.procs(e, dmg, attacker, mod)
 	local at = e.root.Position
+	local have, ember = Data.boons(attacker), mod("ember")
 	if e.hum.Health <= 0 then
 		local _, h = rootOf(attacker)
 		if h and not e.dummy then h.Health = math.min(h.MaxHealth, h.Health + mod("siphon")) end
@@ -291,7 +314,10 @@ function Combat.procs(e, dmg, attacker, mod)
 		if blast > 0 then
 			Combat.fx("burst", { pos = at, radius = 11, color = "FF7A1F" })
 			for _, o in Combat.enemiesNear(at, 11, attacker) do
-				if o ~= e then Combat.damageEnemy(o, 22 * blast, attacker, { proc = true, knock = 30, dir = o.root.Position - at }) end
+				if o ~= e then
+					Combat.damageEnemy(o, 22 * blast * (have.chain and 2 or 1), attacker, { proc = true, knock = 30, dir = o.root.Position - at })
+					if have.chain then ignite(o, attacker, ember) end
+				end
 			end
 		end
 	end
@@ -300,21 +326,12 @@ function Combat.procs(e, dmg, attacker, mod)
 			if o ~= e then
 				Combat.fx("bolt", { from = at, to = o.root.Position, color = "9FD8FF" })
 				Combat.damageEnemy(o, dmg * 0.5, attacker, { proc = true })
+				if have.wildfire then ignite(o, attacker, ember) end
 				break
 			end
 		end
 	end
-	local ember = mod("ember")
-	if ember > 0 and (e.burnUntil or 0) < now() and e.hum.Health > 0 then
-		e.burnUntil = now() + 2.1
-		Combat.fx("mark", { model = e.model, dur = 2, color = "FF7A1F" })
-		task.spawn(function()
-			for _ = 1, 3 do
-				task.wait(0.65)
-				Combat.damageEnemy(e, 6 * ember, attacker, { proc = true })
-			end
-		end)
-	end
+	if ember > 0 then ignite(e, attacker, ember) end
 end
 
 function Combat.damagePlayer(player, amount)
@@ -324,12 +341,13 @@ function Combat.damagePlayer(player, amount)
 	local feat = Combat.onFeat -- set by Research
 	if st.iframe > now() then
 		if feat then feat(player, "dodge", 1) end
+		if Combat.evaded then Combat.evaded(player, st) end
 		Net.FX:FireClient(player, "toast", { text = "DODGED", color = "9FD8FF", small = true })
 		return
 	end
 	if answered(st) then return end
-	if st.blocking then amount *= 0.3 end
-	amount *= buff(st, "def") * (1 - math.min(Data.mod(player, "armor"), 0.5))
+	if st.blocking and Data.mod(player, "noblock") <= 0 then amount *= 0.3 end
+	amount *= buff(st, "def") * (1 - math.min(Data.mod(player, "armor"), 0.5)) * (Combat.soften and Combat.soften(player, st) or 1)
 	for _, hook in Combat.damageHooks do amount = hook(player, amount, hum) end
 	amount = math.floor(amount + 0.5)
 	if amount <= 0 then return end
@@ -345,6 +363,7 @@ function Combat.damagePlayer(player, amount)
 	hum:TakeDamage(amount)
 	markCombat(player)
 	if Combat.onHurt then Combat.onHurt(player, amount, hum) end -- set by Pester
+	if Combat.stung and hum.Health < before then Combat.stung(player, st, root, amount) end
 	if feat then
 		if hum.Health < before then feat(player, "hurt", amount) end -- not while a spawn shield is up
 		if st.blocking then feat(player, "block", 1) end
@@ -696,11 +715,13 @@ function Combat.cast(player, st, char, root, aim, slot)
 		if (st.cds[slot] or 0) > t then return end
 		st.cds[slot] = t + a.cd * (1 - math.min(Data.mod(player, "cdr"), 0.6))
 	end
+	st.swing = "ability"
 	local c = Characters.list[id]
 	local ctx = { player = player, char = char, root = root, aim = aim, color = a.color or c.color, st = st }
 	Combat.fx("cast", { char = char, name = a.name, ult = a.ult, color = ctx.color, act = a.kind })
 	Net.FX:FireClient(player, "cd", { slot = slot, cd = a.ult and 0 or st.cds[slot] - t })
 	markCombat(player)
+	if Combat.casted then Combat.casted(player, st, root, slot, a, ctx.color) end
 	if a.ult then
 		Combat.fx("ultimate", { char = char, name = a.name:upper(), title = a.title or c.classpect:upper(), color = ctx.color })
 	end
@@ -771,7 +792,11 @@ local function quake(player, root, color)
 	local q = Data.mod(player, "quake")
 	if q <= 0 then return end
 	Combat.fx("burst", { pos = root.Position, radius = 18, color = color })
-	for _, e in Combat.enemiesNear(root.Position, 18, player) do Combat.damageEnemy(e, 16 * q, player, { proc = true, knock = 50 }) end
+	local after = Data.boons(player).aftershock
+	for _, e in Combat.enemiesNear(root.Position, 18, player) do
+		Combat.damageEnemy(e, 16 * q, player, { proc = true, knock = 50 })
+		if after then Combat.fill(player, 3) end
+	end
 end
 
 ------------------------------------------------------------------ fighting styles (shared/Strikes)
@@ -1865,6 +1890,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 	local who = Characters.list[char:GetAttribute("CharId") or "john"]
 	local color = who.color
 	local gun = GUN[who.weapon]
+	if kind == "light" or kind == "heavy" then st.swing = kind end -- what a hit that lands now came from (server/Boons)
 	local style = Strikes[char:GetAttribute("CharId") or "john"]
 	if style and (kind == "light" or kind == "heavy") then return styled(player, st, char, root, aim, aimIn, kind == "heavy", style, color, gun) end
 

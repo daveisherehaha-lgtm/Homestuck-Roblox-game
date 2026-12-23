@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
+local Bosses = require(Shared.Bosses)
 local Combat = require(script.Parent.Combat)
 
 local Enemies = {}
@@ -285,7 +286,7 @@ end
 
 ------------------------------------------------------------------ AI
 local function targetPlayer(e)
-	local best, bd = nil, 140
+	local best, bd = nil, Enemies.sight and Enemies.sight(e) or 140 -- set by server/Events, like pace
 	for _, pl in Players:GetPlayers() do
 		if (pl:GetAttribute("Run") or pl:GetAttribute("Zone")) == e.runId then -- Zone: an adventure place (server/Adventure, server/Story)
 			local r = Combat.rootOf(pl)
@@ -898,6 +899,8 @@ local TURN = 2.2
 local function turn(e)
 	e.phase, e.busy = true, true
 	halt(e)
+	e.def = Bosses.after(e.id, e.def) -- the same person, but for a few numbers
+	e.hum.WalkSpeed = e.def.speed
 	Combat.fx("phase", { model = e.model, run = e.runId, big = e.def.phase.big, small = e.def.phase.small })
 	for pl in party(e) do
 		local st = Combat.state(pl)
@@ -922,7 +925,7 @@ local function board(e, target)
 			local _, near = next(party(e))
 			if near then faceTo(e, near.Position) end
 			local warn = i == 1 and Q.warn or Q.again
-			Combat.fx("board", { model = e.model, floor = e.floor, side = side, tile = TILE, dur = warn })
+			Combat.fx("board", { model = e.model, floor = e.floor, side = side, tile = TILE, dur = warn, rim = e.rim })
 			if not held(e, warn) then Combat.fx("boardoff", { model = e.model }) break end
 			for pl, r in party(e) do
 				if dark(e, r.Position) == side and r.Position.Y - e.floor.Y < 6 then Combat.damagePlayer(pl, e.def.dmg * Q.dmg * e.dmgScale) end
@@ -945,6 +948,7 @@ local function reckoning(e)
 			if ((e.root.Position - at) * V(1, 0, 1)).Magnitude > Q.near then return end
 			e.dazedUntil = now() + Q.daze
 			e.stunUntil = math.max(e.stunUntil, e.dazedUntil)
+			e.backfires = (e.backfires or 0) + 1
 			Combat.fx("backfire", { model = e.model })
 			Combat.damageEnemy(e, e.hum.MaxHealth * Q.share)
 		end)
@@ -1588,7 +1592,10 @@ task.spawn(function()
 			end
 			local reach = e.def.range + (foe and foe.radius or 0)
 			if dist > reach * 0.9 then
-				if not e.attacking then e.hum:MoveTo(targetPos) end
+				if not e.attacking then
+					if Enemies.pace and not e.def.boss then e.hum.WalkSpeed = e.def.speed * Enemies.pace(e) end
+					e.hum:MoveTo(targetPos)
+				end
 				if e.walk and not e.walk.IsPlaying then e.walk:Play() end
 			else
 				e.hum:Move(Vector3.zero)

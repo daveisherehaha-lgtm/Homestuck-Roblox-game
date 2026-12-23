@@ -126,7 +126,7 @@ f.OnInvoke = function(cmd, a, b)
 	end
 	if cmd == "page" then -- a: id. Steps into an ancestor's page; false: leaves the one you are in
 		local Ar = require(S.Archive)
-		if a then Ar.enter(pl) task.wait(0.3) Ar.step(pl, a) return tostring(pl:GetAttribute("Zone")) end
+		if a then p.Anc[a] = p.Anc[a] or {} p.Anc[a].found = true Ar.enter(pl) task.wait(0.3) Ar.step(pl, a) return tostring(pl:GetAttribute("Zone")) end
 		for _, q in workspace.World:GetDescendants() do if q.Name == "Out" and q:FindFirstChildOfClass("ProximityPrompt") then q:Destroy() end end
 		Ar.leave(pl) return "left"
 	elseif cmd == "begin" then -- the fight in the page I am in, without the talk
@@ -208,6 +208,116 @@ f.OnInvoke = function(cmd, a, b)
 	if cmd == "last" then for e in Combat.enemies do if e.id == a then e[b] = -1e3 end end return end
 	if cmd == "def" then local C = require(game.ReplicatedStorage.Shared.Content) for k, v in b do C.enemies[a.id][a.of][k] = v end return "def" end
 	if cmd == "scales" then local o = {} for e in Combat.enemies do if not e.dummy then table.insert(o, ("%s %.2f"):format(e.id, e.dmgScale)) end end return table.concat(o, ", ") end
+	if cmd == "boonfx" then -- in a session: every boon that does something, measured against the same blow without it. Needs grantEverything first
+		local out, bad = {}, 0
+		local L = require(game.ReplicatedStorage.Shared.Boons)
+		local SB = require(S.Boons)
+		local root, hum = pl.Character.HumanoidRootPart, pl.Character.Humanoid
+		local have = Data.boons(pl)
+		local kept = table.clone(have)
+		local mid = root.CFrame
+		root.Anchored = true
+		local made = {}
+		local function set(...) for id in have do have[id] = nil end for _, id in { ... } do have[id] = 1 end local st = Combat.state(pl) st.bn, st.luck, st.iframe, st.aspect, st.swing, st.blocking, st.buffs, st.cds = nil, nil, 0, 0, nil, false, {}, {} hum.MaxHealth = 400 hum.Health = 400 return st end
+		local function foe(dist, hp) local e = Enemies.spawn("imp", mid * CFrame.new(0, 1, -dist), pl:GetAttribute("Run"), { quiet = true }) e.floor = Vector3.new(20000, 0, 0) e.stunUntil = os.clock() + 1e5 e.hum.MaxHealth, e.hum.Health = 100000, 100000 * (hp or 1) e.root.Anchored = true table.insert(made, e) return e end
+		local function clear() for _, e in made do e.alive = false Combat.enemies[e] = nil e.model:Destroy() end table.clear(made) end
+		local function hit(e, amount) local h = e.hum.Health Combat.damageEnemy(e, amount or 100, pl, {}) local d = h - e.hum.Health e.hum.Health = h return d end
+		local function plain(e, n) local least = 1e9 for _ = 1, n or 14 do least = math.min(least, hit(e)) end return least end -- crits are chance
+		local function check(n, ok, d) if not ok then bad += 1 end table.insert(out, (ok and "ok   " or "FAIL ") .. n .. "  [" .. tostring(d) .. "]") end
+		local function near(x, want) return math.abs(x - want) < 0.04 end
+		for e in Combat.enemies do if e.runId == pl:GetAttribute("Run") then e.alive = false Combat.enemies[e] = nil e.model:Destroy() end end
+		local mod = Data.mod
+		Data.mod = function(q, k) local n = 0 for id, c in Data.boons(q) do n += (require(game.ReplicatedStorage.Shared.Progress).boons[id].mods[k] or 0) * c end return n end -- no upgrades, only what is being measured
+		for _, x in pl.Character:GetChildren() do if x:IsA("ForceField") then x:Destroy() end end -- the shield of the first seconds
+		local busy = true
+		task.spawn(function() while busy do for e in Combat.enemies do if e.runId == pl:GetAttribute("Run") and not table.find(made, e) and e.hum.MaxHealth ~= 100000 then e.alive = false Combat.enemies[e] = nil e.model:Destroy() end end task.wait() end end) -- the floor keeps sending more
+		local ok, err = pcall(function()
+			local far = foe(60, 0.6)
+			set() local base = plain(far)
+			set("opener") local fresh = foe(62) check("opener", near(plain(fresh) / base, 1.35) and near(plain(far) / base, 1), plain(fresh) / base)
+			set("closer") local low = foe(64, 0.2) check("closer", near(plain(low) / base, 1.3) and near(plain(far) / base, 1), plain(low) / base)
+			set("duelist") local one = foe(6, 0.6) check("duelist: one close", near(plain(one) / base, 1.3), plain(one) / base)
+			local two = foe(7, 0.6) check("duelist: two close", near(plain(one) / base, 1), plain(one) / base)
+			set("crowd") check("crowd: two close", near(plain(one) / base, 1.14), plain(one) / base)
+			local st = set("climb") for _ = 1, 40 do hit(far) end check("climb: at its top", near(plain(far) / base, 1.35), plain(far) / base)
+			Combat.damagePlayer(pl, 10) check("climb: and over", plain(far, 3) / base < 1.06, st.bn.roll)
+			st = set("afterword") Combat.casted(pl, st, root, 1, {}, "FFFFFF") st.swing = "light" local a1 = hit(far) task.wait(0.35) local a2 = plain(far) check("afterword: one swing", a1 / base > 1.75 and near(a2 / base, 1), a1 / base .. " " .. a2 / base)
+			st = set("heavyhand") st.swing = "heavy" local h1 = plain(far) st.swing = "light" local h2 = plain(far) check("heavyhand", near(h1 / base, 1.8) and near(h2 / base, 0.75), h1 / base .. " " .. h2 / base)
+			set("perfect") local n = 0 for _ = 1, 40 do if hit(far) >= base * 1.45 then n += 1 end end check("perfect: a quarter at least", n >= 10 and n < 24, n)
+			set("as_light") local sure, not_ = 0, 0 while os.clock() % 4 > 0.05 do task.wait() end for _ = 1, 20 do if hit(far) >= base * 1.45 then sure += 1 end end task.wait(1.2) for _ = 1, 20 do if hit(far) >= base * 1.45 then not_ += 1 end end check("light: one second in four", sure == 20 and not_ < 12, sure .. " " .. not_)
+			set("as_blood") hum.Health = 100 check("blood: at a quarter health", near(plain(far) / base, 1.3), plain(far) / base)
+			st = set("as_hope") check("hope: vial empty", near(plain(far, 6) / base, 1), "") st.aspect = 60 st.ultLock = os.clock() + 2 check("hope: vial over half", near(plain(far) / base, 1.22), plain(far) / base)
+			st = set("as_mind") st.iframe = os.clock() + 1 Combat.damagePlayer(pl, 10) check("mind: dodged one", near(plain(far) / base, 1.5), plain(far) / base)
+			st = set("as_void") hit(far) st.bn.hurtT, st.bn.voidT = 0, os.clock() - 5 local v1 = hit(far) local v2 = plain(far) check("void: once", v1 / base > 2.4 and near(v2 / base, 1), v1 / base .. " " .. v2 / base)
+			set("as_rage") for _ = 1, 7 do SB.beaten(pl, far) end check("rage: five at most", near(plain(far) / base, 1.45), plain(far) / base)
+			st = set("moneytalks") local tally = Data.tally(pl) local g = tally.grist tally.grist = 1200 check("moneytalks: 1200 grist", near(plain(far) / base, 1.2), plain(far) / base) tally.grist = g
+			st = set("kindle", "eye") have.eye = 20 st.cds[1] = os.clock() + 5 hit(far) check("kindle: half a second", math.abs(st.cds[1] - os.clock() - 4.5) < 0.1, st.cds[1] - os.clock())
+			set("as_heart") local w0 = far.hum.Health for _ = 1, 100 do Combat.damageEnemy(far, 10, pl, {}) end local s0 = w0 - far.hum.Health task.wait(0.4) local s1 = w0 - far.hum.Health far.hum.Health = w0 check("heart: about a tenth on top", s1 / s0 > 1.03 and s1 / s0 < 1.2, s1 / s0)
+			set("as_doom") w0 = far.hum.Health for _ = 1, 5 do Combat.damageEnemy(far, 100, pl, {}) end s0 = w0 - far.hum.Health task.wait(4.3) s1 = w0 - far.hum.Health far.hum.Health = w0 check("doom: a quarter on top", near(s1 / s0, 1.25), s1 / s0)
+			set("nightshift") hum.Health = 100 hit(far, 100) check("nightshift: heals when low", hum.Health > 105, hum.Health) hum.Health = 300 hit(far) check("nightshift: not when well", hum.Health == 300, hum.Health)
+			set("potluck") hum.Health = 100 SB.beaten(pl, far) check("potluck", hum.Health == 104, hum.Health)
+			set("briar") w0 = one.hum.Health Combat.damagePlayer(pl, 10) check("briar", w0 - one.hum.Health >= 20, w0 - one.hum.Health) task.wait(0.35)
+			st = set("immovable") st.blocking = true w0 = one.hum.Health Combat.damagePlayer(pl, 40) check("immovable: blocked 40", w0 - one.hum.Health >= 36, w0 - one.hum.Health) st.blocking = false
+			st = set("lookback") st.blocking = true check("lookback: a block stops nothing", Combat.damagePlayer(pl, 40) == 40, "") st.blocking = false
+			set("hourglass") check("hourglass: a fifth more", Combat.damagePlayer(pl, 50) == 60, "")
+			st = set("twoplaces") w0 = one.hum.Health Combat.dodged(pl, st, root) task.wait(0.8) check("twoplaces", w0 - one.hum.Health >= 45, w0 - one.hum.Health)
+			set("ember", "arc", "wildfire") have.arc = 5 one.burnUntil, two.burnUntil = nil, nil hit(one) check("wildfire: the other one burns", (two.burnUntil or 0) > os.clock(), "")
+			set("volatile", "ember", "chain") task.wait(2.2) two.burnUntil = nil w0 = two.hum.Health local dead = foe(6) dead.hum.Health = 1 Combat.damageEnemy(dead, 50, pl, {}) check("chain: twice as hard, and alight", w0 - two.hum.Health >= 44 and (two.burnUntil or 0) > os.clock(), w0 - two.hum.Health)
+			st = set("as_time") for s = 1, 4 do st.cds[1], st.cds[2] = os.clock() + 9, os.clock() + 9 Combat.casted(pl, st, root, 1, {}, "FFFFFF") end check("time: the other one is ready", st.cds[2] <= os.clock() + 0.01 and st.cds[1] > os.clock() + 8, st.cds[2] - os.clock())
+			st = set("speeddial") n = 0 for _ = 1, 200 do st.cds[1] = os.clock() + 9 Combat.casted(pl, st, root, 1, {}, "FFFFFF") if st.cds[1] <= os.clock() then n += 1 end end check("speeddial: one in four", n > 30 and n < 72, n)
+			st = set("as_breath") one.root.Anchored = false Combat.casted(pl, st, root, 1, {}, "FFFFFF") check("breath: off me and faster", one.root.AssemblyLinearVelocity.Magnitude > 35 and hum.WalkSpeed > 20, hum.WalkSpeed) one.root.Anchored = true
+			local pulled = foe(20, 0.6) pulled.root.Anchored = false st = set("as_space") Combat.casted(pl, st, root, 1, {}, "FFFFFF") local v = pulled.root.AssemblyLinearVelocity check("space: towards me", v:Dot((root.Position - pulled.root.Position).Unit) > 25, v.Magnitude) pulled.root.Anchored = true
+			st = set("as_life") hum.Health = 100 SB.tick(pl) task.wait(1) SB.tick(pl) check("life: a hundredth a second", hum.Health > 106 and hum.Health < 111, hum.Health) -- 1% a second is the body's own
+			st = set("borrowed") hum.Health = 200 SB.tick(pl) task.wait(1) SB.tick(pl) local b1 = hum.Health hum.Health = 80 task.wait(0.6) SB.tick(pl) check("borrowed: bleeds, not to death", b1 < 197 and b1 > 188 and hum.Health >= 79.9, b1 .. " " .. hum.Health)
+			st = set("quake", "aftershock") have.overflow = 1 st.aspect = 0 check("aftershock: half as strong again", mod ~= nil and Data.mod(pl, "quake") == 1.5, Data.mod(pl, "quake"))
+			-- every character's own: the ability it names does the thing it says
+			local char, wasId = pl.Character, pl.Character:GetAttribute("CharId")
+			for id, o in L.OWN do
+				char:SetAttribute("CharId", id)
+				st = set("own_" .. id)
+				hum.Health = 100 st.cds[o[1]] = os.clock() + 9
+				w0 = one.hum.Health one.stunUntil = 0
+				Combat.casted(pl, st, root, 3 - o[1], {}, "FFFFFF")
+				local early = st.bn and (st.bn.furyT or st.bn.guardT) or st.luck or st.aspect > 0 or hum.Health ~= 100
+				Combat.casted(pl, st, root, o[1], {}, "FFFFFF")
+				if o[2] == "quick" then SB.beaten(pl, far) elseif o[2] == "burst" then task.wait(0.4) end
+				local did = ({ crit = st.luck ~= nil, vial = st.aspect == 10, rush = hum.WalkSpeed > 22, guard = Combat.soften(pl, st) == 0.65, heal = hum.Health == 124, burst = w0 - one.hum.Health >= 30,
+					fury = st.bn.furyT ~= nil, quick = math.abs(st.cds[o[1]] - os.clock() - 7.5) < 0.5, stun = one.stunUntil > os.clock() })[o[2]]
+				if early or not did then check("own: " .. id .. " " .. o[2], false, tostring(early) .. " " .. tostring(did)) end
+				one.stunUntil = os.clock() + 1e5
+			end
+			char:SetAttribute("CharId", wasId)
+			check("every character's own one was tried", true, 36)
+		end)
+		Data.mod = mod
+		busy = false
+		clear() set() for id, c in kept do have[id] = c end
+		root.Anchored = false
+		Data.refreshBody(pl, true)
+		return (ok and bad .. " failed" or "BROKE " .. tostring(err)) .. "\n" .. table.concat(out, "\n")
+	end
+	if cmd == "event" then -- a: an event of shared/Events, b: a twist. From the next floor on; none: leave it to chance again
+		require(S.Events).force = (a or b) and { a, b } or nil
+		return "next: " .. tostring(a) .. " " .. tostring(b)
+	end
+	if cmd == "lair" then -- a: a denizen. Straight into his chamber; b: and asks him for an audience. false: how the audience is going
+		if not a then local o = {} for id, x in require(S.Audience).live do table.insert(o, id .. " said " .. x.said) end return table.concat(o, " ") end
+		local at = require(game.ReplicatedStorage.Shared.Denizens).list[a].at
+		pl:SetAttribute("Safe", at + Vector3.new(0, 4, -92)) pl:SetAttribute("Denizen", a) require(S.Place)(pl.Character, CFrame.lookAt(at + Vector3.new(0, 4, -92), at + Vector3.new(0, 4, 0)))
+		if b then for _, q in workspace.World["Lair_" .. a]:GetDescendants() do if q:IsA("ProximityPrompt") and q.ActionText:find("audience") then require(S.Audience).ask(pl, a, q.Parent) end end end
+		return "in"
+	end
+	if cmd == "boss" then -- a: any boss, on the floor I am on, entrance and all. b: its health from the start, as a share
+		local run, r = Runs.get(pl), Combat.rootOf(pl)
+		local o = run.origin
+		local e = Enemies.spawn(a, CFrame.lookAt(o + Vector3.new(0, 6, -20), Vector3.new(r.Position.X, o.Y + 6, r.Position.Z)), run.id, { floor = o })
+		if b then e.hum.Health = e.hum.MaxHealth * b end
+		return "in comes " .. a
+	end
+	if cmd == "next" then Runs.devNext(pl) return "on" end
+	if cmd == "ev" then local r = Runs.get(pl) local ev = r and r.ev or {} return ("%s/%s shown=%s hold=%s lives=%s gate=%s prog=%s/%s boons=%d"):format(tostring(r and r.event), tostring(r and r.twist), tostring(ev.shown), tostring(r and r.hold), tostring(r and r.lives), tostring(r and r.gateOpen), tostring(r and r.progress), tostring(r and r.target), Runs.waiting(pl)), ev end
+	if cmd == "give" then Data.boons(pl)[a] = b or 1 Data.refreshBody(pl) return "has " .. a end -- a boon, now
+	if cmd == "deal" then Runs.deal(pl, a) return "dealt" end -- a = three boon ids: the cards on the table
 	if cmd == "log" then
 		if not _G.HitLog then
 			local real = Combat.damageEnemy

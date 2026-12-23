@@ -121,10 +121,11 @@ end
 local list = new("Frame", { Name = "Secrets", Size = O(W - 28, 504), Position = O(14, 48), BackgroundTransparency = 1, Visible = false, Parent = body })
 local rows, SW = {}, (W - 28 - 12) / 2
 local PER = math.ceil(#L.secretOrder / 2)
+local ROW = 504 // PER
 for i, key in L.secretOrder do
-	local f = new("Frame", { Name = key, Size = O(SW, 50), Position = O((i - 1) // PER * (SW + 12), (i - 1) % PER * 56), BorderSizePixel = 0, Parent = list }, { S.border(C.ink, 2) })
-	rows[key] = { f = f, n = text({ Text = "", Size = O(SW - 20, 20), Position = O(10, 4), FontFace = S.COMIC, TextSize = 17, Parent = f }),
-		t = text({ Text = "", Size = O(SW - 20, 26), Position = O(10, 23), TextSize = SZ.caption, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
+	local f = new("Frame", { Name = key, Size = O(SW, math.min(50, ROW - 4)), Position = O((i - 1) // PER * (SW + 12), (i - 1) % PER * ROW), BorderSizePixel = 0, Parent = list }, { S.border(C.ink, 2) })
+	rows[key] = { f = f, n = text({ Text = "", Size = O(SW - 20, 18), Position = O(10, 0), FontFace = S.COMIC, TextSize = 16, Parent = f }),
+		t = text({ Text = "", Size = O(SW - 20, 26), Position = O(10, 16), TextSize = SZ.caption, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
 end
 
 ------------------------------------------------------------------ painting

@@ -22,6 +22,17 @@ D.list = {
 			{ -40, 2.8, 66, 2.6 }, { -50, 2.3, 77, 2.1 }, { -36, 1.8, 85, 1.6 }, { -18, 1.1, 82, 0.8 } } },
 }
 
+--[[ An audience (server/Audience). wedges: how many the floor round him is cut into (a multiple of 5: `clear` of every five are left alone, or fewer if it picks one twice);
+warn: seconds from red to breath; near, reach: where a wedge begins and ends; breath, stamp: what they do to you; speed: of the ring; side: how far round to either side
+the words hang (radians), and between which distances from his middle; hangs: how long one waits for you; first, again: grist.
+verses: how many words, seconds between what he does, and what that is, in turn. ]]
+D.AUDIENCE = { wedges = 20, warn = 1.7, near = 26, reach = 108, breath = 26, stamp = 18, stampWarn = 1, speed = 40, side = 0.95, wordsFrom = 44, wordsTo = 74, hangs = 9, first = 800, again = 150,
+	verses = {
+		{ words = 4, every = 4.4, clear = 2, does = { { "breath" } } },
+		{ words = 5, every = 3.8, clear = 2, does = { { "breath" }, { "stamp" }, { "roof" } } },
+		{ words = 6, every = 3.6, clear = 1, does = { { "breath" }, { "stamp", "roof" }, { "breath", "stamp" } } },
+	} }
+
 do -- self-check: nobody lies through the floor, and he gets thinner all the way down
 	for id, d in D.list do
 		local widest = 0

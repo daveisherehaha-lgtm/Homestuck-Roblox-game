@@ -5,7 +5,7 @@ Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
-- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold.
+- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, to be done after PLAN2's Stage 4.
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
@@ -55,6 +55,8 @@ Read these before you change anything:
   - `Cards` is the captchalogue: objects on the floors, the alchemiter, trinkets, made weapons and what a page of the album pays.
   - `Ascents` is how a God Tier is reached: the deeds, the bed on its floor and the ten trials. `GodTier` is what sets each apart in a session, and getting up once. `Combat` calls it.
   - `Adventure` is John's Land and every conversation in the world; `Lands` builds the other three Lands, `Folk` puts consorts down in them. `Drift` runs the Dream Bubbles that come and go, and the ghosts. `Bonds` is finding out who is what to whom, and the secrets.
+  - `Boons` is what the boons do, on hooks in `Combat` (`worth`, `struck`, `casted`, `dodged`, `evaded`, `soften`, `stung`). `Events` is what happens on a floor and its twist; `Runs` calls it. `Events.force` is for tests.
+  - `BossFights` is what is said in a boss fight and what the ground does in its second half; `Enemies.turn` starts that half with the numbers of `shared/Bosses`. `Audience` is three verses in front of a Denizen.
   - `Skins` is buying and wearing skins, plates and outfits. `Social` counts goals, badges, boards and cards; `Party` is parties and a private server's commands. `Shop` asks Roblox which passes somebody owns (none exist).
   - `Machines` builds the Totem Lathe, the Punch Designix, the Cruxtruder and the Quest Bed in the lobby, after the comic's panels.
   - `Grounds` is what stands about on the floors of the four Lands, the Dream Bubble and the Battlefield, and the salamanders' houses. `World` calls it.
@@ -85,6 +87,7 @@ Read these before you change anything:
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
   - `TrollLands` paints the trolls' ten Lands and `Homes` Dave's roof, Dirk's and Jake's Land, `Houses` the homes of John, Rose, Jade, Jane, Jake and Roxy, `Shores` Light and Rain, Heat and Clockwork, Krypton and the Dream Bubble, on `Alternia`'s kit; `server/TrollGrounds` and `server/HomeGrounds` put down the solid stones they dress.
+  - `BossFX` draws the ground of a boss fight's second half and of an audience.
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
   - `Far` leaves out, on this screen only, the places too far away to see.
@@ -96,7 +99,8 @@ Read these before you change anything:
   - `Research` has the files on the 36 characters and what unlocks them, `FoeFiles` the 30 others, `Keepsakes` the objects found for them.
   - `Ancestors` has the seven ancestors: how they are found, their files, heirlooms and signs. A save keeps `Anc[id]` and `Heirloom`.
   - `Cards` has every card, code, recipe and trinket; `Things` the models of the objects. A save keeps `Cards`, `Trinkets`, `Looks` and `CardPay`.
-  - `Bonds` has the 48 connections, their scenes and documents, and the 17 secrets. A save keeps `Bonds`, `White`, `Ghosts`, `BondPay`.
+  - `Bonds` has the 48 connections, their scenes and documents, and the 22 secrets. A save keeps `Bonds`, `White`, `Ghosts`, `BondPay`.
+  - `Boons` has every boon and how a hand is dealt, `Events` every event and twist, `Bosses` every boss's second half and lines.
   - `Skins` has every skin, collection, holiday and plate. A save keeps `Skins`, `Wear`, `SkinPay`, `Plate`, `Outfits`.
   - `Social` has the goals, badges, backgrounds and boards. A save keeps `Week`, `Holiday`, `Badges`, `Face`.
   - `Shop` lists what a pass could give, all switched off, and the rules to read before filling one in.

@@ -15,9 +15,11 @@ local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
+local Boons = require(script.Parent.Boons)
 local CS = require(script.Parent.CompanionsServer)
 local Pester = require(script.Parent.Pester)
 local Research = require(script.Parent.Research)
+local Events = require(script.Parent.Events)
 
 local Runs = {}
 local runs, slots, nextId = {}, {}, 0
@@ -45,7 +47,7 @@ local function hud(run)
 	local f = Content.floors[run.fid]
 	local text = run.objText or ""
 	if run.target then text ..= string.format("  (%d/%d)", math.min(run.progress, run.target), run.target) end
-	local markers = {}
+	local markers, on = {}, Events.status(run)
 	if run.gateOpen then
 		text = run.obj == "rest" and run.objText or "RETURN GATE OPEN · step into the spirograph at the centre"
 		markers = { run.gatePos }
@@ -56,7 +58,7 @@ local function hud(run)
 	end
 	for _, pl in members(run) do
 		Net.State:FireClient(pl, "hud", { floor = f.name, objective = text, idx = run.bots and run.bots.room or run.floorIdx, total = not run.bots and #run.floors or nil,
-			lives = run.lives, depth = not run.bots and run.depth or nil, event = run.event and Content.events[run.event].name, markers = markers })
+			lives = run.lives, depth = not run.bots and run.depth or nil, on = on, markers = markers })
 	end
 end
 
@@ -72,6 +74,7 @@ local function clearFloor(run)
 		for _, pl in members(run) do Net.FX:FireClient(pl, "gristpick", { id = id }) end
 	end
 	run.orbs = {}
+	Events.clear(run)
 	if run.floor then run.floor.model:Destroy() end
 	run.floor = nil
 end
@@ -83,12 +86,19 @@ local function pushOffer(pl)
 	local o = offers[pl]
 	Net.State:FireClient(pl, "boons", { offer = o and o.queue[1], more = o and math.max(#o.queue - 1, 0) or 0, rerolls = o and o.rerolls or 0, have = Data.boons(pl) })
 end
-local function offerBoon(pl)
+local function roll(pl, rich) return Progress.rollBoons(rng, Data.boons(pl), pl.Character and pl.Character:GetAttribute("CharId"), rich) end
+local function offerBoon(pl, rich) -- rich: nothing common on the table
 	local o = offers[pl]
 	if not o then return end
-	table.insert(o.queue, Progress.rollBoons(rng, Data.boons(pl)))
+	table.insert(o.queue, roll(pl, rich))
 	pushOffer(pl)
 end
+function Runs.deal(pl, three) -- a set hand, for whoever deals one (tests)
+	if not offers[pl] then return end
+	table.insert(offers[pl].queue, 1, three)
+	pushOffer(pl)
+end
+function Runs.waiting(pl) return offers[pl] and #offers[pl].queue or 0 end
 function Runs.takeBoon(pl, i)
 	local o = offers[pl]
 	local id = o and o.queue[1] and type(i) == "number" and o.queue[1][i]
@@ -97,11 +107,11 @@ function Runs.takeBoon(pl, i)
 	local have, b = Data.boons(pl), Progress.boons[id]
 	have[id] = (have[id] or 0) + 1
 	for k, waiting in o.queue do -- offers rolled before this was taken must not repeat a one-time boon
-		if b.max and table.find(waiting, id) then o.queue[k] = Progress.rollBoons(rng, have) end
+		if (b.max or b.needs) and table.find(waiting, id) then o.queue[k] = roll(pl) end
 	end
 	Data.refreshBody(pl)
 	Data.bump(pl, "boons")
-	Combat.fx("boon", { char = pl.Character, color = Progress.rarity[b.rarity].color })
+	Combat.fx("boon", { char = pl.Character, color = b.color or Progress.rarity[b.rarity].color })
 	pushOffer(pl)
 	return true
 end
@@ -109,7 +119,7 @@ function Runs.reroll(pl)
 	local o = offers[pl]
 	if not o or not o.queue[1] or o.rerolls < 1 then return false, "No rerolls left." end
 	o.rerolls -= 1
-	o.queue[1] = Progress.rollBoons(rng, Data.boons(pl))
+	o.queue[1] = roll(pl)
 	pushOffer(pl)
 	return true
 end
@@ -117,6 +127,7 @@ local function endBoons(pl) -- the session is over for this player
 	Research.left(pl)
 	offers[pl] = nil
 	Data.clearBoons(pl)
+	Boons.over(pl)
 	Data.refreshBody(pl)
 	pushOffer(pl)
 end
@@ -218,12 +229,15 @@ local function scale(run)
 	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg
 end
 
-local function spawnUnderling(run, id, forcePrime)
+local function spawnUnderling(run, id, forcePrime, at)
 	local f = Content.floors[run.fid]
-	local pos = clearSpot(run)
+	local pos = at or clearSpot(run)
 	local hp, dmg = scale(run)
+	local _, soft = Events.crowd(run)
+	hp *= soft
 	local g = gristByName[f.grist[run.rng:NextInteger(1, #f.grist)]] or Content.grist[1]
-	local prime = forcePrime or run.rng:NextNumber() < level(run).prime
+	local prime = forcePrime
+	if prime == nil then prime = run.rng:NextNumber() < level(run).prime end
 	if prime then
 		for _, pl in members(run) do Data.toast(pl, "A PRIME HAS ARRIVED. Beat it for a boon.", "F2A400") end
 	end
@@ -256,7 +270,7 @@ local function clearRoom(run) -- a PvBots room is done: it counts from here, and
 end
 
 local function openGate(run)
-	if run.gateOpen then return end
+	if run.gateOpen or run.hold then return end -- hold: an event isn't done with them (server/Events)
 	run.gateOpen = true
 	Research.cleared(run)
 	run.gateFrom = now() + (run.boss and 3 or 0) -- time to pick up what a boss dropped, for whoever beat him standing here
@@ -383,10 +397,10 @@ local function loadFloor(run, idx)
 	local plan = run.bots and run.bots.plan
 	if plan then run.floors[idx] = plan.fid end
 	run.floorIdx, run.fid = idx, run.floors[idx]
-	run.gateOpen, run.event, run.mult, run.progress, run.target, run.pylons, run.boss = false, nil, 1, 0, nil, nil, nil
+	run.gateOpen, run.mult, run.progress, run.target, run.pylons, run.boss = false, 1, 0, nil, nil, nil
 	run.invader, run.gateFrom = nil, 0
-	run.floorStart, run.kills, run.gristTotal, run.guardianDone = now(), 0, 0, false
-	run.lastSpawn, run.lastGust, run.lastMeteor, run.lastLava = 0, now(), now(), 0
+	run.floorStart, run.kills, run.gristTotal = now(), 0, 0
+	run.lastSpawn, run.lastGust, run.lastLava = 0, now(), 0
 	local f = Content.floors[run.fid]
 	run.floor = World.buildFloor(run.fid, run.origin, run.rng)
 	furnish(run)
@@ -439,10 +453,7 @@ local function loadFloor(run, idx)
 	else
 		obj = ({ "slay", "harvest", "gate" })[run.rng:NextInteger(1, 3)]
 		local bro = run.fid == "daveapt" and Research.sentFor(members(run), "bro") -- somebody is following his file
-		if bro or run.rng:NextNumber() < 0.45 then
-			run.event = bro and "guardian" or ({ "reckoning", "torrent", "guardian" })[run.rng:NextInteger(1, 3)]
-			if run.event == "torrent" then run.mult = 2 end
-		end
+		Events.plan(run, bro and "guardian")
 		rollInvasion(run, idx)
 	end
 	run.obj = obj
@@ -465,7 +476,7 @@ local function loadFloor(run, idx)
 	Research.furnish(run)
 	for _, pl in members(run) do
 		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = run.bots and run.bots.room or idx, total = not run.bots and #run.floors or nil, rest = obj == "rest", objective = run.objText,
-			event = run.event and Content.events[run.event], origin = run.origin, spawn = run.floor.spawn })
+			on = Events.card(run), origin = run.origin, spawn = run.floor.spawn })
 	end
 	hud(run)
 end
@@ -492,6 +503,17 @@ local function begin(list, extra) -- everything a session and a PvBots run have 
 	task.delay(6.2, function() -- a first boon to build on, once the arrival flyover is done
 		for _, pl in members(run) do offerBoon(pl) end
 	end)
+end
+
+Events.api.offer, Events.api.hud, Events.api.spot, Events.api.foe, Events.api.members, Events.api.scale, Events.api.invade = offerBoon, hud, clearSpot, spawnUnderling, members, scale, invade
+function Events.api.rich(pl) offerBoon(pl, true) end
+function Events.api.seen(run, e) record(members(run), e, "seen") end
+function Events.api.drop(run, pos, amount, grist) -- grist on the floor, for whoever gets there
+	run.orbN += 1
+	local id = run.id .. ":" .. run.orbN
+	amount = math.floor(amount * run.mult * level(run).grist + 0.5)
+	run.orbs[id] = { pos = pos, amount = amount }
+	for _, pl in members(run) do Net.FX:FireClient(pl, "grist", { id = id, pos = pos, amount = amount, color = grist[2] }) end
 end
 
 function Runs.startBots(list) begin(list, { bots = Bots.start() }) end
@@ -615,6 +637,7 @@ Enemies.onKilled = function(e)
 	record(members(run), e, "beaten")
 	if not e.invasion then Research.foe(members(run), e) end -- before a victory clears away what the fight cost
 	if e.lastAttacker then
+		Boons.beaten(e.lastAttacker, e)
 		local p = Data.get(e.lastAttacker)
 		if p then
 			p.Kills += 1
@@ -629,12 +652,13 @@ Enemies.onKilled = function(e)
 			offerBoon(pl)
 		end
 	end
+	Events.killed(run, e)
 	local drops = e.def.boss and 6 or (e.prime and 4 or 1)
 	for _ = 1, drops do
 		run.orbN += 1
 		local id = run.id .. ":" .. run.orbN
 		local pos = e.root.Position + V(run.rng:NextNumber(-3, 3), 0, run.rng:NextNumber(-3, 3))
-		local amount = math.floor(e.def.grist * (e.prime and 5 or 1) / drops * run.mult * level(run).grist + 0.5)
+		local amount = math.floor(e.def.grist * (e.prime and 5 or 1) / drops * run.mult * (e.worth or 1) * level(run).grist + 0.5)
 		run.orbs[id] = { pos = pos, amount = math.max(1, amount) }
 		for _, pl in members(run) do
 			Net.FX:FireClient(pl, "grist", { id = id, pos = pos, amount = amount, color = e.grist[2] })
@@ -645,6 +669,7 @@ Enemies.onKilled = function(e)
 	if e == run.boss then if run.bots then bossDown(run) else victory(run) end end
 	if e.invasion and not (e.mate and e.mate.alive) then -- a pair goes together
 		run.invader = nil
+		if e.invasion.done then e.invasion.done() end
 		for _, pl in members(run) do
 			Data.addXP(pl, 300)
 			if discover(pl, e.invasion, "beaten") then
@@ -753,6 +778,7 @@ task.spawn(function()
 			if not run.floor then continue end
 			local list = members(run)
 			local n = #list
+			for _, pl in list do Boons.tick(pl, run.gateOpen) end
 			-- grist pickup
 			for id, orb in run.orbs do
 				for _, pl in list do
@@ -760,6 +786,7 @@ task.spawn(function()
 					if r and (r.Position - orb.pos).Magnitude <= CS.pickupRadius(pl) then
 						run.orbs[id] = nil
 						Data.earn(pl, orb.amount)
+						Events.picked(run)
 						run.gristTotal += orb.amount
 						for _, o in list do Net.FX:FireClient(o, "gristpick", { id = id, player = pl }) end
 						break
@@ -794,28 +821,15 @@ task.spawn(function()
 			end
 			if not run.gateOpen and run.target and run.progress >= run.target then openGate(run) end
 			-- keep pressure on until the objective is met
-			if not run.gateOpen and run.obj ~= "memories" and run.obj ~= "boss" and t - run.lastSpawn > 1.2 then
+			if (not run.gateOpen or Events.staying(run)) and run.obj ~= "memories" and run.obj ~= "boss" and t - run.lastSpawn > 1.2 then
 				local alive = 0
 				for e in Combat.enemies do if e.runId == run.id then alive += 1 end end
-				if alive < math.min(12, 4 + 2 * n) then
+				if alive < math.floor(math.min(12, 4 + 2 * n) * Events.crowd(run)) then
 					run.lastSpawn = t
 					spawnUnderling(run)
 				end
 			end
-			-- events
-			if run.event == "guardian" and not run.guardianDone and t - run.floorStart > 15 then
-				run.guardianDone = true
-				local hp, dmg = scale(run)
-				local bro = Enemies.spawn("bro", CFrame.new(run.origin + V(0, 6, 0)), run.id, { hpScale = hp, dmgScale = run.bots and dmg or nil, grist = Content.grist[1] })
-				record(members(run), bro, "seen")
-			end
-			if run.event == "reckoning" and t - run.lastMeteor > 6 then
-				run.lastMeteor = t
-				for _, pl in list do
-					local r = Combat.rootOf(pl)
-					if r then Combat.meteor(r.Position + V(run.rng:NextNumber(-10, 10), -2.5, run.rng:NextNumber(-10, 10))) end
-				end
-			end
+			Events.tick(run, t, list)
 			-- land mechanics
 			local f = Content.floors[run.fid]
 			if f.mechanic == "gust" and t - run.lastGust > 9 then

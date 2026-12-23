@@ -91,6 +91,8 @@ Kit.bigger(obj, 1.25)
 local objFloor = text({ Text = "", Size = UDim2.new(1, -28, 0, 26), Position = UDim2.fromOffset(20, 4), FontFace = S.COMIC, TextSize = 24, TextColor3 = S.P.green, Parent = obj })
 local objText = text({ Text = "", Size = UDim2.new(1, -28, 0, 18), Position = UDim2.fromOffset(20, 31), FontFace = S.BOLD, TextSize = 14, TextColor3 = S.P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = obj })
 local objMeta = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = UDim2.fromOffset(20, 53), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = S.P.dream, Parent = obj })
+local objOn = text({ Text = "", Size = UDim2.new(1, -28, 0, 26), Position = UDim2.fromOffset(16, 5), FontFace = S.COMIC, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Right, Parent = obj })
+local objState = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = UDim2.fromOffset(16, 53), FontFace = S.BOLD, TextSize = SZ.caption, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = S.P.paper, Parent = obj })
 
 ------------------------------------------------------------------ notifications (Pesterchum log lines)
 local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim2.new(0.5, -260, 0, 164), BackgroundTransparency = 1, Parent = gui },
@@ -169,7 +171,7 @@ end
 
 function UI.floorCard(d)
 	UI.title("==> " .. d.name:upper(), d.rest and d.objective or (d.total and string.format("FLOOR %d/%d", d.idx, d.total) or "ROOM " .. d.idx) .. " · " .. (d.objective or ""), "A6FF45", 2.5)
-	if d.event then task.delay(1.2, function() UI.toast(d.event.name .. " · " .. d.event.text, "F2A400") end) end
+	for i, e in d.on or {} do task.delay(1.2 * i, function() UI.toast(e.name .. " · " .. e.text, e.color) end) end -- what is going on here (shared/Events)
 end
 
 ------------------------------------------------------------------ objective markers (Nannasprite)
@@ -205,8 +207,10 @@ function UI.setHud(d)
 	lobbyVisible(false)
 	obj.Visible = true
 	objFloor.Text = "==> " .. d.floor:upper()
-	objText.Text = d.objective
-	objMeta.Text = string.format("%s · DREAM SELVES %d%s", d.total and string.format("FLOOR %d/%d · DEPTH %d", d.idx, d.total, d.depth) or "ROOM " .. d.idx, d.lives, d.event and (" · " .. d.event:upper()) or "")
+	local on = d.on or {}
+	objText.Text, objText.TextColor3 = on.order and "==> " .. on.order or d.objective, on.order and S.P.green or S.P.paper -- somebody's command goes first
+	objOn.Text, objOn.TextColor3, objState.Text = on.event or "", hex(on.color or "FFFFFF"), on.state or ""
+	objMeta.Text = string.format("%s · DREAM SELVES %d%s", d.total and string.format("FLOOR %d/%d · DEPTH %d", d.idx, d.total, d.depth) or "ROOM " .. d.idx, d.lives, on.twist and (" · " .. on.twist) or "")
 	setMarkers(d.markers)
 end
 

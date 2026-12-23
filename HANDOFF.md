@@ -2250,7 +2250,7 @@ This went through the "not checked" lists. No rule, number, save or model change
 
 **Not checked:** John's and Rose's numbers; the look without meshes; the six on a phone or slow PC; the other places `Place` is used (Trophy Hall, trials, dreams, strifes, parties) other than by reading them, until the two-player tests are run again.
 
-## 23 December 2026: PLAN2 Stage 2, the last weak maps (newest)
+## 23 December 2026: PLAN2 Stage 2, the last weak maps
 
 **`client/Shores.luau`** (new; its headers list the panels) paints four places on `Alternia`'s kit:
 - **Light and Rain** and **Heat and Clockwork**, each twice: as a session floor, and as the place you walk about in (`lolar_walk`, `lohac_walk`: `walk = true` in `Arena`'s `hive`). `server/Lands` puts down their stones: chalk islands with ochre edges, turtle houses, the lighthouse, Rose's house in the water; the clocks' plates, red lava, ticker pillars, the grist board. Quests, talk and prompts are as they were.
@@ -2265,3 +2265,28 @@ This went through the "not checked" lists. No rule, number, save or model change
 **Checked in Studio (muted):** all six views looked at, no script errors. Bot sessions: Rose won through Light and Rain (no falls), Dave won through Heat and Clockwork (no falls), Dirk cleared Krypton and then lost on Derse. Two-player part 9 (the Lands): every check passed, no script errors, both Lands' quests played through. Numbers from the landing: Krypton 112,000 triangles in 81 calls, Dream Bubble 111,000 in 118, Light and Rain 105,000 as a floor.
 **Heavy:** walking about in Light and Rain draws 400,000 to 530,000 triangles, over the 360,000 budget. The new sea is 17,000 of it; the turtles and the underlings by the house are most of the rest. For Stage 7.
 **Not checked:** the look without meshes; a fight in the Dream Bubble (it only comes up in 1 session in 5); Pesterchum behind a window by eye.
+
+## 23 December 2026: PLAN2 Stage 3, the fighting itself (newest)
+
+Backup from before it: `backups/src-2026-12-23-before-stage3`.
+
+**Boons** (`shared/Boons` data, `server/Boons` effects): about 90. Plain, pacts (strong with a cost), fusions (appear when you have both halves; marked PAIR on the card), one for each of the 12 aspects, one of their own for each of the 36 characters. Rarity: common 54, rare 28, epic 10, pact 8.
+
+**Events and twists** (`shared/Events`, `server/Events`): eleven events, six twists, by chance (55% for an event; more twists the deeper you are). Some belong to certain places: consorts' stalls and Denizens' questions on the four Lands, the Felt in the hives, the whole Midnight Crew on troll floors once you have beaten all four. Hoard and commands go on after the gate opens, for whoever stays.
+
+**Bosses** (`shared/Bosses`, `server/BossFights`, `client/BossFX`): every boss with a bar across the screen has a second half: a page, its own numbers (quicker or different tricks, never more health or plain damage), and lines at the start, the turn, when you fall, near the end and when beaten. Those who don't talk in the comic are narrated in brackets. Four of them change the ground:
+- `rim`, the Black King: the board loses its outer ring of squares at 75, 50 and 25%. Three of his own meteors on his head is a secret.
+- `hands`: two arms on the floor to jump (Squarewave, Sawtooth, Itchy, Cans, Doze). `tide`: a wave to jump (the Condesce, Dualscar). `dark`: the lights go out (Snowman, Lil Cal).
+
+**An audience with a Denizen** (`server/Audience`, numbers in `shared/Denizens`): asked for at a pylon in his chamber. Nobody kills a Denizen; you stand three verses while he breathes, stamps and brings the roof down, and catch his words. John understands Typheus; everybody else hears noise. 800 grist once, 150 after, and a secret each.
+
+**Five new secrets** (22 now).
+
+**Checked in Studio (muted):**
+- Boons: each that does something measured against the same blow without it (`TestHook "boonfx"`): 38 of 39, the odd one spoiled by the floor's own blast.
+- Events seen: doomed, stall, hoard, commands, choice, felt, the whole crew (both pairs, secret given); twists unstable, loose, swarm, thin ice, swift, dark. The bot met reckoning, doomed, stall, hoard and commands by chance in two whole sessions (John won, Vriska won, no script errors).
+- Bosses: all 26 session and invasion bosses, and the seven pages of the archive were put to 45% and turned, no script errors. The arm hits once per half turn; the lost edge hurts and the middle doesn't; the King fought through to his fall.
+- Audience: both chambers. A rung 1 John with nothing bought got through Yaldabaoth by dodging, on 13 health.
+- Two players: part 1 (45 checks) and the new part 13 (events, stall, choice, clock, commands, the King's edge, his meteors, the secret for both): all passed, no script errors.
+
+**Not checked:** commands followed to all three by playing; the clock running out; giving up blood in the choice; Itchy, Clover, Die and Stitch meddling; the phone layout of the event line and the boon cards; PvBots with events and turned bosses; an audience with two people; how hard any of it feels to a person.

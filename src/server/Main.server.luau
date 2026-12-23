@@ -34,6 +34,7 @@ local Skins = require(script.Parent.Skins)
 local Shop = require(script.Parent.Shop)
 local Social = require(script.Parent.Social)
 local Party = require(script.Parent.Party)
+require(script.Parent.BossFights) -- what is said in them, and what the ground does in their second half
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
 World.setupLighting()

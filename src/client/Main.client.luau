@@ -291,9 +291,10 @@ local function ambience()
 		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(0.8, 0.4), NumberSequenceKeypoint.new(1, 1) })
 		pe.Parent = skyPart
 	end
-	lowGravity(f and f.mechanic == "lowgrav" or id == "dreams")
+	lowGravity(f and f.mechanic == "lowgrav" or id == "dreams" or player:GetAttribute("Twist") == "loose") -- a floor's twist: shared/Events
 end
 player:GetAttributeChangedSignal("Floor"):Connect(ambience)
+player:GetAttributeChangedSignal("Twist"):Connect(ambience)
 RunService.RenderStepped:Connect(function()
 	if skyPart then skyPart.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position + skyPart:GetAttribute("Offset")) end
 end)

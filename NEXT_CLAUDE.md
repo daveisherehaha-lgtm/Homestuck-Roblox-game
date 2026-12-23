@@ -15,7 +15,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 - **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
-  2. `PLAN2.md`: the owner's second master plan, word for word: **this is the work now.** Stage 1 (the audit) is done: `AUDIT.md`. Stage 2 (maps and models, worst first) is under way: the newest section of `HANDOFF.md` says which maps are done. `PLAN.md` is the first plan; all ten phases are done and its rules still hold.
+  2. `PLAN2.md`: the owner's second master plan, word for word: **this is the work now.** Stage 1 (the audit) is done: `AUDIT.md`. Stage 2 (maps) and Stage 3 (combat, boons, events, bosses) are done: see the newest sections of `HANDOFF.md`. Next: Stage 4, character mastery. Then `PLAN3.md`: the owner's brief for player profiles and stickers (word for word; no sticker art is to be made by us). It takes the place of the Profile redesign (7C). Then Stages 5 to 7 of `PLAN2.md`.
   3. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
   4. `README.md`: what's in the game.
   5. `SCULPT_STANDARD.md`: the quality bar for models.

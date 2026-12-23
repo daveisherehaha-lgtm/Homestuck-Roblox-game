@@ -29,48 +29,11 @@ function P.upgradeCost(id, level) -- price of the next level, or nil when it is 
 	return math.floor((u.base or 120) * 1.55 ^ level / 10) * 10
 end
 
------------------------------------------------------------------- boons (pick one of three; they last for the session)
-P.rarity = { Common = { weight = 60, color = "1E6FB0" }, Rare = { weight = 30, color = "7A2BC8" }, Epic = { weight = 10, color = "F2A400" } }
-P.boonOrder = { "edge", "hide", "quick", "eye", "overflow", "feet", "purse", "leech", "arc", "volatile", "cruel", "brace", "afterimage", "quake", "ember", "dawn", "glass" }
-P.boons = {
-	edge = { name = "Keen Edge", rarity = "Common", mods = { dmg = 0.12 }, text = "+12% damage." },
-	hide = { name = "Thick Hide", rarity = "Common", mods = { hp = 25 }, text = "+25 max health." },
-	quick = { name = "Quick Study", rarity = "Common", mods = { cdr = 0.1 }, text = "Abilities recharge 10% faster." },
-	eye = { name = "Sharp Eye", rarity = "Common", mods = { crit = 0.08 }, text = "+8% critical chance." },
-	overflow = { name = "Overflow", rarity = "Common", mods = { aspect = 0.25 }, text = "Your Aspect Vial fills 25% faster." },
-	feet = { name = "Light Feet", rarity = "Common", mods = { speed = 0.08 }, text = "+8% move speed." },
-	purse = { name = "Heavy Purse", rarity = "Common", mods = { grist = 0.25 }, text = "+25% grist this session." },
-	leech = { name = "Leech Thread", rarity = "Rare", mods = { lifesteal = 0.05 }, text = "Heal for 5% of the damage you deal." },
-	arc = { name = "Loose Current", rarity = "Rare", mods = { arc = 0.2 }, text = "Hits have a 20% chance to leap to another enemy." },
-	volatile = { name = "Volatile", rarity = "Rare", mods = { blast = 1 }, text = "Enemies you defeat explode." },
-	cruel = { name = "Cruel Finish", rarity = "Rare", mods = { critMult = 0.5 }, text = "Critical hits deal 50% more." },
-	brace = { name = "Braced", rarity = "Rare", mods = { armor = 0.12 }, text = "Take 12% less damage." },
-	afterimage = { name = "Afterimage", rarity = "Rare", mods = { afterimage = 1 }, max = 1, text = "Your next hit after a dodge is a critical." },
-	quake = { name = "Quake", rarity = "Epic", mods = { quake = 1 }, text = "Heavy attacks send out a shockwave." },
-	ember = { name = "Everburn", rarity = "Epic", mods = { ember = 1 }, text = "Your hits set enemies alight." },
-	dawn = { name = "Second Dawn", rarity = "Epic", mods = { dawn = 1 }, max = 1, text = "Once per floor, survive a fatal hit at 40% health." },
-	glass = { name = "Glass Crown", rarity = "Epic", mods = { dmg = 0.5, hp = -30 }, max = 1, text = "+50% damage, but 30 less max health." },
-}
+------------------------------------------------------------------ boons (pick one of three; they last for the session): all of it is in shared/Boons
+local Boons = require(Shared.Boons)
+P.rarity, P.boonOrder, P.boons, P.rollBoons = Boons.rarity, Boons.order, Boons.list, Boons.roll
 for id, a in Ancestors.list do -- the heirlooms (shared/Ancestors): never rolled, carried in from the start
 	P.boons[Ancestors.PREFIX .. id] = { name = a.heirloom.name, rarity = "Epic", mods = a.heirloom.mods, max = 1, text = a.heirloom.text }
-end
--- Three different boons, weighted by rarity. `have` = { [id] = count }, so one-time boons are not offered twice.
-function P.rollBoons(rng, have)
-	local pool = {}
-	for _, id in P.boonOrder do
-		local b = P.boons[id]
-		if not b.max or (have[id] or 0) < b.max then table.insert(pool, id) end
-	end
-	local out = {}
-	while #out < 3 and #pool > 0 do
-		local want, pick = rng:NextNumber() * 100, "Common"
-		if want < P.rarity.Epic.weight then pick = "Epic" elseif want < P.rarity.Epic.weight + P.rarity.Rare.weight then pick = "Rare" end
-		local fit = {}
-		for i, id in pool do if P.boons[id].rarity == pick then table.insert(fit, i) end end
-		local i = #fit > 0 and fit[rng:NextInteger(1, #fit)] or rng:NextInteger(1, #pool)
-		table.insert(out, table.remove(pool, i))
-	end
-	return out
 end
 
 ------------------------------------------------------------------ depths: win one to open the next
@@ -207,12 +170,6 @@ do -- self-check: prices climb, rolls are distinct and respect one-time boons, g
 		local u = P.upgrades[id]
 		for l = 1, u.max - 1 do assert(P.upgradeCost(id, l) > P.upgradeCost(id, l - 1), "upgrade price must climb: " .. id) end
 		assert(P.upgradeCost(id, u.max) == nil, "maxed upgrade has no price: " .. id)
-	end
-	local rng = Random.new(1)
-	for _ = 1, 200 do
-		local r = P.rollBoons(rng, { glass = 1, dawn = 1 })
-		assert(#r == 3 and r[1] ~= r[2] and r[2] ~= r[3] and r[1] ~= r[3], "three different boons")
-		for _, id in r do assert(id ~= "glass" and id ~= "dawn", "one-time boon offered twice") end
 	end
 	assert(#P.boonOrder + #Ancestors.order == count(P.boons) and #P.upgradeOrder == count(P.upgrades), "an entry is missing from its order list")
 	for _, m in P.milestones do assert(#m.steps == #m.rewards, "milestone rewards: " .. m.id) end

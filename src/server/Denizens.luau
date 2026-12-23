@@ -2,7 +2,7 @@
 Typheus at the bottom of the old pipe on the Land of Wind and Shade (07083, 07084: blue rock, a teal wall full of pipes), once the imps are out of it;
 Yaldabaoth behind the door with a keyhole in the room behind the Trophy Hall's fireplace (05993, 08053 to 08059: red stone, a path between fires),
 for whoever has opened the last depth. He was the Denizen of the boy who became the one standing in that room.
-The server builds the rock and makes the body solid; client/Lairs brings it to life for each player. Nobody fights here. ]]
+The server builds the rock and makes the body solid; client/Lairs brings it to life for each player. Nobody fights him: you can ask him for an audience (server/Audience). ]]
 
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -14,6 +14,7 @@ local Den = require(Shared.Denizens)
 local Data = require(script.Parent.Data)
 local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
+local Audience = require(script.Parent.Audience)
 
 local Denizens = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -130,6 +131,7 @@ local function chamber(id)
 
 	local gate = World.pylon(O + V(0, 0, -104), m, way.glow)
 	World.prompt(gate, "Go back", id == "typheus" and "THE OLD PIPE" or "THE TROPHY HALL", 9).Triggered:Connect(function(pl) Denizens.leave(pl) end)
+	Audience.build(id, O + V(9, 0, -80), m, def.color)
 	m.Parent = workspace:WaitForChild("World")
 end
 

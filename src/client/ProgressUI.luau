@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progress = require(Shared.Progress)
+local Boons = require(Shared.Boons)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 
@@ -155,9 +156,10 @@ return function(UI, kit)
 		local band = new("Frame", { Size = UDim2.new(0, 44, 1, 0), BorderSizePixel = 0, Parent = b })
 		cards[i] = { b = b, band = band,
 			key = center({ Text = keys[i], Size = UDim2.fromScale(1, 1), FontFace = S.HEAVY, TextSize = 26, Parent = band }),
+			pair = center({ Text = "PAIR", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), FontFace = S.BOLD, TextSize = 11, BackgroundTransparency = 0, BackgroundColor3 = C.ink, TextColor3 = S.P.green, Visible = false, Parent = band }),
 			name = text({ Text = "", Size = UDim2.new(1, -110, 0, 20), Position = UDim2.fromOffset(54, 8), FontFace = S.HEAVY, TextSize = SZ.heading, Parent = b }),
 			rarity = text({ Text = "", Size = UDim2.fromOffset(60, 20), Position = UDim2.new(1, -68, 0, 8), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 10, Parent = b }),
-			text = text({ Text = "", Size = UDim2.new(1, -62, 0, 40), Position = UDim2.fromOffset(54, 30), TextSize = 12, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = b }) }
+			text = text({ Text = "", Size = UDim2.new(1, -62, 0, 40), Position = UDim2.fromOffset(54, 30), FontFace = S.CLEAN, TextSize = 14, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = b }) }
 	end
 	local rerollB = button({ Text = "", Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 292), TextSize = SZ.caption }, function() UI.pickBoon(4) end)
 	rerollB.Parent = boonF
@@ -186,7 +188,7 @@ return function(UI, kit)
 			local n = d.have[id]
 			if not n then continue end
 			local b = Progress.boons[id]
-			local col = hex(Progress.rarity[b.rarity].color)
+			local col = hex(Boons.color(b))
 			S.border().Parent = center({ Text = b.name:sub(1, 1) .. (n > 1 and n or ""), Size = UDim2.fromOffset(28, 28), BackgroundTransparency = 0, BackgroundColor3 = col,
 				TextColor3 = S.onColor(col), FontFace = S.HEAVY, TextSize = SZ.heading, LayoutOrder = i, Parent = chips })
 		end
@@ -199,9 +201,12 @@ return function(UI, kit)
 			local b = Progress.boons[d.offer[i] or ""]
 			c.b.Visible = b ~= nil
 			if not b then continue end
-			local col = hex(Progress.rarity[b.rarity].color)
+			local col = hex(Boons.color(b))
+			local with = Boons.pairs(b.id, d.have) -- the other half of a fusion is already yours
+			local say = Boons.text(b, player.Character and player.Character:GetAttribute("Form")) .. (with and " Joins " .. with .. "." or "")
+			c.pair.Visible, c.text.TextSize = with ~= nil, #say > 100 and 12 or #say > 74 and 13 or 14
 			c.band.BackgroundColor3, c.key.TextColor3 = col, S.onColor(col)
-			c.name.Text, c.text.Text = b.name:upper(), b.text
+			c.name.Text, c.text.Text = b.name:upper(), say
 			c.rarity.Text, c.rarity.TextColor3 = b.rarity:upper(), ink(col)
 			if sig ~= shown then -- deal the cards in from the edge, one after another
 				local home = UDim2.fromOffset(0, 32 + (i - 1) * STEP)

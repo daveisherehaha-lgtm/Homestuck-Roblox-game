@@ -384,6 +384,7 @@ for _, k in { "jane", "jake", "roxy", "dirk" } do
 		if f ~= "prospit" and f ~= "derse" and f ~= "battlefield" then ALPHA_FLOORS[f] = true end
 	end
 end
+C.HIVES, C.TROLL_FLOORS = HIVES, TROLL_FLOORS -- shared/Events
 C.invasions = {
 	{ id = "jacknoir", enemy = "jacknoir", chance = 0.04, hp = 0.45,
 		floors = { johnhouse = true, rosehouse = true, daveapt = true, jadehouse = true, lowas = true, lohac = true, lofaf = true, lolar = true, prospit = true, derse = true },
@@ -448,11 +449,6 @@ C.objectives = {
 	boss = "Defeat %s",
 }
 
-C.events = {
-	reckoning = { name = "THE RECKONING", text = "Meteors are falling. Watch the red circles." },
-	torrent = { name = "GRIST TORRENT", text = "Grist drops doubled on this floor." },
-	guardian = { name = "GUARDIAN STRIFE", text = "Someone's guardian wants a word." },
-}
 
 C.lore = {
 	{ id = "sburb", title = "SBURB", text = "A game that doesn't just change the world. It ends it, and asks you to build the next one." },

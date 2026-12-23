@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local K = require(Shared.Sets)
 local Den = require(Shared.Denizens)
+local Net = require(Shared.Net)
 local S = require(script.Parent.Style)
 local UI = require(script.Parent.UI)
 local U = require(script.Parent.Underlings)
@@ -37,6 +38,7 @@ local function open(id)
 	lair = mine
 	local stand = K.part(V(1, 1, 1), CF(def.at + Den.STAND), S.P.void, nil, folder, { Transparency = 1, CastShadow = false })
 	local pr = S.new("ProximityPrompt", { ActionText = "Listen", ObjectText = def.name, MaxActivationDistance = 26, RequiresLineOfSight = false, Enabled = false, Parent = stand })
+	mine.pr = pr
 	pr.Triggered:Connect(function()
 		if not mine.body or mine.busy then return end
 		mine.busy, pr.Enabled = true, false
@@ -69,6 +71,12 @@ local function open(id)
 end
 
 local function sync() local id = me:GetAttribute("Denizen") if id and Den.list[id] then open(id) else close() end end
+Net.FX.OnClientEvent:Connect(function(k, d) -- an audience with him: nobody presses Listen meanwhile, and he leans into it
+	if k ~= "audience" or not lair or d.id ~= lair.id then return end
+	lair.busy = d.k ~= "over"
+	if lair.pr then lair.pr.Enabled = d.k == "over" end
+	if lair.body and (d.k == "verse" or d.k == "stamp") then U.play(lair.body, "speak") end
+end)
 me:GetAttributeChangedSignal("Denizen"):Connect(sync)
 sync()
 

@@ -1903,6 +1903,7 @@ function H.board(d)
 	for i = -6, 5 do
 		for j = -6, 5 do
 			local at = d.floor + V((i + 0.5) * d.tile, 0, (j + 0.5) * d.tile)
+			if d.rim and math.max(math.abs(at.X - d.floor.X), math.abs(at.Z - d.floor.Z)) > d.rim then continue end -- those have fallen off (client/BossFX rim)
 			if (i + j) % 2 == d.side and ((at - eye) * V(1, 0, 1)).Magnitude < 95 then
 				local p = fxPart({ Size = V(2, 0.1, 2), Color = "B01018", Material = "SmoothPlastic", Transparency = 0.25, CFrame = CFrame.new(at + V(0, 0.06, 0)) })
 				tween(p, d.dur * 0.94, { Size = V(d.tile - 0.6, 0.1, d.tile - 0.6) }, Enum.EasingStyle.Linear) -- full when it is time to be gone
@@ -2239,6 +2240,10 @@ function H.talk(d)
 	if d.model and FX.comps then FX.comps.talk(d.model, math.clamp(#d.text * 0.035, 1, 5)) end
 end -- a consort's line (server/Adventure)
 function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
+function H.order(d) -- server/Events: somebody at a terminal, or somebody much older
+	FX.ui.title(d.voice and d.text or "==> " .. d.text, not d.voice and string.format("COMMAND %d OF 3 · %d SECONDS", d.n, d.secs) or nil, d.voice and "E8E8F0" or "4AC92B", d.voice and d.secs or 3)
+	FX.sound("slam", 0.2)
+end
 function H.drill(d) -- server/Training: a strife drill wave begins
 	FX.ui.title("==> WAVE " .. d.wave .. ".", "STRIFE DRILL · CLEAR IT IN " .. d.time .. " SECONDS", "FF5A5A", 1.6)
 	FX.sound("slam", 0.25)
@@ -2448,6 +2453,7 @@ end
 do -- the ancestors' own moves, on their pages in the archive
 	local pages = require(script.Parent.AncestorFX)({ fxPart = fxPart, tween = tween, lane = lane, disc = disc, prop = prop, shout = shout, rootOf = rootOf, feet = feet, boom = boom, pulse = pulse, shake = shake, flash = flash, sound = FX.sound, zone = H.zone, FX = FX })
 	for kind, f in pages do H[kind] = f end
+	for kind, f in require(script.Parent.BossFX)({ fxPart = fxPart, tween = tween, shout = shout, rootOf = rootOf, shake = shake, sound = FX.sound, pulse = pulse, FX = FX }) do H[kind] = f end
 	for kind, f in require(script.Parent.GodTiers).handlers({ fxPart = fxPart, tween = tween, shout = shout, FX = FX }) do H[kind] = f end
 end
 
