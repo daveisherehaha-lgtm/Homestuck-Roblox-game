@@ -37,6 +37,7 @@ local columnScale = new("UIScale", { Parent = column })
 local selected = 1
 local function fitColumn() -- tall screens are limited by width, wide ones by height
 	local vp = workspace.CurrentCamera.ViewportSize
+	for _, it in ITEMS do if it.noteL then it.noteL.TextSize = vp.Y < 480 and 17 or 13 end end
 	columnScale.Scale = math.clamp(math.min(vp.Y / 660, vp.X / 560), 0.42, 1.7) * math.min(Settings.values.size, 1.05)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitColumn)
@@ -79,7 +80,7 @@ for i, it in ITEMS do
 	it.icon.ZIndex = 4
 	text({ Text = string.format("%02d", i), Size = UDim2.fromOffset(40, 14), Position = UDim2.new(1, -44, 0, 8), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.PIXEL, TextSize = 10, TextColor3 = P.dusk, ZIndex = 3, Parent = it.frame })
 	text({ Text = it.name, Size = UDim2.new(1, -h - 34, 0, i == 1 and 62 or 44), Position = UDim2.fromOffset(h + 16, i == 1 and 22 or 14), FontFace = S.COMIC, TextSize = i == 1 and 58 or 36, TextColor3 = P.void, ZIndex = 3, Parent = it.frame })
-	text({ Text = it.note, Size = UDim2.new(1, -h - 20, 0, 18), Position = UDim2.fromOffset(h + 18, i == 1 and 88 or 60), FontFace = S.BOLD, TextSize = 13, TextColor3 = P.dusk, ZIndex = 3, Parent = it.frame })
+	it.noteL = text({ Text = it.note, Size = UDim2.new(1, -h - 20, 0, 18), Position = UDim2.fromOffset(h + 18, i == 1 and 88 or 60), FontFace = S.BOLD, TextSize = 13, TextColor3 = P.dusk, ZIndex = 3, Parent = it.frame })
 	it.arrow = text({ Text = "<==", Size = UDim2.fromOffset(60, h), Position = UDim2.new(1, 14, 0, 0), FontFace = S.HEAVY, TextSize = 24, TextColor3 = P.green, TextStrokeTransparency = 0.3, Visible = false, ZIndex = 3, Parent = it.frame })
 	it.frame.MouseEnter:Connect(function() choose(i) end)
 	it.frame.SelectionGained:Connect(function() choose(i) end)
@@ -112,11 +113,11 @@ end
 local back = Kit.chip({ Text = "<== BACK", Size = UDim2.fromOffset(150, 42), Position = UDim2.fromOffset(20, 18), TextSize = 18, FontFace = S.HEAVY, Visible = false, ZIndex = 30, Parent = gui }, function() go("home") end)
 local holder = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = gui })
 local fitFrame = new("Frame", { Size = UDim2.fromOffset(640, 590), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = holder })
-Kit.fit(new("UIScale", { Parent = fitFrame }), 640, 590, 90)
+Kit.page(fitFrame, 640, 590, 90, { onClose = function() go("home") end, bottom = 22 })
 local _, openSettings = SettingsUI.build(fitFrame, { onClose = function() go("home") end, onReplay = function() Menu.replay() end })
 
 local credits = new("Frame", { Size = UDim2.fromOffset(600, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.36, 0.5), BackgroundColor3 = P.paper, BorderSizePixel = 0, Rotation = -0.7, Visible = false, Parent = gui }, { S.border(P.void, 5) })
-Kit.fit(new("UIScale", { Parent = credits }), 600, 560, 150)
+Kit.page(credits, 600, 560, 150, { onClose = function() go("home") end, bottom = 22 })
 text({ Text = "THE RESPONSIBLE PARTIES", Size = UDim2.new(1, -40, 0, 60), Position = UDim2.fromOffset(24, 12), FontFace = S.COMIC, TextSize = 50, TextColor3 = P.void, Parent = credits })
 for i, c in {
 	{ "HOMESTUCK, ITS WORLD AND ITS CHARACTERS", "Andrew Hussie. This is an unofficial fan game, not affiliated with or endorsed by its creators." },
@@ -134,8 +135,10 @@ local function placePanels() -- beside the scenery on wide screens, in front of 
 	local wide = vp.X / vp.Y > 1.5
 	local short = vp.Y < 480 -- phones: the frame around the pages gives way to the pages
 	back.Text, back.Size = short and "<==" or "<== BACK", UDim2.fromOffset(short and 56 or 150, 42)
+	back.Position = short and UDim2.fromOffset(4, 64) or UDim2.fromOffset(GuiService.TopbarInset.Min.X + 12, 14) -- Roblox's own buttons have the top left corner
 	strip.Size, readScale.Scale = UDim2.new(1, 0, 0, short and 22 or 30), short and 0.62 or 1
 	if strip.Position.Y.Offset < 0 then strip.Position = UDim2.new(0, 0, 1, -strip.Size.Y.Offset) end
+	wide = wide and not short -- those have the whole width of a phone to themselves
 	fitFrame.Position, credits.Position = UDim2.fromScale(wide and 0.7 or 0.5, 0.5), UDim2.fromScale(wide and 0.34 or 0.5, 0.5)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(placePanels)
@@ -160,7 +163,7 @@ go = function(to)
 	end
 	local home = to == "home"
 	slide(home)
-	back.Visible, readout.Visible = not home, home
+	back.Visible, readout.Visible = not home and (to == "database" or not Kit.short()), home -- on a phone the others have an X in the corner
 	fitFrame.Visible, credits.Visible = to == "config" or to == "input", to == "credits"
 	if fitFrame.Visible then openSettings(to) end
 	World.shot(to, was == "intro" and 2.4 or 1.5)

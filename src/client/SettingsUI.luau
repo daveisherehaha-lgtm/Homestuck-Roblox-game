@@ -25,7 +25,7 @@ local ROWS = {
 
 -- opts: onClose, onReplay (menu only: adds REPLAY OPENING). Returns the panel and an open(page) function.
 function SettingsUI.build(parent, opts)
-	local win = new("Frame", { Size = UDim2.fromOffset(W, H), Position = UDim2.new(0.5, -W / 2, 0.5, -H / 2), BackgroundColor3 = P.void, BackgroundTransparency = 0.06, BorderSizePixel = 0, ZIndex = 5, Parent = parent },
+	local win = new("Frame", { Size = UDim2.fromOffset(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = P.void, BackgroundTransparency = 0.06, BorderSizePixel = 0, ZIndex = 5, Parent = parent },
 		{ S.border(P.paper, 3) })
 	local bar = new("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = P.paper, BorderSizePixel = 0, Parent = win })
 	text({ Text = "SKAIANET // CONTROL PANEL", Size = UDim2.new(1, -60, 1, 0), Position = UDim2.fromOffset(14, 0), FontFace = S.PIXEL, TextSize = 12, TextColor3 = P.void, Parent = bar })

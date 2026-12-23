@@ -74,15 +74,27 @@ return function(UI, gui, overlay)
 		return back, fill, lag
 	end
 	local home = status.Position
-	function Hud.place(side) -- touch: the bottom left corner belongs to the thumb, so the card goes up and the menu hangs under it
+	-- Touch: the bottom left corner belongs to the thumb and the top left one to Roblox's own buttons. In the lobby the card goes beside those and the
+	-- menu under them; in a fight, where the objective needs the top and the menu is down to two buttons, both go under them.
+	function Hud.place(side)
+		local GuiService, me = game:GetService("GuiService"), game:GetService("Players").LocalPlayer
+		local size = gui:FindFirstChildOfClass("UIScale")
 		local function go()
-			local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			home = touch and UDim2.fromOffset(22, 30) or UDim2.new(0, 22, 1, -138)
+			if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
+				home, side.Position = UDim2.new(0, 22, 1, -138), UDim2.new(0, 22, 0.5, -285)
+			else
+				local top, k = GuiService.TopbarInset, size.Scale
+				local under = math.max(top.Height, 36) / k + 8
+				if me:GetAttribute("Run") or me:GetAttribute("Match") then
+					home, side.Position = UDim2.fromOffset(22, under + 20), UDim2.fromOffset(22, under + 152)
+				else
+					home, side.Position = UDim2.fromOffset(top.Min.X / k + 22, 30), UDim2.fromOffset(22, under)
+				end
+			end
 			status.Position = home
-			side.Position = touch and UDim2.fromOffset(22, 166) or UDim2.new(0, 22, 0.5, -285)
 		end
-		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(go)
 		go()
+		return go -- client/UI calls it when the size, the input or what the player is doing changes
 	end
 	local hpBack, hpFill, hpLag = bar(56, 22, status)
 	local hpL = text({ Text = "", Size = UDim2.new(1, -8, 1, 0), TextXAlignment = RIGHT, FontFace = S.COMIC, TextSize = 19, TextColor3 = P.paper, ZIndex = 3, Parent = hpBack }, {})

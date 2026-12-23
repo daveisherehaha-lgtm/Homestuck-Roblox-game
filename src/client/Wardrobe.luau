@@ -32,7 +32,7 @@ local Wardrobe = {}
 local gui = new("ScreenGui", { Name = "Wardrobe", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
 local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "THE WARDROBIFIER", C.pester, function() UI.close() end)
 window.Name, body.Name = "WardrobeWindow", "Body"
-Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
+Kit.page(window, W, H, 40, { onClose = function() UI.close() end })
 UI.adopt("wardrobe", window)
 
 local function ink(c) c = hex(c) return S.onColor(c) == C.ink and c:Lerp(C.ink, 0.45) or c end -- readable on paper

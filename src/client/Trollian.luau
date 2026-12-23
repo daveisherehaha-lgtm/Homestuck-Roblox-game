@@ -25,7 +25,7 @@ local Trollian = {}
 local gui = new("ScreenGui", { Name = "Trollian", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
 local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "TROLLIAN", C.danger, function() UI.close() end)
 window.Name, body.Name = "TrollianWindow", "Body"
-Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
+Kit.page(window, W, H, 40, { onClose = function() UI.close() end })
 UI.adopt("trollian", window)
 
 local paint

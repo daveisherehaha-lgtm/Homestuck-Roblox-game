@@ -39,7 +39,7 @@ local behind = new("TextButton", { Name = "Behind", Text = "", AutoButtonColor =
 behind.Activated:Connect(function() UI.close() end)
 local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "CHARACTER FILES", C.sylladex, function() UI.close() end)
 window.Name, body.Name = "File", "Body"
-Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
+Kit.page(window, W, H, 40, { onClose = function() UI.close() end })
 UI.adopt("files", window)
 local hsMenu
 window:GetPropertyChangedSignal("Visible"):Connect(function()

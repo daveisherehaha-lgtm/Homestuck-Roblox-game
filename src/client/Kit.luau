@@ -113,4 +113,85 @@ function Kit.fit(scale, w, h, margin) -- keeps a panel of w by h inside any scre
 	Settings.onChange(go)
 end
 
+-- A window (w by h, centred in its parent) with its own UIScale. Where there is room all of it is on the screen at once. On a phone that would leave
+-- 6 point letters and buttons nobody can hit, so there it is as wide as the screen and dragged up and down, with an X that stays where it is.
+-- opts: under (the UIScale over its parent), onClose, bottom (pixels to stay clear of down there)
+local TOP = 44 -- a tall window starts this far down: Roblox's own buttons are in the corner above it
+local safe = new("ScreenGui", { Name = "SafeArea", ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, ResetOnSpawn = false, Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") })
+function Kit.short() return workspace.CurrentCamera.ViewportSize.Y < 480 end
+-- On a phone, letters grow (by up to `most`) for as long as they still fit the box they were given; anywhere else they are left alone.
+function Kit.legible(root, most)
+	local begun = false
+	local function look(o)
+		if not (o:IsA("TextLabel") or o:IsA("TextButton")) or o.TextScaled or o:GetAttribute("Legible") then return end
+		o:SetAttribute("Legible", true) -- once is enough, even in a window inside a window
+		local base, due, mine = o.TextSize, false, false
+		local function fit()
+			due = false
+			if not o:IsDescendantOf(root) or o.AbsoluteSize.X < 2 or o.Text == "" then return end
+			mine = true
+			local size = Kit.short() and math.floor(base * most) or base
+			o.TextSize = size
+			local function out() local b, a = o.TextBounds, o.AbsoluteSize return not o.TextFits or b.X > a.X - (o:FindFirstChildOfClass("UIPadding") and 20 or o:IsA("TextButton") and 6 or 0) or b.Y > a.Y + 1 end
+			while size > base and out() do size -= 1 o.TextSize = math.max(size, base) end
+			mine = false
+		end
+		local function later() if not due then due = true task.defer(fit) end end
+		o:GetPropertyChangedSignal("Text"):Connect(later)
+		o:GetPropertyChangedSignal("AbsoluteSize"):Connect(later)
+		o:GetPropertyChangedSignal("TextSize"):Connect(function() if not mine then base = o.TextSize later() end end) -- whoever drew it changed its mind
+		later()
+	end
+	local function begin()
+		if begun or not Kit.short() then return end
+		begun = true
+		for _, o in root:GetDescendants() do look(o) end
+		root.DescendantAdded:Connect(look)
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(begin)
+	begin()
+end
+
+function Kit.page(win, w, h, margin, opts)
+	opts = opts or {}
+	local scale, home, pan, x = new("UIScale", { Parent = win }), win.Parent, nil, nil
+	local function follow()
+		if not pan then return end
+		pan.Visible, x.Visible = win.Visible, win.Visible and opts.onClose ~= nil
+		if win.Visible then pan.CanvasPosition = Vector2.zero end
+	end
+	local function go()
+		local vp, size = workspace.CurrentCamera.ViewportSize, Settings.values.size
+		if not Kit.short() then
+			if pan then win.Parent = home pan:Destroy() x:Destroy() pan, x = nil, nil end
+			scale.Scale = opts.under and 1 or math.clamp(math.min(vp.X / (w + margin), vp.Y / (h + margin)), 0.3, 1.6) * math.min(size, 1.1)
+			return
+		end
+		h = win.Size.Y.Offset -- one of them grows
+		local under, bottom = opts.under and opts.under.Scale or 1, opts.bottom or 0
+		local wide = safe.AbsoluteSize.X > 100 and math.min(safe.AbsoluteSize.X, vp.X) or vp.X
+		local k = math.clamp((wide - 28) / w * math.min(size, 1), 0.3, 1)
+		if not pan then
+			pan = new("ScrollingFrame", { Name = win.Name .. "Pan", AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarImageColor3 = P.green, ScrollingDirection = Enum.ScrollingDirection.Y,
+				Selectable = false, ZIndex = win.ZIndex, Parent = home })
+			x = Kit.chip({ Name = "Shut", Text = "X", FontFace = S.COMIC, AnchorPoint = Vector2.new(1, 0), ZIndex = win.ZIndex + 1, Parent = home }, function() opts.onClose() end, P.blood)
+			win.Parent = pan
+		end
+		pan.Size, pan.Position = UDim2.new(0, (w * k + 28) / under, 1, -bottom / under), UDim2.fromScale(0.5, 0)
+		pan.CanvasSize, pan.ScrollBarThickness = UDim2.fromOffset(0, math.max(vp.Y - bottom, h * k + 2 * TOP) / under), 8
+		x.Size, x.Position, x.TextSize = UDim2.fromOffset(44 / under, 36 / under), UDim2.new(0.5, (w * k / 2 + 3) / under, 0, math.max(6, (vp.Y - bottom - h * k) / 2 - 3) / under), 24 / under
+		scale.Scale = k / under
+		follow()
+	end
+	win:GetPropertyChangedSignal("Visible"):Connect(follow)
+	win:GetPropertyChangedSignal("Size"):Connect(go)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(go)
+	safe:GetPropertyChangedSignal("AbsoluteSize"):Connect(go)
+	if opts.under then opts.under:GetPropertyChangedSignal("Scale"):Connect(go) end
+	Settings.onChange(go)
+	go()
+	Kit.legible(win, 1.35)
+	return scale
+end
+
 return Kit

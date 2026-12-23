@@ -19,7 +19,7 @@ local Shop = {}
 local gui = new("ScreenGui", { Name = "Shop", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = me:WaitForChild("PlayerGui") })
 local window, body = S.window({ Size = O(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, Active = true, Parent = gui }, "EXTRAS", C.gold, function() UI.close() end)
 window.Name, body.Name = "ShopWindow", "Body"
-Kit.fit(new("UIScale", { Parent = window }), W, H, 40)
+Kit.page(window, W, H, 40, { onClose = function() UI.close() end })
 UI.adopt("shop", window)
 
 text({ Text = "None of this makes anybody stronger or gets anybody anywhere faster. Everything else in the game can be had without paying.", Size = O(W - 40, 36), Position = O(16, 10), FontFace = S.CLEAN, TextSize = 14,

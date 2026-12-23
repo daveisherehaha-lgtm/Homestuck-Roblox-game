@@ -83,6 +83,23 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	elseif cmd == "slip" then -- what the slip at the side says
 		local f = pl.PlayerGui.HS:FindFirstChild("Slip", true)
 		return f and f.Visible and f:FindFirstChildOfClass("TextLabel").Text or nil
+	elseif cmd == "spectate" then -- what watching looks like from here (client/Spectate). ...: the arena, if there is one
+		local g, floor, cam = pl.PlayerGui.Spectate, ..., workspace.CurrentCamera
+		local sub = cam.CameraSubject
+		local body = sub and sub:IsA("Humanoid") and sub.Parent
+		local whose = body and game.Players:GetPlayerFromCharacter(body)
+		local bars, top, n = 0, pl.PlayerGui:FindFirstChild("Strife"), 0
+		top = top and top:FindFirstChildOfClass("Frame")
+		for _, f in top and top.Visible and top:GetChildren() or {} do if f:IsA("Frame") then bars += 1 end end
+		for _, x in floor and floor:GetDescendants() or {} do if x:IsA("BasePart") then n += 1 end end
+		local who = "" for _, x in g:GetDescendants() do if x:IsA("TextLabel") and x.TextSize >= 20 and x.Parent:IsA("Frame") then who = x.Text end end
+		return { on = g.Enabled, who = who, subject = whose and whose.Name or tostring(sub), fighter = whose ~= nil and whose ~= pl and whose:GetAttribute("Match") ~= nil, own = whose == pl,
+			seen = body ~= nil and body:FindFirstChild("HumanoidRootPart") ~= nil and body.HumanoidRootPart.Position.Magnitude > 400, floor = n, bars = bars }
+	elseif cmd == "load" then -- frames, memory and how much there is to draw
+		local n, t = 0, os.clock()
+		while os.clock() - t < 2 do game:GetService("RunService").RenderStepped:Wait() n += 1 end
+		local parts = 0 for _, x in workspace:GetDescendants() do if x:IsA("BasePart") then parts += 1 end end
+		return ("%d frames a second, %d MB, %d parts"):format(n / 2, game:GetService("Stats"):GetTotalMemoryUsageMb(), parts)
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)
 	elseif cmd == "sees" then local p = game.Players:FindFirstChild((...)) local c = p and p.Character return c ~= nil and c.PrimaryPart ~= nil and pl.Character ~= nil and (c:GetPivot().Position - pl.Character:GetPivot().Position).Magnitude < 60 end
 end

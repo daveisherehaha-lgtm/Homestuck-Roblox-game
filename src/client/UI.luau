@@ -18,6 +18,7 @@ local S = require(script.Parent.Style)
 local Poses = require(script.Parent.Poses)
 local GodTiers = require(script.Parent.GodTiers)
 local Settings = require(script.Parent.Settings)
+local Kit = require(script.Parent.Kit)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
 local UI = { menuOpen = false, profile = nil, showcase = function() end, openFile = function() end, onFiles = function() end, -- the last two are Files'
@@ -207,8 +208,9 @@ end
 ------------------------------------------------------------------ menus
 local menus = {}
 local function window(w, h, title, color)
-	local m, body = S.window({ Size = UDim2.fromOffset(w, h), Position = UDim2.new(0.5, -w / 2, 0.5, -h / 2), Visible = false, ZIndex = 5, Parent = gui },
+	local m, body = S.window({ Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 5, Parent = gui },
 		title, color, function() UI.close() end)
+	Kit.page(m, w, h, 0, { under = scale, onClose = function() UI.close() end })
 	return m, body
 end
 
@@ -616,9 +618,10 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ EMOTES
-local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 408), Position = UDim2.new(0, 236, 0.5, -204), Visible = false, ZIndex = 5, Parent = gui },
+local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 408), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 356, 0.5, 0), Visible = false, ZIndex = 5, Parent = gui },
 	"EMOTES", C.pester, function() UI.close() end)
 menus.emotes = emoteMenu
+Kit.page(emoteMenu, 240, 560, 0, { under = scale, onClose = function() UI.close() end })
 for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { "LAUGH", "laugh" }, { "DANCE", "dance" },
 	{ "DANCE 2", "dance2" }, { "DANCE 3", "dance3" }, { "POSE", "showcase" } } do
 	button({ Text = e[1], Size = UDim2.new(0.5, -14, 0, 36), Position = UDim2.new(((i - 1) % 2) * 0.5, ((i - 1) % 2) == 0 and 10 or 4, 0, 10 + math.floor((i - 1) / 2) * 44) }, function()
@@ -660,7 +663,7 @@ do -- emotes earned out in the world (shared/Progress emotes); locked ones say w
 		local own = UI.profile ~= nil and Progress.moves[1].has(UI.profile)
 		more.Visible = own or Shop.selling("moves")
 		emoteMenu.Size = UDim2.fromOffset(240, more.Visible and 560 or 408)
-		emoteMenu.Position = UDim2.new(0, 236, 0.5, more.Visible and -280 or -204)
+		emoteMenu.Position = Kit.short() and UDim2.fromScale(0.5, 0.5) or UDim2.new(0, 356, 0.5, 0)
 		for _, b in extra do b.TextColor3 = own and C.ink or C.dim end
 		for e, b in earned do
 			local on = UI.profile ~= nil and e.has(UI.profile)
@@ -684,9 +687,13 @@ function UI.lore(title, body)
 end
 
 ------------------------------------------------------------------ TALK (a consort speaking; server/Adventure runs the conversation)
-local talkPanel, talkBody = S.window({ Size = UDim2.fromOffset(640, 200), Position = UDim2.new(0.5, -320, 1, -236), Visible = false, ZIndex = 5, Parent = gui },
+local talkPanel, talkBody = S.window({ Size = UDim2.fromOffset(640, 200), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -36), Visible = false, ZIndex = 5, Parent = gui },
 	"", C.sburb, function() request("talk", 0) end)
 menus.talk = talkPanel
+local talkScale = new("UIScale", { Parent = talkPanel })
+local function talkSize() talkScale.Scale = Kit.short() and 1.6 or 1 end -- a phone's HUD is half size: too small to read a conversation in
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(talkSize)
+talkSize()
 local talkBar
 for _, f in talkPanel:GetChildren() do if f:IsA("Frame") and f ~= talkBody then talkBar = f end end
 local talkName = talkBar:FindFirstChildOfClass("TextLabel")
@@ -1136,6 +1143,7 @@ require(script.Parent.ProgressUI)(UI, { gui = gui, menus = menus, window = windo
 ------------------------------------------------------------------ open / close
 menus.settings = require(script.Parent.SettingsUI).build(gui, { onClose = function() UI.close() end })
 menus.settings.Visible = false
+Kit.page(menus.settings, 640, 590, 0, { under = scale, onClose = function() UI.close() end })
 function UI.open(name, tab)
 	local m = menus[name]
 	if not m then return end
@@ -1144,7 +1152,7 @@ function UI.open(name, tab)
 	if was then return end
 	m.Visible, UI.menuOpen = true, true
 	chatAside(m)
-	local home = UDim2.new(m.Position.X.Scale, m.Position.X.Offset, 0.5, -m.Size.Y.Offset / 2)
+	local home = UDim2.new(m.Position.X.Scale, m.Position.X.Offset, 0.5, (m.AnchorPoint.Y - 0.5) * m.Size.Y.Offset)
 	m.Position = home + UDim2.fromOffset(0, 26)
 	tween(m, 0.28, { Position = home })
 	if name == "profile" then
@@ -1172,7 +1180,7 @@ local function sideBtn(label, order, fn, kind)
 	b.Parent = side
 	return b
 end
-Hud.place(side)
+local placeSide = Hud.place(side)
 sideBtn("CHARACTERS", 1, function() UI.open("characters") end)
 sideBtn("FILES", 2, function() UI.openFile() end)
 sideBtn("ALBUM", 3, function() UI.openAlbum() end)
@@ -1191,13 +1199,37 @@ end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
 local sessionBtn = sideBtn("SBURB GATE", 11, function()
-	if busy() then request("leave") else request("enter") end
+	if busy() then request("leave") else
+		if menus.phone.Visible then UI.close() end
+		request("enter")
+	end
 end, "command")
+-- A phone has no room for the list: its lower half is where the thumb steers. There it is one button, and the list a window of its own, as big as fingers.
+local phoneW, phoneBody = window(660, 282, "WHAT WILL YOU DO?", C.sburb)
+menus.phone = phoneW
+local menuBtn = button({ Name = "Menu", Text = "MENU", Size = UDim2.fromOffset(190, 72), TextSize = 34, Visible = false }, function() UI.open("phone") end, "command")
+menuBtn.Parent = gui
+local sideList, sideScale = side:FindFirstChildOfClass("UIListLayout"), new("UIScale", { Parent = side })
+local function dress()
+	local small = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local folded = small and not busy()
+	for _, x in side:GetChildren() do if x:IsA("UIGridLayout") then x:Destroy() end end
+	sideList.Parent = not folded and side or nil
+	if folded then new("UIGridLayout", { CellSize = UDim2.fromOffset(206, 52), CellPadding = UDim2.fromOffset(9, 9), SortOrder = Enum.SortOrder.LayoutOrder, Parent = side }) end
+	side.Size = folded and UDim2.new(1, -20, 1, -16) or UDim2.fromOffset(210, 506)
+	side.Parent = folded and phoneBody or gui
+	sideScale.Scale = small and not folded and 1.5 or 1
+	menuBtn.Visible = folded
+	placeSide()
+	if folded then menuBtn.Position, side.Position = side.Position, UDim2.fromOffset(10, 10) end
+	if UI.profile then UI.refreshProgress(UI.profile, goalBtn, upBtn) end
+end
 local function onBusy()
 	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
 		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 10 end
 	end
+	dress()
 	if busy() then
 		UI.close()
 		resView.set(player.Character, "ready", player:GetAttribute("TextColor"))
@@ -1206,6 +1238,21 @@ end
 player:GetAttributeChangedSignal("Run"):Connect(onBusy)
 player:GetAttributeChangedSignal("Match"):Connect(onBusy)
 player:GetAttributeChangedSignal("Zone"):Connect(onBusy)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(dress)
+game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(dress)
+scale:GetPropertyChangedSignal("Scale"):Connect(dress)
+dress()
+Kit.legible(gui, 1.4)
+if UserInputService.TouchEnabled then -- the stick, Jump and the attack buttons lie over a window's corners, so they go while one is open
+	local was = false
+	RunService.Heartbeat:Connect(function()
+		if UI.menuOpen == was then return end
+		was = UI.menuOpen
+		game:GetService("GuiService").TouchControlsEnabled = not was
+		local cas = player.PlayerGui:FindFirstChild("ContextActionGui")
+		if cas then cas.Enabled = not was end
+	end)
+end
 
 ------------------------------------------------------------------ profile
 function UI.setProfile(p)
