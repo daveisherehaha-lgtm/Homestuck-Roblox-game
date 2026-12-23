@@ -1988,3 +1988,18 @@ John: fly the storm's rings. Rose: see the one path that will be safe, then take
 - A bug that test found, now fixed: leaving a trial by the session gate kept the God Tier body without having earned it.
 
 **Not checked:** a person playing the trials (they may be too hard or too easy), Jade's awakening since its extra cubes were taken out, the victory poses on the real results screen, phones, controllers, sound by ear, saving in the published place.
+
+## 24 December 2026: trinkets, captchalogue and collections, Phase 6 (IN PROGRESS)
+
+The design, so that whoever picks this up can carry on. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-cards`.
+
+**One system, three uses.** Everything collected is a captchalogue card (`shared/Cards`). The album shows them, alchemy combines them, and some of them are trinkets.
+
+- **Most cards aren't saved twice.** People, creatures, weapons, keepsakes, heirlooms, God Tiers and rare discoveries are read from what the save already knows (files, `Anc`, `Discoveries`, `Memories`, `Secrets`, `Lore`), so nobody starts from nothing. Only objects that are picked up or made are new: `profile.Cards[id] = true`.
+- **Objects** are the comic's own ingredients (a pogo ride, a PDA, a wizard statue). One lies on a session floor when somebody there still lacks one from that place, like the pieces of a file.
+- **Alchemy** follows the comic's rules: two or three cards, `&&` or `||`, and grist. The recipes are the ones the characters really make: 2953 to 2961 (John), 3703 to 3712 (Rose), 3721 to 3741 (Dave), 5047 to 5068 (Jade). Left out: real brands and people, alcohol, and the one with a swear for a name.
+- **Codes:** every card has an eight-character code on its back. A made thing's code really is the AND or the OR of its ingredients' codes, as in the comic (2953). Typing in the code of a found object makes a copy for grist (2425, 2547: the kids send each other codes).
+- **Trinkets:** two slots, each about as strong as one Common boon, carried in from the start of a session the way an heirloom is (`Progress.boons`, `Data.boons`). Some do more for the character they belong to. Never in a strife. They come from alchemy, finished files and rare discoveries. Never for Robux, never by chance.
+- **Weapons** that are made are a look for whoever fights with that kind (Pogo Hammer for John, Thorns of Oglogoth for Rose). No change to damage.
+- **Album:** a page per kind, silhouettes for what is missing with where to look, and pay for half a page and a whole one.
+- The server decides everything: what is found, what a combination makes, what it costs, what is worn.
