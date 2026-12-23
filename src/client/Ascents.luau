@@ -368,7 +368,7 @@ local octet
 local function die8() -- one of the fluorite octet (04099): eight faces. Returns what moves it.
 	if octet == nil then
 		local ok, b = pcall(function()
-			return Sculpt.build({ { Sculpt.shape():loft({ { cf = CF(0, 2.9, 0), rx = 0, ry = 0 }, { cf = CF(0, 0, 0) * A(math.pi / 2, 0, 0), rx = 2.2, ry = 2.2 }, { cf = CF(0, -2.9, 0), rx = 0, ry = 0 } }, 4), { color = hex("2A8AE0"), ink = 0.13, crease = 10 } } })
+			return require(script.Parent.Carve)({ { Sculpt.shape():loft({ { cf = CF(0, 2.9, 0), rx = 0, ry = 0 }, { cf = CF(0, 0, 0) * A(math.pi / 2, 0, 0), rx = 2.2, ry = 2.2 }, { cf = CF(0, -2.9, 0), rx = 0, ry = 0 } }, 4), { color = hex("2A8AE0"), ink = 0.13, crease = 10 } } })
 		end)
 		octet = ok and b or false
 	end

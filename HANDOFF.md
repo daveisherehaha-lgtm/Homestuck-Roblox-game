@@ -2078,6 +2078,8 @@ Backup from before it: `backups/src-2026-12-24-before-skins`.
 
 **A bug this found, now fixed:** when Roblox couldn't fetch a player's own avatar, taking a skin off left pieces of it on.
 
+**Checked in Studio (muted):** alone, the window, buying, wearing, taking off, plates; with two players, part 10 (each sees the other's skin, junk refused). **Not checked:** see the list at the end of this file.
+
 ## 24 December 2026: Roblox features and community, Phase 9
 
 **What it is:** a program called Trollian, in the side menu and on a terminal with three screens at the back of the lobby.
@@ -2127,3 +2129,32 @@ Backup from before it: `backups/src-2026-12-24-before-skins`.
 - **Private servers:** a setting in the Creator Hub, best free.
 
 **Where it is in the code:** `shared/Shop` (the list, and the rules to read before filling in a pass), `server/Shop` (asks Roblox who owns what at every join; never saved), `client/Shop` (the window). Outfits are in `server/Skins` and `client/Wardrobe`; a save keeps `Outfits`. Test: `TestHook "own"`.
+
+**Checked in Studio (muted):** outfit slots with two players (part 10), and that no player sees any sign of the shop. **Not checked:** a real purchase, because no pass exists.
+
+## 24 December 2026: old maps, props and models redone (newest)
+
+The owner asked for this once all ten phases were built. Backup from before it: `backups/src-2026-12-24-before-props`. Everything is after the comic's own panels; page numbers are in the code. Nothing here changes a rule, a number or a save.
+
+- **Lobby** (`server/Machines`): Totem Lathe, Punch Designix, Cruxtruder, Quest Bed, the gates' pads and signs, the spectators' window, the Pesterchum lounge, the lore cards.
+- **Floors of sessions** (`server/Grounds`): what stands about and what stands at the far end, for Wind and Shade, Heat and Clockwork, Frost and Frogs, Light and Rain, the Dream Bubble and the Battlefield. `World.buildFloor` calls `props[land]` and `marks[land]`. The suns in Light and Rain must keep adding to `out.lights`: standing by one is worth something in the rain.
+- **Horizons** (`client/Arena`): dead giants and pale trees in place of windmills and lollipop lamps, trunks behind Frost and Frogs, spired castles on the Battlefield.
+- **Grist** (`client/Grist`, pages 2099, 2306, 2783): five-sided gems, chalk and marble cubes, amber and tar drops, a blob of mercury. The piles in the lobby are the same.
+- **The Alchemiter** (`Machines.alchemiter`, page 2521): a riveted slab, a platter with a star cut in it, and the jointed arm that reads the totem.
+- **The pads that lead somewhere** (`World.pylon`): a stepped stone pad with the comic's star on it.
+- **Strifes on a Land's floor:** cover now stands the same for both sides.
+- **The salamander village** (`server/Adventure`, with `Grounds.stump`, `glowtree`, `pyxis`): houses are hollow stumps thatched with leaves, as on page 3384.
+- **John's house** (`Sets.egbert`, page 1901): in the Dream Bubbles, on the tower in the menu and on the horizons.
+- **The Crew's back room and Snowman's table** (`server/Story`).
+- **Shared pieces** (`shared/Sets`): all six chess pieces, gears you see through, pines, `spike`. A gear lying flat keeps its full disc, because people stand on some.
+
+**Looked at and left alone:** the kids' houses, the alpha Lands, the trolls' floors, Prospit, Derse, the Veil, the rooftop, the Beat Mesa and Phase 7's Lands. They were already made from panels.
+
+**A bug this found, now fixed:** a client can only hold about seven unfinished meshes. When more were wanted at the same moment, the rest were refused and stayed missing for the whole visit: an effect, a prop, in the worst case an underling. `client/Carve` waits for room and tries again, and everything that builds a mesh now goes through it. Thirty at once, in Studio: 7 made and 23 lost before, 30 made in 0.9 seconds after. `Sculpt.luau` itself was not changed.
+
+**Checked in Studio (muted)**
+- Seen alone: all six floors with their horizons, the lobby's machines, the lounge, the gates, the grist on the floor and in piles, the pads, the village, John's house, the Crew's back room.
+- Two players: parts 1 to 9 and 11 after the lobby and floors were redone, then 10 and 3 again at the very end. Everything passed, with no script errors.
+- Seen for Phase 8 at the same time: Redglare, the Disciple, the lab coat, the cat and the dead Dave as skins, and the picture in the Wardrobifier's dial.
+
+**Not checked:** a phone or a slow PC, four players, the stairs on John's tower, the spectators' window with a strife in it, the name plates over heads in the world, the slip for a new skin, the God Tier outfits of Dirk, Jake, Aradia and Vriska.

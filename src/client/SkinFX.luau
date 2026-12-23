@@ -124,7 +124,7 @@ local built = {}
 local function get(art, color)
 	local key = art .. color
 	if built[key] == nil then
-		local ok, b = pcall(function() return Sculpt.build(ART[art](hex(color))) end)
+		local ok, b = pcall(function() return require(script.Parent.Carve)(ART[art](hex(color))) end)
 		if not ok then warn("[SkinFX] couldn't draw " .. art .. ": " .. tostring(b)) end
 		if ok then b.body.CastShadow = false end
 		built[key] = ok and b or false

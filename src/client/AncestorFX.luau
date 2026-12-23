@@ -88,7 +88,7 @@ return function(T)
 	end
 	local function die8() -- one of the fluorite octet (04099): eight faces, cut from something blue
 		return carved("die", function()
-			return Sculpt.build({ { Sculpt.shape():loft({ { cf = CF(0, 1.5, 0), rx = 0, ry = 0 }, { cf = CF(0, 0, 0) * A(math.pi / 2, 0, 0), rx = 1.15, ry = 1.15 }, { cf = CF(0, -1.5, 0), rx = 0, ry = 0 } }, 4), { color = S.hex("2A8AE0"), ink = 0.08, crease = 10 } } })
+			return require(script.Parent.Carve)({ { Sculpt.shape():loft({ { cf = CF(0, 1.5, 0), rx = 0, ry = 0 }, { cf = CF(0, 0, 0) * A(math.pi / 2, 0, 0), rx = 1.15, ry = 1.15 }, { cf = CF(0, -1.5, 0), rx = 0, ry = 0 } }, 4), { color = S.hex("2A8AE0"), ink = 0.08, crease = 10 } } })
 		end)
 	end
 	local function dragon() -- Pyralspite from below: all wings, and white
@@ -106,7 +106,7 @@ return function(T)
 				table.insert(list, { shape():tube({ V(s * 0.8, 0.8, -18), V(s * 1.7, 1.8, -16), V(s * 2.4, 2.2, -13.4) }, { 0.5, 0.36, 0 }, 6), WHITE })
 				table.insert(list, { shape():blob(CF(s * 0.9, 0.7, -19.6), 0.34, 0.34, 0.5, 8), { color = S.hex("E00000"), ink = 0 } })
 			end
-			return Sculpt.build(list)
+			return require(script.Parent.Carve)(list)
 		end)
 	end
 	local BEAST = { -- something with horns, at a run

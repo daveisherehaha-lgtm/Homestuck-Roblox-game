@@ -733,7 +733,7 @@ BUILD.lotam = alternia({ skaia = true, rock = "2A1A4A", ground = "4A2A6A", bands
 	end })
 BUILD.lodag = alternia({ skaia = true, rock = "2A6A2A", ground = "3A9A2A", bands = { "3A6AE8", "E8F0FF" }, ceiling = "4A8AE8", hills = { "3A9A2A", "4AB03A" } })
 
-function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale blue leaves
+function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, trees of pale light and dead brown giants
 	local rock, hill, leaf = hex("16203C"), hex("1E2C54"), hex("86B8FF")
 	common(rock, hex("22335E"), { checks = 16 })
 	sky("2E56C0", "3A3AA8", "2C78B8")
@@ -749,25 +749,34 @@ function BUILD.lowas() -- wind and shade: indigo hills, oil pipes, lamps of pale
 		P(V(0.4, 8, 8), at * CF(26.6, h, 0), leaf, "Neon", { Shape = Enum.PartType.Cylinder, CastShadow = false })
 		for r = 1, 2 do CY(2, 11, at * CF(0, h * r / 3, 0), c:Lerp(PAPER, 0.2), "Metal") end
 	end
-	for i = 1, 16 do -- shade trees, lit from inside
+	local function bar(a, b, w, c, mat, props) P(V(w, w, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), c, mat, props) end
+	for i = 1, 16 do -- pale trees with no leaves, only light (3295)
 		local at, h = polar(i, 16, rng:NextNumber(134, 190), -3, 0.2), rng:NextNumber(20, 38)
-		CY(h, 2.4, at * CF(0, h / 2, 0) * A(rng:NextNumber(-0.1, 0.1), 0, 0.06), "101830", "Wood")
-		for k = 0, 2 do
-			local b = BA(h * (0.42 - k * 0.07), at * CF((k - 1) * h * 0.2, h * (0.94 + k % 2 * 0.18), (k % 2) * 3), leaf:Lerp(hill, 0.25 + k * 0.2), k == 0 and "Neon" or "SmoothPlastic", NEON)
-			b.Transparency = k == 0 and 0.35 or 0.15
+		local top = at * V(rng:NextNumber(-2, 2), h * 0.5, 0)
+		bar(at.Position, top, 2.2, "1FA890", "SmoothPlastic")
+		for k = 0, 3 do
+			local a = k * 1.6 + i
+			local mid = top + V(math.cos(a) * h * 0.2, h * 0.22, math.sin(a) * h * 0.2)
+			bar(top, mid, 1.4, "1FA890", "SmoothPlastic")
+			for j = -1, 1, 2 do bar(mid, mid + V(math.cos(a + j * 0.6) * h * 0.2, h * 0.28, math.sin(a + j * 0.6) * h * 0.2), 0.8, "3CF0D0", "Neon", NEON) end
 		end
 	end
-	for i = 1, 3 do -- windmills
-		local at, h = polar(i * 2 + 0.6, 7, 205, -8, 0.1), 70
-		CY(h, 8, at * CF(0, h / 2, 0), "33456E", "Slate")
-		CY(8, 11, at * CF(0, h + 3, 0), "1A2442", "Slate")
-		local m = Instance.new("Model")
-		for b = 0, 3 do
-			K.part(V(1, 34, 1), C * at * CF(0, h, -7) * A(0, 0, b * math.pi / 2) * CF(0, 17, 0), hex("C8D6F0"), "Wood", m)
-			K.part(V(7, 24, 0.4), C * at * CF(0, h, -7) * A(0, 0, b * math.pi / 2) * CF(3.6, 20, 0), hex("8FB2E8"), "Fabric", m)
+	for i = 1, 5 do -- and the giants: bare brown trunks, snapped off up in the cloud (3291, 3294)
+		local at, h, d = polar(i + 0.1, 5, 210, -10, 0.15), rng:NextNumber(80, 130), rng:NextNumber(18, 26)
+		for k = 0, 2 do CY(h * 0.36, d * (1.1 - k * 0.16), at * CF(0, h * (0.17 + k * 0.33), 0), k == 1 and "5E3E28" or "6E4A30", "Wood") end
+		for k = 0, 8 do
+			local a = at * A(0, k / 9 * math.pi * 2, 0)
+			P(V(d * 0.16, h * 0.96, d * 0.2), a * CF(0, h * 0.48, -d * 0.49) * A(0.016, 0, 0), "452C1C", "Wood")
+			P(V(d * 0.26, d * (0.8 + k % 3 * 0.5), d * 0.14), a * CF(0, h + d * 0.3, -d * 0.3), k % 2 == 0 and "6E4A30" or "8A6244", "Wood", { Shape = Enum.PartType.Wedge })
+			if k % 2 == 0 then P(V(d * 0.3, d * 0.7, d * 1.2), a * CF(0, 8 + d * 0.3, -d * 0.95), "5E3E28", "Wood", { Shape = Enum.PartType.Wedge }) end
 		end
-		m.WorldPivot, m.Parent = C * at * CF(0, h, -7), F
-		turn(m, 0.5 + i * 0.12)
+		for k = 0, 2 do
+			local a = at * A(0, k * 2.2 + i, 0)
+			local from, mid = a * V(0, h * (0.6 + k * 0.12), 0), a * V(0, h * (0.72 + k * 0.12), -d * 1.8)
+			bar(from, mid, d * 0.2, "5E3E28", "Wood")
+			bar(mid, a * V(d * 0.7, h * (0.9 + k * 0.1), -d * 2.7), d * 0.11, "5E3E28", "Wood")
+			bar(mid, a * V(-d * 0.8, h * (0.82 + k * 0.1), -d * 2.8), d * 0.09, "5E3E28", "Wood")
+		end
 	end
 	for i = 1, 7 do GL(polar(i, 7, 420, rng:NextNumber(60, 190), 0.3), 320, i % 2 == 0 and hex("3C62C8") or hex("5A3CA8"), 0.55) end
 	local flies = P(V(200, 10, 200), CF(0, 8, 0), PAPER, nil, { Transparency = 1 })
@@ -818,6 +827,17 @@ function BUILD.lofaf() -- frost and frogs: a frozen forest, a temple, and the sk
 	common(rock, snow:Lerp(rock, 0.2), { checks = 14, gate = 124 })
 	for i = 1, 11 do EL(V(rng:NextNumber(120, 180), rng:NextNumber(50, 120), 130), polar(i, 11, rng:NextNumber(230, 300), -30, 0.2), snow:Lerp(rock, 0.2 + i % 3 * 0.22), "Snow") end
 	for i = 1, 24 do K.pine(C * polar(i, 24, rng:NextNumber(132, 200), -3, 0.14), rng:NextNumber(26, 56), pine:Lerp(rock, i % 3 * 0.2), snow, F) end
+	for i = 1, 12 do -- the old trunks, going up out of sight, white boughs low down on them
+		local at, h, d = polar(i + 0.3, 12, rng:NextNumber(150, 205), -4, 0.2), rng:NextNumber(110, 170), rng:NextNumber(9, 15)
+		CY(h, d, at * CF(0, h / 2, 0), i % 2 == 0 and "14604C" or "0F4C3E", "Wood")
+		for k = 0, 5 do P(V(0.8, h * 0.96, 0.8), at * A(0, k * 1.05, 0) * CF(0, h * 0.48, -d * 0.48), k % 2 == 0 and "0A362C" or "23886C") end
+		for k = 0, 3 do P(V(d * 0.4, d * 0.7, d), at * A(0, k * 1.57 + 0.6, 0) * CF(0, d * 0.3, -d * 0.8), "0F4C3E", "Wood", { Shape = Enum.PartType.Wedge }) end
+		EL(V(d * 2.6, d * 0.6, d * 2.6), at, snow, "Snow")
+		for k = -1, 1, 2 do
+			local b = at * CF(k * d * 0.4, h * (0.2 + 0.05 * k), -d * 0.3) * A(0, 0, k * -0.7)
+			P(V(1.2, 16, 1.2), b * CF(0, 8, 0), "DCE8F8") P(V(0.8, 9, 0.8), b * CF(0, 10, 0) * A(0.5, 0, k * 0.7) * CF(0, 4, 0), "DCE8F8")
+		end
+	end
 	for i = 1, 9 do -- glacier teeth with light in them
 		local at, h = polar(i + 0.5, 9, rng:NextNumber(150, 215), -4, 0.2), rng:NextNumber(34, 78)
 		P(V(h * 0.2, h, h * 0.2), at * CF(0, h * 0.4, 0) * A(rng:NextNumber(-0.25, 0.25), i, rng:NextNumber(-0.25, 0.25)), "9FDCFF", "Glass", { Transparency = 0.25, CastShadow = false })
@@ -1023,12 +1043,21 @@ function BUILD.battlefield() -- the centre of everything: a war on rolling squar
 		K.piece(kind, rng:NextNumber(7, 13), white and PAPER or hex("3A3652"), C * at * CF(0, -8, 0), F)
 	end
 	for s = -1, 1, 2 do -- a castle each
-		local at, stone = CF(s * 190, 6, -190) * A(0, s * -0.7, 0), s == 1 and hex("E0E2EC") or hex("2A2A38")
-		for k = -1, 1 do
-			CY(90 + (k == 0 and 34 or 0), 24, at * CF(k * 36, 40, 0), stone, "Marble")
-			for q = 0, 5 do P(V(5, 7, 5), at * CF(k * 36 + math.cos(q) * 11, 88 + (k == 0 and 17 or 0), math.sin(q) * 11), stone, "Marble") end
+		local at, stone = CF(s * 190, 6, -190) * A(0, math.pi + s * 0.7, 0), s == 1 and hex("E0E2EC") or hex("5A5480")
+		local roof = s == 1 and hex("9AA0B8") or hex("3E3860")
+		for k, q in { { -36, 90, 24 }, { 36, 84, 24 }, { 0, 124, 26 }, { -19, 104, 15 }, { 20, 110, 15 }, { -52, 62, 14 }, { 53, 58, 14 } } do -- towers, each with a spire and four little ones
+			local t = at * CF(q[1], 0, k > 2 and k < 6 and 10 or 0)
+			P(V(q[3], q[2], q[3]), t * CF(0, q[2] / 2 - 5, 0), stone, "Marble")
+			P(V(q[3] + 3, 3, q[3] + 3), t * CF(0, q[2] - 6, 0), roof, "Marble")
+			K.spike(C * t * CF(0, q[2] - 4.5, 0), q[3] * 0.92, q[3] * 2.5, roof, "Slate", F)
+			for x = -1, 1, 2 do
+				for z = -1, 1, 2 do K.spike(C * t * CF(x * q[3] / 2, q[2] - 4.5, z * q[3] / 2), 4, 12, stone, "Marble", F) end
+				P(V(2.4, 7, 0.5), t * CF(x * q[3] * 0.2, q[2] * (0.62 + x * 0.12), -q[3] / 2 - 0.2), s == 1 and "7CC8FF" or "FFD24A", "Neon", NEON)
+			end
 		end
-		P(V(80, 50, 14), at * CF(0, 22, 0), stone, "Marble")
+		P(V(104, 50, 14), at * CF(0, 22, 0), stone, "Marble")
+		for x = -10, 10 do P(V(3.4, 5, 3), at * CF(x * 5, 49, -5.6), stone, "Marble") end
+		P(V(16, 26, 1), at * CF(0, 10, -7.2), "0C0B14") CY(1, 16, at * CF(0, 23, -7.2) * A(math.pi / 2, 0, 0), "0C0B14")
 	end
 	for i = 1, 12 do -- clouds that show you things if you look for too long
 		local m = Instance.new("Model")

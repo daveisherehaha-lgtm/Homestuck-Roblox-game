@@ -2216,7 +2216,7 @@ local function assemble(kind, groups, size)
 	root.Parent = model
 	model.PrimaryPart = root
 	for _, g in groups do
-		local built = Sculpt.build(g.shapes)
+		local built = require(script.Parent.Carve)(g.shapes)
 		if g.mat then built.body.Material = g.mat end -- how it takes the light: only where a sculpt asks
 		for _, pair in { { built.body, built.offset }, { built.ink, built.inkOffset } } do
 			local mp, off = pair[1], pair[2]

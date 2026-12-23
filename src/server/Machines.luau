@@ -71,6 +71,81 @@ local function dials(w, h, cf, m) -- the black plates with white dots and a whit
 	for i, d in { 0.26, 0.4 } do rod(0.06, h * d, cf * CF(w * (0.06 - i * 0.16 + 0.04), -h * 0.08, -0.07) * A(0, math.pi / 2, 0), "F4F6FA", m).CanCollide = false end
 end
 
+------------------------------------------------------------------ Alchemiter (2521): a riveted slab, a platter with a star cut in it on a double rim, and at one corner the arm that reads the totem with a red light
+function M.alchemiter(at, m)
+	local W, H = 21, 3
+	mass(V(W, H, W), at * CF(0, H / 2, 0), m, nil, true)
+	for k = 0, 3 do -- two rows of rivets and a seam on every side
+		local side = at * A(0, k * math.pi / 2, 0)
+		deco(V(W, 0.08, 0.05), side * CF(0, 0.7, -W / 2 - 0.02), INK, m)
+		for i = 0, 25 do deco(V(0.14, 0.14, 0.08), side * CF((i - 12.5) * 0.79, H - 0.45, -W / 2 - 0.01), INK, m) end
+	end
+	-- the inner plate, its corners cut off, and what stands on it: pucks at the corners, wedges between them holding the platter up
+	local c = at * CF(-0.9, H, -0.9)
+	for _, q in { { 17.4, 13.4 }, { 13.4, 17.4 } } do
+		deco(V(q[1] + 0.2, 0.14, q[2] + 0.2), c * CF(0, 0.05, 0), INK, m)
+		deco(V(q[1], 0.2, q[2]), c * CF(0, 0.08, 0), "B8BCC8", m)
+	end
+	for k = 0, 3 do
+		local a = c * A(0, k * math.pi / 2, 0)
+		mass(V(2.4, 1.6, 2.2), a * CF(0, 0.8, -6.9), m)
+		deco(V(2.4, 0.07, 1.7), a * CF(0, 1.1, -8.1) * A(0.7, 0, 0), INK, m)
+		for _, x in { -3.4, 3.4 } do
+			cyl(0.8, 1.7, a * CF(x, 0.4, -7.7), PALE, m, "Metal")
+			deco(V(0.05, 0.05, 0.05), a * CF(x, 0.8, -7.7), INK, m)
+			local r = cyl(0.1, 1.8, a * CF(x, 0.5, -7.7), INK, m) r.CanCollide = false
+			cyl(0.1, 1.5, a * CF(x, 0.86, -7.7), "B8BCC8", m)
+		end
+	end
+	cyl(0.5, 13.6, c * CF(0, 1.5, 0), STEEL, m, "Metal")
+	cyl(0.14, 14.9, c * CF(0, 1.8, 0), INK, m)
+	cyl(0.4, 14.7, c * CF(0, 2.05, 0), PALE, m, "Metal")
+	cyl(0.12, 14.9, c * CF(0, 2.28, 0), INK, m)
+	local pad = cyl(1, 15.4, c * CF(0, 2.85, 0), PALE, m, "Metal")
+	cyl(0.1, 15.6, c * CF(0, 3.32, 0), INK, m)
+	cyl(0.1, 15.2, c * CF(0, 3.36, 0), "B8BCC8", m)
+	local function star(n, r, step, turn, w) -- a star polygon: every point joined to the one `step` further on
+		for i = 0, n - 1 do
+			local a, b = (i / n) * math.pi * 2 + turn, ((i + step) / n) * math.pi * 2 + turn
+			local p, q = c * V(math.cos(a) * r, 3.44, math.sin(a) * r), c * V(math.cos(b) * r, 3.44, math.sin(b) * r)
+			deco(V(w, 0.05, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), "9AA0AE", m)
+		end
+	end
+	star(12, 6.7, 4, 0, 0.16) star(12, 5.2, 3, 0.26, 0.13) star(8, 2.6, 3, 0, 0.12)
+	-- the pedestal in the corner, and the totem on it with its lathe cuts
+	local t = at * CF(8, H, 3)
+	for i, q in { { 1.5, 3.6 }, { 1.2, 3.5 }, { 0.7, 3.8 } } do
+		local y = ({ 0.75, 2.1, 3.05 })[i]
+		cyl(q[1], q[2], t * CF(0, y, 0), PALE, m, "Metal")
+		cyl(0.1, q[2] + 0.12, t * CF(0, y + q[1] / 2, 0), INK, m)
+	end
+	local totem = cyl(3.4, 1.7, t * CF(0, 5.1, 0), CRUXITE, m, "Ice")
+	totem.CanCollide = false
+	for i, y in { -1.1, -0.5, 0.2, 0.9, 1.3 } do cyl(0.2, i % 2 == 0 and 1.96 or 1.4, totem.CFrame * CF(y, 0, 0) * A(0, 0, -math.pi / 2), i % 2 == 0 and "8FE4FF" or "2F8FB0", m, "Ice").CanCollide = false end
+	-- the arm: a post, two long tubes on ringed joints, a wrist, and the reader
+	local function tube(a, b, d)
+		local cf = CFrame.lookAt((a + b) / 2, b) * A(0, math.pi / 2, 0)
+		local l = (b - a).Magnitude
+		rod(l, d, cf, PALE, m, "Metal")
+		for _, s in { -1, 1 } do for k = 0, 2 do rod(0.12, d + 0.14, cf * CF(s * (l / 2 - 0.4 - k * 0.32), 0, 0), k == 1 and STEEL or INK, m).CanCollide = false end end
+	end
+	local function joint(p, d) B.ball(d, STEEL, CF(p), m).Anchored = true end
+	local post, elbow, wrist, hand = at * V(8.4, H, 8.2), at * V(8.4, 18.6, 9.4), at * V(9.4, 17.4, 0.6), at * V(9, 9.4, -2.4)
+	local neck = at * V(8.4, 11, 8.2)
+	tube(post, neck, 1.7) joint(neck, 1.7)
+	tube(neck, elbow, 1.5) joint(elbow, 1.8)
+	tube(elbow, wrist, 1.4) joint(wrist, 1.6)
+	tube(wrist, hand, 0.9) joint(hand, 1.1)
+	local eye = totem.Position
+	local gun = CFrame.lookAt(hand, eye)
+	mass(V(0.9, 0.9, 1.6), gun * CF(0, 0, -0.5), m, INK)
+	rod(1.2, 0.3, gun * CF(0, 0, -1.8) * A(0, math.pi / 2, 0), STEEL, m, "Metal")
+	local far = (eye - hand).Magnitude - 0.85
+	local ray = deco(V(0.12, 0.12, far - 2.3), gun * CF(0, 0, -2.3 - (far - 2.3) / 2), "FF2A2A", m, "Neon")
+	ray.CastShadow = false
+	return pad
+end
+
 ------------------------------------------------------------------ Totem Lathe: cabinets and motor on the left, the arm with the chisels over the work, the tailstock on its rails on the right
 function M.lathe(at, m)
 	-- the bed the tailstock runs on

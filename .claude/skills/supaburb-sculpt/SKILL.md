@@ -105,6 +105,7 @@ To tilt a whole head, warp each of its shapes about the neck. The crew sculpts d
 
 ## Gotchas
 
+- **Build through `client/Carve`, never `Sculpt.build` itself.** A client can hold about seven unfinished meshes. `Carve(list)` takes the same list and waits for room.
 - **Thin discs.** A blob whose thin dimension lies along its own axis renders inside out, because Sculpt faces triangles away from the axis. Lay the disc's axis along the surface: `CFrame.lookAt(p, p + normal) * CFrame.Angles(math.pi / 2, 0, 0)`, with the thin radius as `ry`.
 - **Asymmetric-looking faces.** The pose loop runs in Edit mode too, so heads turn on their idle. A face that looks asymmetric in a screenshot may just be mid-turn. Take two shots before assuming a bug.
 - **Edit is wiped on rebuild.** Every rebuild replaces the place. Recreate the stage each time: save, close, build, open.

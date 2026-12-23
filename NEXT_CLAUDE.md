@@ -40,7 +40,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 9: Roblox features and community | Done as far as it can be before publishing. `shared/Social`, `server/Social`, `server/Party`, `client/Trollian`. `HANDOFF.md` lists the owner's own steps |
 | Phase 10: optional monetisation | Built and switched off. `shared/Shop` has the rules; nothing is on sale and nothing of Homestuck's may ever be |
 
-**Under way (asked for on 23 December, for after all the phases):** redoing the old models: maps, props and anything that looks worse than the newer work. Always from the panels. Begun with the lobby's machines (`server/Machines`).
+**Under way (asked for on 23 December, for after all the phases):** redoing the old models: maps, props and anything that looks worse than the newer work. Always from the panels. Done: the lobby's machines (`server/Machines`), the four Lands, the bubble and the Battlefield (`server/Grounds`), the salamander village, John's house, the shared pieces (`shared/Sets`), grist, the Alchemiter, the pads. The last section of HANDOFF.md says what was looked at and left alone.
 
 Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);

@@ -57,6 +57,7 @@ Read these before you change anything:
   - `Adventure` is John's Land and every conversation in the world; `Lands` builds the other three Lands, `Folk` puts consorts down in them. `Drift` runs the Dream Bubbles that come and go, and the ghosts. `Bonds` is finding out who is what to whom, and the secrets.
   - `Skins` is buying and wearing skins, plates and outfits. `Social` counts goals, badges, boards and cards; `Party` is parties and a private server's commands. `Shop` asks Roblox which passes somebody owns (none exist).
   - `Machines` builds the Totem Lathe, the Punch Designix, the Cruxtruder and the Quest Bed in the lobby, after the comic's panels.
+  - `Grounds` is what stands about on the floors of the four Lands, the Dream Bubble and the Battlefield, and the salamanders' houses. `World` calls it.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -82,6 +83,8 @@ Read these before you change anything:
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
+  - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
+  - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.

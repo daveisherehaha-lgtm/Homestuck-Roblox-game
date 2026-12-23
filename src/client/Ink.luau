@@ -103,7 +103,7 @@ function Ink.add(name, art) ART[name], SOLID[name] = art, true end -- a drawing 
 local function get(name) -- the drawing as { shape part, ink part }, their places in it, or nil where meshes aren't allowed
 	local b = built[name]
 	if b == nil then
-		local ok, out = pcall(function() return Sculpt.build(ART[name]()) end)
+		local ok, out = pcall(function() return require(script.Parent.Carve)(ART[name]()) end)
 		b = ok and out or false
 		if not ok then warn("[Ink] couldn't draw " .. name .. ": " .. tostring(out)) end
 		if b then

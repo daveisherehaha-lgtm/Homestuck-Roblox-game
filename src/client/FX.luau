@@ -18,6 +18,7 @@ local S = require(script.Parent.Style)
 local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
 local Ink = require(script.Parent.Ink)
+local Grist = require(script.Parent.Grist)
 local U = require(script.Parent.Underlings)
 
 local FX = {}
@@ -2183,14 +2184,14 @@ function H.death(d)
 end
 
 function H.grist(d)
-	local p = fxPart({ Size = V(1, 1, 1), Color = d.color, Material = "Neon", CFrame = CFrame.new(d.pos) })
+	local p = Grist(d.color, folder) or fxPart({ Size = V(1, 1, 1), Color = d.color, Material = "Neon", CFrame = CFrame.new(d.pos) })
 	orbs[d.id] = p
 	local t0 = os.clock()
 	local conn
 	conn = RunService.RenderStepped:Connect(function()
 		if not orbs[d.id] then conn:Disconnect() return end
 		local t = os.clock() - t0
-		p.CFrame = CFrame.new(d.pos + V(0, -1.5 + math.sin(t * 3) * 0.3, 0)) * CFrame.Angles(t * 2, t * 3, 0)
+		p.CFrame = CFrame.new(d.pos + V(0, -1.5 + math.sin(t * 3) * 0.3, 0)) * CFrame.Angles(math.sin(t * 1.3) * 0.5, t * 3, 0.3)
 	end)
 end
 function H.gristpick(d)

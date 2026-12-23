@@ -59,7 +59,7 @@ local function sheetOf(f, cf) -- one drawn sheet, stretched to whoever is under 
 				table.insert(rings, { cf = CF(0, r[1], 0) * A(math.pi / 2, 0, 0), rx = r[2], ry = r[2] * 0.86,
 					prof = function(a) return 1 + k * (math.sin(a * 9) + 0.5 * math.sin(a * 5 + 1.3)) end }) -- the folds open out towards the floor
 			end
-			return Sculpt.build({ { Sculpt.shape():loft(rings, 72), { color = S.hex("B4B2C0"), ink = 0.008 } } })
+			return require(script.Parent.Carve)({ { Sculpt.shape():loft(rings, 72), { color = S.hex("B4B2C0"), ink = 0.008 } } })
 		end)
 		sheet = ok and built or false
 		if not ok then warn("[Gallery] couldn't draw a dust sheet: " .. tostring(built)) end

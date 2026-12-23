@@ -137,12 +137,14 @@ local function dressLobby(m)
 	label(block(V(0.2, 0.2, 0.2), desk * CFrame.new(0, 7.4, 0), "1A1A1E", m), "DAVE'S TURNTABLES", "FF3B3B", V(0, 2, 0))
 	-- grist the machines have to work with, piled around them: one gem for every grist type
 	for i, gr in Content.grist do
-		local a, ring = i * 2.4, i <= 8 and (i % 2 == 0 and 17 or 16) or (i % 2 == 0 and 11 or 10)
+		local a, ring = i * 2.4, i <= 8 and (i % 2 == 0 and 18 or 17) or (i % 2 == 0 and 11 or 10)
 		local spot = (i <= 8 and V(-46, 0, -6) or V(42, 0, -8)) + V(math.cos(a) * ring, 0, math.sin(a) * ring)
 		for k = 1, 3 do
 			local s = 0.7 + ((i * 7 + k * 3) % 5) * 0.18
-			local gem = block(V(s, s * 1.3, s), CFrame.new(spot + V(k * 0.9 - 1.8, s * 0.55, (k % 2) * 0.8)) * CFrame.Angles(0.6, i + k, 0.6), gr[2], m, "Glass")
-			gem.Transparency, gem.CanCollide = 0.15, false
+			local gem = block(V(s, s, s), CFrame.new(spot + V(k * 0.9 - 1.8, s * 0.45, (k % 2) * 0.8)) * CFrame.Angles(0.1 * k, i + k, 0.12), gr[2], m, "Neon")
+			gem.CanCollide = false
+			gem:SetAttribute("Grist", gr[2])
+			CollectionService:AddTag(gem, "HS_Grist") -- client/Grist cuts it
 		end
 	end
 	-- light where people gather (the board's own lights are the neon edges)
@@ -197,44 +199,12 @@ function World.buildLobby()
 	spawn.CFrame, spawn.Transparency, spawn.CanCollide = CFrame.new(Content.LOBBY_SPAWN - V(0, 3.5, 0)), 1, false
 	spawn.Parent = m
 
-	-- Alchemiter: the character shop, built like the comic's: a stepped plinth, a round pad with a hexagram etched in it,
-	-- a cluster of pipes at the back corner whose arm reaches over the pad to a scanner head, and a cruxite totem under it
+	-- Alchemiter: the character shop
 	local ax = V(-46, 0, -6) -- clear of the plaza's first pad
 	local STEEL, PALE, INK = "B8BFCC", "DCE0E8", "2A2E38"
-	block(V(23, 1, 23), CFrame.new(ax + V(0, 0.5, 0)), STEEL, m, "Metal")
-	block(V(21, 0.8, 21), CFrame.new(ax + V(0, 1.4, 0)), PALE, m, "Metal")
-	for _, s in { V(1, 0, 0), V(-1, 0, 0), V(0, 0, 1), V(0, 0, -1) } do -- the plinth's panel seams
-		block(V(math.abs(s.Z) * 20 + 0.2, 0.06, math.abs(s.X) * 20 + 0.2), CFrame.new(ax + s * 10.55 + V(0, 1.82, 0)), INK, m)
-	end
-	local pad = cyl(1.4, 17, CFrame.new(ax + V(0, 2.5, 0)), PALE, m, "Metal")
-	neon(cyl(0.16, 17.4, CFrame.new(ax + V(0, 3.1, 0)), "6BDB52", m))
-	for t = 0, 1 do -- the hexagram: two triangles of etched line
-		for k = 0, 2 do
-			local a1, a2 = math.rad(90 + t * 180 + k * 120), math.rad(90 + t * 180 + (k + 1) * 120)
-			local p1, p2 = ax + V(math.cos(a1) * 7.4, 3.24, math.sin(a1) * 7.4), ax + V(math.cos(a2) * 7.4, 3.24, math.sin(a2) * 7.4)
-			block(V(0.22, 0.05, (p2 - p1).Magnitude), CFrame.lookAt((p1 + p2) / 2, p2), INK, m).CanCollide = false
-		end
-	end
-	cyl(0.05, 15.2, CFrame.new(ax + V(0, 3.22, 0)), INK, m).CanCollide = false
-	cyl(0.06, 14.8, CFrame.new(ax + V(0, 3.23, 0)), PALE, m).CanCollide = false
-	cyl(0.6, 3.2, CFrame.new(ax + V(0, 3.5, 0)), STEEL, m, "Metal") -- the totem's pedestal
-	local totem = cyl(2.8, 0.9, CFrame.new(ax + V(0, 5.2, 0)), "63C7E6", m, "Ice")
-	for _, h in { -0.8, -0.2, 0.5, 0.9 } do cyl(0.12, 0.96, totem.CFrame * CFrame.new(0, h, 0), "2F8FB0", m, "Ice") end -- lathe cuts
-	local corner = ax + V(-8.6, 0, -8.6)
-	local pipes = {}
-	for i, o in { V(0, 0, 0), V(1.5, 0, 0.3), V(0.3, 0, 1.5) } do
-		pipes[i] = cyl(16 - i, 1.1, CFrame.new(corner + o + V(0, 1.8 + (16 - i) / 2, 0)), i == 1 and STEEL or PALE, m, "Metal")
-	end
-	block(V(3.4, 1.6, 3.4), CFrame.new(corner + V(0.6, 2.6, 0.6)), STEEL, m, "Metal") -- the housing the pipes rise from
-	local top, head = corner + V(0.4, 17.2, 0.4), ax + V(0, 13.6, 0)
-	block(V(1.3, 1.3, (head - top).Magnitude + 1), CFrame.lookAt((top + head) / 2, head), STEEL, m, "Metal")
-	cyl(1.4, 1.4, CFrame.new(top), PALE, m, "Metal")
-	cyl(2, 2.6, CFrame.new(head + V(0, -0.6, 0)), STEEL, m, "Metal")
-	neon(cyl(0.12, 2.2, CFrame.new(head + V(0, -1.66, 0)), "6BDB52", m), 10)
-	local beam = neon(cyl(6.4, 1.6, CFrame.new(ax + V(0, 9.4, 0)), "6BDB52", m)) -- the scan, head to totem
-	beam.Transparency, beam.CanCollide, beam.CastShadow = 0.82, false, false
+	local pad = Machines.alchemiter(CFrame.lookAt(ax, V(0, 0, 14)), m)
 	out.prompts.characters = prompt(pad, "Alchemize characters", "ALCHEMITER", 14)
-	label(pad, "ALCHEMITER · CHARACTERS", "6BDB52", V(0, 15, 0))
+	label(pad, "ALCHEMITER · CHARACTERS", "6BDB52", V(0, 9, 0))
 
 	-- Holopad (pages 3465 to 3468): four stacked discs with a star etched on top, and a slot at the back for the punched card. The captchalogue
 	-- album and the alchemy; client/Album puts a hologram over it of something that can be made.
@@ -323,7 +293,7 @@ function World.buildLobby()
 	local bulb = neon(block(V(7, 0.12, 0.3), wd * CFrame.new(0, 11.6, -1.2), "FFE9B0", m), 11) -- a light inside, over the rail
 	bulb.CanCollide = false
 	out.prompts.wardrobe = prompt(cupboard, "Change clothes", "WARDROBIFIER", 13)
-	label(cupboard, "THE WARDROBIFIER · SKINS", "E7C94B", V(0, 12, 0))
+	label(cupboard, "THE WARDROBIFIER · SKINS", "E7C94B", V(0, 14.4, 0))
 
 	-- Trollian's terminal, at the back under the title: three screens on a desk of Skaianet's, a big one between two that turn in towards whoever
 	-- stands there. client/Trollian writes them: the boards, the week's goals, and the count everybody adds to.
@@ -1862,6 +1832,7 @@ function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever 
 	for i = 1, 10 do slots[i] = i end
 	table.remove(slots, 2) -- straight ahead of the landing: keep the first view of the fight open
 	if id == "veil" or id:sub(-4) == "hive" then table.remove(slots, 6) end -- and the way to the hive, or the lab
+	local pair
 	if even then slots = { 1, 6, 3, 8, 4, 9 } end -- opposite each other in pairs, and none where anyone starts
 	for i = 1, 6 do
 		local k = table.remove(slots, even and 1 or rng:NextInteger(1, #slots))
@@ -1871,7 +1842,8 @@ function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever 
 			neon(cyl(0.3, 14, CFrame.new(pos + V(0, 0.15, 0)), "FF6A1F", m), 16)
 			table.insert(out.lava, { pos = pos, r = 7 })
 		else
-			build(CFrame.new(pos), rng, m, out)
+			if even and i % 2 == 1 then pair = rng:NextInteger(1, 1e6) end -- the two opposite each other come out alike
+			build(CFrame.new(pos), even and Random.new(pair) or rng, m, out)
 		end
 	end
 	landmarks[f.props](origin, m)
@@ -1880,7 +1852,14 @@ function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever 
 end
 
 function World.pylon(pos, parent, color)
-	local base = cyl(1, 6, CFrame.new(pos + V(0, 0.5, 0)), "2A3A6A", parent, "Metal")
+	local base = cyl(1, 6, CFrame.new(pos + V(0, 0.5, 0)), "4A5480", parent, "Slate")
+	cyl(0.5, 7.4, CFrame.new(pos + V(0, 0.25, 0)), "2A3050", parent, "Slate")
+	K.cyl(0.16, 5.2, CFrame.new(pos + V(0, 1.02, 0)), B.hex(color), "Neon", parent, K.NEON)
+	K.cyl(0.2, 4.7, CFrame.new(pos + V(0, 1.02, 0)), B.hex("1A1E38"), "Slate", parent)
+	for i = 0, 5 do -- six studs round the rim, and the sign of the thing cut into the top of it
+		K.cyl(0.5, 0.7, CFrame.new(pos) * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(0, 0.6, -3.3), B.hex(color), "Neon", parent, K.NEON)
+		K.part(V(0.14, 0.06, 4), CFrame.new(pos + V(0, 1.13, 0)) * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(1.15, 0, 0), B.hex(color), "Neon", parent, K.NEON)
+	end
 	spirograph(pos + V(0, 5, 0), { 2.5, 3.5 }, parent, color)
 	return base
 end
