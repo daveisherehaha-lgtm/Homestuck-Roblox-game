@@ -1,5 +1,5 @@
 --[[ SHOWCASE: a sculpted person on a stage of their own, to be looked at properly: every angle, every move, every effect.
-Showcase.open("bro") from the F4 admin panel (developers only), once you are past the main menu. It is only on this client and asks the server for nothing.
+Showcase.open("bro") from the Owner Dashboard (TESTING), once you are past the main menu. It is only on this client and asks the server for nothing.
 
 Each subject has a stage (Bro's is the roof at sunset from act5act2 02766), lit like a portrait: a key high on one side, the sky's
 colour in the shadows, and two edges from behind that cut them out of it. Drag to turn round them; HIDE clears the panel away.

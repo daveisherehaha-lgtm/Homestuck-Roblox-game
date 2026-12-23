@@ -18,12 +18,12 @@ local O, U2 = UDim2.fromOffset, UDim2.new
 local CENTER = Enum.TextXAlignment.Center
 
 local player = Players.LocalPlayer
-local gui = new("ScreenGui", { Name = "OwnerNews", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
+local gui = new("ScreenGui", { Name = "OwnerNews", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 50, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
 
 local function tween(o, t, goal, style, dir) TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal):Play() end
-local function size() -- smaller on a phone, and smaller again in the middle of a fight
+local function size() -- as the screen is, a little less on a phone, and smaller again in the middle of a fight
 	local fight = player:GetAttribute("Run") or player:GetAttribute("Match")
-	return math.clamp(gui.AbsoluteSize.X / 960, 0.6, 1) * (Kit.short() and 0.85 or 1) * (fight and 0.75 or 1)
+	return math.clamp(math.min(gui.AbsoluteSize.X / 960, gui.AbsoluteSize.Y / 600), 0.6, 1.8) * (Kit.short() and 0.85 or 1) * (fight and 0.75 or 1)
 end
 
 local SHOW = {}
@@ -56,7 +56,7 @@ function SHOW.ownerjoin(d)
 end
 
 local function sheet(cap, col, say, from, secs)
-	local s = size()
+	local s = math.max(size(), 0.8) -- it has to be read
 	local f = new("Frame", { Name = "News", Size = O(620, 0), AutomaticSize = Enum.AutomaticSize.Y, AnchorPoint = Vector2.new(0.5, 0), Position = U2(0.5, 0, 0, -260), BackgroundColor3 = P.paper, BorderSizePixel = 0, Parent = gui }, { S.border(P.void, 4), new("UIScale", { Scale = s }) })
 	local top = new("Frame", { Size = U2(1, 0, 0, 36), BackgroundColor3 = P.void, BorderSizePixel = 0, Parent = f })
 	new("Frame", { Size = U2(1, 0, 0, 3), Position = O(0, 36), BackgroundColor3 = col, BorderSizePixel = 0, Parent = f })

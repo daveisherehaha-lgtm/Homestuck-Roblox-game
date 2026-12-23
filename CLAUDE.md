@@ -6,7 +6,7 @@ Two people (and their Claudes) work on it together.
 Read these before you change anything:
 - `START_HERE.md`: what to do next, and what is on this PC.
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
-- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, built; `STICKERS.md` says how the artists' stickers go in (we never draw one).
+- `PLAN4.md`: the owner's brief for the Owner Dashboard, word for word, built. `PLAN2.md`: the second master plan, also built; its order and rules still hold. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, built; `STICKERS.md` says how the artists' stickers go in (we never draw one).
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
@@ -63,7 +63,7 @@ Read these before you change anything:
   - `Grounds` is what stands about on the floors of the four Lands, the Dream Bubble and the Battlefield, and the salamanders' houses. `World` calls it.
   - `Place` puts a player somewhere: always use it, never `PivotTo` by itself (a seated player took the sofa along).
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
-  - `CodexAdminServer` is the F4 admin panel.
+  - `Owner` is the gate of the Owner Dashboard (F4): who may, how often, what was asked, the history. `OwnerActs` does each thing, `OwnerPlaces` is standing somewhere, looking in on a session and watching. Every action asks `shared/Owners` again.
   - `Mastery` counts each character's levels and challenges; `Stickers` gives, keeps and shows stickers.
   - `Life` is who walks about in the Lands, the stories, the visitors and the loose thoughts; `Rooms` the four hidden rooms under them.
   - `Guide` counts a new player's first steps and keeps the pinned goal.
@@ -100,7 +100,9 @@ Read these before you change anything:
   - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
   - `Mastery` is the mastery window and its ceremony, `Stand` the poses it gives, `Moves` the moves and finishers. `Profile` is the profile card, on `Cardwork`'s pieces; `Stickers` the collection, the tray and the pop-up.
+  - `Owner` is the dashboard's window and its command line (`OwnerLine` reads it), `OwnerPages` the nine pages. `OwnerTag` has the shiny lettering, the nameplate over an owner and `Tag.mark(label, player)` for the badge beside a name; `OwnerNews` the arrival, announcements and messages.
 - **Shared:**
+  - `Owners` is the two owners, by user id: the only place to change them. `OwnerActions` is every action, what it takes and what it says, for the window and the server both.
   - `Objectives` is everything there is to do next, read from the save: the first steps, the main objective, the Lands, whoever you play, the week. A save keeps `Guide` and `Pin`.
   - `Mastery` has the levels, challenges and rewards; `Marks` the 36 signs as ink strokes; `Stickers` the list (empty until the art comes). Saves keep `Mastery`, `MasteryDay`, `Finish`, `Reach`, `Stickers`, `Quick`.
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
@@ -119,9 +121,10 @@ Read these before you change anything:
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 
 ## Testing in Studio
-- **Keys (Studio only):** `]` grants grist and rung 12. `[` in a session skips to the boss; press it again to drop the boss to 5%. F4 opens the admin panel.
+- **Keys (Studio only):** `]` grants grist and rung 12. `[` in a session skips to the boss; press it again to drop the boss to 5%. F4 opens the Owner Dashboard (in Studio everybody is an owner, unless `workspace.TestOwners` lists user ids).
 - **From a script:**
-  - Fire `ReplicatedStorage.CodexAdminRemote:FireServer("grantEverything")` or `("select", {id="jade", form="O"})`.
+  - Fire `ReplicatedStorage.CodexAdminRemote:FireServer("grantEverything")` or `("select", {id="jade", form="O"})`. It only exists in Studio, for the older tests.
+  - `return require(game.ReplicatedStorage.Shared.OwnerBot)("reward")` on the Client of a solo copy tries every action of the dashboard, one part at a time (`tests/owner-bot.luau`).
   - Call `ReplicatedStorage:FindFirstChild("Request", true):InvokeServer(cmd, ...)`. Commands: `enter`, `ready`, `equip`, `dev`/`boss`, and so on. It's rate-limited, so wait about 1.5s between calls.
 - **Player attributes:**
   - `Run` holds the current run id.
@@ -131,7 +134,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife, 15 for the owners' dashboard against an ordinary player): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 

@@ -22,6 +22,24 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	elseif cmd == "fx" then return fxs
 	elseif cmd == "owner" then return RS:FindFirstChild("Owner", true):InvokeServer(...)
 	elseif cmd == "claim" then pl:SetAttribute("Owner", true) workspace:SetAttribute("TestOwners", "-1,-2")
+	elseif cmd == "plates" then -- whose head has the owners' nameplate, as seen from here, and is it showing
+		local out = {}
+		for _, bb in pl.PlayerGui:GetChildren() do
+			if bb.Name == "OwnerPlate" then
+				local who = bb.Adornee and game:GetService("Players"):GetPlayerFromCharacter(bb.Adornee.Parent)
+				table.insert(out, (who and who.UserId or "nobody") .. (bb.Enabled and " shown" or " hidden"))
+			end
+		end
+		return out
+	elseif cmd == "marks" then -- the names with an OWNER badge in Trollian's list and on the whole profile of ...
+		local UI = require(pl.PlayerScripts.Client.UI)
+		UI.openTrollian("here") task.wait(1.5)
+		local out = {}
+		local function look(g) for _, m in pl.PlayerGui[g]:GetDescendants() do if m.Name == "OwnerMark" then table.insert(out, m.Parent.Text) end end end
+		look("Trollian") UI.openShowcase((...)) task.wait(1.5) look("Profile") UI.close()
+		return out
+	elseif cmd == "setting" then require(pl.PlayerScripts.Client.Settings).set(...)
+	elseif cmd == "news" then local b = pl.PlayerGui:FindFirstChild("OwnerNews") return b and #b:GetChildren()
 	elseif cmd == "old" then RS:FindFirstChild("CodexAdminRemote", true):FireServer(...)
 	elseif cmd == "attack" then require(RS.Shared.Net).Action:FireServer("light", pl.Character:GetPivot().LookVector)
 	elseif cmd == "watching" then

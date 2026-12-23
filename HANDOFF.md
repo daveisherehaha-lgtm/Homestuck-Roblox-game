@@ -2355,7 +2355,7 @@ Backups: `backups/src-2026-12-23-before-flat-clothes`, `-before-stage5`, `-befor
 - Stage 5's rooms on a phone; the other ghosts' conversations; the furthest PvBots room; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad).
 
 
-## 23 December 2026: PLAN2 Stage 7, performance and testing (newest)
+## 23 December 2026: PLAN2 Stage 7, performance and testing
 
 Backup from before it: `backups/src-2026-12-23-before-stage7`.
 
@@ -2386,3 +2386,44 @@ Backup from before it: `backups/src-2026-12-23-before-stage7`.
 - PvBots played honestly past room 5: the bot was protected and rooms were skipped.
 
 **Next:** PLAN2 is built. What is left needs the owner: the list above by hand, the artists' stickers, and whether to push.
+
+
+## 23 December 2026: the Owner Dashboard (newest)
+
+The owner's brief is `PLAN4.md`, word for word. Backup from before it: `backups/src-2026-12-23-before-dashboard`. The old F4 panel (`CodexAdmin`) is gone; everything it did is in here.
+
+**Who:** exactly two accounts, by user id, in `shared/Owners` (checked against Roblox): helladave and DOWNRIGHTCH33KY. Same rights. The server asks that list again for every single thing. In Studio everybody is an owner, unless `workspace.TestOwners` lists ids.
+
+**Ways in:** F4, the star in the corner (always there on a touch screen), or holding the right stick. Not while the main menu is up.
+
+**What is in it**
+- OVERVIEW, PLAYERS, TELEPORTS, SERVER, EVENTS, TESTING, GAME INFO, SETTINGS, HISTORY, and a command line at the bottom (`/boss jack`, Tab finishes a word, or just type a name or a place). 44 actions in `shared/OwnerActions`; the window and the commands are made from that one list.
+- **Tests never touch a save.** Anything that starts a test puts a shield up: you play on a copy of your save, and get your own back when it ends. A gold TEST MODE strip shows for as long as it lasts. GRANT EVERYTHING outside a test does stay in the save, and asks first.
+- Looking in on a session (`OwnerPlaces`): nothing there can hit you, you can't hit anything, you are no part of its rewards, and you go along to the next floor.
+- Kick, keep out (for this server, up to a day), end a session, bring somebody out of one: all ask first, with a ticket the server made for exactly those words.
+- HISTORY is this server's last 200 actions. It isn't saved.
+
+**The owners' mark** (`client/OwnerTag`, `client/OwnerNews`)
+- A big shiny SUPABURB OWNER plate over the head, smaller in fights. Your own you see in the lobby only. No measurable cost (16.66 ms a frame with it, 16.67 without).
+- An OWNER badge beside the name in Trollian, on the card and the profile, at the gates, in a party, in a strife, on the results, while spectating, and on the Pesterchum board. Roblox's own player list can't be changed.
+- A SUPABURB OWNER HAS ENTERED THE SESSION: once for each time you join, never for a respawn, a change of map, or coming back within five minutes. An owner can turn theirs off in the dashboard; any player can under SETTINGS, OWNER ARRIVALS.
+
+**Saves gained:** `Owner` (the dashboard's settings, owners only), `Prefs.values.ownerjoin`.
+
+**Tests:** `tests/owner-bot.luau` (one owner alone, every action) and two-player part 15 (an owner and an ordinary player).
+
+**Checked in Studio (muted, no script errors)**
+- Owner bot: 45 of 45 floors, 26 rewards, 29 of 29 on yourself, sessions 14, foes 22, trials and ancestors' pages 18, bosses 50. 23 of 23 places on foot.
+- Part 15: 54 of 54. The ordinary player asks for all 44 things and gets no answer, can't make themself an owner, and 335 rubbish calls at every remote do nothing.
+- Every older two-player part on this build: 1 (45), 2 (26), 3 (29), 4 (24), 5 (31), 6 (49), 7 (35), 8 (36), 9 (43), 10 (41), 11 (38), 13 (24), 14 (38), and three players, 12 (38). Part 9 failed once on stopping a clock at twelve, which is a matter of timing, and passed the second time.
+- Every page on a PC, five of them on a simulated phone, the overview at 1920 x 1080.
+- Left over from before, all right: the mastery counts for healing (Jane, Karkat, Kanaya, Feferi, Aranea, Kankri), for Damara's Wind It Back, and for blocking (Jane, Porrim, Dad); the ghosts' conversations and the four hidden rooms on a phone.
+
+**Not checked**
+- DOWNRIGHTCH33KY's own account, and anybody's in a published server: Studio's players have made-up ids. The rule is the same line of code for both.
+- A real controller: holding the stick, LB/RB and B were simulated; moving with the d-pad couldn't be.
+- Roblox's text filter on announcements and messages: it does nothing in Studio.
+- The dashboard's settings being saved (Studio doesn't save), and SAVE ALL.
+- Whether a prompt can be tapped by a real finger on a phone. Real devices. Four players at once. CAMERA SPEED by hand. PvBots played honestly past room 5.
+
+**Next:** the list above needs the owners and a published place. Ask before pushing.

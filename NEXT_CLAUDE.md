@@ -103,7 +103,9 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
 
 ## What the last session learned the hard way
 
-- `screen_capture` doesn't show a BillboardGui with `AlwaysOnTop`. `TestHook` has `mastery` and `sticker`; `two.ps1` goes up to part 14 (mastery, profile, stickers).
+- `screen_capture` doesn't show a BillboardGui with `AlwaysOnTop`. `TestHook` has `mastery` and `sticker`; `two.ps1` goes up to part 15 (the Owner Dashboard).
+- `✦ ✧ ✶ ✕ ▾` aren't in Roblox's fonts (an empty box); `★ ☆ ✓ × ▼` are. Set a label's size before it has a parent: changed afterwards, its letters can stay where they were.
+- A player's `Run` attribute changes before `Runs` knows the run: whoever listens to it waits a step first.
 - `UI.luau` is at Luau's limit of 200 locals: hang new things on the `UI` table.
 - No 3D (layered) clothes on anybody: the owner said so.
 - **Simulated clicks:** `user_mouse_input` with x and y often lands on the wrong button. Give it `instance_path` instead (no part of the path may share its name with a sibling).

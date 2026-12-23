@@ -33,6 +33,30 @@ local function run()
 	check("both leave the main menu", until_(10, function() return ina ~= nil end) and ina and inb)
 	check("A is an owner and B isn't", Owners.is(a) and not Owners.is(b) and until_(5, function() return a:GetAttribute("Owner") end) and b:GetAttribute("Owner") == nil)
 
+	------------------------------------------------------------------ the nameplate, the badges and the arrival
+	local mark = tostring(a.UserId) .. " shown"
+	local function count(list, what) local c = 0 for _, k in list do if k == what then c += 1 end end return c end
+	b.Character:PivotTo(a.Character:GetPivot() * CFrame.new(0, 0, 12))
+	check("B sees the nameplate over A, and over nobody else", until_(6, function() local p = ask(b, "plates") return #p == 1 and p[1] == mark end), table.concat(ask(b, "plates"), ", "))
+	check("A sees their own", until_(3, function() local p = ask(a, "plates") return #p == 1 and p[1] == mark end), table.concat(ask(a, "plates"), ", "))
+	check("both heard A arrive, once", until_(10, function() return count(ask(b, "fx"), "ownerjoin") == 1 end) and count(ask(a, "fx"), "ownerjoin") == 1)
+	local m = ask(b, "marks", a)
+	check("B's Trollian and A's profile say OWNER, beside A only", #m >= 2 and count(m, a.DisplayName:upper()) == #m, table.concat(m, ", "))
+	m = ask(b, "marks", b)
+	check("and B's own profile doesn't", count(m, b.DisplayName:upper()) == 0, table.concat(m, ", "))
+	a:LoadCharacterAsync()
+	check("a new body has the nameplate again", until_(12, function() local p = ask(b, "plates") return p[1] == mark end), table.concat(ask(b, "plates"), ", "))
+	task.wait(4)
+	check("and isn't news", count(ask(b, "fx"), "ownerjoin") == 1)
+	local Net = require(RS.Shared.Net)
+	until_(8, function() return ask(b, "news") == 0 end)
+	Net.FX:FireClient(b, "ownerjoin", { id = 1, name = "X" })
+	check("another arrival shows", until_(2, function() return ask(b, "news") == 1 end))
+	until_(8, function() return ask(b, "news") == 0 end)
+	ask(b, "setting", "ownerjoin", false)
+	Net.FX:FireClient(b, "ownerjoin", { id = 1, name = "X" }) task.wait(1)
+	check("but not with OWNER ARRIVALS off", ask(b, "news") == 0)
+
 	------------------------------------------------------------------ B, on every way in
 	local before, got = strip(Data.get(b)), 0
 	for _, act in List.list do

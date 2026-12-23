@@ -86,7 +86,7 @@ end
 
 ------------------------------------------------------------------ over their heads
 local W, H = 336, 62
-local ROOM = Vector2.new(480, 130) -- what the billboard has to itself: the plate, its glow, and the size it comes down from
+local ROOM = Vector2.new(780, 200) -- what the billboard has to itself: the plate, its glow, and the size it comes down from
 local FAR = 130 -- studs
 local EDGE = ColorSequence.new({ ColorSequenceKeypoint.new(0, hex("FFFFFF")), ColorSequenceKeypoint.new(0.3, hex("8D94A8")), ColorSequenceKeypoint.new(0.46, hex("40DDE2")), ColorSequenceKeypoint.new(0.54, hex("FF9AC8")),
 	ColorSequenceKeypoint.new(0.7, hex("8D94A8")), ColorSequenceKeypoint.new(1, hex("FFFFFF")) })
@@ -126,7 +126,7 @@ local function plate(pl)
 		if bb.Enabled ~= show then bb.Enabled = show end
 		if not show then return end
 		if on ~= head then on, came, bb.Adornee = head, t, head end -- a new body: it is stamped down again
-		local s = (busy and 0.6 or 1) * (Kit.short() and 0.72 or 1) * math.clamp(1 - (d - 35) / 150, 0.45, 1)
+		local s = (busy and 0.6 or 1) * (Kit.short() and 0.72 or math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 1, 1.5)) * math.clamp(1 - (d - 35) / 150, 0.45, 1)
 		local k = math.min((t - came) / 0.32, 1)
 		local now = s * (1 + 0.45 * (1 - k) ^ 2)
 		if math.abs(now - was) > 0.004 then
