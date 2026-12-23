@@ -455,9 +455,10 @@ showChar = function(id, form)
 	gtReq.Visible, gtBack.Visible = false, false
 	if p and form == "GT" and not owned(id, "GT") then
 		gtReq.Visible, gtBack.Visible = true, true
-		gtReq.Text = string.format("ASCENSION: ECHELADDER RUNG %d/%d", math.min(p.Rung, c.gtRung), c.gtRung)
-		gtReq.TextColor3 = p.Rung >= c.gtRung and C.health or C.ink
-		gtFill.Size = UDim2.fromScale(math.clamp(p.Rung / c.gtRung, 0, 1), 1)
+		local As = require(Shared.Ascents)
+		gtReq.Text = string.format("THE ASCENT: %d OF %d", As.count(p, id), #As.STEPS)
+		gtReq.TextColor3 = As.ready(p, id) and C.health or C.ink
+		gtFill.Size = UDim2.fromScale(As.count(p, id) / #As.STEPS, 1)
 	end
 	if not p then return end
 	cAction.Active = true
@@ -468,13 +469,15 @@ showChar = function(id, form)
 		S.setCommand(cAction, "BE " .. c.name:match("^(%S+)"):upper())
 	elseif form == "O" and c.need and require(Shared.Progress).stat(p, c.need.stat) < c.need.n then
 		S.setCommand(cAction, string.format("%s (%d/%d)", c.need.text:upper(), require(Shared.Progress).stat(p, c.need.stat), c.need.n))
-	elseif (form == "O" or p.Rung >= c.gtRung) and require(Shared.Research).lock(p, id, form) then
+	elseif form == "GT" then
+		local As = require(Shared.Ascents)
+		S.setCommand(cAction, "SEE THE ASCENT")
+		cMsg.Text, cMsg.TextColor3 = (owned(id, "O") and As.say(p, id, As.next(p, id)) or "Alchemize them first"):upper(), C.ink
+	elseif require(Shared.Research).lock(p, id, form) then
 		S.setCommand(cAction, "SEE THEIR FILE")
 		cMsg.Text, cMsg.TextColor3 = require(Shared.Research).lock(p, id, form):upper(), C.danger
-	elseif form == "O" then
-		S.setCommand(cAction, "ALCHEMIZE · " .. c.price .. " GRIST")
 	else
-		S.setCommand(cAction, string.format("ASCEND · %d GRIST", c.gtPrice))
+		S.setCommand(cAction, "ALCHEMIZE · " .. c.price .. " GRIST")
 	end
 	cAction.BackgroundColor3 = cAction.Active and S.P.green or C.page
 	cAction:SetAttribute("Base", (cAction.Active and S.P.green or C.page):ToHex())
@@ -492,7 +495,7 @@ cAction = button({ Text = "", Size = UDim2.new(1, 0, 0, 46), Position = UDim2.ne
 	if owned(selId, selForm) then
 		ok, msg = request("select", selId, selForm, UI.settings.cinematics == "Short")
 		if ok then UI.close() end
-	elseif (selForm == "O" or p.Rung >= Characters.list[selId].gtRung) and require(Shared.Research).lock(p, selId, selForm) then
+	elseif selForm == "GT" or require(Shared.Research).lock(p, selId, selForm) then
 		return UI.openFile(selId)
 	else
 		local id, form = selId, selForm
@@ -1155,13 +1158,13 @@ sideBtn("MAIN MENU", 0, function()
 	request("leavegate") -- or the countdown would start a session behind the menu
 	UI.mainMenu()
 end)
-local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and z:sub(1, 5) == "page_" end -- an ancestor's page (server/Archive)
+local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
 local sessionBtn = sideBtn("SBURB GATE", 9, function()
 	if busy() then request("leave") else request("enter") end
 end, "command")
 local function onBusy()
-	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and "LEAVE THE PAGE" or "SBURB GATE")
+	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
 		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 8 end
 	end

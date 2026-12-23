@@ -1851,6 +1851,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 	if player:GetAttribute("Transforming") then return end -- no attacking out of a cinematic
 	local st = Combat.state(player)
 	local t = now()
+	if Combat.onAct then Combat.onAct(player, kind) end -- set by Ascents: a trial judges the press itself
 	if (st.stunUntil or 0) > t and kind ~= "block" then return end -- only a rival's hit in a Strife match sets this
 	local aim = root.CFrame.LookVector
 	if typeof(aimIn) == "Vector3" then

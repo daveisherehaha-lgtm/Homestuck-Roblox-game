@@ -24,11 +24,13 @@ local Denizens = require(script.Parent.Denizens)
 local Exiles = require(script.Parent.Exiles)
 local Hangout = require(script.Parent.Hangout)
 local Research = require(script.Parent.Research)
+local Ascents = require(script.Parent.Ascents)
 
 World.setupLighting()
 local lobby = World.buildLobby()
 function Pvp.fetch(pl) -- out of wherever they are, to be put on a gate
 	Pvp.unwatch(pl)
+	Ascents.leave(pl, true)
 	Story.leave(pl, true) -- first: a Snowman fight would otherwise put you back to sleep
 	Dreams.wake(pl, true)
 	Denizens.leave(pl, true) -- before the two places his doors are in: it hands back where you came in
@@ -63,6 +65,7 @@ local devCommands = game:GetService("RunService"):IsStudio() and {
 	ult = Combat.devFill,
 	file = Research.dev,
 	anc = Archive.dev,
+	asc = Ascents.dev,
 }
 
 ------------------------------------------------------------------ lobby interactions
@@ -171,6 +174,7 @@ local function select(pl, id, form, quick)
 	if Runs.get(pl) then return false, "Leave your session first." end
 	if Pvp.inMatch(pl) then return false, "Finish your strife first." end
 	if pl:GetAttribute("Transforming") then return false, "Still transforming." end
+	if Avatar.trial[pl] then return false, "Not in the middle of this." end
 	p.Selected, p.Form = id, form
 	Combat.reset(pl)
 	task.spawn(Avatar.transform, pl, quick)
@@ -179,7 +183,7 @@ local function select(pl, id, form, quick)
 	return true, Characters.list[id].name .. (form == "GT" and " · God Tier" or "") .. " selected."
 end
 
--- The Quest Bed ascends whoever you are playing: it buys their God Tier if it can, then wakes you in it.
+-- The Quest Bed is for whoever you are playing: asleep on it they face their trial (server/Ascents), or wake as what they already are.
 -- The Alchemiter is the one place in the lobby to change character.
 lobby.prompts.godtier.Triggered:Connect(function(pl)
 	local p = Data.get(pl)
@@ -187,12 +191,11 @@ lobby.prompts.godtier.Triggered:Connect(function(pl)
 	local c = Characters.list[p.Selected]
 	if not c.gtRung then return Data.toast(pl, string.upper(c.name) .. " NEVER REACHED GOD TIER IN CANON.", "FF5A5A") end
 	if p.Form == "GT" then return Data.toast(pl, "ALREADY GOD TIER.", "FFC94D") end
-	if not p.Owned[p.Selected .. "_GT"] then
-		local ok, msg = Data.buy(pl, p.Selected, "GT")
-		if not ok then return Data.toast(pl, string.upper(msg), "FF5A5A") end
-	end
-	select(pl, p.Selected, "GT", p.Prefs and p.Prefs.cinematics == "Short")
+	if p.Owned[p.Selected .. "_GT"] then return select(pl, p.Selected, "GT", p.Prefs and p.Prefs.cinematics == "Short") end
+	local ok, msg = Ascents.start(pl)
+	if not ok then Data.toast(pl, string.upper(msg), "FF5A5A") Net.FX:FireClient(pl, "openfile", { id = p.Selected }) end
 end)
+function Ascents.become(pl, id) local p = Data.get(pl) return select(pl, id, "GT", p.Prefs and p.Prefs.cinematics == "Short") end
 
 ------------------------------------------------------------------ remotes
 Net.Action.OnServerEvent:Connect(Combat.handleAction)
@@ -262,6 +265,8 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Archive.carry(pl, a)
 	elseif cmd == "archive" then
 		return Archive.enter(pl)
+	elseif cmd == "ascend" then
+		return Ascents.start(pl)
 	elseif cmd == "answer" then
 		return Research.answer(pl, a, b)
 	elseif cmd == "title" then
@@ -288,7 +293,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Pvp.stepOff(pl)
 		return true
 	elseif cmd == "leave" then
-		if Archive.turnBack(pl) then return true end
+		if Archive.turnBack(pl) or Ascents.leave(pl) then return true end
 		Runs.leave(pl)
 		Pvp.leave(pl)
 		return true

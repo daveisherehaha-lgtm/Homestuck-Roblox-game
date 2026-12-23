@@ -14,15 +14,24 @@ local Content = require(Shared.Content)
 local Keepsakes = require(Shared.Keepsakes)
 local R = require(Shared.Research)
 local F = require(Shared.FoeFiles)
+local As = require(Shared.Ascents)
 local Data = require(script.Parent.Data)
 local Combat = require(script.Parent.Combat)
 
 local Research = {}
 Research.hook = {} -- server/Archive listens to the same things: furnish(run, here, taken), killed(run, e, pl, aloft), cleared(run), count(pl, stat, n), route(p, usual)
-local function tell(name, ...)
-	local f = Research.hook[name]
-	if f then return f(...) end
+local listeners = {}
+function Research.listen(name, f) -- the same things, for anybody else who wants to know (server/Ascents)
+	listeners[name] = listeners[name] or {}
+	table.insert(listeners[name], f)
 end
+local function tell(name, ...) -- the first answer counts, if an answer is wanted
+	local f = Research.hook[name]
+	local out = f and f(...)
+	for _, l in listeners[name] or {} do out = l(...) or out end
+	return out
+end
+Research.shared = R
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local PAPER, CYAN = "EDEBF0", "40DDE2"
 local rng = Random.new()
@@ -470,7 +479,7 @@ function Research.track(pl, id)
 	local foe = F.of(id)
 	if id ~= false and not (type(id) == "string" and R.files[id] or foe and F.canFollow(foe)) then return false, "Unknown file." end
 	if foe and F.visit(foe) and F.visit(foe).need and (p.Clears[F.visit(foe).need.clears] or 0) == 0 then return false, "Finish a session first." end
-	if id and (foe and F.percent(p, foe) or R.percent(p, id)) >= 100 then return false, "That file is complete." end
+	if id and (foe and F.percent(p, foe) or R.percent(p, id)) >= 100 and (foe or not As.wanting(p, id)) then return false, "That file is complete." end
 	p.Track = id or nil
 	Data.push(pl)
 	slip(pl)

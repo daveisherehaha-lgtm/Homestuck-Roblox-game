@@ -39,7 +39,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Foes = {}, Anc = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -108,6 +108,7 @@ function Data.load(player)
 				if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
 			end
 			for id in table.clone(p.Files) do if not Research.files[id] then p.Files[id] = nil end end
+			for id in table.clone(p.Ascent) do if not Characters.form(id, "GT") then p.Ascent[id] = nil end end
 			for id in table.clone(p.Foes) do if not FoeFiles.files[id] then p.Foes[id] = nil end end
 			if not (Research.files[p.Track or ""] or FoeFiles.of(p.Track) or Ancestors.of(p.Track)) then p.Track = nil end
 			if not (Research.files[p.Title or ""] or FoeFiles.of(p.Title) or Ancestors.of(p.Title)) then p.Title = nil end
@@ -179,6 +180,13 @@ function Data.push(player)
 	snap.Rung = Content.rung(p.XP)
 	snap.Saving = not p._noSave
 	Net.State:FireClient(player, "profile", snap)
+end
+
+local soon = setmetatable({}, { __mode = "k" })
+function Data.pushSoon(player) -- for things that change many times a minute
+	if soon[player] then return end
+	soon[player] = true
+	task.delay(2, function() soon[player] = nil if player.Parent then Data.push(player) end end)
 end
 
 local function toast(player, text, color)
@@ -333,19 +341,15 @@ local function buyCheck(p, id, form)
 	local c = Characters.list[id]
 	if not p or not c or (form ~= "O" and form ~= "GT") or not c.forms[form] then return nil, "Unknown character." end
 	if p.Owned[id .. "_" .. form] then return nil, "Already owned." end
-	if form == "GT" then
-		if not p.Owned[id .. "_O"] then return nil, "Alchemize their normal form first." end
-		if Content.rung(p.XP) < c.gtRung then return nil, "Reach Echeladder rung " .. c.gtRung .. " to ascend." end
-	end
-	if form == "O" and c.need and Progress.stat(p, c.need.stat) < c.need.n then return nil, c.need.text .. " first." end
+	if form == "GT" then return nil, "Nobody buys a God Tier. See their file." end -- server/Ascents gives them out
+	if c.need and Progress.stat(p, c.need.stat) < c.need.n then return nil, c.need.text .. " first." end
 	local lock = Research.lock(p, id, form)
 	if lock then return nil, lock .. " first." end
-	local cost = form == "O" and c.price or c.gtPrice
-	if p.Grist < cost then return nil, "Not enough grist." end
-	return cost
+	if p.Grist < c.price then return nil, "Not enough grist." end
+	return c.price
 end
 
--- Character purchase / ascension. Server validates everything.
+-- Character purchase. Server validates everything.
 function Data.buy(player, id, form)
 	local p, c = profiles[player], Characters.list[id]
 	local cost, err = buyCheck(p, id, form)
@@ -354,7 +358,7 @@ function Data.buy(player, id, form)
 	p.Owned[id .. "_" .. form] = true
 	Data.push(player)
 	task.spawn(Data.save, player)
-	return true, form == "GT" and (c.name .. " has ascended to God Tier.") or (c.name .. " alchemized.")
+	return true, c.name .. " alchemized."
 end
 
 do -- self-check of the purchase rules; errors at server start if a rule breaks
@@ -370,12 +374,9 @@ do -- self-check of the purchase rules; errors at server start if a rule breaks
 	know("karkat")
 	assert(buyCheck(p, "karkat", "O") == K.karkat.price, "troll purchasable once their file is repaired")
 	assert(buyCheck(p, "karkat", "GT") == nil, "no invented God Tier")
-	assert(buyCheck(p, "john", "GT") == nil, "God Tier needs the rung")
-	p.XP = Content.rungXP(K.john.gtRung)
-	assert(buyCheck(p, "john", "GT") == nil, "God Tier needs the file")
+	p.XP, p.Ascent.john = Content.rungXP(K.john.gtRung), { deed = 1e3, bed = true }
 	know("john")
-	assert(buyCheck(p, "john", "GT") == K.john.gtPrice, "God Tier at the rung")
-	assert(buyCheck(p, "aradia", "GT") == nil, "God Tier needs the original form")
+	assert(buyCheck(p, "john", "GT") == nil, "no God Tier for grist, whatever else you have")
 	p.Grist = K.bro.price
 	assert(buyCheck(p, "bro", "O") == nil, "grist alone never buys a guardian")
 	know("bro")

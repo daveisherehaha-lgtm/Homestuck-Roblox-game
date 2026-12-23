@@ -28,6 +28,7 @@ require(script.Parent.Duel) -- and being in one
 task.spawn(require, script.Parent.Hangout) -- the lobby's records, piano, horns and Echeladder; it waits for the server to build them
 require(script.Parent.Gallery) -- the Trophy Hall's exhibits
 require(script.Parent.Archive) -- the ancestors in theirs
+require(script.Parent.Ascents) -- the God Tier trials
 require(script.Parent.Lairs) -- the Denizens, in their chambers
 
 local player = Players.LocalPlayer

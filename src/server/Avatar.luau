@@ -13,6 +13,7 @@ local Ancestors = require(Shared.Ancestors)
 local Data = require(script.Parent.Data)
 
 local Avatar = {}
+Avatar.trial = setmetatable({}, { __mode = "k" }) -- player -> who they are trying to rise as: God Tier while it lasts (server/Ascents)
 
 local function gui(class, props, parent)
 	local g = Instance.new(class)
@@ -106,7 +107,7 @@ function Avatar.apply(player)
 	local p = Data.get(player)
 	if not hum or not p then return end
 	local c = Characters.list[p.Selected] or Characters.list.john
-	local form = (p.Form == "GT" and c.forms.GT and p.Owned[p.Selected .. "_GT"]) and "GT" or "O"
+	local form = (c.forms.GT and (Avatar.trial[player] == p.Selected or p.Form == "GT" and p.Owned[p.Selected .. "_GT"])) and "GT" or "O"
 	local desc = dress(player, hum, c, form)
 	local ok, err = pcall(hum.ApplyDescription, hum, desc)
 	if not ok then warn("[Avatar] ApplyDescription failed (check catalog IDs for " .. c.name .. "):", err) end

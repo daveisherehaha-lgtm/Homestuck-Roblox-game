@@ -42,7 +42,7 @@ C.list = {
 		classpect = "Heir of Breath", specibus = "Hammerkind", weapon = "hammer", model = "zillyhoo", weaponColor = "C8C8D0",
 		bio = "Prankster, Con Air devotee and reluctant leader. The Heir of Breath rides the wind of the Land of Wind and Shade.",
 		price = 0, idle = "bouncy", look = KID,
-		gtLook = look(KID, { torso = "1E40AF", arms = "1E40AF", legs = "1E40AF" }), gtRung = 6, gtPrice = 2500,
+		gtLook = look(KID, { torso = "1E40AF", arms = "1E40AF", legs = "1E40AF" }), gtRung = 6,
 		outfit = { Shirt = 8493753974, Pants = 8493755497 }, gtOutfit = { Shirt = 9360014490, Pants = 9360016333, BackAccessory = "93207901610003" },
 		forms = {
 			O = { abilities = {
@@ -68,7 +68,7 @@ C.list = {
 		classpect = "Seer of Light", specibus = "Needlekind", weapon = "needles", model = "needlewands", weaponColor = "E9E3F0",
 		bio = "Writer, knitter and armchair psychoanalyst. The Seer of Light reads the paths that lead to the best outcome.",
 		price = 0, idle = "prim", look = look(KID, { legs = "1C1C1C" }),
-		gtLook = look(KID, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 6, gtPrice = 2500,
+		gtLook = look(KID, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 6,
 		outfit = { Shirt = 110585807971915, Pants = 0 }, gtOutfit = { Shirt = 9360067483, Pants = 9360069359, BackAccessory = "130289220525856" },
 		forms = {
 			O = { abilities = {
@@ -94,7 +94,7 @@ C.list = {
 		classpect = "Knight of Time", specibus = "Bladekind", weapon = "sword", model = "caledscratch", weaponColor = "D9D9E0",
 		bio = "Ironic rapper and turntablist raised on rooftop strifes with Bro. The Knight of Time fights across his own loops.",
 		price = 0, idle = "cool", look = KID,
-		gtLook = look(KID, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 6, gtPrice = 2500,
+		gtLook = look(KID, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 6,
 		outfit = { Shirt = 72509394442004, Pants = 7845213321 }, gtOutfit = { Shirt = 9681569645, Pants = 9681573526, BackAccessory = "121931585197621" },
 		forms = {
 			O = { abilities = {
@@ -119,7 +119,7 @@ C.list = {
 		classpect = "Witch of Space", specibus = "Riflekind", weapon = "rifle", model = "hunting_rifle", weaponColor = "3A3A3A",
 		bio = "Island gardener, physicist and Bec's best friend. The Witch of Space bends size and distance at will.",
 		price = 0, idle = "bouncy", look = look(KID, { legs = "2F5D8C" }),
-		gtLook = look(KID, { torso = "1C1C1C", arms = "1C1C1C", legs = "1C1C1C" }), gtRung = 6, gtPrice = 2500,
+		gtLook = look(KID, { torso = "1C1C1C", arms = "1C1C1C", legs = "1C1C1C" }), gtRung = 6,
 		outfit = { Shirt = 78773511079133, Pants = 87315457644622 }, gtOutfit = { Shirt = 8754772491, Pants = 8744764095, BackAccessory = "99924439012178" },
 		forms = {
 			O = { abilities = {
@@ -143,7 +143,7 @@ C.list = {
 		classpect = "Maid of Time", specibus = "Whipkind", weapon = "whip", model = "aradia_whip", weaponColor = "5A3A1A",
 		bio = "Archaeologist who hears the voices of the dead, and who came back from death cheerful. The Maid of Time.",
 		price = 900, idle = "gentle", troll = true, look = TROLL,
-		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10, gtPrice = 4000,
+		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10,
 		outfit = { Shirt = 14547156673, Pants = 14547146778 }, gtOutfit = { Shirt = 7705255459, Pants = 7705260866 }, horns = "118273734839935",
 		forms = {
 			O = { abilities = {
@@ -169,7 +169,7 @@ C.list = {
 		classpect = "Thief of Light", specibus = "Dicekind", weapon = "dice", model = "fluorite_octet", weaponColor = "1E6FB0",
 		bio = "Roleplayer, schemer and gambler armed with the Fluorite Octet. The Thief of Light steals luck for herself.",
 		price = 1200, idle = "smug", troll = true, look = TROLL,
-		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10, gtPrice = 4000,
+		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10,
 		outfit = { Shirt = 14686412891, Pants = 14686422494 }, gtOutfit = { Shirt = 0, Pants = 9104459431 }, horns = "82804809704359",
 		forms = {
 			O = { abilities = {
@@ -344,7 +344,7 @@ C.list = {
 		classpect = "Maid of Life", specibus = "Forkkind", weapon = "trident", model = "skaia_war_fork", weaponColor = "D8DCE4",
 		bio = "Baker, prankster and heiress to a baked goods empire she really should have asked more questions about. The Maid of Life.",
 		price = 900, idle = "prim", look = look(KID, { legs = "4A4A52" }),
-		gtLook = look(KID, { torso = "CCC4B5", arms = "CCC4B5", legs = "CCC4B5" }), gtRung = 9, gtPrice = 3500,
+		gtLook = look(KID, { torso = "CCC4B5", arms = "CCC4B5", legs = "CCC4B5" }), gtRung = 9,
 		outfit = { Shirt = 14124540362, Pants = 0 }, gtOutfit = { Shirt = 0, Pants = 0 }, -- no catalog God Tier exists for this class: body colours only (gtLook)
 		forms = {
 			O = { abilities = {
@@ -368,7 +368,7 @@ C.list = {
 		classpect = "Rogue of Void", specibus = "Riflekind", weapon = "rifle", model = "laser_gun", weaponColor = "B84FA8",
 		bio = "Hacker, wizard enthusiast and the best friend any of them has. The Rogue of Void takes something out of nothing.",
 		price = 900, idle = "smug", look = KID,
-		gtLook = look(KID, { torso = "0F2E73", arms = "0F2E73", legs = "001856" }), gtRung = 9, gtPrice = 3500,
+		gtLook = look(KID, { torso = "0F2E73", arms = "0F2E73", legs = "001856" }), gtRung = 9,
 		outfit = { Shirt = 10841091455, Pants = 10823917944 }, gtOutfit = { Shirt = 12662178451, Pants = 12662181755 }, -- Rogue of Void / Homestuck classpects, by Arsen_Lupin: the catalog has Roxy's own classpect
 		forms = {
 			O = { abilities = {
@@ -392,7 +392,7 @@ C.list = {
 		classpect = "Prince of Heart", specibus = "Bladekind", weapon = "sword", model = "ninja_sword", weaponColor = "E6E9F0",
 		bio = "Roboticist and swordsman who runs on several versions of himself at once. The Prince of Heart.",
 		price = 1000, idle = "cool", look = look(KID, { legs = "2A2A2A" }),
-		gtLook = look(KID, { torso = "7A1A33", arms = "7A1A33", legs = "7A1A33" }), gtRung = 10, gtPrice = 4000,
+		gtLook = look(KID, { torso = "7A1A33", arms = "7A1A33", legs = "7A1A33" }), gtRung = 10,
 		outfit = { Shirt = 7816657320, Pants = 7816660390 }, gtOutfit = { Shirt = 0, Pants = 0 }, -- no catalog God Tier exists for this class: body colours only (gtLook)
 		forms = {
 			O = { abilities = {
@@ -416,7 +416,7 @@ C.list = {
 		classpect = "Page of Hope", specibus = "2xPistolkind", weapon = "pistols", model = "berettas", weaponColor = "C9A227",
 		bio = "Adventurer, film buff and gentleman of fisticuffs raised on an island that wanted him dead. The Page of Hope.",
 		price = 900, idle = "bouncy", look = KID,
-		gtLook = look(KID, { torso = "FFC928", arms = "FFC928", legs = "FFC928" }), gtRung = 10, gtPrice = 4000,
+		gtLook = look(KID, { torso = "FFC928", arms = "FFC928", legs = "FFC928" }), gtRung = 10,
 		outfit = { Shirt = 10026807241, Pants = 10026796453 }, gtOutfit = { Shirt = 0, Pants = 0 }, -- no catalog God Tier exists for this class: body colours only (gtLook)
 		forms = {
 			O = { abilities = {

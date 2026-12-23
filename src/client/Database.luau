@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
 local Progress = require(Shared.Progress)
 local Research = require(Shared.Research)
+local As = require(Shared.Ascents)
 local B = require(Shared.Builders)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
@@ -157,11 +158,9 @@ local function record() -- fills in the right-hand panel for sel/form
 	elseif p.Selected == sel and p.Form == form then want, state = "THIS IS YOU", "IN USE"
 	elseif has then want = "BE " .. c.name:match("^%S+"):upper()
 	elseif form == "O" and c.need and Progress.stat(p, c.need.stat) < c.need.n then want = string.format("%s (%d/%d)", c.need.text:upper(), Progress.stat(p, c.need.stat), c.need.n)
-	elseif (form == "O" or known and p.Rung >= c.gtRung) and Research.lock(p, sel, form) then want = Research.lock(p, sel, form):upper()
-	elseif form == "O" then want = "RECOVER FILE // " .. c.price .. " GRIST"
-	elseif not known then want = "RECOVER THE NORMAL FORM FIRST"
-	elseif p.Rung < c.gtRung then want = string.format("NEEDS ECHELADDER RUNG %d (YOU: %d)", c.gtRung, p.Rung)
-	else want = "ASCEND // " .. c.gtPrice .. " GRIST" end
+	elseif form == "GT" then want = known and string.format("THE ASCENT // %d OF 5", As.count(p, sel)) or "RECOVER THE NORMAL FORM FIRST"
+	elseif Research.lock(p, sel, form) then want = Research.lock(p, sel, form):upper()
+	else want = "RECOVER FILE // " .. c.price .. " GRIST" end
 	L.action.Text = "==> " .. want
 	L.file.Text = "OPEN THEIR FILE // " .. (p and Research.percent(p, sel) or 0) .. "%"
 	L.paintAction(state ~= "IN USE")
@@ -270,7 +269,7 @@ local function act()
 			if doll then Dolls.pose(doll, "arrive", 1.6) end
 			paintTiles()
 		end
-	elseif (form == "O" or owned(sel, "O") and p.Rung >= Characters.list[sel].gtRung) and Research.lock(p, sel, form) then
+	elseif form == "GT" or Research.lock(p, sel, form) then
 		UI.openFile(sel)
 	else
 		unlocking = true -- the profile update that follows must not redraw the record before the reveal does

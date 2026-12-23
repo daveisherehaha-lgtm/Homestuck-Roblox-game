@@ -66,6 +66,12 @@ f.OnInvoke = function(cmd, a, b)
 		return table.concat(out, "\n")
 	end
 	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
+	if cmd == "asc" then -- a: what. b: to what. The trial I am in: where things are, so a script can play it
+		local g = require(S.Ascents).peek(pl)
+		local m = p.Ascent[p.Selected] or {}
+		if a == "lives" and g then g.lives = b return end
+		return ("%s lives=%s n=%s t=%.1f tries=%s form=%s owned=%s deed=%s bed=%s sel=%s"):format(tostring(pl:GetAttribute("Zone")), g and g.lives or "-", g and tostring(g.n) or "-", g and g.t0 and g:t() or -1, g and g.tries or "-", tostring(pl.Character:GetAttribute("Form")), tostring(p.Owned[p.Selected .. "_GT"]), tostring(m.deed), tostring(m.bed), p.Selected)
+	end
 	if cmd == "anc" then -- a: id. How far an ancestor's file is
 		local An = require(game.ReplicatedStorage.Shared.Ancestors)
 		return ("%d%% %s told=%s track=%s title=%s heirloom=%s"):format(An.percent(p, a), game.HttpService:JSONEncode(p.Anc[a] or {}), tostring(An.told(p, a)), tostring(p.Track), tostring(p.Title), tostring(p.Heirloom))

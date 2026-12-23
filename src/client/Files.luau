@@ -14,6 +14,7 @@ local R = require(Shared.Research)
 local F = require(Shared.FoeFiles)
 local Exhibits = require(Shared.Exhibits)
 local An = require(Shared.Ancestors)
+local As = require(Shared.Ascents)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
@@ -163,6 +164,42 @@ local whisper = new("Frame", { Name = "Whisper", Size = U2(1, -14, 0, 0), Automa
 	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 8) }), text({ Name = "T", Text = "BETWEEN YOU AND THEM", Size = U2(1, -20, 0, 18), Position = O(10, 7), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = P.cyan }) })
 local whisperT = whisper.T
 local whispered = text({ Text = "", Size = U2(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 27), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = whisper })
+-- the ten who rise: what it takes, and what is known of it afterwards. First in the file once the file itself is no longer what's missing.
+local god = new("Frame", { Name = "GodTier", Size = U2(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = P.void, BorderSizePixel = 0, Visible = false, LayoutOrder = 19, Parent = list },
+	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 9) }) })
+local godT = text({ Text = "", Size = U2(1, -180, 0, 26), Position = O(10, 6), FontFace = S.COMIC, TextSize = 22, TextColor3 = P.gold, Parent = god })
+local godSteps = {}
+for i in As.STEPS do
+	local hole = new("Frame", { Size = O(12, 12), Position = O(12, 18 + i * 20), BackgroundColor3 = P.void, BorderSizePixel = 0, Parent = god }, { S.border(P.gold, 2) })
+	godSteps[i] = { hole = hole, t = text({ Text = "", Size = U2(1, -44, 0, 18), Position = O(34, 15 + i * 20), FontFace = S.CLEAN, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = P.paper, Parent = god }) }
+end
+local godTold = text({ Text = "", Size = U2(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 34), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = god })
+local rise = S.button({ Name = "Rise", Text = "", Size = O(158, 26), Position = U2(1, -168, 0, 7), TextSize = 12 }, function() -- the same as lying down on the bed in the lobby
+	local p, id = UI.profile, sel
+	if not p then return end
+	local ok, m
+	if p.Selected ~= id then ok, m = UI.request("select", id, "O", true) else ok, m = UI.request("ascend") end
+	if ok and p.Selected == id then UI.close() else tell(ok, m) end
+end)
+rise.Parent = god
+local function paintGod(p, id)
+	local a = As.list[id]
+	god.Visible = a ~= nil
+	if not a then return end
+	local risen, to = As.risen(p, id), As.next(p, id)
+	god.LayoutOrder = (risen or to == "file") and 19 or 0
+	godT.Text = risen and "GOD TIER" or string.format("THE ASCENT · %d OF %d", As.count(p, id), #As.STEPS)
+	for i, step in As.STEPS do
+		local s, has = godSteps[i], As.done(p, id, step)
+		s.hole.Visible, s.t.Visible = not risen, not risen
+		s.hole.BackgroundColor3 = has and P.gold or P.void
+		s.t.Text, s.t.TextColor3 = As.say(p, id, step), step == to and P.paper or has and P.gold or P.paper:Lerp(P.void, 0.45)
+	end
+	godTold.Visible = risen
+	godTold.Text = risen and a.entry .. "\n\n" .. a.trait[1] .. ": " .. a.trait[2] .. "\nRises from " .. a.place .. "." or ""
+	rise.Visible = As.ready(p, id) and not me:GetAttribute("Run") and not me:GetAttribute("Match") and not me:GetAttribute("Safe")
+	S.setCommand(rise, p.Selected == id and "LIE DOWN" or "BE " .. firstName(id))
+end
 -- the conversation, under its row while there is one to be had
 local talk = new("Frame", { Name = "Talk", Size = U2(1, -14, 0, 82), BackgroundColor3 = C.pester, BorderSizePixel = 0, Visible = false, LayoutOrder = 11, Parent = list }, { S.border() })
 local asks = text({ Text = "", Size = U2(1, -24, 0, 34), Position = O(12, 5), FontFace = S.BOLD, TextSize = SZ.body, TextWrapped = true, Parent = talk })
@@ -288,6 +325,7 @@ local function paint()
 		b.BackgroundColor3, b.TextColor3 = k == page and C.ink or C.paper, k == page and C.paper or C.ink
 		b:SetAttribute("Base", b.BackgroundColor3:ToHex())
 	end
+	god.Visible = false
 	if page == "foes" then return paintFoe(p) elseif page == "anc" then return paintAnc(p) end
 	view.ImageColor3 = C.white
 	eye.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero)
@@ -309,11 +347,12 @@ local function paint()
 	fill.BackgroundColor3 = pct >= 100 and C.gold or C.sylladex
 	S.tween(fill, 0.4, { Size = UDim2.fromScale(pct / 100, 1) })
 	local lock = R.lock(p, id, "O")
-	opens.Text = p.Owned[id .. "_O"] and (c.forms.GT and not p.Owned[id .. "_GT"] and "GOD TIER: " .. (R.lock(p, id, "GT") or "their file is ready") or "ALCHEMIZED"):upper()
+	opens.Text = p.Owned[id .. "_O"] and (c.forms.GT and not As.risen(p, id) and "GOD TIER: " .. As.say(p, id, As.next(p, id)) or "ALCHEMIZED"):upper()
 		or ((lock and "TO ALCHEMIZE THEM: " .. lock or "READY TO ALCHEMIZE") .. (c.need and " · " .. c.need.text or "")):upper()
-	follow.Visible = pct < 100
+	paintGod(p, id)
+	follow.Visible = pct < 100 or As.wanting(p, id) -- the place they rise is on their floor
 	follow.Text = p.Track == id and "STOP FOLLOWING" or "FOLLOW THIS FILE"
-	wear.Visible = pct >= 100
+	wear.Visible = pct >= 100 and not follow.Visible
 	wear.Text = p.Title == id and "TAKE TITLE OFF" or "WEAR THEIR TITLE"
 	for i, d in R.pieces do
 		local has = R.has(p, id, d.id)
@@ -424,6 +463,7 @@ for _, m in CollectionService:GetTagged("FileEcho") do task.spawn(echo, m) end
 
 ------------------------------------------------------------------ a finished file
 Net.FX.OnClientEvent:Connect(function(kind, d)
+	if kind == "openfile" then return Files.open(d.id) end
 	if kind ~= "fileDone" then return end
 	local c, foe, anc = Characters.list[d.id], F.of(d.id), An.of(d.id)
 	Audio.play("impact", 0.7)
