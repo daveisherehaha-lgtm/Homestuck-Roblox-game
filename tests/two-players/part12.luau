@@ -123,6 +123,22 @@ local function run()
 		home() task.wait(6)
 	end
 
+	------------------------------------------------------------------ three, each for themselves
+	for _, pl in { a, b, c } do req(pl, "enter") task.wait(1.2) end
+	req(a, "pvpmode", "ffa3") for _, pl in { a, b, c } do req(pl, "ready") end
+	m = until_(20, function() return Pvp.matches[a:GetAttribute("Match") or ""] end)
+	if check("free for all, three of them", m ~= nil and b:GetAttribute("Match") == m.id and c:GetAttribute("Match") == m.id) then
+		until_(12, function() return m.entries[a] and m.entries[b] and m.entries[c] and not a.Character:FindFirstChildOfClass("ForceField") end)
+		check("nobody is on anybody's side", m.entries[a].team ~= m.entries[b].team and m.entries[b].team ~= m.entries[c].team and m.entries[a].team ~= m.entries[c].team)
+		hum(b).Health = 1 Combat.damageEnemy(m.entries[b], 50, a)
+		local s
+		check("the first to fall watches the other two", until_(12, function() s = ask(b, "spectate", m.floor.model) return s.on and s.fighter and s.floor > 20 end) and not m.over, s and s.who .. ", " .. s.floor .. " pieces")
+		hum(c).Health = 1 Combat.damageEnemy(m.entries[c], 50, a)
+		check("then it is over, and A has won", until_(6, function() return m.over end))
+		check("all home, cameras too", home() and until_(12, function() return each(function(pl) local q = ask(pl, "spectate") return not q.on and q.own end) end))
+		task.wait(3)
+	end
+
 	------------------------------------------------------------------ two against two
 	if d then
 		for _, pl in all do req(pl, "enter") task.wait(1.2) end

@@ -292,15 +292,15 @@ end
 
 function Database.build(parent)
 	root = new("Frame", { Size = UDim2.fromOffset(W, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 16), BackgroundTransparency = 1, Visible = false, Parent = parent }) -- clear of BACK above and the status strip below
-	Kit.fit(new("UIScale", { Parent = root }), W, H, Kit.short() and 60 or 124)
+	local fit = new("UIScale", { Parent = root })
+	Kit.fit(fit, W, H, 124, 60)
+	function Database.gap() return (330 - W / 2) * fit.Scale end -- from the middle of the screen to where the list ends: a phone's BACK stands there
 	Kit.legible(root, 1.5)
-	local function place() root.Position = UDim2.new(0.5, 0, 0.5, Kit.short() and -8 or 16) end -- phones have a small BACK beside it instead
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
-	place()
+	Kit.sized(function() root.Position = UDim2.new(0.5, 0, 0.5, Kit.short() and -8 or 16) end) -- phones have a small BACK beside it instead
 	local left = panel(0, 330, "CHARACTER DATABASE")
 	status = text({ Text = "", Size = UDim2.new(1, -24, 0, 20), Position = UDim2.new(0, 12, 1, -26), FontFace = S.BOLD, TextSize = 12, TextColor3 = P.green, Parent = left })
 	list = new("ScrollingFrame", { Size = UDim2.new(1, -4, 0, H - 62), Position = UDim2.fromOffset(0, 30), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = P.green, Selectable = false, Parent = left })
-	local y = Kit.short() and 76 or 8 -- on a phone Roblox's own buttons lie over the top of the list
+	local y = 8
 	for _, g in { { nil, "BETA SESSION" }, { "alpha", "ALPHA SESSION" }, { "troll", "ALTERNIA" }, { "beforus", "BEFORUS" }, { "guardian", "GUARDIANS" } } do
 		text({ Text = g[2], Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(13, y), FontFace = S.PIXEL, TextSize = 10, TextColor3 = P.dream:Lerp(PAPER, 0.4), Parent = list })
 		y += 20
@@ -321,7 +321,11 @@ function Database.build(parent)
 		end
 		y += math.ceil(n / 4) * 69 + 4
 	end
-	list.CanvasSize = UDim2.fromOffset(0, y + 4)
+	local room = new("UIPadding", { Parent = list })
+	Kit.sized(function() -- on a phone Roblox's own buttons lie over the top of the list
+		local down = Kit.short() and 68 or 0
+		room.PaddingTop, list.CanvasSize = UDim.new(0, down), UDim2.fromOffset(0, y + 4 + down)
+	end)
 
 	local right = panel(W - 360, 360, "RECORD")
 	L.state = text({ Text = "", Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -210, 0, 34), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, Parent = right })

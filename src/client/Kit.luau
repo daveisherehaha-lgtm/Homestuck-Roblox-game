@@ -104,9 +104,10 @@ function Kit.chip(props, onClick, accent)
 	return b, paint
 end
 
-function Kit.fit(scale, w, h, margin) -- keeps a panel of w by h inside any screen, then applies the player's size setting
+function Kit.fit(scale, w, h, margin, phone) -- keeps a panel of w by h inside any screen, then applies the player's size setting. phone: the margin there, if another
 	local function go()
 		local vp = workspace.CurrentCamera.ViewportSize
+		local margin = Kit.short() and phone or margin
 		scale.Scale = math.clamp(math.min(vp.X / (w + margin), vp.Y / (h + margin)), 0.3, 1.6) * math.min(Settings.values.size, 1.1)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(go)
@@ -119,6 +120,8 @@ end
 local TOP = 44 -- a tall window starts this far down: Roblox's own buttons are in the corner above it
 local safe = new("ScreenGui", { Name = "SafeArea", ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, ResetOnSpawn = false, Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") })
 function Kit.short() local y = workspace.CurrentCamera.ViewportSize.Y return y < 480 and y > 100 end -- (it is 1 until the screen's size is known)
+-- Runs fn now and whenever the screen changes size. The size comes late on some devices, so nothing may be decided by it once and for all.
+function Kit.sized(fn) workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fn) fn() end
 -- On a phone, letters grow (by up to `most`) for as long as they still fit the box they were given; anywhere else they are left alone.
 function Kit.legible(root, most)
 	local begun, again = false, setmetatable({}, { __mode = "k" })
@@ -199,17 +202,15 @@ end
 -- The slips that come in at the side: out(w) is where one w wide waits, home(w, h, y) where it stops, y down the screen. On a phone that is where Dodge
 -- and Block are, so there they come up from below, between the stick and the abilities, and take turns: turn(slip) waits for the last one, over(slip) lets the next one in.
 local lane
-function Kit.out(w, y, off) return Kit.short() and UDim2.new(0, 222, 1, 40) or UDim2.new(1, w + 20, y, off or 0) end
-function Kit.home(w, h, y, off) return Kit.short() and UDim2.new(0, 222, 1, -h - 14) or UDim2.new(1, -w - 16, y, off or 0) end
+function Kit.out(w, y, off) return Kit.short() and UDim2.new(0, 196, 1, 40) or UDim2.new(1, w + 20, y, off or 0) end
+function Kit.home(w, h, y, off) return Kit.short() and UDim2.new(0, 196, 1, -h - 14) or UDim2.new(1, -w - 16, y, off or 0) end
 function Kit.turn(slip) while lane and lane ~= slip and Kit.short() do task.wait(0.1) end lane = slip end
 function Kit.over(slip) if lane == slip then lane = nil end end
 
 -- A piece of the HUD that is k times its size on a phone, where the HUD as a whole is half size.
 function Kit.bigger(o, k)
 	local scale = new("UIScale", { Parent = o })
-	local function go() scale.Scale = Kit.short() and k or 1 end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(go)
-	go()
+	Kit.sized(function() scale.Scale = Kit.short() and k or 1 end)
 end
 
 return Kit

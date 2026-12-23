@@ -84,6 +84,8 @@ Read these before you change anything:
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
   - `Alternia` draws the twelve trolls' home floors and `Veil` the Veil, both on `Moons`' kit. Colours in them are the comic's own; `Alternia.lit` and `Alternia.glowing` correct them for Roblox's lighting.
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
+  - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
+  - `Far` leaves out, on this screen only, the places too far away to see.
   - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
 - **Shared:**
@@ -114,7 +116,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 

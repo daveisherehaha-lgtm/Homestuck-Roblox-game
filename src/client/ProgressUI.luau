@@ -148,7 +148,7 @@ return function(UI, kit)
 	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
 	local keys = pad and { "<", "v", ">" } or { "1", "2", "3" } -- D-pad on a controller
 	local cards = {}
-	local STEP = Kit.short() and 81 or 86 -- a phone's Dodge is right under the third
+	local STEP = 86
 	for i = 1, 3 do
 		local b = button({ Text = "", Size = UDim2.new(1, 0, 0, 78), Position = UDim2.fromOffset(0, 32 + (i - 1) * STEP) }, function() UI.pickBoon(i) end)
 		b.Parent = boonF
@@ -165,11 +165,13 @@ return function(UI, kit)
 	local function placeBoons() -- touch: the cards go up and the reroll beside them, clear of the fight buttons
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		boonF.Position = touch and UDim2.new(1, -306, 0, Kit.short() and 80 or 142) or UDim2.new(1, -306, 0.5, -160)
+		STEP = touch and Kit.short() and 81 or 86 -- a phone's Dodge is right under the third
+		for i, c in cards do c.b.Position = UDim2.fromOffset(0, 32 + (i - 1) * STEP) end
 		rerollB.Position = touch and UDim2.fromOffset(-136, 118) or UDim2.fromOffset(0, 292)
 		rerollB.Size = touch and UDim2.fromOffset(122, 78) or UDim2.new(1, 0, 0, 28)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeBoons)
-	placeBoons()
+	Kit.sized(placeBoons)
 	local chips = new("Frame", { Size = UDim2.fromOffset(520, 28), Position = UDim2.new(0, 134, 1, -174), BackgroundTransparency = 1, Parent = gui },
 		{ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	UI.boonChips = chips -- client/Hud puts them beside MENU on a phone

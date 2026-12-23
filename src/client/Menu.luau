@@ -138,7 +138,7 @@ local function placePanels() -- beside the scenery on wide screens, in front of 
 	local wide = vp.X / vp.Y > 1.5
 	local short = vp.Y < 480 -- phones: the frame around the pages gives way to the pages
 	back.Text, back.Size = short and "<==" or "<== BACK", UDim2.fromOffset(short and 56 or 150, 42)
-	back.Position = short and UDim2.fromOffset(4, 64) or UDim2.fromOffset(GuiService.TopbarInset.Min.X + 12, 14) -- Roblox's own buttons have the top left corner
+	back.Position = short and UDim2.new(0.5, (Database.gap and Database.gap() or 0) + 8, 0, 8) or UDim2.fromOffset(GuiService.TopbarInset.Min.X + 12, 14) -- Roblox's own buttons have the top left corner
 	strip.Size, readScale.Scale = UDim2.new(1, 0, 0, short and 22 or 30), short and 0.62 or 1
 	if strip.Position.Y.Offset < 0 then strip.Position = UDim2.new(0, 0, 1, -strip.Size.Y.Offset) end
 	wide = wide and not short -- those have the whole width of a phone to themselves
@@ -300,6 +300,7 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 end)
 UI.onProfile = function() readouts() Database.refresh() end -- UI calls this whenever the profile changes
 Database.build(gui)
+placePanels() -- BACK stands beside it on a phone
 task.spawn(function()
 	while true do
 		task.wait(11)

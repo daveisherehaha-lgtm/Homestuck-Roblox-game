@@ -352,7 +352,7 @@ if RunService:IsStudio() then -- for tests: hold a landing or the ghost on one t
 	function Drift.dev(slot, id)
 		if slot == "ghost" then Drift.held = id ~= nil haunt(id) return end
 		local b = berths[slot]
-		if id == "go" then b.held = nil task.spawn(function() letGo(b) end) return end
+		if id == "go" then task.spawn(function() letGo(b) b.held = nil end) return end -- held till then, or the clock may refill it halfway
 		b.held = true
 		local alone
 		for _, d in ALONE do if d.id == id then alone = d end end

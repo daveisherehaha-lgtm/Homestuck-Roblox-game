@@ -91,7 +91,7 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		local bars, top, n = 0, pl.PlayerGui:FindFirstChild("Strife"), 0
 		top = top and top:FindFirstChildOfClass("Frame")
 		for _, f in top and top.Visible and top:GetChildren() or {} do if f:IsA("Frame") then bars += 1 end end
-		for _, x in floor and floor:GetDescendants() or {} do if x:IsA("BasePart") then n += 1 end end
+		for _, x in floor and floor:GetDescendants() or {} do if x:IsA("BasePart") and x.LocalTransparencyModifier < 1 then n += 1 end end
 		local who = "" for _, x in g:GetDescendants() do if x:IsA("TextLabel") and x.TextSize >= 20 and x.Parent:IsA("Frame") then who = x.Text end end
 		return { on = g.Enabled, who = who, subject = whose and whose.Name or tostring(sub), fighter = whose ~= nil and whose ~= pl and whose:GetAttribute("Match") ~= nil, own = whose == pl,
 			seen = body ~= nil and body:FindFirstChild("HumanoidRootPart") ~= nil and body.HumanoidRootPart.Position.Magnitude > 400, floor = n, bars = bars }

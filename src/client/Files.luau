@@ -415,9 +415,10 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ the slip under the objective
-local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), AnchorPoint = Vector2.new(0.5, 0), Position = U2(0.5, 0, 0, Kit.short() and 112 or 96), BackgroundColor3 = P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = UI.gui }, { S.border(P.cyan, 2) })
+local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), AnchorPoint = Vector2.new(0.5, 0), Position = U2(0.5, 0, 0, 96), BackgroundColor3 = P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = UI.gui }, { S.border(P.cyan, 2) })
 local slipT = text({ Text = "", Size = U2(1, -16, 1, 0), Position = O(8, 0), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 11, TextColor3 = P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = slip })
 Kit.bigger(slip, 1.25)
+Kit.sized(function() slip.Position = U2(0.5, 0, 0, Kit.short() and 112 or 96) end)
 local function note()
 	local s = me:GetAttribute("FileNote")
 	slip.Visible, slipT.Text = s ~= nil and not UI.bossBar.Visible, s or "" -- a boss's name hangs in the same place

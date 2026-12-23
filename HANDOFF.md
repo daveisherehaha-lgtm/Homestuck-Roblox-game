@@ -2132,7 +2132,7 @@ Backup from before it: `backups/src-2026-12-24-before-skins`.
 
 **Checked in Studio (muted):** outfit slots with two players (part 10), and that no player sees any sign of the shop. **Not checked:** a real purchase, because no pass exists.
 
-## 24 December 2026: old maps, props and models redone (newest)
+## 24 December 2026: old maps, props and models redone
 
 The owner asked for this once all ten phases were built. Backup from before it: `backups/src-2026-12-24-before-props`. Everything is after the comic's own panels; page numbers are in the code. Nothing here changes a rule, a number or a save.
 
@@ -2160,3 +2160,38 @@ The owner asked for this once all ten phases were built. Backup from before it: 
 - Seen for Phase 8 at the same time: Redglare, the Disciple, the lab coat, the cat and the dead Dave as skins, the picture in the Wardrobifier's dial, a name plate over a head (nobody sees their own), and the God Tier outfits of Dirk, Jake, Aradia and Vriska.
 
 **Not checked:** a phone or a slow PC, four players, the spectators' window with a strife in it, the slip for a new skin.
+
+## 23 December 2026, later: phones, slow PCs, three players (newest)
+
+(The headings above say 24 December; the PC's own date was the 23rd. This is the newest work.)
+
+This went through the "not checked" lists. No rule, number, save or model changed. Backup from before it: `backups/src-2026-12-23-phones`.
+
+**Phones** (seen on Studio's simulated Galaxy A06 and iPhone 7, not on a real one)
+- **Windows** (`Kit.page`): as wide as the screen, dragged up and down, with an X in the corner that stays put. Every window goes through it. On a PC nothing changed.
+- **Letters** (`Kit.legible`): grow until they fill the box they were given. They were 5 to 7 points, now 8 to 11.
+- **Lobby:** one MENU button and a window of big buttons instead of the list. In a session MENU has the settings and the way out.
+- **Nothing on top of anything else:** Roblox's own buttons lay over the health card and BACK; the stick, Jump and attack buttons lay over windows; boons and slips lay over Dodge and Block. Slips now come up beside the abilities and take turns (`Kit.turn`, `Kit.over`).
+- **The screen's size comes late** on some devices. Decide nothing by it once: use `Kit.sized(fn)`.
+- The ability panels are the touch buttons, the third (God Tier's) included; an old note at the top of this file says it has none. Tapping the first was seen to work; the third was seen in place, not tapped.
+
+**Tablets** (simulated iPad 9): the same list as a PC, health card beside it, text that fits.
+
+**Slow PCs** (`client/Far`): every place stands in one world, and Roblox drew all of them all the time. Places far off are now left out, on your own screen only: whole cubes of 1000 studs whose middle is more than 2600 away, so nothing nearer than 1700 ever goes. A fight on John's house floor went from about 570,000 triangles and 300 draw calls to about 360,000 and 174. Scripts never notice: nothing is moved or made passable. The game's own scripts use about 30 MB; the hundreds more that Studio shows are Studio's.
+
+**Three players** (`tests/two-players/part12`): a whole session, one going home, one falling, the boss and the pay; a strife watched by the third; STOP; a walk-out while watching; a free for all where the first to fall watches the other two. With a fourth it would also play a 2 v 2.
+
+**Smaller things fixed**
+- The credits cut off the last outfit makers. All are named now.
+- The settings panel hung over the right edge of small windows.
+- The outline of a notice stayed behind after the notice had faded.
+- Part 9 of the tests failed once ("the bubble lets go, and A with it"). Most likely the clock refilled the bubble during the 15 seconds before it lets go, which only the Studio-only `Drift.dev` allowed. It now holds the bubble until then, and the one rerun passed. That cause was read from the code, not caught in the act: if the line fails again, look further.
+
+**Checked in Studio (muted):** all windows, the lobby, a session, a boss, the results, a conversation, the strife bars and the new-skin slip at phone size; the lobby, the main menu, some windows, the gate and a fight at PC size; every place in the world with `Far` on. Parts 1, 4, 6, 7, 9, 10, 11 (two players) and 12 (three): no failures left, no script errors. After the very last layout changes (`Kit.sized`, the character database, the slips, the boons) only parts 1 and 4 were run again, and the database was looked at on both phones and at PC size.
+
+**Not checked:**
+- Parts 2, 3, 5 and 8 since these changes.
+- A real phone, a real slow PC, a controller.
+- Four players: this PC has room for three. The 2 v 2 is written and has not been played by four clients.
+- On a phone: the piano, the God Tier trials and an unlock page.
+- `StreamingEnabled` is off in the places `build.ps1` makes. If it is on in the Team Create place, look at the floors there once.
