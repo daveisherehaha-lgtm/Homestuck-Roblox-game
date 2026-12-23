@@ -194,7 +194,7 @@ local function common(rock, ground, opts)
 	GL(CF(0, opts.gate or 118, -190), 130, GREEN, 0.86)
 	fallingChecks(opts.checks or 18, 260)
 	if not opts.homeless then
-		local at = CF(-196, -26, -96) * A(0, 0.9, 0)
+		local at = CF(-196, -26, -96) * A(0, -2.03, 0)
 		K.island(C * at, 46, ground, rock, rng, F)
 		local gate = K.house(C * at, F)
 		local home = gate.CFrame
@@ -1132,7 +1132,7 @@ function BUILD.lobby() -- the board the menu shows, and you standing on it
 		K.island(C * at, 20, i % 2 == 0 and INK or PAPER, K.DUSK, rng, F)
 		K.piece(q[1], q[2], q[3], C * at, F)
 	end
-	local at = CF(150, -40, -130) * A(0, -0.7, 0)
+	local at = CF(150, -40, -130) * A(0, 2.3, 0)
 	K.island(C * at, 36, K.DUSK, K.DUSK, rng, F)
 	local gate = K.house(C * at, F)
 	local home = gate.CFrame

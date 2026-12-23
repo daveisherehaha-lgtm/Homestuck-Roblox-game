@@ -72,6 +72,7 @@ f.OnInvoke = function(cmd, a, b)
 			Data.push(pl)
 		elseif a == "grist" then p.Grist = b Data.push(pl)
 		elseif a == "try" then K.list[b].cost = nil K.list[b].get = { text = "", has = function() return true end } p.Wear[p.Selected] = b require(S.Avatar).apply(pl) -- on, whether or not it is earned
+		elseif a == "plate" then p.SkinPay[b] = true p.Plate = b require(S.Avatar).apply(pl)
 		end
 		local own = {}
 		for _, id in K.order do if K.has(p, id) then table.insert(own, id) end end

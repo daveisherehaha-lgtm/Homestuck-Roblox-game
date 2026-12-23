@@ -2142,6 +2142,8 @@ The owner asked for this once all ten phases were built. Backup from before it: 
 - **Grist** (`client/Grist`, pages 2099, 2306, 2783): five-sided gems, chalk and marble cubes, amber and tar drops, a blob of mercury. The piles in the lobby are the same.
 - **The Alchemiter** (`Machines.alchemiter`, page 2521): a riveted slab, a platter with a star cut in it, and the jointed arm that reads the totem.
 - **The pads that lead somewhere** (`World.pylon`): a stepped stone pad with the comic's star on it.
+- **Dave's decks** (`Machines.decks`, pages 2212, 2243, 2462): the white cabinet full of records, the speakers, the sampler on its cinder blocks. `shared/Hangout` still says where the records turn and the cones beat.
+- **The knight**: cut as one profile by `Sets.board`, which cuts any flat outline out of wedges.
 - **Strifes on a Land's floor:** cover now stands the same for both sides.
 - **The salamander village** (`server/Adventure`, with `Grounds.stump`, `glowtree`, `pyxis`): houses are hollow stumps thatched with leaves, as on page 3384.
 - **John's house** (`Sets.egbert`, page 1901): in the Dream Bubbles, on the tower in the menu and on the horizons.
@@ -2154,7 +2156,7 @@ The owner asked for this once all ten phases were built. Backup from before it: 
 
 **Checked in Studio (muted)**
 - Seen alone: all six floors with their horizons, the lobby's machines, the lounge, the gates, the grist on the floor and in piles, the pads, the village, John's house, the Crew's back room.
-- Two players: parts 1 to 9 and 11 after the lobby and floors were redone, then 10 and 3 again at the very end. Everything passed, with no script errors.
-- Seen for Phase 8 at the same time: Redglare, the Disciple, the lab coat, the cat and the dead Dave as skins, and the picture in the Wardrobifier's dial.
+- Two players: parts 1 to 9 and 11 after the lobby and floors were redone, then 10, 3 and 4 again at the very end. Everything passed, with no script errors.
+- Seen for Phase 8 at the same time: Redglare, the Disciple, the lab coat, the cat and the dead Dave as skins, the picture in the Wardrobifier's dial, a name plate over a head (nobody sees their own), and the God Tier outfits of Dirk, Jake, Aradia and Vriska.
 
-**Not checked:** a phone or a slow PC, four players, the stairs on John's tower, the spectators' window with a strife in it, the name plates over heads in the world, the slip for a new skin, the God Tier outfits of Dirk, Jake, Aradia and Vriska.
+**Not checked:** a phone or a slow PC, four players, the spectators' window with a strife in it, the slip for a new skin.

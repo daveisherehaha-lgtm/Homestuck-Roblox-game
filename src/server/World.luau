@@ -110,28 +110,12 @@ end
 -- The Sburb machines past their bare blocks, light where people gather, and the title over the gate.
 -- Only adds parts: every prompt and label stays on the part buildLobby gave it.
 local function dressLobby(m)
-	-- Dave's turntables: two decks and a mixer on a table, crates of records, speakers stacked either side
+	-- Dave's turntables, and crates of records behind them
 	local sd = V(-40, 0, 36)
 	local desk = CFrame.lookAt(sd, sd + V(1, 0, -0.6)) -- turned toward the middle of the lobby
-	block(V(10, 0.5, 3.6), desk * CFrame.new(0, 3.2, 0), "1A1A1E", m, "Wood")
-	for _, sx in { -3, 3 } do block(V(0.5, 3, 3.2), desk * CFrame.new(sx * 1.55, 1.5, 0), "1A1A1E", m, "Wood") end
-	for _, sx in { -2.8, 2.8 } do
-		block(V(3.2, 0.5, 3), desk * CFrame.new(sx, 3.7, 0), "2A2A30", m, "Metal")
-		cyl(0.12, 2.6, desk * CFrame.new(sx, 4.02, 0), "0C0C10", m) -- the record
-		neon(cyl(0.13, 0.7, desk * CFrame.new(sx, 4.03, 0), sx < 0 and "FF3B3B" or "EDEBF0", m))
-		block(V(0.12, 0.12, 1.8), desk * CFrame.new(sx + 1.1, 4.1, 0.2) * CFrame.Angles(0, 0.4, 0), "B8BFCC", m, "Metal") -- tone arm
-	end
-	block(V(1.6, 0.6, 2.4), desk * CFrame.new(0, 3.75, 0), "3A3A42", m, "Metal")
-	neon(block(V(9.6, 0.2, 0.2), desk * CFrame.new(0, 3.3, -1.85), "FF3B3B", m), 16) -- a lit front edge, so the decks read from across the lobby
-	for k = -1, 1 do neon(block(V(0.2, 0.1, 0.9), desk * CFrame.new(k * 0.45, 4.08, 0.2), "A6FF45", m)) end
-	for _, sx in { -7, 7 } do -- speaker stacks
-		for h = 0, 1 do
-			local box = block(V(2.6, 2.8, 2.4), desk * CFrame.new(sx, 1.4 + h * 2.8, 0.3), "121216", m)
-			cyl(0.1, 1.8, box.CFrame * CFrame.new(0, -0.2, -1.21) * CFrame.Angles(math.pi / 2, 0, 0), "3A3A42", m)
-		end
-	end
+	Machines.decks(desk, m)
 	for k = 0, 2 do -- crates of records
-		local crate = block(V(2, 1.6, 2), desk * CFrame.new(-3 + k * 2.2, 0.8, 3.4), "6B4A34", m, "WoodPlanks")
+		local crate = block(V(2, 1.6, 2), desk * CFrame.new(-3 + k * 2.2, 0.8, 4.4), "6B4A34", m, "WoodPlanks")
 		for r = 0, 4 do block(V(1.7, 1.5, 0.08), crate.CFrame * CFrame.new(0, 0.35, -0.7 + r * 0.35), r % 2 == 0 and "121216" or "B83A3A", m) end
 	end
 	label(block(V(0.2, 0.2, 0.2), desk * CFrame.new(0, 7.4, 0), "1A1A1E", m), "DAVE'S TURNTABLES", "FF3B3B", V(0, 2, 0))
@@ -149,7 +133,7 @@ local function dressLobby(m)
 	end
 	-- light where people gather (the board's own lights are the neon edges)
 	for _, g in { { V(-46, 12, -6), "D8F2DC", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-24, 9, 14), "CFF4F6", 16 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
-		{ V(42, 12, 37), "D8E8FF", 26 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "FFF0DC", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
+		{ V(42, 12, 37), "D8E8FF", 26 }, { V(-36, 9, 33), "FFD2CC", 24 }, { V(0, 9, 50), "FFF0DC", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
 		glowAt(g[1], g[2], g[3], m)
 	end
 	-- the title, as a comic panel hung over the gate

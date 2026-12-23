@@ -33,6 +33,45 @@ function K.light(p, color, range, bright)
 	return l
 end
 
+------------------------------------------------------------------ a flat shape cut out of a board: pts are { x, y } round its edge, in the plane of cf's Z (x runs along -Z) and Y
+function K.board(pts, thick, cf, scale, color, mat, parent, props)
+	local area, ring = 0, {}
+	for i, p in pts do local q = pts[i % #pts + 1] area += p[1] * q[2] - q[1] * p[2] end
+	for i = 1, #pts do ring[i] = pts[area > 0 and i or #pts + 1 - i] end
+	local function side(a, b, c) return (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]) end
+	local function wedges(p, q, r) -- any triangle is two right-angled ones back to back
+		local a, b, c = cf * V(0, p[2] * scale, -p[1] * scale), cf * V(0, q[2] * scale, -q[1] * scale), cf * V(0, r[2] * scale, -r[1] * scale)
+		local ab, ac, bc = (b - a).Magnitude, (c - a).Magnitude, (c - b).Magnitude
+		if ab > ac and ab > bc then a, c = c, a elseif ac > bc then a, b = b, a end -- a: the corner across from the longest side
+		local right = (c - a):Cross(b - a)
+		if right.Magnitude < 1e-6 then return end
+		right = right.Unit
+		local back = (c - b).Unit
+		local up = back:Cross(right).Unit
+		local h = math.abs((b - a):Dot(up))
+		for _, w in { { a, b, right, back }, { a, c, -right, -back } } do
+			local p2 = part(V(thick * scale, h, math.abs((w[2] - w[1]):Dot(back))), CFrame.fromMatrix((w[1] + w[2]) / 2, w[3], up, w[4]), color, mat, parent, props)
+			p2.Shape = Enum.PartType.Wedge
+		end
+	end
+	while #ring > 3 do -- cut off one corner after another
+		local cut
+		for i = 1, #ring do
+			local a, b, c = ring[(i - 2) % #ring + 1], ring[i], ring[i % #ring + 1]
+			if side(a, b, c) > 0 then
+				local clear = true
+				for _, p in ring do
+					if p ~= a and p ~= b and p ~= c and side(a, b, p) >= 0 and side(b, c, p) >= 0 and side(c, a, p) >= 0 then clear = false break end
+				end
+				if clear then wedges(a, b, c) cut = i break end
+			end
+		end
+		if not cut then break end
+		table.remove(ring, cut)
+	end
+	wedges(ring[1], ring[2], ring[3])
+end
+
 ------------------------------------------------------------------ chess pieces, turned: a foot, a stem that narrows, a collar, and each its own head
 local FOOT = { { 0.34, 3 }, { 0.1, 2.76 }, { 0.22, 2.84 }, { 0.16, 2.4 }, { 0.14, 2.05 }, { 0.14, 1.86 } } -- { height, diameter }, 1.1 high
 local STEM = { pawn = { 1.5, 1.1, 1.8, 0.25 }, rook = { 2.2, 1.7, 2.3, 0.3 }, bishop = { 2.4, 1.2, 1.9, 0.45 }, queen = { 3, 1.3, 2.1, 0.25 }, king = { 3.3, 1.4, 2.2, 0.25 }, knight = { 0.5, 1.8 } } -- stem's height and width, collar's width and height
@@ -75,19 +114,24 @@ function K.piece(kind, scale, color, cf, parent, solid)
 		for _, x in { -1, 1 } do top(V(0.2, 0.56, 0.36), V(x * 0.56, y + 0.95, 0)) end
 		top(V(0.56, 0.2, 0.36), V(0, y + 1.52, 0))
 	else -- the knight looks along -Z: chest, an arched neck with its mane, a long head
-		top(V(1.25, 1.1, 1.7), V(0, y + 0.5, 0.05))
-		top(V(1.2, 1.5, 1.3), V(0, y + 1.35, 0.32), A(0.22, 0, 0))
-		top(V(1.1, 1.2, 1.15), V(0, y + 2.35, 0.25), A(-0.1, 0, 0))
-		top(V(1.18, 0.7, 0.8), V(0, y + 1, -0.75), A(math.pi, 0, 0), Enum.PartType.Wedge)
-		top(V(1, 1.05, 1.2), V(0, y + 2.75, -0.25), A(-0.45, 0, 0))
-		top(V(0.86, 0.78, 1.35), V(0, y + 2.3, -1.1), A(-0.55, 0, 0))
-		top(V(0.76, 0.6, 0.4), V(0, y + 1.86, -1.7), A(-0.55, 0, 0))
-		for _, x in { -1, 1 } do
-			top(V(0.24, 0.7, 0.4), V(x * 0.32, y + 3.5, 0.1), A(-0.15, 0, x * -0.12), Enum.PartType.Wedge)
-			top(V(0.08, 0.22, 0.34), V(x * 0.5, y + 2.72, -0.72), A(-0.45, 0, 0), nil, dark)
-			top(V(0.06, 0.12, 0.16), V(x * 0.4, y + 1.86, -1.82), nil, nil, dark)
+		local HORSE = { { -1.15, 0 }, { -1.36, 0.8 }, { -1.34, 1.7 }, { -1.1, 2.5 }, { -0.66, 3.1 }, { -0.22, 3.38 }, { 0.02, 3.98 }, { 0.3, 3.3 }, { 0.72, 2.98 }, { 1.36, 2.36 }, { 1.78, 1.92 },
+			{ 1.72, 1.5 }, { 1.36, 1.36 }, { 0.92, 1.66 }, { 0.42, 1.72 }, { 0.34, 1.34 }, { 0.72, 0.8 }, { 1, 0.36 }, { 1.02, 0 } }
+		local at = cf * CF(0, y * scale, 0)
+		K.board(HORSE, 0.82, at, scale, color, "Marble", m, props)
+		if scale > 1.2 then
+			local fat = {} -- the same shape, smaller and thicker: the cheeks and the round of the neck
+			for i, q in HORSE do fat[i] = { (q[1] - 0.02) * 0.84 + 0.02, i > 4 and i < 9 and math.min(q[2], 3.3) * 0.9 or q[2] * 0.9 + 0.02 } end
+			K.board(fat, 1.2, at, scale, color, "Marble", m, props)
+			for i = 0, 5 do -- the mane, down the back of the neck
+				local a = i / 5
+				top(V(1.02, 0.42, 0.3), V(0, y + 0.6 + a * 2.5, 1.36 - math.max(0, a - 0.35) ^ 1.6 * 1.5), A(-0.12 - math.max(0, a - 0.3) * 1.1, 0, 0), nil, color:Lerp(dark, 0.3))
+			end
 		end
-		for i = 0, 4 do local a = i * 0.36 top(V(0.34, 0.62, 0.42), V(0, y + 0.95 + math.sin(a) * 2.35, 1.22 - math.max(0, a - 0.4) * 0.62), A(-0.1 - a * 0.45, 0, 0), nil, color:Lerp(dark, 0.25)) end
+		for _, x in { -1, 1 } do
+			top(V(0.2, 0.24, 0.36), V(x * 0.55, y + 2.5, -0.62), A(-0.7, 0, 0), nil, dark)
+			top(V(0.16, 0.14, 0.16), V(x * 0.4, y + 1.84, -1.56), nil, nil, dark)
+			top(V(0.1, 0.07, 0.7), V(x * 0.4, y + 1.66, -1.36), A(-0.32, 0, 0), nil, dark)
+		end
 	end
 	m.WorldPivot = cf
 	m.Parent = parent

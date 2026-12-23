@@ -71,6 +71,103 @@ local function dials(w, h, cf, m) -- the black plates with white dots and a whit
 	for i, d in { 0.26, 0.4 } do rod(0.06, h * d, cf * CF(w * (0.06 - i * 0.16 + 0.04), -h * 0.08, -0.07) * A(0, math.pi / 2, 0), "F4F6FA", m).CanCollide = false end
 end
 
+------------------------------------------------------------------ Dave's decks (2212, 2243, 2462). shared/Hangout knows where the records and the speakers' cones are: leave those where they stand
+function M.decks(at, m)
+	local BODY, DECK, DARK = "C4C6D0", "8E929E", "46464F"
+	mass(V(11, 0.4, 4.4), at * CF(0, 0.2, 0), m, BODY)
+	mass(V(10.6, 0.3, 4.1), at * CF(0, 0.55, 0), m, BODY)
+	mass(V(10.2, 2.2, 1.6), at * CF(0, 1.8, 1), m, BODY)
+	for _, q in { { 4.3, 1.6 }, { -4.85, 0.5 } } do mass(V(q[2], 2.2, 3.7), at * CF(q[1], 1.8, 0), m, BODY) end -- the panels each side of the records
+	mass(V(10.8, 0.5, 4.2), at * CF(0, 3.2, 0), m, BODY, true)
+	deco(V(8.1, 2.2, 0.1), at * CF(-0.55, 1.8, -0.2), "141418", m)
+	local rng = Random.new(2243)
+	local SPINES = { "D8202E", "2A5AD8", "2EA84A", "F0C020", "F0F0F2", "18181C", "F07A1A", "F0F0F2", "D8202E", "2A9AD0" }
+	local x = -4.55
+	while x < 3.4 do -- every record he owns, spine out
+		local w = rng:NextNumber(0.12, 0.24)
+		deco(V(w - 0.03, rng:NextNumber(1.85, 2.08), 1.5), at * CF(x + w / 2, 1.72, -0.95 + rng:NextNumber(-0.06, 0.06)), SPINES[rng:NextInteger(1, #SPINES)], m)
+		x += w
+	end
+	for _, sx in { -2.8, 2.8 } do
+		mass(V(3.3, 0.5, 3.1), at * CF(sx, 3.7, 0), m, DECK)
+		cyl(0.08, 2.8, at * CF(sx, 3.98, 0), "D8DAE2", m, "Metal")
+		for i = 1, 24 do local a = i / 24 * math.pi * 2 deco(V(0.07, 0.05, 0.07), at * CF(sx + math.cos(a) * 1.35, 4.02, math.sin(a) * 1.35), INK, m) end -- the dots round the platter
+		cyl(0.12, 2.6, at * CF(sx, 4.02, 0), "0C0C10", m)
+		for _, d in { 2.2, 1.7, 1.25 } do deco(V(0.01, 0.01, 0.01), at * CF(sx, 4, 0), INK, m) local r = cyl(0.125, d, at * CF(sx, 4.022, 0), d == 1.7 and "17171D" or "24242C", m) r.CanCollide = false end
+		cyl(0.13, 0.8, at * CF(sx, 4.03, 0), sx < 0 and "E02A2A" or "E8E8EE", m)
+		cyl(0.2, 0.09, at * CF(sx, 4.08, 0), "D8DAE2", m, "Metal")
+		-- the arm: a post in the corner, a bent tube, the head on the record; then the pitch slider and the button
+		cyl(0.34, 0.5, at * CF(sx - 1.32, 4.1, 1.15), "D8DAE2", m, "Metal")
+		deco(V(0.1, 0.1, 1.5), at * CF(sx - 1.3, 4.26, 0.42), "E8EAF0", m, "Metal")
+		deco(V(0.1, 0.1, 0.62), at * CF(sx - 1.16, 4.24, -0.55) * A(0, -0.5, 0), "E8EAF0", m, "Metal")
+		deco(V(0.22, 0.14, 0.34), at * CF(sx - 0.98, 4.18, -0.88) * A(0, -0.5, 0), INK, m)
+		deco(V(0.12, 0.05, 1), at * CF(sx - 1.5, 3.98, -0.9), INK, m)
+		deco(V(0.24, 0.12, 0.12), at * CF(sx - 1.5, 4.02, -0.75), "E8EAF0", m)
+		deco(V(0.3, 0.1, 0.3), at * CF(sx + 1.4, 3.99, -1.3), "E02A2A", m)
+		-- the leads, looping up off the back and down behind
+		for k = 0, 1 do
+			local last
+			for i = 0, 8 do
+				local a = i / 8 * math.pi
+				local p = at * V(sx - 0.7 + k * 1.4, 3.6 + math.sin(a) * 1.05, 1.5 + (1 - math.cos(a)) * 0.6)
+				if last then deco(V(0.13, 0.13, (p - last).Magnitude + 0.06), CFrame.lookAt((p + last) / 2, p), INK, m) end
+				last = p
+			end
+			deco(V(0.13, 3.6, 0.13), at * CF(sx - 0.7 + k * 1.4, 1.8, 2.7), INK, m)
+		end
+	end
+	mass(V(1.9, 0.6, 3.1), at * CF(0, 3.75, 0), m, DECK) -- the mixer
+	for r = 0, 3 do for k = -1, 1 do deco(V(0.2, 0.16, 0.2), at * CF(k * 0.52, 4.1, 1.15 - r * 0.42), (r + k) % 3 == 0 and "E02A2A" or INK, m) end end
+	for k = -1, 1 do
+		deco(V(0.07, 0.03, 0.9), at * CF(k * 0.52, 4.07, -0.75), INK, m)
+		deco(V(0.3, 0.14, 0.16), at * CF(k * 0.52, 4.12, -0.75 + k * 0.2), "F2F2F6", m)
+	end
+	deco(V(1.1, 0.03, 0.07), at * CF(0, 4.07, -1.36), INK, m) deco(V(0.16, 0.14, 0.3), at * CF(0.2, 4.12, -1.36), "F2F2F6", m)
+	-- two sleeves he drew himself, left on the end of it
+	for i, q in { { 4.75, -1.2, 0.2 }, { 4.85, -0.4, -0.35 } } do
+		local s = deco(V(1, 0.05, 1), at * CF(q[1], 3.5 + i * 0.05, q[2]) * A(0, q[3], 0), "B89A6A", m)
+		local t = Instance.new("TextLabel")
+		t.Size, t.BackgroundTransparency, t.Font, t.TextScaled, t.Text, t.TextColor3 = UDim2.fromScale(1, 0.5), 1, Enum.Font.PermanentMarker, true, "DAVE", B.hex(i == 1 and "D8202E" or "2EA84A")
+		t.Parent = sheet(s, Enum.NormalId.Top, 60)
+	end
+	-- the speakers (2462): a dark box, a big ribbed cone in each, a row of knobs, four feet
+	for _, sx in { -7, 7 } do
+		for h = 0, 1 do
+			local box = at * CF(sx, 1.4 + h * 2.8, 0.3)
+			block(V(2.6, 2.8, 2.4), box, DARK, m)
+			for _, s in { -1, 1 } do
+				deco(V(0.1, 2.8, 0.1), box * CF(s * 1.28, 0, -1.2), "8A8A96", m)
+				deco(V(2.6, 0.1, 0.1), box * CF(0, s * 1.38, -1.2), "8A8A96", m)
+			end
+			local up = box * CF(0, -0.2, -1.21)
+			rod(0.12, 2.1, up * A(0, math.pi / 2, 0), "A8AAB6", m, "Metal").CanCollide = false
+			rod(0.14, 1.9, up * A(0, math.pi / 2, 0), "141418", m).CanCollide = false
+			for k = 0, 4 do cyl(0.1, 0.16, box * CF(-0.8 + k * 0.4, 1.08, -1.22) * A(math.pi / 2, 0, 0), k == 4 and "E02A2A" or "D8DAE2", m).CanCollide = false end
+		end
+	end
+	-- the sampler on its cinder blocks, wired to the rest
+	local side = at * CF(11.2, 0, -0.4) * A(0, -0.25, 0)
+	for i = 0, 2 do
+		mass(V(2.6, 1.1, 2), side * CF(0, 0.55 + i * 1.12, 0), m, "BCBEC8")
+		for _, s in { -1, 1 } do deco(V(0.8, 0.66, 0.06), side * CF(s * 0.6, 0.55 + i * 1.12, -1.0), "17171D", m) end
+	end
+	local mpc = side * CF(0, 4.05, 0) * A(-0.38, 0, 0)
+	mass(V(2.7, 0.6, 2.3), mpc, m, "2A52C8")
+	deco(V(1, 0.06, 0.6), mpc * CF(0.6, 0.32, 0.65), "9AF04A", m, "Neon")
+	for r = 0, 3 do for k = 0, 3 do deco(V(0.26, 0.1, 0.26), mpc * CF(-0.95 + k * 0.33, 0.33, -0.85 + r * 0.33), "D8DAE2", m) end end
+	for k = 0, 3 do deco(V(0.18, 0.12, 0.18), mpc * CF(0.3 + k * 0.26, 0.33, -0.2), k == 0 and "E02A2A" or "101014", m) end
+	for k = 0, 1 do
+		local a, b = side * V(-1.1 + k * 0.4, 3.7, 1.1), at * V(5.4, 3.4 - k * 0.5, 1.6)
+		local last
+		for i = 0, 8 do
+			local t = i / 8
+			local p = a:Lerp(b, t) - V(0, math.sin(t * math.pi) * (2.2 - k * 0.6), 0)
+			if last then deco(V(0.13, 0.13, (p - last).Magnitude + 0.05), CFrame.lookAt((p + last) / 2, p), INK, m) end
+			last = p
+		end
+	end
+end
+
 ------------------------------------------------------------------ Alchemiter (2521): a riveted slab, a platter with a star cut in it on a double rim, and at one corner the arm that reads the totem with a red light
 function M.alchemiter(at, m)
 	local W, H = 21, 3
