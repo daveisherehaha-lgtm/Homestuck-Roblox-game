@@ -4,6 +4,7 @@ This is a Roblox fighting and roguelite game built from Homestuck: up to 4 playe
 Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
+- `START_HERE.md`: what to do next, and what is on this PC.
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
 - `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, built; `STICKERS.md` says how the artists' stickers go in (we never draw one).
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
