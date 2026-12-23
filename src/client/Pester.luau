@@ -15,21 +15,22 @@ local MAX, HOLD = 4, 7
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 local hs = pg:WaitForChild("HS") -- the HUD; it switches off for the title screen and cinematics, and so does this
 local gui = new("ScreenGui", { Name = "HSPester", ResetOnSpawn = false, DisplayOrder = 2, Enabled = hs.Enabled, Parent = pg })
-local boon -- the boon cards share the right edge with this window; it steps aside while they are up
+local boon, steps -- the boon cards share the right edge with this window; it steps aside while they are up, and on a phone for the first steps too (client/ProgressUI)
 local me = Players.LocalPlayer
 local function trial() return Kit.short() and (me:GetAttribute("Zone") or ""):find("^ascent_") ~= nil end -- on a phone it would cover half of one
-local function sync() gui.Enabled = hs.Enabled and not (boon and boon.Visible) and not trial() end
+local function sync() gui.Enabled = hs.Enabled and not (boon and boon.Visible) and not (steps and steps.Visible and Kit.short()) and not trial() end
 me:GetAttributeChangedSignal("Zone"):Connect(sync)
 local function watch(d)
-	if d.Name ~= "BoonOffer" then return end
-	boon = d
+	if d.Name == "BoonOffer" then boon = d elseif d.Name == "FirstSteps" then steps = d else return end
 	d:GetPropertyChangedSignal("Visible"):Connect(sync)
 	sync()
 end
 hs:GetPropertyChangedSignal("Enabled"):Connect(sync)
 pg.DescendantAdded:Connect(watch)
-local found = pg:FindFirstChild("BoonOffer", true)
-if found then watch(found) end
+for _, name in { "BoonOffer", "FirstSteps" } do
+	local found = pg:FindFirstChild(name, true)
+	if found then watch(found) end
+end
 local function place(x) return Kit.short() and UDim2.new(1, x, 0, 64) or UDim2.new(1, x, 0.3, 0) end -- on a phone: above Dodge and Block
 local win = new("CanvasGroup", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	Position = place(360), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },

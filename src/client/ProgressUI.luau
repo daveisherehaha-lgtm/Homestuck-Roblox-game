@@ -186,8 +186,9 @@ return function(UI, kit)
 	local function fitSteps() steps.Size = UDim2.fromOffset(286, shut and SHUT or SHUT + 16 + inner.AbsoluteSize.Y / math.max(head.AbsoluteSize.X / 286, 0.01)) inner.Visible = not shut end
 	inner:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSteps)
 	Kit.sized(function() -- a thumb needs more to put it away with
-		SHUT = Kit.short() and 44 or 28
+		SHUT = Kit.short() and 50 or 28
 		head.Size, inner.Position = UDim2.new(1, 0, 0, SHUT), UDim2.fromOffset(10, SHUT + 6)
+		stepB.Size = UDim2.new(1, 0, 0, Kit.short() and 50 or 34)
 		skip.Size, skip.Position = UDim2.fromOffset(Kit.short() and 76 or 50, SHUT - 8), UDim2.new(1, Kit.short() and -80 or -56, 0, 4)
 		fitSteps()
 	end)

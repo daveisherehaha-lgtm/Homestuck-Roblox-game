@@ -64,7 +64,7 @@ Shared by all: a painted sky and a sculpted land from the comic's own panels (th
 - **C:** boons. 17, mostly plain numbers. No combinations, only one with a price.
 - **C:** floor events. Three, one of them only "double grist".
 - **C:** objectives. Clear the floor, then the boss.
-- **Missing:** mastery, a first-time tutorial, Lands that change their own rules.
+- **Missing:** Lands that change their own rules. (Mastery and a first-time tutorial: built 23 December.)
 - **Unknown:** how hard it is for a new player. Only bots and tests have played whole sessions.
 
 ## Menus
@@ -72,14 +72,14 @@ Shared by all: a painted sky and a sculpted land from the comic's own panels (th
 - **B+:** Upgrades, the fight HUD (ability icons are by kind, so many look alike).
 - **C+:** Profile (plain boxes of numbers).
 - **Fault:** on a PC, Pesterchum and the slips at the side sit on top of open windows.
-- **Missing:** camera sensitivity.
+- Camera speed: built 23 December, for the mouse.
 - Not looked at again today: Companions, Trollian, Emotes, the gate, the boon picker, the main menu. All were gone through at phone size the day before.
 
 ## Technical risks
 1. **The models need "Allow Mesh / Image APIs" switched on** in the published place. Without it the skies fall back to plain ones, and most creatures lose their sculpted bodies.
 2. **Uploaded pictures belong to whoever uploaded them,** so they may not show in a group's place.
 3. **Never tested:** a real phone, a slow PC, a controller, four real people, saving in a published place.
-4. A fight draws about 360,000 triangles and 174 draw calls (measured 23 December, after `Far.luau`). Fine on a PC. The new Lands must not push it up.
+4. A fight draws about 360,000 triangles and 174 draw calls (measured 23 December, after `Far.luau`). Since the far bodies (Stage 7): 135,000 to 205,000 on average. Fine on a PC. The new Lands must not push it up.
 5. Some files are very long (`Underlings` and `Felt` about 3,000 lines). It works, so it stays; new work goes in new files.
 
 ## Order of work

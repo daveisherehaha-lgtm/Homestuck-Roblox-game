@@ -2319,7 +2319,7 @@ Backup from before it: `backups/src-2026-12-23-before-stage4`.
 
 **Next, in order:** 1. the two lists above. 2. Ask the owner whether the 20 older skins with 3D clothes (`layer = ` in `shared/Skins`) should be changed too. 3. PLAN2 Stage 5 (world and exploration): consorts that move about and react to who you play, a hidden room with a puzzle in each Land, rare visitors, more to do in the Dream Bubbles, companions that react to bosses and places. 4. Stage 6 (menus and progression: tutorial, objective tracker, alchemy journal, Trophy Hall, camera sensitivity). 5. Stage 7 (performance, first Light and Rain on foot, then everything tested).
 
-## 23 December 2026: flat clothes, PLAN2 Stage 5 (the world) and Stage 6 (menus and progression) (newest)
+## 23 December 2026: flat clothes, PLAN2 Stage 5 (the world) and Stage 6 (menus and progression)
 
 Backups: `backups/src-2026-12-23-before-flat-clothes`, `-before-stage5`, `-before-stage6`.
 
@@ -2354,4 +2354,35 @@ Backups: `backups/src-2026-12-23-before-flat-clothes`, `-before-stage5`, `-befor
 - A real controller. A save from before the first steps in a published place (Studio doesn't save).
 - Stage 5's rooms on a phone; the other ghosts' conversations; the furthest PvBots room; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad).
 
-**Next:** PLAN2 Stage 7. Light and Rain on foot first (400,000 to 530,000 triangles), then full testing.
+
+## 23 December 2026: PLAN2 Stage 7, performance and testing (newest)
+
+Backup from before it: `backups/src-2026-12-23-before-stage7`.
+
+**The cost was the bodies, not the scenery.** An imp is 32,000 triangles, an ogre 57,000, a consort 15,000 to 20,000.
+- What comes in crowds (`CROWDS` in `client/Underlings`: imp, ogre, basilisk, lich, the four consorts) is now built twice. The far one has 4 to 7 times fewer triangles and one mesh for each joint in place of two (`Shape:thin` and the `cell` of `Sculpt.build`). It takes over at 36 studs or 6.5 times its own height, sooner on a small screen.
+- Not for people and bosses: their clothes and faces don't survive it (looked at). Built for all 47 kinds once, to be sure that nothing breaks.
+- Light and Rain on foot, worst view: 251,000 triangles before (on the phone's low setting), 96,000 now (PC).
+- Whole sessions: 135,000 to 205,000 on average, 493,000 at worst; 60 frames a second in Studio here, on a PC and a simulated phone. The server never took 50 ms over a step. This says nothing about a real phone.
+
+**Fixed on the way**
+- Phone: Pesterchum came up behind the first steps. It waits now.
+- Phone: SKIP and the green button in the first steps are big enough for a thumb.
+- A phone with a controller: the slip for a new card lay over your health.
+- The test of part 9 went back to where the frog keeper had been; he walks about. The game was right.
+
+**Tested (muted, no script errors)**
+- Two players, all parts, today: 1 (43), 2 (26), 3 (29), 4 (24), 5 (31), 6 (49), 7 (35), 8 (36), 9 (43), 10 (41), 11 (38), 13 (24), 14 (38). Three players, part 12: 38.
+- All ten God Tier trials, played to the end by the bot.
+- Whole sessions won as Karkat (PC) and Jade (phone). PvBots by skipping from boss to boss, to room 45.
+- On a phone: the first steps, GOALS, settings, the album and the alchemiter.
+
+**Part 12 left 0.1 GB of memory free on this PC.** Close everything else before it, and never try four.
+
+**Not checked**
+- Real devices: a phone, a tablet, a slow PC, a controller. Four players at once.
+- CAMERA SPEED by hand. Saving in a published place, with an old save too.
+- Stage 5's rooms on a phone; the other ghosts' conversations; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad).
+- PvBots played honestly past room 5: the bot was protected and rooms were skipped.
+
+**Next:** PLAN2 is built. What is left needs the owner: the list above by hand, the artists' stickers, and whether to push.

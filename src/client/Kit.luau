@@ -206,7 +206,10 @@ end
 -- and Block are, so there they come up from below, between the stick and the abilities, and take turns: turn(slip) waits for the last one, over(slip) lets the next one in.
 local lane
 function Kit.out(w, y, off) return Kit.short() and UDim2.new(0, 196, 1, 40) or UDim2.new(1, w + 20, y, off or 0) end
-function Kit.home(w, h, y, off) return Kit.short() and UDim2.new(0, 196, 1, -h - 14) or UDim2.new(1, -w - 16, y, off or 0) end
+function Kit.home(w, h, y, off) -- with a controller on a phone your health is down there, as on a PC: above it then, beside the menu
+	local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
+	return Kit.short() and UDim2.new(0, touch and 196 or 256, 1, -h - (touch and 14 or 168)) or UDim2.new(1, -w - 16, y, off or 0)
+end
 function Kit.turn(slip) while lane and lane ~= slip and Kit.short() do task.wait(0.1) end lane = slip end
 function Kit.over(slip) if lane == slip then lane = nil end end
 

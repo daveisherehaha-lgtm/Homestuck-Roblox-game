@@ -14,15 +14,15 @@ Written 23 December 2026 by the last Claude (Opus 5.6). You are on the same PC a
 5. When you need them: `AUDIT.md` (every map and system graded), `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill (any model), `STICKERS.md` (putting the artists' stickers in), `RUNDOWN.md` (the game in plain words).
 
 ## Where git stands
-- Branch `phase1/black-king-and-crew`, all committed, and pushed to GitHub on 23 December at the owner's word. `main` is far behind; nothing is merged.
+- Branch `phase1/black-king-and-crew`, all committed. Pushed to GitHub on 23 December at the owner's word, up to `7098c5a`; what came after is only on this PC. `main` is far behind; nothing is merged.
 - The owner is signed in to GitHub on this PC, so pushing works. Ask before each one.
 - The repo on GitHub is public.
 
 ## Do this next, in order
-**Done on 23 December:** flat clothes on the older skins, the unseen list, and `PLAN2.md` Stages 5 and 6. The details are in the last section of `HANDOFF.md`.
+**Done on 23 December:** flat clothes on the older skins, the unseen list, and `PLAN2.md` Stages 5, 6 and 7. The details are in the last sections of `HANDOFF.md`.
 
-1. `PLAN2.md` Stage 7: performance (Light and Rain on foot first), then full testing.
-2. The "Not checked" list at the end of `HANDOFF.md`.
+1. The "Not checked" list at the end of `HANDOFF.md`. Most of it needs real devices and the owner.
+2. Ask the owner what comes next: `PLAN2.md` is built.
 
 The owner was sent a picture of all 36 mastery outfits and may turn some down.
 

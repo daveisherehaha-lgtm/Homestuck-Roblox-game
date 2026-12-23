@@ -96,6 +96,7 @@ Read these before you change anything:
   - `ProgressUI` is GOALS, the upgrades, the boons, the first steps and the pinned goal.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size.
   - `Far` leaves out, on this screen only, the places too far away to see.
+  - `Underlings` owns every sculpted body. What comes in crowds has a far version with a fifth of the triangles (`CROWDS`, `swap`).
   - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
   - `Mastery` is the mastery window and its ceremony, `Stand` the poses it gives, `Moves` the moves and finishers. `Profile` is the profile card, on `Cardwork`'s pieces; `Stickers` the collection, the tray and the pop-up.
