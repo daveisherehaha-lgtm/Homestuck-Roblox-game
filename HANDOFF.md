@@ -1953,3 +1953,20 @@ an encounter in a place of its own (you step into the page from the archive, and
 **Our own guesses, for the owner to change:** all numbers, titles, heirlooms, goals and rumours. The words are written for this game, not the comic's.
 
 **Next:** Phase 5, God Tier progression.
+
+## 24 December 2026: God Tier progression, Phase 5 (IN PROGRESS)
+
+Design, so that whoever picks this up can carry on. Backup from before it: `backups/src-2026-12-24-before-godtier`. The owner is asleep and said to keep going.
+
+**Kept:** the ten who rise in the comic and nobody else; outfits, not models (the owner's rule: God Tier is an outfit swap and the avatar system isn't to be changed); their three God Tier abilities and the numbers; whoever already owns a God Tier keeps it.
+
+**1. Nobody buys it any more.** The grist price goes. An ascent has five steps, each checked and saved on the server (`profile.Ascent[id]`):
+file at 75% (as before) · the rung (as before) · a deed of their aspect, done as them in sessions · finding where they rise · the trial.
+- *Where they rise* is the comic's: John on his quest bed in the Land of Wind and Shade (4980), Vriska in the Land of Maps and Treasure, Rose, Dave, Aradia, Roxy and Dirk in the crypt of Derse's moon (5465, 9403, 7517), Jade, Jane and Jake in the crypt of Prospit's. It stands on that floor once the first three steps are done, and following them (FILES) leads there.
+- *The trial* is started on the lobby's Quest Bed. You wake up in a place of your own, in God Tier, and have to earn it. Losing costs nothing.
+
+**2. Ten trials, all different** (`server/Trials`, drawn by `client/Trials`):
+John: fly the storm's rings. Rose: see the one path that will be safe, then take it. Dave: three gears held at once by you and your own past selves. Jade: shrink the planets and carry them home. Jane: keep the garden alive. Roxy: steal what isn't there, unseen by the searchlights. Dirk: cut the one splinter with a heart in it. Jake: stand your ground and believe. Aradia: keep Jack Noir frozen, on the beat. Vriska: stop eight dice on the 8.
+
+**3. Different in a fight:** a God Tier who falls gets up again once per session, because the death was neither heroic nor just (5530, 5751); and each of the ten has a trait of their own in God Tier. Not between players.
+**4. Seen:** an ascension, a way of flying and a victory pose each. **5. Told:** a God Tier entry in their file.
