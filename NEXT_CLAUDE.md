@@ -1,6 +1,6 @@
 # For the next Claude: everything you need to pick up SUPABURB
 
-The owner wrote this handover with Claude. Last brought up to date on 2026-12-22 (Opus 5.6). Read this first, then the files it points to.
+The owner wrote this handover with Claude. Last brought up to date on 2026-12-23 (Opus 5.6). Read this first, then the files it points to.
 
 ## Paste this to start the new session
 
@@ -22,7 +22,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-22
   6. `.claude/skills/supaburb-sculpt/SKILL.md`: the method for making models. Claude Code loads it on its own from the repo.
 - **Not in git:** `references/` (comparison sheets, panels and the comic's text index, kept on this PC), `backups/`, and the built `*.rbxlx`. Run `build.ps1` after you pull.
 
-## Where things stand (2026-12-22)
+## Where things stand (2026-12-23)
 
 | `PLAN.md` | State |
 |---|---|
@@ -30,8 +30,9 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-22
 | Phase 2 A: combat | Done. All 36 characters have their own attacks (`shared/Strikes`, run by `Combat.styled`); every boss has its own fight (`server/Enemies`) |
 | Phase 2 B: PvBots | Done. A mode of its own on the session code (`shared/Bots`, `run.bots` in `server/Runs`) |
 | Phase 2 C: PvP | Done. The rules between players are in `shared/Duels`. After changing anyone's attacks run `tests/pvp-damage.luau` and keep them level |
-| Phase 2 D: lobby and social | Done. `server/Hangout`, `client/Hangout`, `shared/Hangout`; the last section of `HANDOFF.md` says what was and wasn't checked |
-| Phases 3 to 10 | Not started. Next is Phase 3, character research and unlocking, once the owner says yes |
+| Phase 2 D: lobby and social | Done. `server/Hangout`, `client/Hangout`, `shared/Hangout` |
+| Phase 3: research and unlocks | Done. Files on the 36 characters (`shared/Research`) and the 30 others (`shared/FoeFiles`), run by `server/Research`, shown by `client/Files`; the last section of `HANDOFF.md` says what was and wasn't checked |
+| Phases 4 to 10 | Not started. Next is Phase 4, the Ancestor Archive, once the owner says yes |
 
 Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
@@ -79,12 +80,12 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
    - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
    - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
    - `screen_capture` takes `camera_position` and `look_at_position`.
-2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 4, one after the other (4 is the lobby). Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 5, one after the other (4 is the lobby, 5 the files). Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
 3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
 4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
 5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
 
-**The comic:** `tools/comic/find.pl '(?i)words'` finds pages, `pages.pl from to` reads them, `panels.sh <folder> <pages>` downloads their panels; tile them with the sculpt skill's `sheet.ps1`.
+**The comic:** `tools/comic/find.pl '(?i)words'` finds pages (`many.pl 5 'one' 'two'` looks for several things at once), `pages.pl from to` reads them, `panels.sh <folder> <pages>` downloads their panels; tile them with the sculpt skill's `sheet.ps1`.
 **Edits:** `tools/lib.pl` gives Perl scripts `sl`, `sp` and `rep($text, old, new)`, which stops unless the old text is there exactly once. There is no Python or Node on this PC.
 
 ## What the last session learned the hard way
@@ -96,6 +97,8 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
 - The pose loop runs in Edit mode too, so a head turned in a screenshot may just be idling.
 - `sheet.ps1` used to skip jpgs; the copy in the skill takes them.
 - **Panels:** `https://storage.homestuck.com/story/homestuck/media/images/panels/<act>/<file>.gif`. Zoom in before you trust a detail: Droog's buttons are hearts, and Clubs carries a hooked crowbar.
+- A sculpted body in a ViewportFrame needs a WorldModel round it, or its joints fall in a heap. The bodies are built one at a time after joining, so the first look at one can take a few seconds.
+- A test that kills "an imp" must pick the newest living one: a floor is full of others. A fresh spawn shield also stops a test's first hurt.
 - A dodge has to get you out of every follow-up as well. Test each move three ways: standing still, dodging, and stunned.
 - Don't push players about from the server; their own client owns their body.
 - A strife between players needs its own numbers (`shared/Duels`): abilities are tuned against crowds.

@@ -50,6 +50,7 @@ Read these before you change anything:
   - `CompanionsServer` runs the companions.
   - `Exiles` is Can Town, the mail carrier and their errand, the court and the campfire in the lobby.
   - `Hangout` is Dad's study (piano, safe, inventory chest), the horn pile, the turntables and the Echeladder in the lobby.
+  - `Research` runs the character files: finds, echoes, feats, what a followed file does to a session, milestones and titles.
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
 - **Client:**
@@ -62,6 +63,7 @@ Read these before you change anything:
   - `Pester` draws the Pesterchum popup.
   - `Duel` draws a strife's health bars and clock; `Spectate` is watching one.
   - `Hangout` is the piano's window, the dance floor, the sounds and the Echeladder's lettering for the server's `Hangout`; `shared/Hangout` has their numbers.
+  - `Files` is the FILES window (characters, and everybody else), the slip under the objective and the echoes.
   - `Exiles` sculpts the four Exiles (`Underlings` loads it, like `Felt` and `Robots`).
   - `Scratch` sculpts Doc Scratch on the helpers in `Exiles`.
   - `Condesce` sculpts the Condesce, on the same helpers.
@@ -73,6 +75,7 @@ Read these before you change anything:
 - **Shared:**
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
   - `Duels` holds the rules between players: balance, places, clock, teams and pay. Sessions never use it.
+  - `Research` has the files on the 36 characters and what unlocks them, `FoeFiles` the 30 others, `Keepsakes` the objects found for them.
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 
@@ -89,7 +92,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, and 4 for the lobby): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby and 5 for the character files): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
 

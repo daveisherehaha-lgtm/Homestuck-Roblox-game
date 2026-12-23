@@ -12,6 +12,7 @@
 - **Lobby places** – Dad's study on its own island (John's magic chest is your inventory, the piano can be played for everybody near it, and the safe has a secret), a pile of horns you can sleep on to reach the Dream Bubbles, Dave's turntables with three records and a dance floor that moves with them, and an Echeladder you can climb that shows everybody's rung.
 - **Trophy Hall** – through the mantelpiece at the edge of the lobby: everyone you have met (a black shape) or beaten (the full moving model), all 36 characters, the documents you have found, and a room behind the fireplace.
 - **The Exiles**: the Mayor in Can Town on one side of the lounge, the mail carrier on the other, and a letter that needs carrying between them. The Renegade holds court in the far corner, and the Questant keeps the campfire next to Can Town.
+- **Files** – FILES in the side menu: a damaged file on all 36 characters and 30 others, repaired by going to their places, finding their things, fighting beside their echo, talking to them and doing what they'd do. Files unlock characters and pay grist, a dossier, a secret message, a title and gold in the Trophy Hall. Follow one and your next session goes there.
 - **Doc Scratch**: an excellent host, in the reading room of the Trophy Hall.
 - **Two Denizens**: Typheus, down the old pipe on the Land of Wind and Shade, and Yaldabaoth, behind a door with a keyhole. You can listen to them.
 - **Prospit and Derse**: the golden and the purple kingdom, cathedral cities on two small moons, each chained to its planet.

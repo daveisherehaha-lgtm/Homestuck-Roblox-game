@@ -1864,9 +1864,9 @@ The four strife modes were there already (1 v 1, 2 v 2, free for all for 3 and 4
 
 **Next:** Phase 3 (character research and unlock progression), when the owner says so.
 
-## In progress, 22 December 2026: character files, Phase 3 (newest: overrides the sections above)
+## 23 December 2026: character files, Phase 3 (newest: overrides the sections above)
 
-**Built so far (work in progress, not tested): the 36 files (`shared/Research`), their objects (`shared/Keepsakes`), the server side (`server/Research`) and the window (`client/Files`).** This is the design, so whoever picks it up doesn't have to work it out again.
+**Phase 3 of `PLAN.md` is built: files on all 36 characters and on the 30 others in the Trophy Hall.** The code is `shared/Research` (the 36), `shared/FoeFiles` (the 30), `shared/Keepsakes` (the objects you find), `server/Research` and `client/Files` (the FILES window, the slip under the objective, the echoes).
 
 The main menu's Character Database already shows anyone you don't own as a corrupted file. Research is what repairs it. Every character has a **file** of eight pieces (`shared/Research`), kept in `profile.Files[id]`, and one file can be **tracked** (`profile.Track`): the next session goes to that character's floors.
 
@@ -1884,4 +1884,27 @@ The main menu's Character Database already shows anyone you don't own as a corru
 - Homes: kids and trolls have their routes. Guardians are at their kid's house (Bro at Dave's, Mom at Rose's, Dad at John's, Grandpa at Jade's). Beforus trolls are in the session's Dream Bubble floor.
 - To buy: alpha kids 45%; trolls 50% and their echo; Beforus trolls 60% and the talk; guardians 75% and the feat they already had; God Tier 75% as well as the rung. Nobody loses what they own. The beta kids stay free.
 - Milestones at 25, 50, 75 and 100%: grist, a page of the dossier each, a secret message at 75, and a title and a gold plinth in the Trophy Hall at 100.
-- Second slice, after the 36: files for the crew, the Felt, the bosses and the creatures, on the Trophy Hall's own notes (`shared/Exhibits`).
+
+**The 30 others** (window tab EVERYBODY ELSE). Meetings and wins are read from what saves already keep, so nobody starts over; `profile.Foes[id]` holds only the clean win, the feat and what was paid.
+
+| Who | Pieces |
+|---|---|
+| Underlings, bosses, the Felt, the Striders' company | met 10, beaten 25, beaten often 20 (3 times; imps 25, other underlings 10), hardly a scratch 25, a feat that fits them 20 |
+| The Midnight Crew | met 10, their card 20, beaten 20, Slick's job 15, hardly a scratch 20, the feat 15 |
+| Snowman | met 30, the hidden memory in the Dream Bubbles 30, her game finished either way 40 |
+
+- **Hardly a scratch:** the health you may lose from the moment it turned up until it falls (`lose`; none for underlings, 30 to 80 for the rest).
+- **Feats** are judged on the server when it falls: as certain characters, fast, close, far, low on health or off the ground. For the last four, only whoever landed the blow gets it. You have to be within 90 studs for either.
+- **Following** a foe's file (`profile.Track = "foe_<id>"`) sends the next session to floors they belong on, and they turn up. Those who need a finished session first still do. Underlings, the Black King and Snowman can't be sent for: the first two turn up anyway, and she has her own story.
+- **Pay:** 150 grist at 50%, 400 at 100% with a title, a last page (also in the Trophy Hall's Read) and a gold plate there.
+
+**Checked in Studio, muted.**
+- Alone: the window from all four ways in; right and wrong answers; locks for every group; three followed files; echoes, objects (one with the real E key) and pages; a whole session to the Black King's defeat; every floor furnished 40 times over (slowest 2.6 ms). For foes: every kind of feat both when it should and shouldn't count, a hurt breaking a clean win, Eggs and Biscuits sharing a win, ten ogres, the crew's cards and job, Slick coming when followed, titles, the gold plate. No script errors.
+- Two players: `tests/two-players/part5.luau` is new and passes (31 checks).
+- After it, two-player parts 1 to 4 were run again and pass in full, and the damage check between players has no errors: everybody still lands 26 to 37 a second.
+
+**Not checked:** phones, controllers, more than two players, sound, and saving in a published place. Not played by hand: the feats that count ultimates, falls and seconds (same code as the others), and picking up the hidden memory for Snowman's file.
+
+**Our own guesses, for the owner to change:** the shares, the locks, the grist, every title, and which feat goes with whom. The lines on the pages are written for this game, not the comic's words.
+
+**Next:** Phase 4 (the Ancestor Archive), when the owner says so.
