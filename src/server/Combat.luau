@@ -234,7 +234,8 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		return
 	end
 	local t = now()
-	local mult, crit = 1, false
+	local mult, crit, lucky = 1, false, false
+	local stunned = e.stunUntil > t
 	if e.mark and e.mark.untilT > t then mult *= e.mark.mult end
 	if e.shrinkUntil and e.shrinkUntil > t then mult *= 1.5 end
 	local st = attacker and Combat.state(attacker)
@@ -242,7 +243,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	if st and not opts.flat then -- flat: a share of damage already dealt (server/Boons)
 		mult *= (1 + (Data.rung(attacker) - 1) * 0.04) * buff(st, "dmg") * (1 + mod("dmg"))
 		if st.luck and st.luck.hits > 0 and not opts.echo then -- an echo is too small to spend luck on
-			crit, mult = true, mult * (st.luck.mult + mod("critMult"))
+			crit, lucky, mult = true, true, mult * (st.luck.mult + mod("critMult"))
 			st.luck.hits -= 1
 		elseif math.random() < 0.1 + mod("crit") then
 			crit, mult = true, mult * (1.5 + mod("critMult"))
@@ -267,7 +268,11 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 			task.defer(Combat.damageEnemy, tie.with, amount * tie.share, attacker, { weight = 0.5, proc = true, echo = true, shipped = true })
 		else e.ship = nil end
 	end
+	local up = e.hum.Health > 0
 	e.hum:TakeDamage(dmg)
+	if st and Combat.landed then -- set by server/Mastery
+		Combat.landed(attacker, e, dmg, opts, st, { fell = up and e.hum.Health <= 0, lucky = lucky, stunned = stunned, mark = e.mark and e.mark.untilT > t and e.mark.by or nil })
+	end
 	Combat.fx("hit", { pos = e.root.Position, n = dmg, crit = crit, model = e.model, by = attacker, melee = opts.melee, weight = weightOf(opts), dir = opts.dir })
 	if attacker and not opts.proc then
 		if Combat.struck then Combat.struck(attacker, e, dmg, crit, st) end
@@ -413,7 +418,7 @@ function Combat.projectile(s)
 						hit[e] = true
 						if e.guardUntil and e.guardUntil > now() then parry(e, s, nextPos) done = true break end
 						local far = s.far and 1 + s.far.up * math.clamp((traveled + step - s.far.at) / (s.far.to - s.far.at), 0, 1) or 1
-						Combat.damageEnemy(e, s.dmg * far + (s.more and s.more(e, traveled) or 0), s.owner, { knock = s.knock, stun = s.stun, weight = s.weight, dir = s.push or s.dir })
+						Combat.damageEnemy(e, s.dmg * far + (s.more and s.more(e, traveled) or 0), s.owner, { knock = s.knock, stun = s.stun, weight = s.weight, dir = s.push or s.dir, by = s.by })
 						if not s.pierce then done = true break end
 					end
 				end
@@ -445,6 +450,12 @@ end
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
+local function cure(ctx, hum, n) -- an ability gives somebody health back
+	local was = hum.Health
+	hum.Health = math.min(hum.MaxHealth, was + n)
+	if Combat.cured then Combat.cured(ctx.player, ctx.by, hum.Health - was) end
+end
+
 local K = {}
 function K.aoe(ctx, a)
 	for i = 1, a.hits or 1 do
@@ -454,7 +465,7 @@ function K.aoe(ctx, a)
 		for _, e in Combat.enemiesNear(center, a.radius, ctx.player) do
 			local m = 1
 			if a.execute then m = 1 + a.execute * (1 - e.hum.Health / e.hum.MaxHealth) end
-			Combat.damageEnemy(e, a.dmg * m, ctx.player, { knock = a.knock, stun = a.stun })
+			Combat.damageEnemy(e, a.dmg * m, ctx.player, { knock = a.knock, stun = a.stun, by = ctx.by })
 		end
 		if (a.hits or 1) > 1 then task.wait(0.12) end
 	end
@@ -471,7 +482,7 @@ function K.projectile(ctx, a)
 		end
 		local dir = CFrame.fromAxisAngle(Vector3.yAxis, ang):VectorToWorldSpace(ctx.aim)
 		Combat.projectile({ from = ctx.root.Position + V(0, 1, 0) + dir * 2, dir = dir, speed = a.speed, range = a.range,
-			radius = a.radius, pierce = a.pierce, owner = ctx.player, knock = a.knock,
+			radius = a.radius, pierce = a.pierce, owner = ctx.player, knock = a.knock, by = ctx.by,
 			color = a.colors and a.colors[(i - 1) % #a.colors + 1] or ctx.color,
 			dmg = a.dice and a.dmg * (type(a.dice) == "table" and math.random(a.dice[1], a.dice[2]) or math.random(1, 8)) or a.dmg })
 	end
@@ -486,7 +497,7 @@ function K.dash(ctx, a)
 	task.wait(0.12)
 	for e in Combat.enemies do
 		if e.alive and foe(e, ctx.player) and segDist(from, to, e.root.Position) <= a.width / 2 + e.radius then
-			Combat.damageEnemy(e, a.dmg, ctx.player, { knock = a.knock or 20, dir = ctx.aim })
+			Combat.damageEnemy(e, a.dmg, ctx.player, { knock = a.knock or 20, dir = ctx.aim, by = ctx.by })
 		end
 	end
 end
@@ -519,13 +530,16 @@ function K.rewind(ctx, a)
 	local _, hum = rootOf(ctx.player)
 	Combat.fx("rewind", { from = ctx.root.Position, to = best.pos, color = ctx.color })
 	ctx.char:PivotTo(CFrame.new(best.pos) * ctx.root.CFrame.Rotation)
-	if hum then hum.Health = math.max(hum.Health, best.hp) end
+	if hum then
+		if Combat.undone and best.hp > hum.Health then Combat.undone(ctx.player, ctx.by, best.hp - hum.Health) end -- set by server/Mastery, like cured and casting
+		hum.Health = math.max(hum.Health, best.hp)
+	end
 end
 
 function K.buff(ctx, a)
 	for _, pl in party(ctx, a) do
 		local s = Combat.state(pl)
-		s.buffs[a.stat] = { mult = a.mult, untilT = now() + a.dur }
+		s.buffs[a.stat] = { mult = a.mult, untilT = now() + a.dur, by = ctx.player }
 		local _, hum = rootOf(pl)
 		if a.stat == "speed" and hum then
 			hum.WalkSpeed = Data.speed(pl) * a.mult
@@ -541,7 +555,7 @@ function K.heal(ctx, a)
 	for _, pl in party(ctx, a) do
 		local _, hum = rootOf(pl)
 		if hum then
-			hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * a.pct)
+			cure(ctx, hum, hum.MaxHealth * a.pct)
 			Combat.fx("heal", { char = pl.Character })
 		end
 	end
@@ -549,7 +563,7 @@ end
 
 function K.mark(ctx, a)
 	for _, e in Combat.enemiesNear(ctx.root.Position, a.radius, ctx.player) do
-		e.mark = { mult = a.mult, untilT = now() + a.dur }
+		e.mark = { mult = a.mult, untilT = now() + a.dur, by = ctx.player }
 		Combat.fx("mark", { model = e.model, dur = a.dur, color = ctx.color })
 	end
 end
@@ -568,7 +582,7 @@ function K.clones(ctx, a)
 		for i = 1, a.count do
 			local ang = i / a.count * math.pi * 2 -- same ring the client draws
 			local p = ctx.root.Position + V(math.cos(ang) * 5, 0, math.sin(ang) * 5)
-			for _, e in Combat.enemiesNear(p, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player) end
+			for _, e in Combat.enemiesNear(p, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { by = ctx.by }) end
 		end
 		task.wait(a.interval)
 	end
@@ -586,7 +600,7 @@ function K.pull(ctx, a)
 		task.wait(0.08)
 	end
 	Combat.fx("burst", { pos = c, radius = a.radius * 0.6, color = ctx.color })
-	for _, e in victims do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 70, dir = Vector3.yAxis }) end
+	for _, e in victims do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 70, dir = Vector3.yAxis, by = ctx.by }) end
 end
 
 local function sap(ctx, e, dur) -- a rival can't be steered or shrunk: their blows lose their strength for a while instead
@@ -648,7 +662,7 @@ function K.chain(ctx, a)
 		hit[best] = true
 		local to = best.root.Position
 		Combat.fx("bolt", { from = at, to = to, color = ctx.color })
-		Combat.damageEnemy(best, a.dmg, ctx.player, { stun = a.stun })
+		Combat.damageEnemy(best, a.dmg, ctx.player, { stun = a.stun, by = ctx.by })
 		at = to
 		task.wait(0.06)
 	end
@@ -661,10 +675,10 @@ function K.zone(ctx, a)
 	task.spawn(function() -- its own thread, so an `also` effect does not wait for it to end
 		local t0 = now()
 		while now() - t0 < a.dur and ctx.player.Parent do
-			for _, e in Combat.enemiesNear(at, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { stun = a.stun }) end
+			for _, e in Combat.enemiesNear(at, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { stun = a.stun, by = ctx.by }) end
 			for _, pl in a.heal and Combat.playersNear(at, a.radius) or {} do
 				local _, hum = rootOf(pl)
-				if hum and Combat.sameSide(ctx.player, pl) then hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * a.heal) end
+				if hum and Combat.sameSide(ctx.player, pl) then cure(ctx, hum, hum.MaxHealth * a.heal) end
 			end
 			task.wait(a.interval)
 		end
@@ -681,7 +695,7 @@ function K.barrage(ctx, a)
 		pos = V(pos.X, ctx.root.Position.Y, pos.Z)
 		Combat.fx("skyfall", { pos = pos, radius = a.radius, color = ctx.color, delay = 0.3 })
 		task.delay(0.3, function()
-			for _, e in Combat.enemiesNear(pos, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 25, dir = e.root.Position - pos }) end
+			for _, e in Combat.enemiesNear(pos, a.radius, ctx.player) do Combat.damageEnemy(e, a.dmg, ctx.player, { knock = 25, dir = e.root.Position - pos, by = ctx.by }) end
 		end)
 		task.wait(a.interval)
 	end
@@ -717,7 +731,9 @@ function Combat.cast(player, st, char, root, aim, slot)
 	end
 	st.swing = "ability"
 	local c = Characters.list[id]
-	local ctx = { player = player, char = char, root = root, aim = aim, color = a.color or c.color, st = st }
+	local ctx = { player = player, char = char, root = root, aim = aim, color = a.color or c.color, st = st,
+		by = { name = a.name, hit = {}, n = 0, kills = 0 } } -- by: one use of it, and who it has touched (server/Mastery)
+	if Combat.casting then Combat.casting(player, a.name) end
 	Combat.fx("cast", { char = char, name = a.name, ult = a.ult, color = ctx.color, act = a.kind })
 	Net.FX:FireClient(player, "cd", { slot = slot, cd = a.ult and 0 or st.cds[slot] - t })
 	markCombat(player)

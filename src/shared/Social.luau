@@ -7,6 +7,8 @@ local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 local Shop = require(script.Parent.Shop)
 local Skins = require(Shared.Skins)
+local Characters = require(Shared.Characters)
+local Mastery = require(Shared.Mastery)
 
 local K = {}
 local function count(t) local n = 0 for _ in t or {} do n += 1 end return n end
@@ -90,6 +92,9 @@ K.badges = {
 	{ id = "files", name = "KNOWS EVERYBODY", text = "Complete all 36 character files.", stat = "files", n = 36, glyph = "❖", color = "77003C" },
 	{ id = "bonds", name = "THE SHIPPING WALL", text = "Find out what 15 pairs of people are to each other.", stat = "bonds", n = 15, glyph = "♥", color = "416600" },
 	{ id = "secrets", name = "NOBODY TOLD ME", text = "Solve 10 secrets.", stat = "secrets", n = 10, glyph = "◐", color = "6A2AB8" },
+	{ id = "mastery", name = "NOBODY DOES IT BETTER", text = "Master a character.", stat = "mastered", n = 1, glyph = "◉", color = "E7C94B" },
+	{ id = "masteries", name = "FULL DANCE CARD", text = "Master 10 characters.", stat = "mastered", n = 10, glyph = "◉", color = "FF9A1E" },
+	{ id = "everybody", name = "ALL OF THEM, PROPERLY", text = "Master all 36 characters.", stat = "mastered", n = 36, glyph = "◉", color = "13121C" },
 	{ id = "album", name = "CAPTCHALOGUED", text = "Have 60 cards in the album.", stat = "album", n = 60, glyph = "◈", color = "FF067C" },
 	{ id = "albums", name = "FULL SYLLADEX", text = "Have 200 cards in the album.", stat = "album", n = 200, glyph = "◈", color = "4AC925" },
 	{ id = "companions", name = "GOOD COMPANY", text = "Befriend 7 companions.", stat = "companions", n = 7, glyph = "♪", color = "00D5F2" },
@@ -123,13 +128,63 @@ K.backs = {
 	{ id = "racing", name = "RACING STRIPE", color = "1E6FB0", dark = "FFFFFF", pattern = "slashes", own = "backs" },
 	{ id = "skyline", name = "SKYLINE", color = "F58A4A", dark = "4A2A5A", pattern = "bars", own = "backs" },
 }
+for _, who in Characters.order do -- one for each of them, from the ninth level of their mastery (shared/Mastery): their colour, with their sign all over it
+	local c = Characters.list[who]
+	table.insert(K.backs, { id = Mastery.TITLE .. who, name = c.name:match("^%S+"):upper(), color = c.color, dark = Color3.fromHex(c.color):Lerp(Color3.new(), 0.45):ToHex(), pattern = "sign", mastery = who })
+end
 K.back = {}
 for _, b in K.backs do K.back[b.id] = b end
-function K.has(p, id) local b = K.back[id] return b ~= nil and (not b.own or Shop.owns(p, b.own)) and (b.badge == nil or K.wears(p, b.badge)) end
+function K.has(p, id) local b = K.back[id] return b ~= nil and (not b.own or Shop.owns(p, b.own)) and (b.badge == nil or K.wears(p, b.badge)) and (b.mastery == nil or Mastery.owns(p, b.mastery, "back")) end
+function K.from(b) return b.own and Shop.item[b.own].name or b.mastery and b.name .. "'S MASTERY" or b.badge and K.badge[b.badge].name or "" end -- what a background comes with
 function K.face(p) -- what is on somebody's card now, with only what is still theirs
 	local c, pins = p.Face or {}, {}
 	for _, id in c.pins or {} do if #pins < K.PINS and K.wears(p, id) then table.insert(pins, id) end end
-	return { back = K.has(p, c.back or "") and c.back or "plain", pins = pins }
+	local hide, nums = {}, {}
+	for _, x in K.SECTIONS do if c.hide and c.hide[x.id] then hide[x.id] = true end end
+	for _, id in c.nums or { "wins", "kills", "together" } do if #nums < K.NUMS and K.stat[id] then table.insert(nums, id) end end
+	return { back = K.has(p, c.back or "") and c.back or "plain", pins = pins, hide = hide, nums = nums,
+		stickers = c.stickers, -- shared/Stickers says which of them are theirs
+		fav = c.fav and p.Owned[c.fav .. "_O"] and c.fav or nil } -- nobody picked yet: whoever they are playing
+end
+
+------------------------------------------------------------------ the profile (client/Profile): the same card, opened out. What of it other people see is the player's own choice
+K.SECTIONS = {
+	{ id = "fav", name = "FAVOURITE CHARACTER", note = "Hidden: your own picture." },
+	{ id = "skin", name = "THEIR OUTFIT", note = "The skin you have on them." },
+	{ id = "title", name = "TITLE", note = "Chosen in FILES and MASTERY." },
+	{ id = "badges", name = "BADGES", note = "Pinned, and how many." },
+	{ id = "best", name = "HIGHEST FLOOR", note = "Still counts for the boards." },
+	{ id = "mastery", name = "MASTERY", note = "And the three you're best at." },
+	{ id = "numbers", name = "NUMBERS", note = "Any three you like." },
+	{ id = "stickers", name = "STICKERS", note = "Round your favourite." },
+}
+K.section = {}
+for _, x in K.SECTIONS do K.section[x.id] = x end
+K.NUMS = 3
+--[[ The highest floor. Two ladders: PvBots' rooms, which go on for ever, and the depths of a session. Of each the game keeps the furthest somebody has been
+(p.Bots.reached, p.Reach) and the furthest they have finished (p.Bots.best, p.Reach.won), written by server/Runs alone. ]]
+function K.reached(p, depth, floor, of, won) -- write down where somebody is, if it is further than ever. Returns true if it was
+	local r = p.Reach or K.reach(p)
+	local function worth(d, n, w) return d * 100 + (w and 99 or n) end
+	if worth(depth, floor, won) <= worth(r.depth, r.floor, r.won) then return false end
+	p.Reach = { depth = depth, floor = floor, of = of, won = won or false }
+	return true
+end
+function K.reach(p) -- a save from before it was kept says how deep they may go, and so what they have won
+	if p.Reach then return p.Reach end
+	local d = p.Depth or 1
+	return d > 1 and { depth = d - 1, floor = 4, of = 4, won = true } or { depth = 0, floor = 0, of = 4, won = false }
+end
+function K.best(p)
+	local room, r = p.Bots and p.Bots.best or 0, K.reach(p)
+	return { room = room, reached = math.max(room, p.Bots and p.Bots.reached or 0), depth = r.depth, floor = r.floor, of = r.of, won = r.won }
+end
+do -- self-check
+	local p = { Depth = 1, Bots = { best = 3 } }
+	assert(K.best(p).reached == 3 and K.best(p).depth == 0, "nothing yet")
+	assert(K.reached(p, 1, 2, 4) and not K.reached(p, 1, 1, 4) and K.reached(p, 1, 4, 4) and K.reached(p, 1, 4, 4, true) and not K.reached(p, 1, 4, 4), "further only")
+	assert(K.reached(p, 2, 1, 4) and p.Reach.depth == 2 and not p.Reach.won, "deeper counts for more")
+	assert(K.reach({ Depth = 4 }).depth == 3 and K.reach({ Depth = 4 }).won, "an older save")
 end
 
 ------------------------------------------------------------------ the boards. A value only ever goes up; `show` is how it reads
@@ -148,20 +203,22 @@ K.TOP = 25
 ------------------------------------------------------------------ parties
 K.PARTY = 4
 
-K.STATS = { -- what a card says about somebody: label, value
-	{ "SESSIONS WON", function(p) return Progress.stat(p, "wins") end },
-	{ "WON TOGETHER", function(p) return Progress.stat(p, "together") end },
-	{ "UNDERLINGS", function(p) return p.Kills end },
-	{ "DEPTH", function(p) return p.Depth end },
-	{ "STRIFES WON", function(p) return Progress.stat(p, "pvpwins") end },
-	{ "BEST ROOM", function(p) return Progress.stat(p, "rooms") end },
-	{ "CHARACTERS", function(p) return Progress.stat(p, "characters") end },
-	{ "GOD TIERS", function(p) return Progress.stat(p, "godtiers") end },
-	{ "FILES", function(p) return Progress.stat(p, "files") end },
-	{ "CARDS", function(p) return Progress.stat(p, "album") end },
-	{ "SKINS", function(p) return Progress.stat(p, "skins") end },
-	{ "HOURS", function(p) return math.floor((p.Stats.minutes or 0) / 6) / 10 end },
+K.STATS = { -- what a card says about somebody: label, value, id
+	{ "SESSIONS WON", function(p) return Progress.stat(p, "wins") end, "wins" },
+	{ "WON TOGETHER", function(p) return Progress.stat(p, "together") end, "together" },
+	{ "UNDERLINGS", function(p) return p.Kills end, "kills" },
+	{ "DEPTH", function(p) return p.Depth end, "depth" },
+	{ "STRIFES WON", function(p) return Progress.stat(p, "pvpwins") end, "pvpwins" },
+	{ "BEST ROOM", function(p) return Progress.stat(p, "rooms") end, "rooms" },
+	{ "CHARACTERS", function(p) return Progress.stat(p, "characters") end, "characters" },
+	{ "GOD TIERS", function(p) return Progress.stat(p, "godtiers") end, "godtiers" },
+	{ "FILES", function(p) return Progress.stat(p, "files") end, "files" },
+	{ "CARDS", function(p) return Progress.stat(p, "album") end, "album" },
+	{ "SKINS", function(p) return Progress.stat(p, "skins") end, "skins" },
+	{ "HOURS", function(p) return math.floor((p.Stats.minutes or 0) / 6) / 10 end, "hours" },
 }
+K.stat = {}
+for _, s in K.STATS do K.stat[s[3]] = s end
 
 do -- self-check
 	local function at(y, m, d) return os.time({ year = y, month = m, day = d, hour = 12 }) end

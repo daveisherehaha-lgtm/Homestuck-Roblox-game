@@ -21,6 +21,9 @@ require(script.Parent.Album) -- captchalogue cards, trinkets and the alchemiter
 require(script.Parent.Shop) -- what could be sold one day. Nothing is, so nobody sees it
 require(script.Parent.Trollian) -- parties, boards, the week, badges and the card others see
 require(script.Parent.Wardrobe) -- skins: the window, and with it what drifts round whoever has one on
+require(script.Parent.Profile) -- the profile: what somebody shows of themselves
+local Stickers = require(script.Parent.Stickers) -- the collection, the four to hand and the ones that pop up
+require(script.Parent.Mastery) -- everybody's mastery: the window, a new level, and the end of it
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- it lay over the grist, the goals and the boons, and took the clicks meant for a window's right-hand buttons. The Esc menu still lists everybody
 local Poses = require(script.Parent.Poses)
 local Prefs = require(Shared.Prefs)
@@ -141,6 +144,12 @@ bind("block", "HS_Block", "Block", function(_, state)
 	if state == Begin then act("block", true) elseif state == End then Net.Action:FireServer("block", nil, false) end
 	return S
 end)
+
+bind("sticker", "HS_Sticker", nil, function(_, state) -- touch has a button of its own over the abilities (client/Stickers)
+	if state == Begin and not blocked() then Stickers.toggle() end
+	return P
+end)
+Stickers.blocked = blocked
 
 function UI.ability(i) act("ability", i) end -- the HUD's ability panels call this on touch
 for i = 1, 3 do

@@ -1,12 +1,13 @@
 --[[ What drifts round somebody in a skin (shared/Skins, `fx`): a few small things drawn like the rest of the game, solid with an ink line, that ride on them.
 They are for standing about in. They go away in a fight, up close in first person, and past 90 studs, so they never cover a swing or cost a crowd anything:
-seven things to a person at the most, two meshes to a thing, each built once and shared.
+seven things to a person at the most (and the ring on the floor of a mastery outfit), two meshes to a thing, each built once and shared.
 The wardrobe (client/Wardrobe) shows the same ones in its picture, through SkinFX.new. ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Skins = require(Shared.Skins)
+local Mastery = require(Shared.Mastery)
 local Sculpt = require(script.Parent.Sculpt)
 
 local V, CF, A, TAU = Vector3.new, CFrame.new, CFrame.Angles, math.pi * 2
@@ -120,6 +121,17 @@ function ART.wisp(c) -- something from the outer ring, in a hurry
 	return { { Sculpt.shape():tube(p, r, 7), o(c, 0.03, hex("7A3AC8")) } }
 end
 
+function ART.pips(c) -- ten of them flat on the floor in a ring, gold and theirs by turns: somebody has got to the end of a mastery. As big as it is drawn
+	local out = {}
+	for i = 0, 9 do
+		local wide = i % 2 == 0 and 0.36 or 0.24
+		local cf = A(0, i / 10 * TAU, 0) * CF(0, 0, -2.3)
+		local pts = { cf * V(0, 0, -wide * 1.5), cf * V(wide, 0, 0), cf * V(0, 0, wide * 1.5), cf * V(-wide, 0, 0) }
+		table.insert(out, { Sculpt.shape():loft({ { cf = cf * CF(0, 0.09, 0), rx = 0, ry = 0 }, { cf = cf, pts = pts }, { cf = cf * CF(0, -0.06, 0), rx = 0, ry = 0 } }, 4), o(i % 2 == 0 and hex("F2C84B") or c, 0.04) })
+	end
+	return out
+end
+
 local built = {}
 local function get(art, color)
 	local key = art .. color
@@ -166,6 +178,7 @@ local KIND = {
 	slime = { how = "down", n = 6, size = 0.45, r = 1.5, pace = 0.4, of = { { "drop", "3AE03A" } } },
 }
 for _, c in BLOOD do table.insert(KIND.paint.of, { "drop", c }) end
+for id, m in Mastery.list do KIND["m_" .. id] = { how = "ring", n = 4, size = 0.5, r = 2, pace = 0.45, bob = 0.35, tumble = 0.8, of = { { m.art, Mastery.color(id) } }, floor = { "pips", Mastery.color(id) } } end -- the mastery outfits: one ring for all 36
 for _, id in Skins.order do local s = Skins.list[id] assert(s.fx == nil or KIND[s.fx], id .. " drifts something nobody drew: " .. tostring(s.fx)) end
 
 ------------------------------------------------------------------ one person's
@@ -188,6 +201,15 @@ function SkinFX.new(kind, parent) -- step(t, cf, k, eye): cf is the middle of th
 				end
 			end
 			table.insert(things, e)
+		end
+	end
+	local under = {} -- what lies on the floor
+	local b = K.floor and get(K.floor[1], K.floor[2])
+	for _, q in b and { { b.body, b.offset }, { b.ink, b.inkOffset } } or {} do
+		if q[1] then
+			local p = q[1]:Clone()
+			p.Parent = parent
+			table.insert(under, { p = p, size = p.Size, off = q[2] })
 		end
 	end
 	local self = { light = K.light }
@@ -227,9 +249,15 @@ function SkinFX.new(kind, parent) -- step(t, cf, k, eye): cf is the middle of th
 				table.insert(at, where * CF(q.off * size))
 			end
 		end
+		for _, q in under do
+			local s = math.max(k, 0.001)
+			q.p.Size = q.size * s
+			table.insert(parts, q.p)
+			table.insert(at, CF(cf.Position - V(0, 2.86, 0)) * A(0, t * 0.35, 0) * CF(q.off * s))
+		end
 		return parts, at
 	end
-	function self.destroy() for _, e in things do for _, q in e.parts do q.p:Destroy() end end end
+	function self.destroy() for _, e in things do for _, q in e.parts do q.p:Destroy() end end for _, q in under do q.p:Destroy() end end
 	return self
 end
 
@@ -268,6 +296,68 @@ RunService.Heartbeat:Connect(function(dt)
 		local p, c = e.fx.step(t, root.CFrame, e.k, eye)
 		table.move(p, 1, #p, #parts + 1, parts)
 		table.move(c, 1, #c, #at + 1, at)
+	end
+	if #parts > 0 then workspace:BulkMoveTo(parts, at, Enum.BulkMoveMode.FireCFrameChanged) end
+end)
+
+------------------------------------------------------------------ mastery (shared/Mastery): what is left of a foe, and a new level. Drawn with the same things, thrown
+local flying = {}
+local MOST = 60 -- in the air at once: a crowd going down together only throws so many
+local function throw(art, color, from, vel, size, life, up)
+	if #flying >= MOST then return end
+	local b = get(art, color)
+	if not b then return end
+	local e = { t = 0, life = life, pos = from, vel = vel, size = size, up = up, spin = math.random() * 6 - 3, parts = {}, flat = FLAT[art] }
+	for _, q in { { b.body, b.offset }, { b.ink, b.inkOffset } } do
+		if q[1] then
+			local p = q[1]:Clone()
+			p.Parent = folder
+			table.insert(e.parts, { p = p, size = p.Size, off = q[2] })
+		end
+	end
+	table.insert(flying, e)
+end
+function SkinFX.burst(id, pos, big) -- a foe is beaten: a handful of whatever is theirs, up and out
+	if (workspace.CurrentCamera.CFrame.Position - pos).Magnitude > RANGE then return end
+	local art, color, n = Mastery.list[id].art, Mastery.color(id), big and 10 or 5
+	for i = 1, n do
+		local a = i / n * TAU + math.random() * 0.6
+		throw(art, i % 5 == 0 and "F2C84B" or color, pos, V(math.cos(a) * (6 + math.random() * 5), 13 + math.random() * 8, math.sin(a) * (6 + math.random() * 5)), (big and 1.5 or 1) * (0.7 + math.random() * 0.4), 0.8)
+	end
+end
+function SkinFX.ceremony(id, root, whole) -- a new level: they go up round whoever got there
+	local art, color = Mastery.list[id].art, Mastery.color(id)
+	for turn = 0, whole and 2 or 0 do
+		task.delay(turn * 0.3, function()
+			if not root.Parent then return end
+			for i = 1, 10 do
+				local a = i / 10 * TAU + turn * 0.3
+				throw(i % 2 == 0 and "star" or art, i % 2 == 0 and "F2C84B" or color, root.Position + V(math.cos(a) * 2.6, -2.4, math.sin(a) * 2.6), V(math.cos(a) * 1.5, 7 + turn * 2, math.sin(a) * 1.5), 0.9, 1.1, true)
+			end
+		end)
+	end
+end
+RunService.Heartbeat:Connect(function(dt)
+	if #flying == 0 then return end
+	local eye, parts, at = workspace.CurrentCamera.CFrame.Position, {}, {}
+	for i = #flying, 1, -1 do
+		local e = flying[i]
+		e.t += dt
+		if e.t >= e.life then
+			for _, q in e.parts do q.p:Destroy() end
+			table.remove(flying, i)
+			continue
+		end
+		if not e.up then e.vel -= V(0, 42 * dt, 0) end
+		e.pos += e.vel * dt
+		local k = e.t / e.life
+		local size = math.max(e.size * math.min(1, k * 8, (1 - k) * 4), 0.001)
+		local cf = e.flat and (eye - e.pos).Magnitude > 0.5 and CFrame.lookAt(e.pos, eye) * A(0, 0, e.spin * e.t * 2) or CF(e.pos) * A(e.t * 4, e.spin * e.t * 2, 0)
+		for _, q in e.parts do
+			q.p.Size = q.size * size
+			table.insert(parts, q.p)
+			table.insert(at, cf * CF(q.off * size))
+		end
 	end
 	if #parts > 0 then workspace:BulkMoveTo(parts, at, Enum.BulkMoveMode.FireCFrameChanged) end
 end)

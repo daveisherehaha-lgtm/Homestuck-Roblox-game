@@ -100,9 +100,13 @@ local function slip(pl)
 		if feat.kind ~= "clean" then text ..= string.format(" (%d/%d)", math.min(math.floor(c[feat.kind][feat.stat] or 0), feat.n), feat.n) end
 		table.insert(out, text)
 	end
+	local more = #out < 2 and tell("slip", pl) -- server/Mastery
+	if more then table.insert(out, 1, more) end
 	local s = #out > 0 and table.concat(out, "  ·  ") or nil
 	if pl:GetAttribute("FileNote") ~= s then pl:SetAttribute("FileNote", s) end
 end
+
+Research.slip = slip
 
 ------------------------------------------------------------------ finding things
 local function milestones(pl, p, id) -- pays for how far the file has come; each step once

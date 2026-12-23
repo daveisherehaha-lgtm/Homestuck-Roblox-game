@@ -52,6 +52,7 @@ function Skins.plate(pl, id) -- collect a whole collection's grist and its plate
 	local p, d = Data.get(pl), type(id) == "string" and K.plates[id]
 	if not p or not d then return false, "There's no such plate." end
 	if d.own and not K.gotPlate(p, id) then return false, "There's no such plate." end
+	if d.mastery and not K.gotPlate(p, id) then return false, "That's for the fifth level of " .. first(d.mastery) .. "'s mastery." end
 	if not K.gotPlate(p, id) then
 		if not K.whole(p, id) then return false, string.format("%d of %d so far.", K.count(p, d.ids), #d.ids) end
 		p.SkinPay[id] = true

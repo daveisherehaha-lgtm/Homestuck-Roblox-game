@@ -19,6 +19,9 @@ local Kits = require(script.Parent.Kits)
 local Audio = require(script.Parent.Audio)
 local Ink = require(script.Parent.Ink)
 local Grist = require(script.Parent.Grist)
+local Mastery = require(Shared.Mastery)
+local Moves = require(script.Parent.Moves)
+local SkinFX = require(script.Parent.SkinFX)
 local U = require(script.Parent.Underlings)
 
 local FX = {}
@@ -2352,7 +2355,9 @@ function H.results(d)
 			cheered = true
 			clear = Strife.page({ big = d.pvp and "Strife won" or "Session complete", small = d.pvp and d.mode or ((d.boss or "") .. " defeated"), color = B.hex("E7C94B"), hold = 2.6 })
 			Strife.sound("thunder", 0.5, 1.3)
-			FX.poses.play(char, "win", 2.6)
+			local p = FX.ui.profile
+			local own = p and Mastery.owns(p, p.Selected, "victory") and p.Selected -- shared/Mastery, level 7
+			FX.poses.play(char, own and "m_" .. own or "win", own and Moves.dur[own] or 2.6)
 			sparks(root.Position + V(0, 5, 0), "FFC94D", 60, 50)
 		end
 		local a = smooth((k - split) / (1 - split))
@@ -2458,7 +2463,17 @@ do -- the ancestors' own moves, on their pages in the archive
 end
 
 function H.emote(d) -- an earned emote (server/Main checks it), seen by everyone nearby
-	if d.char and FX.poses.has(d.pose) then FX.poses.play(d.char, d.pose, d.dur) end
+	if d.char and FX.poses.has(d.pose) then FX.poses.play(d.char, d.pose, Moves.dur[d.pose:match("^m_(.+)") or ""] or d.dur) end
+end
+
+function H.finisher(d) SkinFX.burst(d.id, d.pos, d.big) end -- shared/Mastery, level 8: what somebody leaves behind when they beat something
+function H.mastery(d) -- a new level, over whoever got it; the last one is for the whole street
+	local root = rootOf(d.char)
+	if not root then return end
+	SkinFX.ceremony(d.id, root, d.whole)
+	ring(root.Position - V(0, 2.6, 0), d.whole and 14 or 8, Mastery.color(d.id), 0.6)
+	sparks(root.Position + V(0, 2, 0), "E7C94B", d.whole and 70 or 24, d.whole and 55 or 35)
+	if d.whole then FX.poses.play(d.char, "m_" .. d.id, Moves.dur[d.id]) end
 end
 
 function H.showcase()

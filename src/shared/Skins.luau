@@ -1,4 +1,4 @@
---[[ Skins: other outfits for the 36, in seven collections, and the plates worn round a name.
+--[[ Skins: other outfits for the 36, in eight collections, and the plates worn round a name.
 - A skin is real catalog clothing and accessories (every ID looked up and its picture checked, 23 December 2026) on the player's OWN avatar, like the usual outfit
   (server/Avatar): the player's hair, face and body stay. Added to that are what drifts round them (client/SkinFX) and sometimes another way of standing.
 - Looks only. No skin touches damage, health, speed or reach, and a strife is the same with or without one.
@@ -16,6 +16,7 @@ local Research = require(Shared.Research)
 local Ancestors = require(Shared.Ancestors)
 local Cards = require(Shared.Cards)
 local Shop = require(Shared.Shop)
+local Mastery = require(Shared.Mastery)
 
 local K = { list = {}, order = {} }
 
@@ -27,10 +28,12 @@ K.sets = {
 	{ id = "alchemy", name = "THE WARDROBIFIER", color = "2ED65A", say = "Three days in the Medium, one alchemiter, and nobody's guardian to tell them no.", left = "♦", right = "♦" },
 	{ id = "seasons", name = "HIGH DAYS", color = "D8483A", say = "Each one is only out for its holiday. The holiday comes round again next year, and so do they.", left = "★", right = "★" },
 	{ id = "secret", name = "THINGS THAT HAPPENED", color = "8A8A96", say = "These aren't outfits so much as consequences.", left = "●", right = "●" },
+	{ id = "mastery", name = "MASTERED", color = "F2C84B", say = "One each, and only for whoever got to the end of them. They aren't for sale, and they never will be.", left = "◉", right = "◉" },
 }
 K.rarity = {}
 for id, r in Progress.rarity do K.rarity[id] = r.color end
 K.rarity.Secret = "BD2438"
+K.rarity.Mastery = "F2C84B"
 
 ------------------------------------------------------------------ holidays, by the date where the server is (UTC). from and to: month * 100 + day
 K.seasons = {
@@ -207,6 +210,86 @@ skin("secret", "dave", "dave_sprite", { name = "DAVESPRITE", rarity = "Secret", 
 skin("secret", "karkat", "karkat_ecto", { name = "ECTOBIOLOGIST ON DUTY", rarity = "Secret", get = stat("bonds", 20, "Find out what 20 pairs of people are to each other."), color = "4AE04A", fx = "slime", shirt = 14686249701, pants = 14686269936,
 	wear = { { "Jacket", 15628395409, { layer = 3 } }, { "Face", 14959896165 } }, note = "He made everybody in a machine, in one afternoon, and then found out what it was that he'd got wrong." })
 
+------------------------------------------------------------------ MASTERED: one each, for the tenth level of their mastery (shared/Mastery). Never sold, never found.
+-- What they would have on if they had won at being themselves. All 36 share the ring of ten pips on the floor (client/SkinFX), so that anybody can see what it took.
+local function master(who, name, note, wear, shirt, pants) -- flat printed clothes only, no layered ones: the owner's rule for these
+	local d = { name = name, rarity = "Mastery", get = { text = "Level ten of " .. first(who) .. "'s mastery.", has = function(p) return Mastery.mastered(p, who) end },
+		fx = "m_" .. who, shirt = shirt or nil, pants = pants, wear = wear, note = note }
+	skin("mastery", who, who .. "_mastery", d)
+end
+master("john", "THE GREAT EGBERT", "Pick a card. No, not that one. That one's stuck to a bucket.",
+	{ { "Hat", 94953371875574 }, { "Shoulder", 17418920089 } }, 122236576813647, 7467786950)
+master("rose", "WIZARDRY, UNABRIDGED", "She wrote four hundred pages about wizards as a sort of joke. The robe isn't a joke.",
+	{ { "Hat", 17383030383 }, { "Back", 124112367885648 }, { "Waist", 121976590479168 } }, 79609742959886, 114707651218289)
+master("dave", "AN ACTUAL KNIGHT", "It took him this long to look it up. He kept the headphones, because he isn't an animal.",
+	{ { "Back", 131462664172355 }, { "Hat", 16526234952 } }, 18512895150, 18512895230)
+master("jade", "KEEPER OF THE LAST FROG", "There's a whole universe in the cape. She hemmed it herself, and lost a needle in it somewhere.",
+	{ { "Hat", 97461204617892 }, { "Back", 107459450054116 } }, 101238509, 101239358)
+master("jane", "PRIVATE AND CONFIDENTIAL", "She has worked out who did it. She'd like everybody in the drawing room, and nobody near the cake.",
+	{ { "Hat", 107216331320647 }, { "Waist", 88299024367985 } }, 5382520653, 6653707578)
+master("roxy", "SHE WAS NEVER HERE", "Lights off, goggles down, in through the skylight, out with your lunch.",
+	{ { "Neck", 98697548025315 }, { "Hat", 139860915380619 }, { "Back", 17832571151 } }, 6209664768, 16183079048)
+master("dirk", "THE LAST SWORDSMAN ON EARTH", "He was, technically, for sixteen years. There was a lot of sea, and nobody to tell him the hat was too much.",
+	{ { "Hat", 94881454376093 }, { "Back", 127079733947853 } }, 140094232624936, 12713419107)
+master("jake", "MATINEE IDOL", "The scarf does nothing for the cold. It does a great deal for the scene where he jumps off the aeroplane.",
+	{ { "Hat", 108016234438320 }, { "Front", 106119899629338 } }, 114681132323869, 18482980377)
+master("aradia", "WHAT LIES BENEATH", "She always wanted to dig for things. The things she digs for sometimes sit up, and they get on very well.",
+	{ { "Hat", 113634388638669 }, { "Waist", 90619652864169 }, { "Shoulder", 17589905667 } }, 89813257899233, 6579098508)
+master("vriska", "THE HOUSE ALWAYS WINS", "You can check the dice. She'd love you to check the dice.",
+	{ { "Hat", 109439438050202 }, { "Shoulder", 133031670103067 }, { "Back", 8783429183 }, { "Waist", 18512660103 } }, 11671392249, 11960246495)
+master("karkat", "THRESHECUTIONER", "It fits. He has been practising the face that goes with it since he was four sweeps old.",
+	{ { "Hat", 104964256853138 }, { "Shoulder", 123041285968657 }, { "Back", 115180320219775 } }, 72318792226002, 5439840950)
+master("kanaya", "MAISON MARYAM", "Every seam is hers. The scissors are bigger than they need to be, and she won't be taking questions.",
+	{ { "Neck", 108726507545357 }, { "Back", 119521727399466 } }, 11705622737, 127239045252199)
+master("terezi", "HER TYRANNY PRESIDES", "The wig smells of vanilla and the robe smells of victory. Court is in session wherever she sits down.",
+	{ { "Hat", 15047796605 }, { "Neck", 76403068895384 }, { "Back", 6788116513 } }, 17419732752, 9777633420)
+master("sollux", "ROOT ACCESS", "He built the whole thing out of spare parts in one night, and he's already sick of it.",
+	{ { "Back", 118933646517155 } }, 114633619844564, 136106626372677)
+master("nepeta", "HUNTRESS OF HEARTS", "She has a wall for this. The arrows are to help it along.",
+	{ { "Back", 135347473924224 }, { "Shoulder", 102141761014582 }, { "Hat", 17562555636 } }, 14876178074, 80968773216282)
+master("equius", "THE PERFECT BUTLER", "He has been given orders. He has been given orders, and a tray. He'll need that towel.",
+	{ { "Neck", 116468231836194 }, { "Front", 122100418294530 }, { "Shoulder", 123023373641597 } }, 6113999017, 6177082042)
+master("gamzee", "MIRTHFUL MAJESTY", "Every carnival has somebody at the head of it. He got there by standing still while it formed up behind him.",
+	{ { "Hat", 72102982225944 }, { "Neck", 77341467731733 } }, 17076444516, 17076380910)
+master("tavros", "PUPA PAN HIMSELF", "He never grew up, he learned to fly, and he crowed about it. Quietly, and then a bit louder.",
+	{ { "Hat", 85048379211159 }, { "Back", 119017229573018 } }, 100806601018169, 130613357314424)
+master("eridan", "HIS ROYAL HIGHNESS, ACTUALLY", "He told you he was royalty. He'd like it noted that he told you.",
+	{ { "Back", 120256142292363 }, { "Hat", 12660372393 } }, 133056533488018, 129882662676887)
+master("feferi", "EMPRESS OF THE GLUB", "The crown grew on her, over some years, in a reef she's fond of. It has a few tenants.",
+	{ { "Hat", 101655174147878 }, { "Neck", 18151618871 }, { "Shoulder", 81588809147892 } }, false, 166270853)
+master("damara", "THE HOUR SHE WAS OWED", "The coat was a present to herself. So was the clock. It's stopped at the moment she stopped being nice.",
+	{ { "Back", 128514317319940 } }, 116725116669160, 7579006532)
+master("rufioh", "SEASON ONE, EPISODE ONE", "The scarf moves even when there's no wind. He practised standing where there might be some.",
+	{ { "Hat", 15838892499 }, { "Back", 139526328004743 } }, 17293487170, 11848466154)
+master("mituna", "PRO TOUR", "He wears the helmet now. He says it's for the look of it, and Latula says that it's for his head.",
+	{ { "Hat", 76053808332378 }, { "Back", 74111915319694 } }, 17586566201, 130345072068423)
+master("kankri", "VALEDICTORIAN", "He was given three minutes for the speech. That was in the spring.",
+	{ { "Hat", 126963640997747 }, { "Back", 13007252559 } }, 6332040854, 5083269989)
+master("meulin", "NUMBER ONE FAN", "She's in the front row of everybody's love life, with a light in each hand.",
+	{ { "Hat", 7852124988 }, { "Waist", 14475222902 } }, 84873486642860, 119318579678760)
+master("porrim", "MOTH TO NOBODY'S FLAME", "She made the wings out of what was left when she'd finished the gown. There was exactly enough. There always is.",
+	{ { "Neck", 17688805981 }, { "Back", 73959220325001 } }, 72855953889597, 124433761494058)
+master("latula", "INSERT COIN", "Rad enough that it needed a chain. The chain has a controller on it. The controller works.",
+	{ { "Face", 78725067910307 }, { "Neck", 88713813628956 } }, 111547560409223, 12284686878)
+master("aranea", "PROFESSOR EMERITA", "Office hours are all of them. She's bringing a chain so that nobody walks off with the good part.",
+	{ { "Back", 18388716407 }, { "Face", 18959455115 } }, 132104252497936, 13105082728)
+master("kurloz", "THE BARON OF QUIET", "You can hear every bone in it rattle, except that you can't.",
+	{ { "Hat", 112313328253774 }, { "Back", 88031002306578 } }, 103300974488289, 11427821475)
+master("horuss", "CHIEF ENGINEER OF HIMSELF", "It has two boilers, eleven gauges and one mood, and the mood is delighted.",
+	{ { "Hat", 81495327132624 }, { "Back", 137918266067397 } }, 114240021517642, 85256880486323)
+master("cronus", "ONE NIGHT ONLY", "He can really play it, is the annoying thing.",
+	{ { "Back", 102425071276238 } }, 131909608875032, 93829637821311)
+master("meenah", "ALL HERS NOW", "She didn't want to be empress. She only wanted the money, the hat, the coat, and for everybody to do as they were told.",
+	{ { "Neck", 118367620399785 }, { "Hat", 101876888137997 } }, 103298031232741, 2597732744)
+master("bro", "THE MAN HOLDING THE STRINGS", "White, pressed, and without a mark on it. That's how you know he won.",
+	{ { "Shoulder", 16708445640 }, { "Back", 108870341452065 } }, 12217027202, 10702061077)
+master("mom", "BLACK TIE LABORATORY", "She came straight from the party, or she's going straight to one. The satellite is hers.",
+	{ { "Neck", 5132738983 }, { "Back", 83199913796404 } }, 6669252959, 170850349)
+master("grandpa", "THE ONE THAT DIDN'T GET AWAY", "He'll tell you how he came by it. Sit down first, and get yourself something to eat.",
+	{ { "Hat", 118078213555447 }, { "Back", 99226957988817 } }, 340240417, 5712016970)
+master("dad", "HEAD OF THE KITCHEN", "The cake is still warm. He's proud of the cake, and he's prouder of you.",
+	{ { "Hat", 12316320068 }, { "Shoulder", 6934184520 }, { "Back", 1016164480 } }, 14908492747, 11722775839)
+
 ------------------------------------------------------------------ reading a save
 function K.earned(p, id) local d = K.list[id] return d.get ~= nil and d.get.has(p) end
 function K.has(p, id)
@@ -245,12 +328,17 @@ K.PAY = { set = 250, who = 400 } -- grist for every skin in it
 K.plates = {}
 for _, s in K.sets do K.plates[s.id] = { id = s.id, name = s.name, left = s.left, right = s.right, color = s.color, ids = K.on(s.id), pay = K.PAY.set } end
 for _, who in Characters.order do
-	local ids = K.of(who)
+	local ids = {}
+	for _, id in K.of(who) do if K.list[id].set ~= "mastery" then table.insert(ids, id) end end -- as it was before there was mastery: nobody's plate got further away
 	if #ids >= 2 then K.plates["w_" .. who] = { id = "w_" .. who, who = who, name = first(who):upper() .. "'S WHOLE WARDROBE", left = "★", right = "★", color = Characters.list[who].color, ids = ids, pay = K.PAY.who } end
 end
+for _, who in Characters.order do -- the fifth level of somebody's mastery
+	local m = Mastery.list[who]
+	K.plates[Mastery.TITLE .. who] = { id = Mastery.TITLE .. who, mastery = who, name = m.title, left = "◆", right = "◆", color = Mastery.color(who), ids = {}, pay = 0 }
+end
 K.plates.patron = { id = "patron", name = "PATRON", left = "★", right = "★", color = "F2C84B", ids = {}, pay = 0, own = "patron" } -- not a collection's: it comes with a pass (shared/Shop)
-function K.whole(p, id) return not K.plates[id].own and K.count(p, K.plates[id].ids) == #K.plates[id].ids end
-function K.gotPlate(p, id) local d = K.plates[id] if d.own then return Shop.owns(p, d.own) end return p.SkinPay ~= nil and p.SkinPay[id] == true end
+function K.whole(p, id) return not K.plates[id].own and not K.plates[id].mastery and K.count(p, K.plates[id].ids) == #K.plates[id].ids end
+function K.gotPlate(p, id) local d = K.plates[id] if d.own then return Shop.owns(p, d.own) elseif d.mastery then return Mastery.owns(p, d.mastery, "plate") end return p.SkinPay ~= nil and p.SkinPay[id] == true end
 function K.plated(p) return p.Plate and K.plates[p.Plate] and K.gotPlate(p, p.Plate) and K.plates[p.Plate] or nil end -- the one they wear
 
 
@@ -266,6 +354,7 @@ do -- self-check
 	assert(K.inSeason("perigee", at(12, 25)) and K.inSeason("perigee", at(1, 2)) and not K.inSeason("perigee", at(2, 1)) and K.inSeason("halloween", at(10, 31)) and not K.inSeason("halloween", at(4, 13)), "holidays")
 	local f = K.featured(5)
 	assert(f[1] ~= f[2] and f[2] ~= f[3] and f[1] ~= f[3], "three different ones")
+	assert(#K.on("mastery") == #Characters.order and not K.list.john_mastery.cost and not K.has(p, "john_mastery") and not K.gotPlate(p, "m_john"), "one each, and never sold")
 	for _, s in K.sets do assert(#K.on(s.id) > 0, "an empty collection: " .. s.id) end
 end
 

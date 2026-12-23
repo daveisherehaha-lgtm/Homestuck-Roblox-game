@@ -357,7 +357,7 @@ local function attack(e, targetPos, foe)
 		if not e.alive or e.stunUntil > now() then return end
 		local mult = e.dmgScale * ((e.shrinkUntil and e.shrinkUntil > now()) and 0.5 or 1)
 		if foe then
-			if foe.alive then Combat.damageEnemy(foe, def.dmg * 1.5, e.allyOf) end
+			if foe.alive then Combat.damageEnemy(foe, def.dmg * 1.5, e.allyOf, { ally = true }) end
 			return
 		end
 		local origin = e.root.Position

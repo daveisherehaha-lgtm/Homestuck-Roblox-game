@@ -15,6 +15,10 @@ local Content = require(Shared.Content)
 local Research = require(Shared.Research)
 local FoeFiles = require(Shared.FoeFiles)
 local Ancestors = require(Shared.Ancestors)
+local Mastery = require(Shared.Mastery)
+local Skins = require(Shared.Skins)
+local Cards = require(Shared.Cards)
+local Stick = require(Shared.Stickers)
 local K = require(Shared.Social)
 local Data = require(script.Parent.Data)
 
@@ -178,7 +182,7 @@ function Social.face(pl, what, id) -- choose a background, or pin a badge or tak
 	local now = K.face(p)
 	if what == "back" then
 		if not K.back[id] then return false, "There's no such background." end
-		if not K.has(p, id) then return false, K.back[id].own and "That isn't yours." or "Comes with the badge " .. K.badge[K.back[id].badge].name .. "." end
+		if not K.has(p, id) then return false, K.back[id].own and "That isn't yours." or K.back[id].mastery and "Comes with the ninth level of " .. K.from(K.back[id]) .. "." or "Comes with the badge " .. K.from(K.back[id]) .. "." end
 		now.back = id
 	elseif what == "pin" then
 		if not K.badge[id] then return false, "There's no such badge." end
@@ -187,6 +191,16 @@ function Social.face(pl, what, id) -- choose a background, or pin a badge or tak
 		elseif not K.wears(p, id) then return false, K.badge[id].text
 		elseif #now.pins >= K.PINS then return false, "Three at a time. Take one down first."
 		else table.insert(now.pins, id) end
+	elseif what == "fav" then
+		if not Characters.list[id] or not p.Owned[id .. "_O"] then return false, "Unlock them first." end
+		now.fav = id
+	elseif what == "hide" then -- on or off
+		if not K.section[id] then return false, "There's no such part." end
+		now.hide[id] = not now.hide[id] or nil
+	elseif what == "num" then
+		if not K.stat[id] then return false, "Unknown." end
+		local at = table.find(now.nums, id)
+		if at then table.remove(now.nums, at) elseif #now.nums >= K.NUMS then return false, "Three at a time. Take one off first." else table.insert(now.nums, id) end
 	else return false, "Unknown." end
 	p.Face = now
 	Data.push(pl)
@@ -197,16 +211,34 @@ local function who(uid) -- somebody on this server, by user id
 	for _, o in Players:GetPlayers() do if o.UserId == uid then return o end end
 end
 Social.who = who
-function Social.card(pl, uid) -- what anybody may see of anybody on this server: nothing here isn't already on show
+local function topOf(p) -- the three they are best at
+	local all = {}
+	for i, who in Characters.order do
+		local lv = Mastery.level(p, who)
+		if lv > 0 then table.insert(all, { who = who, level = lv, i = i }) end
+	end
+	table.sort(all, function(a, b) if a.level ~= b.level then return a.level > b.level end return a.i < b.i end)
+	return { all[1], all[2], all[3] }
+end
+function Social.card(pl, uid) -- what anybody may see of anybody on this server. A part its owner has hidden is never sent, except to its owner
 	local o = who(uid)
 	local p = o and Data.get(o)
 	if not p then return false, "They've left." end
-	local t = p.Title and (Research.files[p.Title] or FoeFiles.files[FoeFiles.of(p.Title) or ""] or Ancestors.list[Ancestors.of(p.Title) or ""])
+	local t = p.Title and (Mastery.titled(p.Title) or Research.files[p.Title] or FoeFiles.files[FoeFiles.of(p.Title) or ""] or Ancestors.list[Ancestors.of(p.Title) or ""])
 	local stats = {}
 	for i, s in K.STATS do stats[i] = s[2](p) end
 	local face = K.face(p)
-	return true, { id = o.UserId, name = o.DisplayName, user = o.Name, rung = Content.rung(p.XP), title = t and t.title or nil, back = face.back, pins = face.pins,
-		badges = Progress.extra.badges(p), stats = stats, char = p.Selected, form = p.Form, handle = Characters.list[p.Selected].handle }
+	local hide, nums = face.hide, {}
+	local function show(id) return o == pl or not hide[id] end
+	if not show("best") then for i, s in K.STATS do if s[3] == "depth" or s[3] == "rooms" then stats[i] = "-" end end end
+	for i, id in face.nums do nums[i] = { K.stat[id][1], not show("best") and (id == "depth" or id == "rooms") and "-" or K.stat[id][2](p) } end
+	local fav = face.fav or p.Selected
+	local worn = Skins.worn(p, fav)
+	return true, { hide = hide, best = show("best") and K.best(p) or nil, nums = show("numbers") and nums or nil, stickers = show("stickers") and Stick.shown(p) or nil,
+		fav = show("fav") and { who = fav, picked = face.fav ~= nil, skin = show("skin") and worn and worn.id or nil, level = show("mastery") and Mastery.level(p, fav) or nil, look = Cards.look(p, fav) } or nil,
+		mastery = show("mastery") and { total = Mastery.total(p), levels = Mastery.levels(p), top = topOf(p) } or nil,
+		id = o.UserId, name = o.DisplayName, user = o.Name, rung = Content.rung(p.XP), title = show("title") and t and t.title or nil, back = face.back, pins = show("badges") and face.pins or {},
+		badges = show("badges") and Progress.extra.badges(p) or nil, stats = stats, char = p.Selected, form = p.Form, handle = Characters.list[p.Selected].handle }
 end
 function Social.rows(pl, id) -- for the window: rows, whether it is everybody or only this server, and this week's count
 	local rows = type(id) == "string" and Social.board(id)

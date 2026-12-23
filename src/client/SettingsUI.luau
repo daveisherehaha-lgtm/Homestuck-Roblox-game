@@ -20,6 +20,7 @@ local ROWS = {
 	{ "shake", "CAMERA SHAKE", "For impacts. And dread.", { { "ON", true }, { "OFF", false } } },
 	{ "flashes", "GLITCHES AND FLASHES", "Turn off if flickering light bothers you.", { { "ON", true }, { "OFF", false } } },
 	{ "events", "UNEXPLAINED EVENTS", "The menu does things. This asks it not to.", { { "ON", true }, { "OFF", false } } },
+	{ "stickers", "OTHER PEOPLE'S STICKERS", "Off: only your own pop up.", { { "ON", true }, { "OFF", false } } },
 	{ "size", "INTERFACE SIZE", "Bigger is easier on phones and TVs.", { { "SMALL", 0.85 }, { "NORMAL", 1 }, { "LARGE", 1.15 } } },
 }
 
@@ -49,7 +50,7 @@ function SettingsUI.build(parent, opts)
 	end
 
 	for i, d in ROWS do
-		local r, name, options = row("config", i, d[2], d[3], 56), d[1], d[4]
+		local r, name, options = row("config", i, d[2], d[3], 50), d[1], d[4]
 		if not options then -- volume: six steps, silence first
 			options = {}
 			for v = 0, 5 do options[v + 1] = { tostring(v), v } end
@@ -73,7 +74,7 @@ function SettingsUI.build(parent, opts)
 	local IDLE = "Pick a key, then press the new one. A key that is already taken swaps places."
 	note.Text = IDLE
 	for i, a in Prefs.actions do
-		local r = row("input", i, a[2], nil, 48)
+		local r = row("input", i, a[2], nil, 43)
 		r.Position += UDim2.fromOffset(0, 24)
 		local b
 		b = Kit.chip({ Text = "", Size = UDim2.fromOffset(180, 30), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -330, 0.5, 0), Parent = r }, function()

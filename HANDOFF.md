@@ -2290,3 +2290,31 @@ Backup from before it: `backups/src-2026-12-23-before-stage3`.
 - Two players: part 1 (45 checks) and the new part 13 (events, stall, choice, clock, commands, the King's edge, his meteors, the secret for both): all passed, no script errors.
 
 **Not checked:** commands followed to all three by playing; the clock running out; giving up blood in the choice; Itchy, Clover, Die and Stitch meddling; the phone layout of the event line and the boon cards; PvBots with events and turned bosses; an audience with two people; how hard any of it feels to a person.
+
+## 23 December 2026: PLAN2 Stage 4 (character mastery) and PLAN3 (profiles and stickers) (newest)
+
+Backup from before it: `backups/src-2026-12-23-before-stage4`.
+
+**Mastery** (`shared/Mastery`, `server/Mastery`, `client/Mastery`): ten levels for each of the 36, earned by playing them and by each one's own challenges. Rewards: an outfit (`<who>_mastery` in `shared/Skins`), a pose (`client/Stand`), a move (`client/Moves`), the sign as a mark (`shared/Marks`, ink strokes) and a finisher. Looks only, no power. **The owner wants no 3D (layered) clothes:** all 36 outfits are flat shirts and trousers with ordinary accessories.
+
+**Profile** (`client/Profile`, `client/Cardwork`, `shared/Social`, `server/Social`): a card with a turning figure, badges, furthest rooms and floors, mastery, numbers; the owner of it chooses what shows.
+
+**Stickers** (`shared/Stickers`, `server/Stickers`, `client/Stickers`; guide for artists in `STICKERS.md`): collection window, four to hand in a session (T, L3 or the touch button), six places on the profile. **`K.LIST` is empty until the artists deliver. We never draw a sticker.** Until then the window says AWAITING ARTWORK. The grey blanks in `tools/StickersTest.luau` go into test copies only.
+
+**Saves gained:** `Mastery`, `MasteryDay`, `Finish`, `Reach`, `Bots.reached`, `Stickers`, `Quick`, and `Face.fav/hide/nums/stickers`.
+
+**Also:** a scenery cast in `Kits` that errored far from the player; `share/supaburb-modelling` is a guide for the friend's Claude (nothing in it was run in Studio).
+
+**Checked in Studio (muted):**
+- The bot fought a session with all 36, and a second one with 18. Every kind of challenge was seen counting but the ones listed below.
+- Two-player part 14: 35 of 36. The miss was a test that asked too early; the test is changed and was not run again.
+- Simulated phone (Galaxy A06): sticker button, tray, pop-up, profile and sticker window all fit and scroll.
+- The AWAITING ARTWORK window, in a copy without the blanks. All 36 mastery outfits looked at on the owner's avatar.
+
+**Written, not seen working:**
+- Back on the main menu. `UI.menuOpen` is true for the whole menu, so the first Backspace/B on any page was swallowed and the arrow keys in the character database did nothing. `UI.reading()` now asks whether a window is really open (`Menu`, `Database`, `UI.close`). The copy with the fix starts without errors, but my test keys ran past the menu before I could try it.
+- The sticker tray now shrinks to the number of stickers in it.
+
+**Not checked:** a controller (L3, d-pad, B); the mastery window and INPUT MAPPING on a phone; the slip for a new sticker; the switch for numbers and the background on the profile; the furthest PvBots room; challenge counts for Damara's "undone", Feferi's "mended" and blocking (Jane, Porrim, Dad); any of it saving in a published place.
+
+**Next, in order:** 1. the two lists above. 2. Ask the owner whether the 20 older skins with 3D clothes (`layer = ` in `shared/Skins`) should be changed too. 3. PLAN2 Stage 5 (world and exploration): consorts that move about and react to who you play, a hidden room with a puzzle in each Land, rare visitors, more to do in the Dream Bubbles, companions that react to bosses and places. 4. Stage 6 (menus and progression: tutorial, objective tracker, alchemy journal, Trophy Hall, camera sensitivity). 5. Stage 7 (performance, first Light and Rain on foot, then everything tested).

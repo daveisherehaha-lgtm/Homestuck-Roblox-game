@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
+local Marks = require(Shared.Marks)
 local Progress = require(Shared.Progress)
 local Research = require(Shared.Research)
 local As = require(Shared.Ascents)
@@ -128,7 +129,8 @@ local function record() -- fills in the right-hand panel for sel/form
 	local has = owned(sel, form)
 	local known = owned(sel, "O")
 	local col = bright(c.color)
-	L.sign.Text = c.sign or c.initials
+	L.sign.Text = c.sign and "" or c.initials
+	Marks.show(L.sign.In, c.sign and sel or nil, 0.13, col)
 	L.sign.TextColor3, L.bar.BackgroundColor3 = col, S.hex(c.color)
 	L.name.TextColor3 = known and PAPER or P.cyan
 	L.handle.TextColor3 = col
@@ -331,6 +333,7 @@ function Database.build(parent)
 	L.state = text({ Text = "", Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -210, 0, 34), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, Parent = right })
 	L.bar = new("Frame", { Size = UDim2.fromOffset(8, 66), Position = UDim2.fromOffset(14, 66), BorderSizePixel = 0, Parent = right })
 	L.sign = text({ Text = "", Size = UDim2.fromOffset(70, 28), Position = UDim2.fromOffset(14, 34), FontFace = S.COMIC, TextSize = 26, Parent = right })
+	new("Frame", { Name = "In", Size = UDim2.fromOffset(28, 28), BackgroundTransparency = 1, Parent = L.sign })
 	L.name = text({ Text = "", Size = UDim2.fromOffset(314, 42), Position = UDim2.fromOffset(32, 62), FontFace = S.COMIC, TextSize = 40, TextScaled = true, Parent = right })
 	new("UITextSizeConstraint", { MaxTextSize = 40, Parent = L.name })
 	L.class = text({ Text = "", Size = UDim2.fromOffset(314, 20), Position = UDim2.fromOffset(33, 108), FontFace = S.BOLD, TextSize = 14, TextColor3 = PAPER, Parent = right })
@@ -364,7 +367,7 @@ function Database.build(parent)
 		sub = text({ Text = "", Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 62), TextXAlignment = Enum.TextXAlignment.Center, FontFace = S.BOLD, TextSize = 15, TextColor3 = P.blood, ZIndex = 21, Parent = bf }) }
 
 	UserInputService.InputBegan:Connect(function(i, gp)
-		if not Database.open or gp or UI.menuOpen then return end -- a file may be open over it
+		if not Database.open or gp or UI.reading() then return end -- a file may be open over it
 		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = i.Position.X
 		elseif i.KeyCode == Enum.KeyCode.Left then step(-1)
 		elseif i.KeyCode == Enum.KeyCode.Right then step(1)

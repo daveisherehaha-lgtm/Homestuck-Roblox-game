@@ -5,21 +5,16 @@ The small pictures are the catalog's own thumbnails, so a page of them costs the
 
 local Players = game:GetService("Players")
 local ContentProvider = game:GetService("ContentProvider")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
-local B = require(Shared.Builders)
 local Characters = require(Shared.Characters)
-local Cards = require(Shared.Cards)
 local K = require(Shared.Skins)
 local Shop = require(Shared.Shop)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
-local Poses = require(script.Parent.Poses)
-local SkinFX = require(script.Parent.SkinFX)
+local Stand = require(script.Parent.Stand)
 
 local me = Players.LocalPlayer
 local C, P, new, text, hex, SZ = S.C, S.P, S.new, S.text, S.hex, S.SIZE
@@ -55,7 +50,7 @@ local function on(page)
 end
 
 ------------------------------------------------------------------ the pages along the top
-local SHORT = { week = "THIS WEEK", trickster = "SUGAR RUSH", beasts = "MENAGERIE", ancestors = "ANCESTRAL", dreams = "ASLEEP", alchemy = "ALCHEMIZED", seasons = "HIGH DAYS", secret = "HAPPENED", plates = "PLATES", outfits = "OUTFITS" }
+local SHORT = { week = "THIS WEEK", trickster = "SUGAR RUSH", beasts = "MENAGERIE", ancestors = "ANCESTRAL", dreams = "ASLEEP", alchemy = "ALCHEMIZED", seasons = "HIGH DAYS", secret = "HAPPENED", mastery = "MASTERED", plates = "PLATES", outfits = "OUTFITS" }
 local TABS = { "week" }
 for _, s in K.sets do table.insert(TABS, s.id) end
 table.insert(TABS, "plates")
@@ -71,7 +66,7 @@ local function turn(to)
 	end
 end
 for i, id in TABS do
-	tabs[id] = S.button({ Name = "Tab_" .. id, Text = SHORT[id], Size = O(94, 28), Position = O(14 + (i - 1) * 97, 12), TextSize = 11 }, function()
+	tabs[id] = S.button({ Name = "Tab_" .. id, Text = SHORT[id], Size = O(86, 28), Position = O(14 + (i - 1) * 88.4, 12), TextSize = 11 }, function()
 		Audio.play("hover")
 		turn(id)
 		paint()
@@ -145,6 +140,7 @@ do
 	for _, s in K.sets do i += 1 row(s.id, i) end
 	for _, who in Characters.order do if K.plates["w_" .. who] then i += 1 row("w_" .. who, i) end end
 	row("patron", 0)
+	for i, who in Characters.order do row("m_" .. who, i - 100) end -- shared/Mastery
 end
 
 ------------------------------------------------------------------ outfits: who, in what, with which plate, to put on again with one press
@@ -184,11 +180,6 @@ local side = new("Frame", { Name = "Picked", Size = O(WIDE, 526), Position = O(X
 local stage = new("Frame", { Size = O(WIDE - 4, 292), Position = O(2, 3), BackgroundColor3 = C.ink, BorderSizePixel = 0, ClipsDescendants = true, Parent = side }, { S.border() })
 local floor = new("Frame", { Size = U2(1, 0, 0, 58), Position = U2(0, 0, 1, -58), BackgroundColor3 = C.ink, BackgroundTransparency = 0.45, BorderSizePixel = 0, Parent = stage })
 local big = text({ Text = "", Size = U2(1, 0, 0, 110), Position = O(0, -8), TextXAlignment = CENTER, FontFace = S.HEAVY, TextSize = 104, TextTransparency = 0.65, Parent = stage })
-local view = new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(165, 165, 175), LightColor = C.white, LightDirection = V(-0.5, -1, 0.8), ZIndex = 2, Parent = stage })
-local world = new("WorldModel", { Parent = view })
-local cam = new("Camera", { FieldOfView = 34, CFrame = CFrame.lookAt(V(0, 0.9, -13), V(0, 0.15, 0)), Parent = view })
-view.CurrentCamera = cam
-local note = text({ Text = "", Size = U2(1, -16, 0, 14), Position = U2(0, 8, 1, -20), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.white, ZIndex = 3, Parent = stage })
 local chip = text({ Text = "", Size = O(84, 18), Position = O(8, 8), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = SZ.caption, BackgroundTransparency = 0, ZIndex = 3, Parent = stage })
 local name = text({ Text = "", Size = O(WIDE - 4, 52), Position = O(2, 302), FontFace = S.COMIC, TextSize = 24, TextWrapped = true, TextYAlignment = TOP, Parent = side })
 local who = text({ Text = "", Size = O(WIDE - 4, 14), Position = O(2, 328), FontFace = S.BOLD, TextSize = SZ.caption, Parent = side })
@@ -204,76 +195,13 @@ end, "command")
 act.Parent = side
 msg = text({ Text = "", Size = O(WIDE - 4, 16), Position = O(X + 2, 565), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
 
-local shown -- { id, model, motors, fx }
-local kept, keptOrder = {}, {} -- the last dozen, so that going back to one is at once
-local yaw, dragging, wanted = 0.35, nil, 0
-view.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = i.Position.X end end)
-UserInputService.InputChanged:Connect(function(i)
-	if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then yaw += (i.Position.X - dragging) * 0.012 dragging = i.Position.X end
-end)
-UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = nil end end)
-local function clear()
-	if not shown then return end
-	if shown.fx then shown.fx.destroy() end
-	if shown.model then shown.model.Parent = nil end
-	shown = nil
-end
-local function stand(id) -- the player's own avatar, wearing it
-	if shown and shown.id == id then return end
-	clear()
-	shown = { id = id, motors = {} }
-	wanted += 1
-	local mine, token, d = shown, wanted, K.list[id]
-	note.Text = "FINDING IT IN YOUR SIZE..."
-	task.spawn(function()
-		if not kept[id] then
-			local ok, m
-			for try = 1, 4 do -- quick clicks can hit the server's request limit
-				ok, m = UI.request("preview", d.who, "O", id)
-				if token ~= wanted then return end
-				if ok then break end
-				task.wait(0.25 * try)
-				if token ~= wanted then return end
-			end
-			if not ok or not m then note.Text = "IT WON'T COME OUT OF THE WARDROBE." mine.failed = true return end
-			kept[id] = m:Clone()
-			local hand = kept[id]:FindFirstChild("RightHand")
-			local c = Characters.list[d.who]
-			if hand then B.weapon(c.weapon, hex(c.weaponColor), hand, UI.profile and Cards.look(UI.profile, d.who) or c.model) end
-			table.insert(keptOrder, id)
-			if #keptOrder > 12 then local old = table.remove(keptOrder, 1) kept[old]:Destroy() kept[old] = nil end
-		end
-		if shown ~= mine then return end
-		mine.model = kept[id]
-		mine.model:PivotTo(CFrame.new())
-		mine.model.Parent = world
-		for joint, part in Poses.JOINTS do
-			local at = mine.model:FindFirstChild(part)
-			mine.motors[joint] = at and at:FindFirstChild(joint)
-		end
-		mine.fx = d.fx and SkinFX.new(d.fx, world)
-		note.Text = "DRAG TO TURN"
-	end)
-end
-me.CharacterAppearanceLoaded:Connect(function() for id, m in kept do if not shown or shown.id ~= id then m:Destroy() kept[id] = nil table.remove(keptOrder, table.find(keptOrder, id)) end end end)
-RunService.RenderStepped:Connect(function()
-	if not window.Visible or not side.Visible or not shown or not shown.model then return end
-	local t, d = os.clock(), K.list[shown.id]
-	local at = CFrame.Angles(0, yaw + math.sin(t * 0.5) * 0.25, 0)
-	shown.model:PivotTo(at)
-	local pose = Poses.idle(d.idle or Characters.list[d.who].idle, t)
-	for joint, motor in shown.motors do motor.Transform = pose[joint] or CFrame.identity end
-	if shown.fx then
-		local parts, cfs = shown.fx.step(t, at, 1, cam.CFrame.Position)
-		for i, p in parts do p.CFrame = cfs[i] end
-	end
-end)
+local stand = Stand.new({ parent = stage, alive = function() return window.Visible and side.Visible end }) -- the player's own avatar, wearing it
 
 ------------------------------------------------------------------ writing it all in
 local function paintSide(p)
 	local d, c = K.list[sel], Characters.list[K.list[sel].who]
 	local col, has, worn = hex(d.color), K.has(p, sel), K.worn(p, d.who)
-	stand(sel)
+	stand.show(d.who, sel)
 	stage.BackgroundColor3, floor.BackgroundColor3 = col:Lerp(C.ink, 0.5), col:Lerp(C.ink, 0.88)
 	big.Text, big.TextColor3 = first(d.who), col:Lerp(C.white, 0.2)
 	big.TextSize = #big.Text > 7 and 82 or 104
@@ -298,7 +226,7 @@ local function paintPlates(p)
 	for id, r in rows do
 		local d = K.plates[id]
 		local n, paid = K.count(p, d.ids), K.gotPlate(p, id)
-		if d.own then r.f.Visible = paid end
+		if d.own or d.mastery then r.f.Visible = paid end
 		r.face.Text = d.left .. " " .. Characters.list[d.who or p.Selected].handle .. " " .. d.right
 		r.face.TextTransparency = (paid or n == #d.ids) and 0 or 0.55
 		r.face.BackgroundTransparency = r.face.TextTransparency
@@ -350,7 +278,7 @@ function paint()
 	end
 	if tab == "week" then return end
 	local d = K.plates[tab]
-	local n, all, ids = K.count(p, list), K.count(p), #list
+	local n, all, ids = K.count(p, d and d.ids or list), K.count(p), d and #d.ids or #list
 	tally.Text = string.format("%d OF %d HERE · %d OF %d IN ALL", n, ids, all, #K.order)
 	fill.BackgroundColor3 = n >= ids and C.gold or C.pester
 	S.tween(fill, 0.4, { Size = UDim2.fromScale(n / ids, 1) })
@@ -366,7 +294,7 @@ end
 function show(id)
 	sel = id
 	msg.Text = ""
-	yaw = 0.35
+	stand.yaw = 0.35
 	paint()
 end
 function Wardrobe.open(where) -- a character, a skin, a page, or nothing for wherever it was left

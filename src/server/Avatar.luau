@@ -12,6 +12,8 @@ local Research = require(Shared.Research)
 local FoeFiles = require(Shared.FoeFiles)
 local Ancestors = require(Shared.Ancestors)
 local Skins = require(Shared.Skins)
+local Mastery = require(Shared.Mastery)
+local Marks = require(Shared.Marks)
 local Data = require(script.Parent.Data)
 
 local Avatar = {}
@@ -88,15 +90,16 @@ local function dress(player, hum, c, form, skin) -- the player's own look wearin
 end
 
 -- try-on model for the Characters menu; parented to PlayerGui so only this player receives it
-function Avatar.preview(player, id, form, skinId) -- a skin can be tried on before it is theirs
+function Avatar.preview(player, id, form, skinId, uid) -- a skin can be tried on before it is theirs. uid: on somebody else here, for their profile
 	local c = Characters.list[id]
 	if not c or not (form == "O" or (form == "GT" and c.forms.GT)) then return false end
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local whose = type(uid) == "number" and Players:GetPlayerByUserId(uid) or player
+	local hum = whose.Character and whose.Character:FindFirstChildOfClass("Humanoid")
 	local pg = player:FindFirstChildOfClass("PlayerGui")
 	if not hum or not pg then return false end
 	local skin = type(skinId) == "string" and Skins.list[skinId] or nil
 	if skin and skin.who ~= id then return false end
-	local ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, dress(player, hum, c, form, skin), hum.RigType)
+	local ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, dress(whose, hum, c, form, skin), hum.RigType)
 	if not ok then warn("[Avatar] preview failed for " .. c.name .. ":", model) return false end
 	local old = pg:FindFirstChild("HSPreview")
 	if old then old:Destroy() end
@@ -108,7 +111,7 @@ function Avatar.preview(player, id, form, skinId) -- a skin can be tried on befo
 end
 
 local function under(p, c, form) -- the line under a name: the title they chose to wear (shared/Research), or their classpect
-	local worn = p.Title and (Research.files[p.Title] or FoeFiles.files[FoeFiles.of(p.Title) or ""] or Ancestors.list[Ancestors.of(p.Title) or ""])
+	local worn = p.Title and (Mastery.titled(p.Title) or Research.files[p.Title] or FoeFiles.files[FoeFiles.of(p.Title) or ""] or Ancestors.list[Ancestors.of(p.Title) or ""])
 	return worn and "- " .. worn.title .. " -" or (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
 end
 function Avatar.title(player) -- after choosing a title
@@ -116,6 +119,19 @@ function Avatar.title(player) -- after choosing a title
 	local tag = head and head:FindFirstChild("HSTag")
 	local label = tag and tag:FindFirstChild("Under")
 	if p and label then label.Text = under(p, Characters.list[p.Selected], player.Character:GetAttribute("Form")) end
+end
+
+function Avatar.mark(player) -- their sign beside the name, from the first level of their mastery; edged in gold from the last
+	local p, head = Data.get(player), player.Character and player.Character:FindFirstChild("Head")
+	local tag = head and head:FindFirstChild("HSTag")
+	if not p or not tag then return end
+	local old = tag:FindFirstChild("Mark")
+	if old then old:Destroy() end
+	if not Mastery.owns(p, p.Selected, "mark") then return end
+	local col, gold = Builders.hex(Mastery.color(p.Selected)), Mastery.mastered(p, p.Selected)
+	local mark = gui("Frame", { Name = "Mark", Size = UDim2.new(0.6, 0, 0.6, 0), SizeConstraint = Enum.SizeConstraint.RelativeYY, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -4, 0, 0), BackgroundColor3 = col,
+		BorderColor3 = gold and Builders.hex("F2C84B") or Color3.new(), BorderSizePixel = gold and 3 or 2 }, tag)
+	Marks.draw(gui("Frame", { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1 }, mark), p.Selected, 0.12, col.R * 0.299 + col.G * 0.587 + col.B * 0.114 < 0.55 and Color3.new(1, 1, 1) or Color3.new())
 end
 
 function Avatar.apply(player)
@@ -152,8 +168,7 @@ function Avatar.apply(player)
 	if c.sign and torsoPart and desc.Shirt == 0 and not skin then -- troll sign in their blood colour, unless a catalog shirt carries it
 		local sg = gui("SurfaceGui", { Name = "HSTag", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
 			PixelsPerStud = 50 }, torsoPart)
-		gui("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = c.sign, TextScaled = true,
-			TextColor3 = color, Font = Enum.Font.SourceSansBold }, sg)
+		Marks.draw(gui("Frame", { Size = UDim2.fromScale(0.6, 0.6), SizeConstraint = Enum.SizeConstraint.RelativeXX, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundTransparency = 1 }, sg), p.Selected, 0.1, color)
 	end
 
 	local head = char:FindFirstChild("Head")
@@ -174,6 +189,7 @@ function Avatar.apply(player)
 		gui("TextLabel", { Name = "Under", Size = UDim2.new(1, 0, 0.4, 0), Position = UDim2.fromScale(0, 0.6), BackgroundTransparency = 1,
 			Font = Enum.Font.Code, Text = under(p, c, form),
 			TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextScaled = true }, bb)
+		Avatar.mark(player)
 	end
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 

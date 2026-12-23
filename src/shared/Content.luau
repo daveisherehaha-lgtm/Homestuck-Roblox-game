@@ -367,6 +367,10 @@ C.routes = {
 	feferi = { kid = "feferi", chance = 0.7, anyone = 0.35, floors = { "feferihive", "lodag", "derse", "battlefield" } },
 }
 
+-- Nobody has seen the Beforus trolls' homes or the guardians' own sessions, so they go where the one they belong to went
+C.kin = { damara = "aradia", rufioh = "tavros", mituna = "sollux", kankri = "karkat", meulin = "nepeta", porrim = "kanaya", latula = "terezi", aranea = "vriska", kurloz = "gamzee", horuss = "equius",
+	cronus = "eridan", meenah = "feferi", bro = "dave", mom = "rose", grandpa = "jade", dad = "john" }
+
 --[[ Invasions: rare canon visitors who turn up partway through a floor. At most one per session; each has its own odds,
 the floors it can happen on and what the party must have done first. Seen and beaten counts are kept in each
 profile's Discoveries, so the first meeting is announced once. chance is rolled per floor; hp is a share of a boss's

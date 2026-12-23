@@ -10,6 +10,7 @@ local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 local Exhibits = require(Shared.Exhibits)
 local Bots = require(Shared.Bots)
+local Social = require(Shared.Social)
 local Data = require(script.Parent.Data)
 local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
@@ -408,6 +409,8 @@ local function loadFloor(run, idx)
 	for _, pl in members(run) do
 		pl:SetAttribute("Floor", run.fid)
 		Combat.state(pl).dawnUsed = nil
+		local p = Data.get(pl)
+		if p and run.bots then p.Bots.reached = math.max(p.Bots.reached or 0, run.bots.room) elseif p then Social.reached(p, run.depth, idx, #run.floors) end -- how far they have ever been
 	end
 	task.delay(0.6, function() -- give the new floor a moment to replicate before anyone lands on it
 		if run.floorIdx ~= idx or not runs[run.id] then return end
@@ -533,7 +536,8 @@ local function start(list)
 	for _, route in Content.routes do
 		table.insert(all, route)
 		for _, pl in list do
-			if pl.Character and pl.Character:GetAttribute("CharId") == route.kid then table.insert(homes, route) break end
+			local id = pl.Character and pl.Character:GetAttribute("CharId")
+			if id and (Content.kin[id] or id) == route.kid then table.insert(homes, route) break end
 		end
 	end
 	local pool = #homes > 0 and homes or all
@@ -583,6 +587,7 @@ local function victory(run)
 		if p then
 			p.Clears.battlefield = (p.Clears.battlefield or 0) + 1
 			if king then p.KingDefeated = true end
+			Social.reached(p, run.depth, #run.floors, #run.floors, true)
 			if run.depth == p.Depth and p.Depth < Progress.MAX_DEPTH then
 				p.Depth += 1
 				p.PickDepth = p.Depth

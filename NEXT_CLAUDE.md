@@ -11,11 +11,11 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 
 ## The repo
 
-- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game. **The newest work is on the local branch `phase1/black-king-and-crew` and is NOT pushed or merged.** It is only on this PC. The owner said: do not merge, push or overwrite anything without approval. Committing each finished piece to this branch is fine.
+- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game. **The newest work is on the branch `phase1/black-king-and-crew`, pushed on 23 December at the owner's word and NOT merged: `main` is far behind it.** The repo is public. The owner said: do not merge, push or overwrite anything without approval, so ask before each push. Committing each finished piece to this branch is fine.
 - **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
-  2. `PLAN2.md`: the owner's second master plan, word for word: **this is the work now.** Stage 1 (the audit) is done: `AUDIT.md`. Stage 2 (maps) and Stage 3 (combat, boons, events, bosses) are done: see the newest sections of `HANDOFF.md`. Next: Stage 4, character mastery. Then `PLAN3.md`: the owner's brief for player profiles and stickers (word for word; no sticker art is to be made by us). It takes the place of the Profile redesign (7C). Then Stages 5 to 7 of `PLAN2.md`.
+  2. `PLAN2.md`: the owner's second master plan, word for word: **this is the work now.** Stage 1 (the audit) is done: `AUDIT.md`. Stages 2 (maps), 3 (combat, boons, events, bosses) and 4 (mastery) and `PLAN3.md` are built. **Start with the lists at the end of the last section of `HANDOFF.md`** (what is unseen, then what is next: Stage 5). `PLAN3.md` is the owner's brief for player profiles and stickers (word for word; no sticker art is to be made by us). It took the place of the Profile redesign (7C). `STICKERS.md` says how the artists' stickers go in. Then Stages 5 to 7 of `PLAN2.md`.
   3. `HANDOFF.md`: where the work stands. The newest dated section at the bottom wins over older ones.
   4. `README.md`: what's in the game.
   5. `SCULPT_STANDARD.md`: the quality bar for models.
@@ -101,6 +101,9 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
 
 ## What the last session learned the hard way
 
+- `screen_capture` doesn't show a BillboardGui with `AlwaysOnTop`. `TestHook` has `mastery` and `sticker`; `two.ps1` goes up to part 14 (mastery, profile, stickers).
+- `UI.luau` is at Luau's limit of 200 locals: hang new things on the `UI` table.
+- No 3D (layered) clothes on anybody: the owner said so.
 - **Simulated clicks:** `user_mouse_input` with x and y often lands on the wrong button. Give it `instance_path` instead (no part of the path may share its name with a sibling).
 - **Clicks that never arrive:** Roblox's chat window takes them. `UI.present` moves it aside.
 - **Prompts in tests:** a ProximityPrompt only answers when it is on screen. Put the character by it and the camera behind them, then `InputHoldBegin`.

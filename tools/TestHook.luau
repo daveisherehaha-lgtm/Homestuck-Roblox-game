@@ -4,7 +4,9 @@ local f = Instance.new("BindableFunction") f.Name = "TestHook" f.Parent = game.S
 f.OnInvoke = function(cmd, a, b)
 	local pl = game.Players:GetPlayers()[1]
 	local p = Data.get(pl)
-	if cmd == "four" then -- a: mode. Me and stand-ins, through the game's own Pvp (its rematch starts a match for a given list)
+	if cmd == "mastery" then return require(S.Mastery).dev(pl, a, b) -- a: who; b: points, 1 to 5 for a challenge, or "all"
+	elseif cmd == "sticker" then return require(S.Stickers).give(pl, a) -- a: an id of tools/StickersTest
+	elseif cmd == "four" then -- a: mode. Me and stand-ins, through the game's own Pvp (its rematch starts a match for a given list)
 		local RS = game.ReplicatedStorage
 		local Net, Pvp, Duels = require(RS.Shared.Net), require(S.Pvp), require(RS.Shared.Duels)
 		local FX, State = Net.FX, Net.State

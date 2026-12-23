@@ -141,6 +141,7 @@ local function finish(m, winner)
 		local s, kos = record(pl, win, m.mode), Data.tally(pl).kills
 		local grist, xp = Duels.pay(m.def.size, m.def.teams, win and 1 or m.place[pl] or 2, kos, s and s.pvpstreak or 0, m.sudden or dealt >= Duels.HP * 0.4)
 		if kos > 0 then Data.bump(pl, "pvpkos", kos) end
+		if Pvp.finished then Pvp.finished(pl, win, secs, Data.tally(pl).dmg) end -- set by server/Mastery
 		Data.addGrist(pl, grist)
 		Data.addXP(pl, xp)
 		e.alive = false

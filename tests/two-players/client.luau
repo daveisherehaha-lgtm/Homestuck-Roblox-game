@@ -6,9 +6,9 @@ for _, r in { workspace, game:GetService("SoundService"), game:GetService("Playe
 end
 
 local RS, Log, pl = game:GetService("ReplicatedStorage"), game:GetService("LogService"), game:GetService("Players").LocalPlayer
-local errs, talks, heard = {}, {}, {}
+local errs, talks, heard, fxs = {}, {}, {}, {}
 Log.MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError and not m:find("CoreGui", 1, true) and not m:find("StarterScript", 1, true) then table.insert(errs, m) end end)
-task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).FX.OnClientEvent:Connect(function(k, d) if k == "talk" and not d.close then table.insert(talks, d.name) end end) end)
+task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).FX.OnClientEvent:Connect(function(k, d) table.insert(fxs, k) if k == "talk" and not d.close then table.insert(talks, d.name) end end) end)
 task.spawn(function() require(RS:WaitForChild("Shared"):WaitForChild("Net")).Hangout.OnClientEvent:Connect(function(k, d) table.insert(heard, k .. " " .. tostring(d)) end) end)
 RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	if cmd == "req" then -- one more try if it came right behind another request, as the game's own menus do
@@ -17,7 +17,7 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		if not a and b == "Slow down." then task.wait(0.2) a, b = r:InvokeServer(...) end
 		return a, b
 	elseif cmd == "go" then pl.Character:PivotTo(CFrame.new((...)))
-	elseif cmd == "clear" then table.clear(talks) table.clear(heard)
+	elseif cmd == "clear" then table.clear(talks) table.clear(heard) table.clear(fxs)
 	elseif cmd == "talks" then return talks
 	elseif cmd == "errors" then return errs
 	elseif cmd == "heard" then return heard
@@ -80,6 +80,22 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		for _, p in f and root and f:GetChildren() or {} do if p.Size.Magnitude > 0.05 and (p.Position - root.Position).Magnitude < 7 then n += 1 end end
 		local plate = c and c:FindFirstChild("Plate", true)
 		return { id = c and c:GetAttribute("Skin"), n = n, plate = plate and plate.Text, idle = c and c:GetAttribute("SkinIdle") }
+	elseif cmd == "window" then -- is that one open
+		for _, w in pl.PlayerGui[(...)]:GetChildren() do if w:IsA("Frame") and w.Visible then return true end end
+		return false
+	elseif cmd == "shut" then require(pl.PlayerScripts.Client.UI).close()
+	elseif cmd == "marked" then local c = (...).Character return c ~= nil and c:FindFirstChild("Mark", true) ~= nil
+	elseif cmd == "set" then require(pl.PlayerScripts.Client.Settings).set(...)
+	elseif cmd == "pop" then local g = pl.PlayerGui:FindFirstChild("StickerPop") local c = g and g.Adornee and g.Adornee.Parent return c and c.Name
+	elseif cmd == "popwide" then local g = pl.PlayerGui:FindFirstChild("StickerPop") return g and g.Size.X.Scale
+	elseif cmd == "fxseen" then local n = 0 for _, k in fxs do if k == (...) then n += 1 end end return n
+	elseif cmd == "profile" then -- somebody's page, opened from here: every word on it
+		require(pl.PlayerScripts.Client.UI).openShowcase((...))
+		task.wait(2.5)
+		local o = {}
+		local function shown(x) while x and x:IsA("GuiObject") do if not x.Visible then return false end x = x.Parent end return true end
+		for _, d in pl.PlayerGui.Profile:GetDescendants() do if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and shown(d) then table.insert(o, d.Text) end end
+		return table.concat(o, " / "):upper()
 	elseif cmd == "slip" then -- what the slip at the side says
 		local f = pl.PlayerGui.HS:FindFirstChild("Slip", true)
 		return f and f.Visible and f:FindFirstChildOfClass("TextLabel").Text or nil

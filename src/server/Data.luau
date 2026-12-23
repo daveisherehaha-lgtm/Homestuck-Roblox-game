@@ -16,6 +16,7 @@ local Prefs = require(Shared.Prefs)
 local Research = require(Shared.Research)
 local FoeFiles = require(Shared.FoeFiles)
 local Ancestors = require(Shared.Ancestors)
+local Mastery = require(Shared.Mastery)
 
 local Data = {}
 local profiles = {}
@@ -42,6 +43,8 @@ local function default()
 		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Bonds = {}, White = {}, Ghosts = {}, BondPay = 0, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
 		Cards = {}, Trinkets = {}, Looks = {}, CardPay = {}, -- shared/Cards
 		Skins = {}, Wear = {}, SkinPay = {}, -- shared/Skins
+		Mastery = {}, -- shared/Mastery
+		Stickers = {}, Quick = {}, -- shared/Stickers
 		Badges = {}, Face = {}, Outfits = {}, -- shared/Social. Week and Holiday are made when they begin
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
@@ -114,7 +117,7 @@ function Data.load(player)
 			for id in table.clone(p.Ascent) do if not Characters.form(id, "GT") then p.Ascent[id] = nil end end
 			for id in table.clone(p.Foes) do if not FoeFiles.files[id] then p.Foes[id] = nil end end
 			if not (Research.files[p.Track or ""] or FoeFiles.of(p.Track) or Ancestors.of(p.Track)) then p.Track = nil end
-			if not (Research.files[p.Title or ""] or FoeFiles.of(p.Title) or Ancestors.of(p.Title)) then p.Title = nil end
+			if not (Mastery.titled(p.Title) or Research.files[p.Title or ""] or FoeFiles.of(p.Title) or Ancestors.of(p.Title)) then p.Title = nil end
 			for id in table.clone(p.Anc) do if not Ancestors.list[id] then p.Anc[id] = nil end end
 			if p.Heirloom and not Ancestors.list[p.Heirloom] then p.Heirloom = nil end
 			if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end

@@ -21,7 +21,7 @@ local Settings = require(script.Parent.Settings)
 local Kit = require(script.Parent.Kit)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
-local UI = { menuOpen = false, profile = nil, showcase = function() end, openFile = function() end, onFiles = function() end, -- the last two are Files'
+local UI = { menuOpen = false, profile = nil, showcase = function() end, openFile = function() end, onFiles = function() end, openMastery = function() end, openShowcase = function() end, openStickers = function() end, -- the last two are Files'
 	settings = Settings.values, mainMenu = function() end } -- mainMenu is wired by Main
 local player = Players.LocalPlayer
 
@@ -239,10 +239,11 @@ end
 function UI.close()
 	if menus.results.Visible and player:GetAttribute("Run") then task.spawn(request, "leave") end -- closing the results ends the session
 	for _, m in menus do m.Visible = false end
-	UI.menuOpen = false
+	UI.menuOpen = hiddenBy.menu == true -- closing a character's file over the main menu leaves that open
 	chatAside()
 end
 
+function UI.reading() for _, m in menus do if m.Visible then return true end end return false end -- a window is open; the main menu isn't one
 function UI.adopt(name, m) menus[name] = m end -- a window made in another file, which then closes with the rest
 function UI.present(m) -- open one of those where it stands
 	UI.close()
@@ -326,6 +327,7 @@ local fileBtn = button({ Name = "FileBtn", Text = "FILE", Size = UDim2.fromOffse
 fileBtn.Parent = stage
 local wardBtn = button({ Name = "WardrobeBtn", Text = "WARDROBE", Size = UDim2.fromOffset(112, 28), Position = UDim2.new(1, -120, 0, 42), ZIndex = 4 }, function() UI.openWardrobe(selId) end)
 wardBtn.Parent = stage
+button({ Name = "MasteryBtn", Text = "MASTERY", Size = UDim2.fromOffset(112, 28), Position = UDim2.new(1, -120, 0, 76), ZIndex = 4 }, function() UI.openMastery(selId) end).Parent = stage
 local stageClass = text({ Text = "", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 8), FontFace = S.BOLD, TextSize = SZ.caption,
 	ZIndex = 3, Parent = stage })
 
@@ -448,6 +450,8 @@ showChar = function(id, form)
 	stageClass.TextColor3 = S.onColor(stage.BackgroundColor3)
 	fileBtn.Text = UI.profile and "FILE · " .. require(Shared.Research).percent(UI.profile, id) .. "%" or "FILE"
 	wardBtn.Visible = #Skins.of(id) > 0
+	local Mastery = require(Shared.Mastery) -- in here, because this file is at Luau's limit of 200 locals
+	stage.MasteryBtn.Text = "MASTERY · " .. (UI.profile and Mastery.level(UI.profile, id) or 0) .. "/" .. Mastery.MAX
 	wardBtn.Text = "WARDROBE · " .. (UI.profile and UI.profile.Skins and Skins.count(UI.profile, Skins.of(id)) or 0) .. "/" .. #Skins.of(id)
 	iName.Text = c.name:upper()
 	iHandle.Text, iHandle.TextColor3 = string.format("%s [%s]", c.handle, c.initials), ink(col)
@@ -627,10 +631,10 @@ RunService.RenderStepped:Connect(function()
 end)
 
 ------------------------------------------------------------------ EMOTES
-local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 408), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 356, 0.5, 0), Visible = false, ZIndex = 5, Parent = gui },
+local emoteMenu, eBody = S.window({ Size = UDim2.fromOffset(240, 452), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 356, 0.5, 0), Visible = false, ZIndex = 5, Parent = gui },
 	"EMOTES", C.pester, function() UI.close() end)
 menus.emotes = emoteMenu
-Kit.page(emoteMenu, 240, 560, 0, { under = scale, onClose = function() UI.close() end })
+Kit.page(emoteMenu, 240, 604, 0, { under = scale, onClose = function() UI.close() end })
 for i, e in { { "WAVE", "wave" }, { "POINT", "point" }, { "CHEER", "cheer" }, { "LAUGH", "laugh" }, { "DANCE", "dance" },
 	{ "DANCE 2", "dance2" }, { "DANCE 3", "dance3" }, { "POSE", "showcase" } } do
 	button({ Text = e[1], Size = UDim2.new(0.5, -14, 0, 36), Position = UDim2.new(((i - 1) % 2) * 0.5, ((i - 1) % 2) == 0 and 10 or 4, 0, 10 + math.floor((i - 1) / 2) * 44) }, function()
@@ -656,7 +660,7 @@ do -- emotes earned out in the world (shared/Progress emotes); locked ones say w
 		b.Parent = eBody
 		earned[e] = b
 	end
-	local more = new("Frame", { Name = "More", Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 340), BackgroundTransparency = 1, Visible = false, Parent = eBody }) -- the six that come with a pass (shared/Shop)
+	local more = new("Frame", { Name = "More", Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 384), BackgroundTransparency = 1, Visible = false, Parent = eBody }) -- the six that come with a pass (shared/Shop)
 	text({ Text = "EXTRAS", Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 0), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = more })
 	local extra = {}
 	for i, e in Progress.moves do
@@ -671,7 +675,7 @@ do -- emotes earned out in the world (shared/Progress emotes); locked ones say w
 	emoteMenu:GetPropertyChangedSignal("Visible"):Connect(function()
 		local own = UI.profile ~= nil and Progress.moves[1].has(UI.profile)
 		more.Visible = own or Shop.selling("moves")
-		emoteMenu.Size = UDim2.fromOffset(240, more.Visible and 560 or 408)
+		emoteMenu.Size = UDim2.fromOffset(240, more.Visible and 604 or 452)
 		emoteMenu.Position = Kit.short() and UDim2.fromScale(0.5, 0.5) or UDim2.new(0, 356, 0.5, 0)
 		for _, b in extra do b.TextColor3 = own and C.ink or C.dim end
 		for e, b in earned do
@@ -935,6 +939,7 @@ for i, t in { { "stats", "PROFILE" }, { "items", "INVENTORY" } } do
 	b.Parent = rBody
 	pageBtns[t[1]] = b
 end
+button({ Text = "SHOWCASE", Size = UDim2.fromOffset(140, 30), Position = UDim2.fromOffset(592, 12), TextSize = SZ.heading }, function() UI.openShowcase() end).Parent = rBody
 
 ------------------------------------------------------------------ SESSION LOBBY (shown while standing on the gate)
 local lobbyW, yBody = S.window({ Size = UDim2.fromOffset(760, 318), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Visible = false, ZIndex = 4, Parent = gui }, "SESSION LOBBY", C.sburb)
@@ -1197,7 +1202,7 @@ sideBtn("ALBUM", 3, function() UI.openAlbum() end)
 sideBtn("COMPANIONS", 4, function() UI.open("companions") end)
 local upBtn = sideBtn("UPGRADES", 5, function() UI.open("upgrades") end)
 local goalBtn = sideBtn("GOALS", 6, function() UI.open("goals") end)
-sideBtn("PROFILE", 7, function() UI.open("profile") end)
+sideBtn("PROFILE", 7, function() UI.openShowcase() end)
 sideBtn("TROLLIAN", 8, function() UI.openTrollian() end)
 sideBtn("EMOTES", 9, function() UI.open("emotes") end)
 sideBtn("SETTINGS", 10, function() UI.open("settings") end)

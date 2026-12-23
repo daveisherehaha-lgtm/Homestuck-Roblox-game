@@ -412,6 +412,7 @@ function Poses.has(name) return P[name] ~= nil end
 function Poses.get(name) return P[name] end -- joint offsets, for posing models outside the world (menu previews)
 function Poses.idle(name, t) local f = IDLE[name] return f and f(t) or {} end
 Poses.JOINTS = JOINTS
+Poses.sample = sample -- (pose or clip, joint, 0 to 1), for the same
 
 -- Which clips a weapon fights with: three lights and a heavy. Everything else swings like a hammer.
 local STYLES = {

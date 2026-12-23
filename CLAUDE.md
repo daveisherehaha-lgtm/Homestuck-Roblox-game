@@ -5,7 +5,7 @@ Two people (and their Claudes) work on it together.
 
 Read these before you change anything:
 - `NEXT_CLAUDE.md`: a handover for a fresh Claude: where things stand, how the owner works, the build and vault routines.
-- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, to be done after PLAN2's Stage 4.
+- `PLAN2.md`: the owner's second master plan, word for word. This is the work now; follow its order. `AUDIT.md` is its Stage 1: the grades, and what to fix in which order. `PLAN.md` is the first one, done; its rules still hold. `PLAN3.md` is the owner's brief for profiles and stickers, built; `STICKERS.md` says how the artists' stickers go in (we never draw one).
 - `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill: required before you make or change any character model.
 - `README.md`: what is in the game (lobby, 36 characters, boons, sessions, companions, menus).
 - `HANDOFF.md`: where the work stands. The newest dated section overrides older ones. Add to it when you finish something.
@@ -63,6 +63,7 @@ Read these before you change anything:
   - `Place` puts a player somewhere: always use it, never `PivotTo` by itself (a seated player took the sofa along).
   - `Pester` is the Pesterchum chatter: lines for all 36 characters.
   - `CodexAdminServer` is the F4 admin panel.
+  - `Mastery` counts each character's levels and challenges; `Stickers` gives, keeps and shows stickers.
 - **Client:**
   - `Main.client` binds input and abilities.
   - `UI` is the lobby side menu and its windows.
@@ -93,7 +94,9 @@ Read these before you change anything:
   - `Far` leaves out, on this screen only, the places too far away to see.
   - `Grist` cuts the grist, on the floor and in the lobby's piles.
   - `CompanionsClient` and `Creatures` animate the companion sprites and the underlings.
+  - `Mastery` is the mastery window and its ceremony, `Stand` the poses it gives, `Moves` the moves and finishers. `Profile` is the profile card, on `Cardwork`'s pieces; `Stickers` the collection, the tray and the pop-up.
 - **Shared:**
+  - `Mastery` has the levels, challenges and rewards; `Marks` the 36 signs as ink strokes; `Stickers` the list (empty until the art comes). Saves keep `Mastery`, `MasteryDay`, `Finish`, `Reach`, `Stickers`, `Quick`.
   - `Bots` holds PvBots: the pools of rooms, the bosses, the difficulty and the pay.
   - `Duels` holds the rules between players: balance, places, clock, teams and pay. Sessions never use it.
   - `Research` has the files on the 36 characters and what unlocks them, `FoeFiles` the 30 others, `Keepsakes` the objects found for them.

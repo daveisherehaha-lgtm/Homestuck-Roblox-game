@@ -299,7 +299,7 @@ local function film(root, dur, step)
 				end
 			end
 		end
-		if cf and root.Parent then -- scenery too: a lamp post or a wall between the lens and the kid steps aside
+		if cf and root.Parent and (cf.Position - root.Position).Magnitude < 200 then -- (between the lobby and a floor the lens is thousands of studs off, and a cast stops at 1024) scenery too: a lamp post or a wall between the lens and the kid steps aside
 			local rp = RaycastParams.new()
 			rp.FilterType = Enum.RaycastFilterType.Exclude
 			local skip = { root.Parent, enemies }

@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
 local Research = require(Shared.Research)
 local Ancestors = require(Shared.Ancestors)
+local Mastery = require(Shared.Mastery)
 
 local P = {}
 
@@ -48,7 +49,7 @@ local function count(t, suffix)
 	for k in t do if not suffix or k:sub(-#suffix) == suffix then n += 1 end end
 	return n
 end
-P.extra = {} -- stats counted somewhere that needs this file itself: key -> function(p) (shared/Cards)
+P.extra = { mastered = Mastery.total } -- stats counted somewhere that needs this file itself: key -> function(p) (shared/Cards)
 function P.stat(p, key) -- lifetime value of a goal's stat
 	if P.extra[key] then return P.extra[key](p) end
 	if key == "kills" then return p.Kills
@@ -127,6 +128,9 @@ P.emotes = {
 	{ id = "signature", name = "SIGNATURE", dur = 2.6, hint = "Complete the file of whoever you are being.", -- their own entrance
 		poseOf = function(p) return p.Form == "GT" and "show_bouncy" or "show_" .. Characters.list[p.Selected].idle end,
 		has = function(p) return Research.percent(p, p.Selected) >= 100 end },
+	{ id = "own", name = "THEIR MOVE", dur = 3, hint = "Reach level 4 of mastery with whoever you are being.", -- shared/Mastery; client/Moves knows how long each takes
+		poseOf = function(p) return "m_" .. p.Selected end,
+		has = function(p) return Mastery.owns(p, p.Selected, "move") end },
 }
 -- Six plain ones that come with a pass, if the owners ever put it on sale (shared/Shop)
 P.moves = {

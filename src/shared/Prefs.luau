@@ -13,6 +13,7 @@ Prefs.values = {
 	music = { 3, { 0, 1, 2, 3, 4, 5 } },
 	ambience = { 4, { 0, 1, 2, 3, 4, 5 } },
 	sfx = { 4, { 0, 1, 2, 3, 4, 5 } },
+	stickers = { true, { true, false } }, -- false: nobody else's pop up (shared/Stickers)
 	introSeen = { false, { true, false } },
 }
 
@@ -26,6 +27,7 @@ Prefs.actions = {
 	{ "ability2", "ABILITY 2", "E", "ButtonY" },
 	{ "ability3", "ULTIMATE", "R", "ButtonL1" },
 	{ "fly", "FLY (GOD TIER)", "G", "DPadUp" },
+	{ "sticker", "STICKERS", "T", "ButtonL3" },
 }
 
 -- keys the game or Roblox already uses for something else
@@ -37,6 +39,7 @@ for _, k in Enum.KeyCode:GetEnumItems() do
 end
 function Prefs.key(name) return names[name] end -- the Enum item to bind, or nil if that key may not be used
 
+local SPARE = { "T", "Y", "H", "B", "N" } -- for an action that is newer than the save, when its key has already been given to something else
 function Prefs.clean(t) -- anything missing, unknown or malformed falls back to its default
 	t = type(t) == "table" and t or {}
 	local inV, inK = type(t.values) == "table" and t.values or {}, type(t.keys) == "table" and t.keys or {}
@@ -45,6 +48,16 @@ function Prefs.clean(t) -- anything missing, unknown or malformed falls back to 
 		local v = inV[name]
 		out.values[name] = v ~= nil and table.find(spec[2], v) and v or spec[1]
 		if v == false and table.find(spec[2], false) then out.values[name] = false end
+	end
+	local any = next(inK) ~= nil
+	for _, a in Prefs.actions do
+		if not any or inK[a[1]] ~= nil then continue end
+		local taken = {}
+		for _, b in Prefs.actions do if inK[b[1]] ~= nil then taken[inK[b[1]]] = true end end
+		if taken[a[3]] and a[1] == "sticker" then
+			inK = table.clone(inK)
+			for _, k in SPARE do if not taken[k] then inK[a[1]] = k break end end
+		end
 	end
 	for _, a in Prefs.actions do
 		local k = inK[a[1]]
@@ -63,6 +76,8 @@ do -- self-check
 	local c = Prefs.clean({ values = { shake = false, size = 9, music = 0 }, keys = { heavy = "Z", block = "W" } })
 	assert(c.values.shake == false and c.values.size == 1 and c.values.music == 0 and c.values.flashes == true, "prefs values")
 	assert(c.keys.heavy == "Z" and c.keys.block == "F", "prefs keys")
+	local old = Prefs.clean({ keys = { light = "MouseButton1", heavy = "T", dodge = "LeftShift", block = "F", ability1 = "Q", ability2 = "E", ability3 = "R", fly = "G" } }).keys
+	assert(old.heavy == "T" and old.sticker == "Y", "a save from before there were stickers keeps its keys")
 	assert(Prefs.clean({ keys = { heavy = "Q" } }).keys.heavy == "V", "duplicate keys reset")
 	assert(Prefs.clean("junk").keys.light == "MouseButton1", "junk is ignored")
 end

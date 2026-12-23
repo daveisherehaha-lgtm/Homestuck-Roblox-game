@@ -32,7 +32,9 @@ local Ascents = require(script.Parent.Ascents)
 local Cards = require(script.Parent.Cards)
 local Skins = require(script.Parent.Skins)
 local Shop = require(script.Parent.Shop)
+local Mastery = require(script.Parent.Mastery)
 local Social = require(script.Parent.Social)
+local Stickers = require(script.Parent.Stickers)
 local Party = require(script.Parent.Party)
 require(script.Parent.BossFights) -- what is said in them, and what the ground does in their second half
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
@@ -63,6 +65,7 @@ Denizens.build()
 Exiles.build()
 Hangout.build()
 Social.build()
+Stickers.build()
 Party.build()
 Bonds.marble("lobby", Vector3.new(-62.5, 0.4, 62.5), workspace.World.Lobby)
 Bonds.marble("study", require(Shared.Hangout).STUDY + Vector3.new(-18.6, 0.5, -13.6), workspace.World.Lobby) -- behind the safe
@@ -226,7 +229,7 @@ Net.Action.OnServerEvent:Connect(Combat.handleAction)
 
 local lastReq, lastRead = {}, {}
 local READS = { board = true, week = true, card = true } -- asked for by screens on their own: counted apart, so that they never turn away something the player pressed
-Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
+Net.Request.OnServerInvoke = function(pl, cmd, a, b, c, d)
 	local t = os.clock()
 	local last = READS[cmd] and lastRead or lastReq
 	if (last[pl] or 0) > t - 0.15 then return false, "Slow down." end
@@ -243,7 +246,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "buy" then
 		return Data.buy(pl, a, b)
 	elseif cmd == "preview" then
-		return Avatar.preview(pl, a, b, c)
+		return Avatar.preview(pl, a, b, c, d)
 	elseif cmd == "select" then
 		return select(pl, a, b, c == true) -- c: the player's "short cinematics" setting
 	elseif cmd == "prefs" then
@@ -265,6 +268,9 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Social.card(pl, a)
 	elseif cmd == "face" then
 		return Social.face(pl, a, b)
+	elseif cmd == "sticker" then -- a: use, hand or stick
+		if a == "use" then return Stickers.use(pl, b) elseif a == "hand" then return Stickers.hand(pl, b) elseif a == "stick" then return Stickers.stick(pl, b, c) end
+		return false, "Unknown."
 	elseif cmd == "boon" then
 		return Runs.takeBoon(pl, a)
 	elseif cmd == "reroll" then
@@ -327,7 +333,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Research.answer(pl, a, b)
 	elseif cmd == "title" then
 		local ok, msg
-		if Archive.isOurs(a) then ok, msg = Archive.title(pl, a) else ok, msg = Research.title(pl, a) end
+		if type(a) == "string" and a:sub(1, 2) == "m_" then ok, msg = Mastery.title(pl, a) elseif Archive.isOurs(a) then ok, msg = Archive.title(pl, a) else ok, msg = Research.title(pl, a) end
 		if ok then Avatar.title(pl) end
 		return ok, msg
 	elseif cmd == "emote" then
@@ -335,6 +341,8 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		if not (e and p and e.has(p) and pl.Character) then return false, "Locked." end
 		Combat.fx("emote", { char = pl.Character, pose = e.pose or e.poseOf(p), dur = e.dur })
 		return true
+	elseif cmd == "finish" then
+		return Mastery.finish(pl, a)
 	elseif cmd == "unwatch" then
 		return Pvp.unwatch(pl)
 	elseif cmd == "talk" then

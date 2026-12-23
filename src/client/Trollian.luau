@@ -14,6 +14,7 @@ local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
+local Cardwork = require(script.Parent.Cardwork)
 
 local me = Players.LocalPlayer
 local C, P, new, text, hex, SZ = S.C, S.P, S.new, S.text, S.hex, S.SIZE
@@ -54,22 +55,8 @@ for i, id in TABS do
 	new("Frame", { Name = "New", Size = O(10, 10), Position = U2(1, -8, 0, -3), BackgroundColor3 = C.danger, BorderSizePixel = 0, Rotation = 45, Visible = false, ZIndex = 3, Parent = tabs[id] }, { S.border() })
 end
 
------------------------------------------------------------------- a card
-local PATTERN = { -- drawn in flat pieces, in the darker of its two colours
-	plain = function(f, col) new("Frame", { Size = U2(1, 0, 0, 14), Position = U2(0, 0, 1, -14), BackgroundColor3 = col, BorderSizePixel = 0, Parent = f }) end,
-	checks = function(f, col) for x = 0, 21 do for y = 0, 1 do if (x + y) % 2 == 0 then new("Frame", { Size = O(20, 20), Position = O(x * 20, 104 + y * 20), BackgroundColor3 = col, BorderSizePixel = 0, Parent = f }) end end end end,
-	dots = function(f, col) for i = 0, 34 do local s = 4 + (i * 7) % 4 * 3 new("Frame", { Size = O(s, s), Position = O((i * 137) % 420, (i * 59) % 136), Rotation = 45, BackgroundColor3 = col, BorderSizePixel = 0, Parent = f }) end end,
-	slashes = function(f, col) for i = 0, 8 do new("Frame", { Size = O(18, 260), Position = O(150 + i * 38, -60), Rotation = 24, BackgroundColor3 = col, BorderSizePixel = 0, Parent = f }) end end,
-	bars = function(f, col) for i = 0, 10 do new("Frame", { Size = U2(0, 14, 0, 30 + (i * 53) % 90), Position = U2(0, 8 + i * 40, 1, 0), AnchorPoint = Vector2.new(0, 1), BackgroundColor3 = col, BorderSizePixel = 0, Parent = f }) end end,
-}
-local function token(parent, id, size, at, z) -- a badge: its sign on a square stood on its corner
-	local b = K.badge[id]
-	local col = hex(b.color)
-	local f = new("Frame", { Name = "Token", Size = O(size, size), Position = at, BackgroundTransparency = 1, ZIndex = z, Parent = parent })
-	new("Frame", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 45, BackgroundColor3 = col, BorderSizePixel = 0, ZIndex = z, Parent = f }, { S.border() })
-	text({ Text = b.glyph, Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = size * 0.5, TextColor3 = S.onColor(col), ZIndex = (z or 1) + 1, Parent = f })
-	return f
-end
+------------------------------------------------------------------ a card (Cardwork draws the backgrounds and the badges)
+local token = Cardwork.token
 local CW, CH = 424, 372
 local function cardFrame(parent, at) -- returns the frame and a function that writes somebody on it
 	local f = new("Frame", { Name = "Card", Size = O(CW, CH), Position = at, BackgroundColor3 = C.white, BorderSizePixel = 0, Parent = parent }, { S.border(nil, 4) })
@@ -98,13 +85,13 @@ local function cardFrame(parent, at) -- returns the frame and a function that wr
 			drawn = b
 			pat:ClearAllChildren()
 			top.BackgroundColor3 = hex(b.color)
-			PATTERN[b.pattern](pat, hex(b.dark))
+			Cardwork.pattern(pat, b)
 		end
 		pic.Image = face(d.id)
 		name.Text, under.Text = d.name:upper(), "RUNG " .. d.rung .. (d.title and " · " .. d.title:upper() or "")
 		pins:ClearAllChildren()
 		for i, id in d.pins do token(pins, id, 48, O((i - 1) * 56, 2), 4) end
-		line.Text = string.format("PLAYING %s%s · %d OF %d BADGES", d.handle, d.form == "GT" and ", GOD TIER" or "", d.badges, #K.badges)
+		line.Text = "PLAYING " .. d.handle .. (d.form == "GT" and ", GOD TIER" or "") .. (d.badges and string.format(" · %d OF %d BADGES", d.badges, #K.badges) or "")
 		for i, v in d.stats do cells[i].Text = tostring(v) end
 	end
 end
@@ -146,6 +133,7 @@ end, "command")
 S.setCommand(invite, "INVITE FRIENDS")
 S.setCommand(go, "GO TO THE LEADER")
 invite.Parent = here
+S.button({ Name = "Profile", Text = "SEE THE WHOLE PROFILE", Size = O(CW, 36), Position = O(538, 470), TextSize = 13 }, function() UI.openShowcase(lookAt) end, "command").Parent = here
 local host = new("Frame", { Name = "Host", Size = O(CW + 4, 100), Position = O(536, 392), BackgroundTransparency = 1, Visible = false, Parent = here })
 text({ Text = "THIS PRIVATE SERVER IS YOURS", Size = U2(1, 0, 0, 16), Position = O(2, 8), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = host })
 S.button({ Name = "Call", Text = "CALL EVERYBODY", Size = O(206, 38), Position = O(2, 30), TextSize = 13 }, function() ask("call") end).Parent = host
@@ -350,6 +338,7 @@ text({ Text = "What anybody sees who looks you up. Badges are put on from their 
 local backF = new("ScrollingFrame", { Name = "Backs", Size = O(544, 502), Position = O(443, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink, CanvasSize = UDim2.new(), Parent = mineP })
 local extras = S.button({ Name = "Extras", Text = "EXTRAS", Size = O(140, 36), Position = O(3, 440), TextSize = 13, Visible = false }, function() UI.openShop() end)
 extras.Parent = mineP
+S.button({ Name = "Profile", Text = "YOUR WHOLE PROFILE", Size = O(270, 36), Position = O(3, 484), TextSize = 13 }, function() UI.openShowcase() end, "command").Parent = mineP
 local backB = {}
 for i, b in K.backs do
 	local c, r = (i - 1) % 2, (i - 1) // 2
@@ -357,8 +346,8 @@ for i, b in K.backs do
 	f.Parent = backF
 	local art = new("Frame", { Size = U2(1, 0, 0, 48), BackgroundColor3 = hex(b.color), BorderSizePixel = 0, ClipsDescendants = true, Parent = f })
 	local all_ = new("Frame", { Size = O(424, 144), Position = O(0, -96), BackgroundTransparency = 1, Parent = art })
-	PATTERN[b.pattern](all_, hex(b.dark))
-	backB[b.id] = { f = f, art = art, name = text({ Text = b.name, Size = O(240, 20), Position = O(10, 50), FontFace = S.COMIC, TextSize = 18, Parent = f }),
+	if not b.mastery then Cardwork.pattern(all_, b) end -- the signs are many pieces: drawn when one is first on show
+	backB[b.id] = { f = f, art = art, all = all_, name = text({ Text = b.name, Size = O(240, 20), Position = O(10, 50), FontFace = S.COMIC, TextSize = 18, Parent = f }),
 		line = text({ Text = "", Size = O(240, 14), Position = O(10, 71), FontFace = S.BOLD, TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = C.dim, Parent = f }) }
 end
 local function paintMine(p, fetch)
@@ -366,9 +355,12 @@ local function paintMine(p, fetch)
 	extras.Visible = UI.canShop()
 	for _, b in K.backs do
 		local t, has = backB[b.id], K.has(p, b.id)
-		t.f.Visible = not b.own or has or Shop.selling(b.own)
-		if t.f.Visible then seen_ += 1 end
-		t.line.Text = now.back == b.id and "ON YOUR CARD" or has and "YOURS" or "COMES WITH " .. (b.own and Shop.item[b.own].name or K.badge[b.badge].name)
+		t.f.Visible = not b.own and not b.mastery or has or b.own ~= nil and Shop.selling(b.own)
+		if t.f.Visible then
+			seen_ += 1
+			if b.mastery and not t.all:FindFirstChildWhichIsA("Frame") then Cardwork.pattern(t.all, b) end
+		end
+		t.line.Text = now.back == b.id and "ON YOUR CARD" or has and "YOURS" or "COMES WITH " .. K.from(b)
 		t.line.TextColor3 = has and C.health or C.dim
 		t.art.BackgroundTransparency = has and 0 or 0.6
 		local col = has and C.white or C.page
@@ -502,13 +494,15 @@ local function nextSlip()
 	if mine.yes then slip.Yes.Text = mine.yes end
 	slip.Size = O(300, mine.yes and 92 or 64)
 	if slipArt then slipArt:Destroy() slipArt = nil end
-	if mine.badge then slipArt = token(slip, mine.badge, 50, O(242, 7), 8) end
-	slipT.Size, slipS.Size = O(mine.badge and 220 or 272, 24), O(mine.badge and 220 or 272, mine.badge and 28 or 16)
+	if mine.badge then slipArt = token(slip, mine.badge, 50, O(242, 7), 8) elseif mine.art then slipArt = mine.art(slip, O(242, 7), 50, 8) end
+	local pic = mine.badge or mine.art
+	slipT.Size, slipS.Size = O(pic and 220 or 272, 24), O(pic and 220 or 272, pic and 28 or 16)
 	slip.Visible, slip.Position = true, Kit.out(300, 0.5)
 	Audio.play("select", 0.6)
 	S.tween(slip, 0.3, { Position = Kit.home(300, slip.Size.Y.Offset, 0.5) })
 	task.delay(mine.dur, function() if now == mine then Trollian.shut() end end)
 end
+function Trollian.slip(d) table.insert(queue, d) nextSlip() end -- { kind, title, line, color, dur, art = function(parent, position, size, z) }: another file's news, in the same row
 function Trollian.shut()
 	S.tween(slip, 0.25, { Position = Kit.out(300, 0.5) })
 	local was = now
