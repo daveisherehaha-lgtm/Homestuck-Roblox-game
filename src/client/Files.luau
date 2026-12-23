@@ -92,12 +92,13 @@ local visit = S.button({ Name = "Visit", Text = "GO TO THE ARCHIVE", Size = O(30
 	if ok then UI.close() else tell(ok, m) end
 end)
 visit.Parent = body
-for i, d in { { "cast", "CHARACTERS", "john" }, { "foes", "EVERYBODY ELSE", "imp" }, { "anc", "ANCESTORS", "mindfang" } } do
-	tabs[d[1]] = S.button({ Name = "Tab_" .. d[1], Text = d[2], Size = O(97, 28), Position = O(14 + (i - 1) * 101, 12), TextSize = 11 }, function()
+for _, d in { { "cast", "CHARACTERS", "john", 14, 82 }, { "foes", "OTHERS", "imp", 100, 56 }, { "anc", "ANCESTORS", "mindfang", 160, 78 } } do
+	tabs[d[1]] = S.button({ Name = "Tab_" .. d[1], Text = d[2], Size = O(d[5], 28), Position = O(d[4], 12), TextSize = 11 }, function()
 		if page ~= d[1] then page = d[1] show(d[3]) end
 	end)
 	tabs[d[1]].Parent = body
 end
+S.button({ Name = "Tab_wall", Text = "THE WALL", Size = O(72, 28), Position = O(242, 12), TextSize = 11, Parent = body }, function() UI.openBonds() end) -- who is what to whom (client/Bonds)
 local viewBack = new("Frame", { Size = O(300, 172), Position = O(14, 362), BackgroundColor3 = P.dream:Lerp(P.dusk, 0.45), BorderSizePixel = 0, Parent = body }) -- its own, as a tint on the figure would colour it too
 local view = new("ViewportFrame", { Size = O(300, 172), Position = O(14, 362), BackgroundTransparency = 1, BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
 	LightDirection = Vector3.new(-0.5, -1, 0.8), Parent = body }, { S.border() })

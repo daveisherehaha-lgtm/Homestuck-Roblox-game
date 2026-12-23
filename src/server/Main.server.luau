@@ -16,6 +16,9 @@ local Runs = require(script.Parent.Runs)
 local Pvp = require(script.Parent.Pvp)
 local Dreams = require(script.Parent.Dreams)
 local Adventure = require(script.Parent.Adventure)
+local Lands = require(script.Parent.Lands) -- the other three Lands
+local Drift = require(script.Parent.Drift) -- the Dream Bubbles that come and go
+local Bonds = require(script.Parent.Bonds)
 local Story = require(script.Parent.Story)
 local Training = require(script.Parent.Training)
 local Gallery = require(script.Parent.Gallery)
@@ -45,12 +48,16 @@ Pvp.init(lobby.pvpPads)
 Dreams.build()
 Adventure.build()
 Adventure.spawnImps()
+Lands.build()
+Drift.build()
 Story.build()
 Gallery.build()
 Archive.build()
 Denizens.build()
 Exiles.build()
 Hangout.build()
+Bonds.marble("lobby", Vector3.new(-62.5, 0.4, 62.5), workspace.World.Lobby)
+Bonds.marble("study", require(Shared.Hangout).STUDY + Vector3.new(-18.6, 0.5, -13.6), workspace.World.Lobby) -- behind the safe
 
 Training.build() -- the practice dummies moved up to the rooftop
 

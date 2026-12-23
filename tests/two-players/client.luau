@@ -73,6 +73,7 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		return ("%.1f studs off, on screen %s, camera %s %.0f studs off, prompts %s, windows %s"):format((pl.Character:GetPivot().Position - at).Magnitude, tostring(seen), cam.CameraType.Name, (cam.CFrame.Position - at).Magnitude, tostring(game:GetService("ProximityPromptService").Enabled), table.concat(open, ","))
 	elseif cmd == "pagemenu" then for _, d in pl.PlayerGui:GetDescendants() do if d:IsA("TextLabel") or d:IsA("TextButton") then if d.Text:find("LEAVE THE PAGE", 1, true) and d.Visible then return true end end end return false
 	elseif cmd == "echo" then local g = pl.PlayerGui:FindFirstChild("EchoTag") return g and g.T.Text or nil
+	elseif cmd == "prompton" then local q = (...):FindFirstChildOfClass("ProximityPrompt") return q ~= nil and q.Enabled
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)
 	elseif cmd == "sees" then local p = game.Players:FindFirstChild((...)) local c = p and p.Character return c ~= nil and c.PrimaryPart ~= nil and pl.Character ~= nil and (c:GetPivot().Position - pl.Character:GetPivot().Position).Magnitude < 60 end
 end

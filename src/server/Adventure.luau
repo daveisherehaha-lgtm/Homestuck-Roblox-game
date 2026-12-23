@@ -11,10 +11,11 @@ local B = require(Shared.Builders)
 local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
-local Companions = require(Shared.Companions)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
+local Folk = require(script.Parent.Folk)
+local Bonds = require(script.Parent.Bonds)
 
 local Adventure = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -66,7 +67,10 @@ local CONSORTS = {
 			wind = { text = "something very big is asleep under the oil. it is breathing in, not out. we are hoping that is not on purpose.",
 				choices = { { "I'll look into it.", to = "brave" }, BYE } },
 			brave = { text = "glub! the lamplighter needs help first, i think. small problems before big ones. that is the only wisdom i have left.", choices = { BYE } },
-			who = { text = "the eldest. it means i have forgotten the most things. i forgot what i forgot. it is very peaceful.", choices = { { "What is this place?", to = "land" }, BYE } },
+			who = { text = "the eldest. it means i have forgotten the most things. i forgot what i forgot. it is very peaceful.", choices = { { "What is this place?", to = "land" }, { "Has anybody else been through?", to = "spider" }, BYE } },
+			spider = { text = "the wind boy, on his way up. he said a girl in his head was telling him where the stone bed was. she had a lot of eights in her. he laughed about it. i would not have laughed.", tells = "john_vriska",
+				choices = { { "Did she say why?", to = "why" }, BYE } },
+			why = { text = "she told him what would happen. then he asked if it would hurt, and she changed the subject. glub.", choices = { BYE } },
 			after = { text = "the far lamps are burning again. that was you? glub. the elders were right. well. i was right. i am the elders.", choices = { { "What is this place?", to = "land" }, BYE } },
 		} },
 	{ id = "lamplighter", title = "THE LAMPLIGHTER", at = V(10, 0, -4),
@@ -140,6 +144,7 @@ local CONSORTS = {
 		nodes = {
 			hello = { text = "glub.", choices = { { "Glub.", to = "glub", act = function(pl, p)
 				a(p).glubbed = true
+				Bonds.small(pl, "lowas")
 				Data.addGrist(pl, 10)
 				Data.toast(pl, "YOU SPEAK SALAMANDER · +10 GRIST", SALAMANDER)
 			end }, BYE } },
@@ -180,6 +185,7 @@ function Adventure.build()
 	-- the way home: a gate that goes back to the lobby
 	local gate = World.pylon(SPAWN - V(0, 4, -10), m, "9FD8FF")
 	local back = World.prompt(gate, "Go back", "THE LOBBY", 10)
+	Bonds.marble("lowas", O + V(-63, 1.4, 66), m) -- behind the rocks, by the third lamp
 	World.label(gate, "THE LAND OF WIND AND SHADE", "7FB2FF", V(0, 10, 0))
 	back.Triggered:Connect(function(pl) Adventure.leave(pl) end)
 
@@ -192,16 +198,8 @@ function Adventure.build()
 	end
 
 	for _, c in CONSORTS do
-		local model = B.companion(Companions.list.salamander, "salamander")
-		for _, d in model:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true end end
-		if c.scale then
-			local bb = model.PrimaryPart:FindFirstChild("Sprite")
-			bb.Size = UDim2.fromScale(bb.Size.X.Scale * c.scale, bb.Size.Y.Scale * c.scale)
-			bb.StudsOffset *= c.scale
-		end
-		model:PivotTo(CF(O + c.at + V(0, 1.2, 0)))
-		model.Name = "Consort_" .. c.id
-		CollectionService:AddTag(model, "HS_Consort")
+		local at = O + c.at
+		local model = Folk.new("salamander", "Consort_" .. c.id, CFrame.lookAt(at, V(O.X, at.Y, O.Z + 30)), c.scale)
 		model.Parent = m
 		c.model = model
 		local pr = World.prompt(model.PrimaryPart, "Talk", c.title, 9)
@@ -218,7 +216,8 @@ local function show(pl, c, id)
 	local labels = {}
 	for i, ch in node.choices do labels[i] = ch[1] end
 	if node.move then Net.FX:FireAllClients("gesture", { model = c.model, move = node.move }) end -- they act it out (server/Exiles)
-	Net.FX:FireClient(pl, "talk", { name = c.title, color = c.color or SALAMANDER, text = node.text, choices = labels, model = c.model })
+	if node.tells then Bonds.find(pl, node.tells) end -- a connection between two people (shared/Bonds)
+	Net.FX:FireClient(pl, "talk", { name = c.title, color = c.color or SALAMANDER, text = type(node.text) == "function" and node.text(pl, Data.get(pl)) or node.text, choices = labels, model = c.model })
 end
 local function near(pl, c)
 	local char = pl.Character
@@ -269,17 +268,23 @@ function Adventure.relight(pl, i)
 end
 
 ------------------------------------------------------------------ in and out
-function Adventure.enter(pl)
-	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
-	pl:SetAttribute("Floor", "lowas")
-	pl:SetAttribute("Safe", SPAWN) -- where falling off or respawning puts you (Main, client/Main)
-	pl:SetAttribute("Zone", ZONE)
-	pl.Character:PivotTo(CF(SPAWN))
-	Data.toast(pl, "THE LAND OF WIND AND SHADE", "7FB2FF")
+-- id -> { spawn, name, color }: the Lands you can walk about in. server/Lands adds the other three.
+Adventure.places = { lowas = { spawn = SPAWN, name = "THE LAND OF WIND AND SHADE", color = "7FB2FF" } }
+local function out(pl) return Adventure.places[pl:GetAttribute("Floor") or ""] ~= nil and pl:GetAttribute("Safe") ~= nil end
+function Adventure.go(pl, id) -- from the lobby, or from one Land to the next
+	local place = Adventure.places[id]
+	if not place or pl:GetAttribute("Run") or pl:GetAttribute("Match") or not pl.Character or pl:GetAttribute("Safe") and not out(pl) then return end
+	talking[pl] = nil
+	pl:SetAttribute("Floor", id)
+	pl:SetAttribute("Safe", place.spawn) -- where falling off or respawning puts you (Main, client/Main)
+	pl:SetAttribute("Zone", "adv_" .. id)
+	pl.Character:PivotTo(CF(place.spawn))
+	Data.toast(pl, place.name, place.color)
 end
+function Adventure.enter(pl) Adventure.go(pl, "lowas") end
 
 function Adventure.leave(pl, stay) -- stay: something else is about to move them (the gate button)
-	if pl:GetAttribute("Floor") ~= "lowas" or not pl:GetAttribute("Safe") then return end
+	if not out(pl) then return end
 	talking[pl] = nil
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)

@@ -39,7 +39,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Bonds = {}, White = {}, Ghosts = {}, BondPay = 0, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
 		Cards = {}, Trinkets = {}, Looks = {}, CardPay = {}, -- shared/Cards
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
@@ -190,8 +190,8 @@ function Data.pushSoon(player) -- for things that change many times a minute
 	task.delay(2, function() soon[player] = nil if player.Parent then Data.push(player) end end)
 end
 
-local function toast(player, text, color)
-	Net.FX:FireClient(player, "toast", { text = text, color = color })
+local function toast(player, text, color, small)
+	Net.FX:FireClient(player, "toast", { text = text, color = color, small = small })
 end
 Data.toast = toast
 

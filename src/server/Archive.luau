@@ -19,6 +19,7 @@ local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
 local Research = require(script.Parent.Research)
+local Bonds = require(script.Parent.Bonds)
 local Adventure = require(script.Parent.Adventure)
 local Gallery = require(script.Parent.Gallery)
 local Hangout = require(script.Parent.Hangout)
@@ -217,12 +218,11 @@ Research.hook.count = function(pl, stat, n) -- the research: whatever they did j
 	end
 end
 local honks = setmetatable({}, { __mode = "k" })
-Hangout.onHonk = function(pl) -- eight, with no more than six seconds between them
-	if not wants(pl, "highblood", "found") then return end
+Hangout.onHonk = function(pl) -- eight, with no more than six seconds between them. Thirteen is a miracle (shared/Bonds)
 	local h = honks[pl]
 	if not h or os.clock() - h.t > 6 then h = { n = 0 } honks[pl] = h end
 	h.n, h.t = h.n + 1, os.clock()
-	if h.n >= 8 then honks[pl] = nil Archive.find(pl, "highblood", "found") elseif h.n >= 3 then Data.toast(pl, ("HONK"):rep(h.n - 2, " "), "8A3AF0") end
+	if h.n >= 13 then honks[pl] = nil Bonds.secret(pl, "honk") elseif h.n == 8 and wants(pl, "highblood", "found") then Archive.find(pl, "highblood", "found") elseif h.n >= 3 then Data.toast(pl, ("HONK"):rep(h.n - 2, " "), "8A3AF0") end
 end
 function Archive.court(pl) -- the crate marked JUDGE, in the lobby
 	local p = Data.get(pl)

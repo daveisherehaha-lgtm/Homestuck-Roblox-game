@@ -263,6 +263,28 @@ f.OnInvoke = function(cmd, a, b)
 		local gone = Instance.new("Folder") local before = Data.get(gone)
 		local ok, r = pcall(Data.load, setmetatable({}, { __index = { Parent = nil, UserId = 1, Name = "Gone" } }))
 		return tostring(ok) .. " " .. tostring(r)
+	elseif cmd == "bond" then require(S.Bonds).dev(pl, a) return a -- a: a connection, a secret, or "all" (shared/Bonds)
+	elseif cmd == "bonds" then -- what is known, in short
+		local L = require(game.ReplicatedStorage.Shared.Bonds)
+		local s = {} for k in p.Secrets do table.insert(s, k) end table.sort(s)
+		return ("%d of %d known, %d secrets [%s], white %d, paid %s"):format(L.count(p), #L.order, L.solved(p), table.concat(s, " "), L.white(p), tostring(p.BondPay))
+	elseif cmd == "land" then require(S.Adventure).go(pl, a) return tostring(pl:GetAttribute("Floor")) -- a: lowas, lolar, lohac, lofaf
+	elseif cmd == "adv" then return game.HttpService:JSONEncode(p.Adventure)
+	elseif cmd == "drift" then -- a: landing 1 to 3 or "ghost". b: what it holds, or "go" to let it drift off
+		require(S.Drift).dev(a, b)
+		return a ~= "ghost" and tostring(require(S.Drift).berths[a].id) or "ghost"
+	elseif cmd == "touch" then -- a: part of a prompt's action, b: of its object. Presses the nearest one there is, wherever it stands
+		local best, far = nil, 1e9
+		for _, q in workspace:GetDescendants() do
+			if q:IsA("ProximityPrompt") and q.ActionText:find(a, 1, true) and (not b or q.ObjectText:find(b, 1, true)) then
+				local d = (q.Parent.Position - pl.Character:GetPivot().Position).Magnitude
+				if d < far then best, far = q, d end
+			end
+		end
+		if not best then return "no such prompt" end
+		pl.Character:PivotTo(CFrame.new(best.Parent.Position + Vector3.new(0, 2, 4))) task.wait(0.3)
+		_G.touched = best
+		return best:GetFullName() .. " " .. best.ActionText .. " / " .. best.ObjectText
 	elseif cmd == "spawn" then
 		local r = pl.Character.HumanoidRootPart
 		local e = Enemies.spawn(a, CFrame.lookAt(r.Position + Vector3.new(b or 0, 4, -14), r.Position), pl:GetAttribute("Run") or "x", { quiet = true })

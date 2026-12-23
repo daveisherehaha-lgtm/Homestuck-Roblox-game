@@ -16,6 +16,7 @@ local FX = require(script.Parent.FX)
 local Comps = require(script.Parent.CompanionsClient)
 require(script.Parent.Pester) -- unprompted Pesterchum chatter
 require(script.Parent.Files) -- character files, and the echoes on a floor
+require(script.Parent.Bonds) -- who is what to whom, the secrets, and the people in the Dream Bubbles
 require(script.Parent.Album) -- captchalogue cards, trinkets and the alchemiter
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- it lay over the grist, the goals and the boons, and took the clicks meant for a window's right-hand buttons. The Esc menu still lists everybody
 local Poses = require(script.Parent.Poses)

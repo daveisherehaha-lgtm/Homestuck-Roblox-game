@@ -101,7 +101,9 @@ function P.stat(p, key) -- lifetime value of a goal's stat
 	elseif key == "cards" then return count((p.Crew or {}).cards or {}) -- server/Story
 	elseif key == "quests" then -- server/Adventure and server/Story
 		local a, c = p.Adventure or {}, p.Crew or {}
-		return (a.quest == "done" and 1 or 0) + (a.impQuest == "done" and 1 or 0) + (c.paid and 1 or 0)
+		local n = (a.quest == "done" and 1 or 0) + (a.impQuest == "done" and 1 or 0) + (c.paid and 1 or 0)
+		for _, land in { "lolar", "lohac", "lofaf" } do if a[land] and a[land].quest == "done" then n += 1 end end -- server/Lands
+		return n
 	end
 	return p.Stats[key] or 0
 end
@@ -138,7 +140,9 @@ P.milestones = {
 	{ id = "sgrades", stat = "sgrades", text = "Earn %d S grades", steps = { 1, 5, 20 }, rewards = { 500, 1500, 5000 } },
 	{ id = "pvpwins", stat = "pvpwins", text = "Win %d strifes", steps = { 1, 10, 50 }, rewards = { 400, 1500, 5000 } },
 	{ id = "memories", stat = "memories", text = "Remember %d things in the Dream Bubbles", steps = { 3, 7 }, rewards = { 300, 900 } },
-	{ id = "quests", stat = "quests", text = "Finish %d quests out in the world", steps = { 1, 3 }, rewards = { 300, 1200 } },
+	{ id = "quests", stat = "quests", text = "Finish %d quests out in the world", steps = { 1, 3, 6 }, rewards = { 300, 1200, 2000 } },
+	{ id = "bonds", stat = "bonds", text = "Find out what %d pairs of people are to each other", steps = { 5, 15, 35 }, rewards = { 300, 1000, 3000 } },
+	{ id = "secrets", stat = "secrets", text = "Solve %d secrets", steps = { 1, 5, 10, 17 }, rewards = { 200, 800, 2000, 6000 } },
 	{ id = "album", stat = "album", text = "Captchalogue %d cards", steps = { 20, 60, 120, 200 }, rewards = { 300, 1000, 3000, 8000 } },
 	{ id = "cards", stat = "cards", text = "Find %d playing cards that aren't yours", steps = { 4 }, rewards = { 800 } },
 }

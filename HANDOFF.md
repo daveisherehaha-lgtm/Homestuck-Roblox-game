@@ -2025,3 +2025,14 @@ The design first; what was built, and what was and wasn't checked, is at the end
 - Two players, part 8 (new, 34 checks): paying once, codes shared between players, junk refused, pages paid once, a made weapon seen by the other player, one trinket to a place and two at the most, trinkets counting in a session and gone after it, never in a strife, an object staying until both have it.
 
 **Not checked:** the trinkets' strength over a whole session by a person, the hologram since it stopped glowing, phones, controllers, sound by ear, saving in the published place.
+
+## 24 December 2026: exploration and discovery, Phase 7 (IN PROGRESS)
+
+The design, so that whoever picks this up can carry on. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-exploration`.
+
+**Kept:** the Dream Bubbles (six memories and the hidden one), the salamander village in the Land of Wind and Shade, the character files, the lobby's own secrets. Phase 7 adds to them.
+
+1. **Relationship archive** (`shared/Bonds`, `server/Bonds`, `client/Bonds`): canon connections between the 36, each found in one of four ways: a scene remembered in a drifting bubble, a document lying on a session floor, somebody telling you, or two of them standing side by side in a session (two players, or one player and the other's echo). Shown as a web of string between everybody, like Nepeta's shipping wall. Pays per connection and at milestones; a pair both present in a session talk to each other.
+2. **Dream Bubbles that drift** (`server/Drift`): beyond the six fixed ones, three more that change every few minutes for everybody at once: a strange place each, with a scene of two people in it, and sometimes a ghost at the meeting place who will talk. Some come rarely.
+3. **Lands to walk in** (`server/Lands`): Light and Rain, Heat and Clockwork, Frost and Frogs, next to Wind and Shade, joined by their gates in the comic's order (John's leads to Rose's, hers to Dave's, his to Jade's, hers to John's). Each has its own consorts, a quest, things to look at that tell its story, a secret and something rare.
+4. **Secrets** (in `shared/Bonds` too): a page of riddles that fill in as they are solved, the old ones included, and a few entries in white ink.

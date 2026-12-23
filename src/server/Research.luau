@@ -413,7 +413,7 @@ end
 
 function Research.cleared(run) -- the floor's gate is open: a clean floor, and a floor in somebody's shoes
 	if run.obj == "rest" then return end
-	tell("cleared", run)
+	tell("cleared", run, floors[run.id])
 	local secs = os.clock() - run.floorStart
 	for pl in run.players do
 		local p = pl.Parent and Data.get(pl)

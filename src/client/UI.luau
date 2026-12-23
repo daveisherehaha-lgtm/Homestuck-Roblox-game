@@ -1190,6 +1190,7 @@ function UI.setProfile(p)
 	if lobbyW.Visible then showDepth() end
 	UI.refreshProgress(p, goalBtn, upBtn)
 	UI.onFiles()
+	if UI.onBonds then UI.onBonds() end
 	if UI.onProfile then UI.onProfile() end -- the main menu shows the same numbers
 end
 

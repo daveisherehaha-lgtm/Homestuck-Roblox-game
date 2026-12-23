@@ -2178,6 +2178,7 @@ local TALK = { Sculpt = Sculpt, lathe = lathe, skin = skin, outward = outward, p
 	box = Robots.box, disc = Robots.disc, sheet = Robots.sheet, smooth = smooth, PAPER = PAPER, ease = function(x) return ease(x) end, spring = function(...) return spring(...) end }
 local Exiles = require(script.Parent.Exiles)(TALK)
 require(script.Parent.Scratch)(TALK, Exiles) -- Doc Scratch, on the same helpers: he only talks too
+require(script.Parent.Consorts)(TALK, Exiles) -- and the people of the four Lands
 U.EXILES = Exiles.looks
 -- THE CONDESCE: client/Condesce, on the Exiles' helpers.
 local Condesce = require(script.Parent.Condesce)(TALK, Exiles)

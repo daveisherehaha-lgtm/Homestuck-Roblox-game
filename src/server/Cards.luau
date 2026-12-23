@@ -11,6 +11,7 @@ local Characters = require(Shared.Characters)
 local Data = require(script.Parent.Data)
 local Research = require(script.Parent.Research)
 local Avatar = require(script.Parent.Avatar)
+local Bonds = require(script.Parent.Bonds)
 
 local Cards = {}
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -102,6 +103,7 @@ end
 function Cards.type(pl, code)
 	if busy(pl) then return false, "There's no alchemiter here." end
 	if type(code) ~= "string" or #code ~= 8 then return false, "A code is eight characters." end
+	if code == "00000000" then return true, Bonds.secret(pl, "generic") and "A small green cube comes out. It is perfectly generic." or "Another cube. You put it with the other one." end
 	local id = K.fromCode(code)
 	if not id then return false, "The card comes out with holes in it. They don't mean anything." end
 	if not K.copies(id) then return false, "It's a real code, but it isn't for something you can make." end

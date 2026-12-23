@@ -15,6 +15,7 @@ end
 C.GATE_PAD = C.plazaPad(2) -- where the menu's SBURB GATE button puts you
 C.DREAMS = Vector3.new(0, 0, 9000) -- server/Dreams builds the Dream Bubbles around this
 C.ADVENTURE = Vector3.new(9000, 0, 0) -- server/Adventure: the salamander village on LOWAS
+C.LANDS = { lowas = C.ADVENTURE, lolar = Vector3.new(9000, 0, 3000), lohac = Vector3.new(9000, 0, 5800), lofaf = Vector3.new(9000, 0, -3000) } -- and the other three (server/Lands), in the comic's order
 C.CREW = Vector3.new(-9000, 0, 0) -- server/Story: the Midnight Crew's back room
 C.FELT = Vector3.new(-9000, 0, 3000) -- server/Story: Snowman's table (one per fight, side by side along X)
 C.TRAINING = Vector3.new(0, 0, -9000) -- server/Training: Dave and Bro's rooftop

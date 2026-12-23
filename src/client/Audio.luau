@@ -61,6 +61,7 @@ local MOOD = {
 	-- places outside a session (picked from the player's attributes below)
 	dreams = { choir = 0.3, music = 0.28, wind = 0.1 },
 	lowas = { wind = 0.55, hum = 0.14 },
+	lolar = { wind = 0.2, choir = 0.24, music = 0.14 }, lohac = { machine = 0.34, hum = 0.24 }, lofaf = { wind = 0.42, choir = 0.16 },
 	crew = { hum = 0.22, machine = 0.06 },
 	felt = { ghosts = 0.4, hum = 0.28, wind = 0.08 },
 }
@@ -90,7 +91,7 @@ function Audio.current() return mood end
 -- Only "game" and the place moods are swapped here, so the menu, the intro and cinematics keep theirs.
 do
 	local me = game:GetService("Players").LocalPlayer
-	local PLACE = { dreams = true, lowas = true, crew = true, felt = true }
+	local PLACE = { dreams = true, lowas = true, lolar = true, lohac = true, lofaf = true, crew = true, felt = true }
 	task.spawn(function()
 		while true do
 			task.wait(1)
