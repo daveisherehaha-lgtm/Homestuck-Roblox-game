@@ -2233,7 +2233,7 @@ This went through the "not checked" lists. No rule, number, save or model change
 
 **Not checked:** sessions on the other eight Lands and on the two roofs and Mounds; the look without meshes; a phone or slow PC.
 
-## 23 December 2026: PLAN2 Stage 2, the kids' homes, and a sofa that froze people (newest)
+## 23 December 2026: PLAN2 Stage 2, the kids' homes, and a sofa that froze people
 
 **The homes of John, Rose, Jade, Jane, Jake and Roxy** (`client/Houses`, `server/HomeGrounds`), each from its panels, listed at the top of `client/Houses`:
 - John: the house with its balcony, the car, the tree with the tyre, the swings, the whole lot on a pillar of striped rock over a sea of curling cloud.
@@ -2249,3 +2249,19 @@ This went through the "not checked" lists. No rule, number, save or model change
 **Checked in Studio (muted):** all six looked at from the landing, no script errors. The bot cleared the first floor of all six (13 to 29 seconds each), never stuck. Started a session sitting on the sofa: landed on their feet, the sofa stayed where it was. From the landing, before any enemies: Jane 128,000 triangles in 139 calls, Jade 59,000 in 78, Roxy 85,000 in 134, Jake 170,000 in 78.
 
 **Not checked:** John's and Rose's numbers; the look without meshes; the six on a phone or slow PC; the other places `Place` is used (Trophy Hall, trials, dreams, strifes, parties) other than by reading them, until the two-player tests are run again.
+
+## 23 December 2026: PLAN2 Stage 2, the last weak maps (newest)
+
+**`client/Shores.luau`** (new; its headers list the panels) paints four places on `Alternia`'s kit:
+- **Light and Rain** and **Heat and Clockwork**, each twice: as a session floor, and as the place you walk about in (`lolar_walk`, `lohac_walk`: `walk = true` in `Arena`'s `hive`). `server/Lands` puts down their stones: chalk islands with ochre edges, turtle houses, the lighthouse, Rose's house in the water; the clocks' plates, red lava, ticker pillars, the grist board. Quests, talk and prompts are as they were.
+- **Tombs and Krypton:** temple towers to every horizon, a paved terrace, painted lightning, Dirk's house on its lattice. Stones are in `server/HomeGrounds`; the old spires are gone from `World`.
+- **The Dream Bubble:** five people's memories run together, each with its own ground and sky, white joins between them. The drifting bubbles are still there.
+- The old skies in `Arena` stay as the look without meshes.
+
+**Looked at again and left alone:** Caves and Silence, Gamzee's hive.
+
+**Pesterchum goes behind an open window** (attribute `Window` on the player, set by `UI`, read by `Pester`). The slips at the side stay on top on purpose: they ask a question with a time limit.
+
+**Checked in Studio (muted):** all six views looked at, no script errors. Bot sessions: Rose won through Light and Rain (no falls), Dave won through Heat and Clockwork (no falls), Dirk cleared Krypton and then lost on Derse. Two-player part 9 (the Lands): every check passed, no script errors, both Lands' quests played through. Numbers from the landing: Krypton 112,000 triangles in 81 calls, Dream Bubble 111,000 in 118, Light and Rain 105,000 as a floor.
+**Heavy:** walking about in Light and Rain draws 400,000 to 530,000 triangles, over the 360,000 budget. The new sea is 17,000 of it; the turtles and the underlings by the house are most of the rest. For Stage 7.
+**Not checked:** the look without meshes; a fight in the Dream Bubble (it only comes up in 1 session in 5); Pesterchum behind a window by eye.

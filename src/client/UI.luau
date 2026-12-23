@@ -1246,16 +1246,16 @@ game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(dr
 scale:GetPropertyChangedSignal("Scale"):Connect(dress)
 dress()
 Kit.legible(gui, 1.4)
-if UserInputService.TouchEnabled then -- the stick, Jump and the attack buttons lie over a window's corners, so they go while one is open
-	local was = false
-	RunService.Heartbeat:Connect(function()
-		if UI.menuOpen == was then return end
-		was = UI.menuOpen
-		game:GetService("GuiService").TouchControlsEnabled = not was
-		local cas = player.PlayerGui:FindFirstChild("ContextActionGui")
-		if cas then cas.Enabled = not was end
-	end)
-end
+local was = false
+RunService.Heartbeat:Connect(function()
+	if UI.menuOpen == was then return end
+	was = UI.menuOpen
+	player:SetAttribute("Window", was or nil) -- Pesterchum goes behind it
+	if not UserInputService.TouchEnabled then return end -- the stick, Jump and the attack buttons lie over a window's corners, so they go while one is open
+	game:GetService("GuiService").TouchControlsEnabled = not was
+	local cas = player.PlayerGui:FindFirstChild("ContextActionGui")
+	if cas then cas.Enabled = not was end
+end)
 
 ------------------------------------------------------------------ profile
 function UI.setProfile(p)

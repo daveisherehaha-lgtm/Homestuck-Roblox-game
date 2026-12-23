@@ -202,13 +202,13 @@ C.floors = {
 	lowas = { name = "Land of Wind and Shade", ground = "2A3D70", accent = "7FB2FF", mat = "Slate", fog = "1B2540", fogEnd = 360,
 		ambient = "5A6A9A", props = "wind", mechanic = "gust", enemies = { imp = 5, basilisk = 2, ogre = 1 },
 		grist = { "Build", "Shale", "Cobalt" } },
-	lohac = { name = "Land of Heat and Clockwork", ground = "54241C", accent = "FF6A1F", mat = "Basalt", fog = "3A1208", fogEnd = 320,
+	lohac = { name = "Land of Heat and Clockwork", ground = "504C4C", accent = "FF6A1F", mat = "SmoothPlastic", fog = "3A1208", fogEnd = 320,
 		ambient = "A0503A", props = "clock", mechanic = "lava", enemies = { imp = 4, ogre = 2, lich = 1 },
 		grist = { "Rust", "Garnet", "Amber" } },
 	lofaf = { name = "Land of Frost and Frogs", ground = "C4D6EA", accent = "6BDB52", mat = "Snow", fog = "C8D8E8", fogEnd = 300,
 		ambient = "A8B8D0", props = "frost", mechanic = "slick", enemies = { imp = 5, basilisk = 1, ogre = 1, lich = 1 },
 		grist = { "Chalk", "Diamond", "Uranium" } },
-	lolar = { name = "Land of Light and Rain", ground = "B8A8C4", accent = "FFC94D", mat = "Sand", fog = "1A1A24", fogEnd = 170,
+	lolar = { name = "Land of Light and Rain", ground = "DFDFF0", accent = "FFC94D", mat = "SmoothPlastic", fog = "1A1A24", fogEnd = 170,
 		ambient = "4A4A60", props = "light", mechanic = "rain", enemies = { imp = 4, lich = 2, basilisk = 1 },
 		grist = { "Amethyst", "Quartz", "Mercury" } },
 	prospit = { name = "Prospit", ground = "D4840E", accent = "FFF2B0", mat = "SmoothPlastic", fog = "FFE9A8", fogEnd = 500,
@@ -217,7 +217,7 @@ C.floors = {
 	derse = { name = "Derse", ground = "5A2A94", accent = "B07AFF", mat = "SmoothPlastic", fog = "1E0F33", fogEnd = 340,
 		ambient = "6A4A9A", props = "derse", mechanic = "lowgrav", enemies = { imp = 3, ogre = 1, lich = 2 },
 		grist = { "Amethyst", "Tar", "Shale" } },
-	dreambubble = { name = "Dream Bubble", ground = "CDBCE8", accent = "FFFFFF", mat = "Marble", fog = "E8D8FF", fogEnd = 260,
+	dreambubble = { name = "Dream Bubble", ground = "F9F9FF", accent = "FFFFFF", mat = "SmoothPlastic", fog = "E8D8FF", fogEnd = 260,
 		ambient = "C8B8E8", props = "bubble", mechanic = "lowgrav", enemies = {}, grist = { "Quartz" } },
 	-- John's house just after entry: the yard on its pillar of rock in the fog, LOWAS's oil seeping in (act 1, pages 2155-2191).
 	-- Only imps and an ogre: the first underlings John met there.
@@ -255,7 +255,7 @@ C.floors = {
 	lomax = { name = "Land of Mounds and Xenon", ground = "22742A", accent = "C8E0FF", mat = "SmoothPlastic", fog = "120A20", fogEnd = 360,
 		ambient = "405A48", props = "mounds", mechanic = "rain", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Uranium", "Garnet", "Build" } },
 	-- Tombs and Krypton: a forest of black-green spires under green and orange lightning; gusts howl through (act6_05634).
-	lotak = { name = "Land of Tombs and Krypton", ground = "1E2A2A", accent = "3CFF8A", mat = "Slate", fog = "0E1E14", fogEnd = 340,
+	lotak = { name = "Land of Tombs and Krypton", ground = "395A58", accent = "3CFF8A", mat = "SmoothPlastic", fog = "0E1E14", fogEnd = 340,
 		ambient = "3A5A48", props = "tombs", mechanic = "gust", enemies = { imp = 4, ogre = 2, lich = 1 }, grist = { "Tar", "Uranium", "Garnet" } },
 	-- The troll hives on Alternia (act 5 act 1): each troll's home floor.
 	-- Karkat: grey hives with red awnings under a purple sky (act5_02004, 02059).

@@ -218,6 +218,23 @@ function G.marks.roxy(o, p)
 	for i, q in { { -38, -58, 2.6 }, { -50, -56, 3.6 }, { 58, -66, 3 } } do put("hooded" .. (i == 2 and 2 or 1), CF(o + V(q[1], 0, q[2])) * A(0, q[3], 0), i == 1 and 3.2 or 5.2, p) end
 end
 
+------------------------------------------------------------------ Tombs and Krypton (client/Shores): towers round the edge, coffins with their lids ajar, and three of the towers at the far end
+local function tower(cf, w, h, p, i) put("shikhara" .. i, cf, h * 1.32, p, function(m) slab(V(w, h, w), cf * CF(0, h / 2, 0), "1A3A38", m) end) end
+function G.props.tombs(cf, rng, p, out)
+	local g = cf * A(0, rng:NextInteger(0, 3) * math.pi / 2 + rng:NextNumber(-0.2, 0.2), 0)
+	if (cf.Position - out.center).Magnitude > 80 then
+		local w, h = rng:NextNumber(9, 14), rng:NextNumber(28, 50)
+		tower(CFrame.lookAt(cf.Position, V(out.center.X, cf.Y, out.center.Z)), w, h, p, rng:NextInteger(1, 3))
+	else
+		put("sarcophagus", g, 3.5, p, function(m) slab(V(5, 2.6, 10), g * CF(0, 1.3, 0), "1E4442", m) slab(V(5.6, 0.8, 10.6), g * CF(0, 2.9, 0), "2E5E58", m) end)
+	end
+end
+function G.marks.tombs(o, p)
+	local c = CF(o + V(0, 0, -100)) * A(0, math.pi, 0)
+	tower(c, 22, 90, p, 1)
+	for s = -1, 1, 2 do tower(c * CF(s * 26, 0, 6), 14, 58, p, 2) end
+end
+
 ------------------------------------------------------------------ Rose's lawn and Jake's jungle
 local TOMB = V(-62, 0, -60) -- Jaspers' mausoleum, kept clear of the ring props
 function G.props.rose(cf, rng, p, out)

@@ -320,7 +320,7 @@ local function sun(cf, r, p, range) -- a disc with its rays, the light people st
 	end
 	rod(0.5, r * 2, cf * A(0, math.pi / 2, 0), "FFC94D", p, "Neon", NEON)
 	local core = rod(0.7, r * 1.4, cf * A(0, math.pi / 2, 0), "FFF6D8", p, "Neon", NEON)
-	K.light(core, hex("FFC94D"), range, 1.4)
+	K.light(core, hex("FFE6A0"), range * 0.7, 0.45) -- it is day there
 	return core
 end
 function G.props.light(cf, rng, p, out)

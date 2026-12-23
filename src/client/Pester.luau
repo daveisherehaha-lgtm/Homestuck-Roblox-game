@@ -35,7 +35,9 @@ local win = new("CanvasGroup", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.f
 	Position = place(360), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },
 	{ S.border(C.ink, 4), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
 Kit.bigger(win, 0.7)
-Kit.sized(function() gui.DisplayOrder = Kit.short() and -1 or 2 end) -- a phone's windows fill the screen: not over them
+local function layer() gui.DisplayOrder = (Kit.short() or me:GetAttribute("Window")) and -1 or 2 end -- never over an open window, and on a phone the windows fill the screen
+Kit.sized(layer)
+me:GetAttributeChangedSignal("Window"):Connect(layer)
 local bar = new("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = C.pester, BorderSizePixel = 0, LayoutOrder = 0, Parent = win })
 new("Frame", { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = bar })
 S.text({ Text = "pesterchum", Size = UDim2.new(1, -16, 1, -2), Position = UDim2.fromOffset(8, 0), FontFace = S.COMIC, TextSize = 19, Parent = bar })

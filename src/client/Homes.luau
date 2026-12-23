@@ -99,6 +99,7 @@ function Kit:swell(r, e, amp, down, col, seed) -- a bank of cloud with a heaving
 	end
 end
 local turning = {} -- wheels, about their own axle
+function Alternia.turning(p, speed) if p then turning[p] = { p.CFrame, speed } end end
 game:GetService("RunService").Heartbeat:Connect(function()
 	local t = os.clock()
 	for p, q in turning do if p.Parent then p.CFrame = q[1] * A(0, 0, t * q[2]) else turning[p] = nil end end

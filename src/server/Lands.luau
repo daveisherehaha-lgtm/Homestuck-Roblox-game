@@ -179,17 +179,18 @@ end
 local function lolar()
 	local T = kit("lolar")
 	local O, m, solid, deco, disc = T.O, T.m, T.solid, T.deco, T.disc
-	local STONE, SAND = hex("E4DCEA"), hex("D8C4D4")
+	local STONE, SAND = hex("CCCCD2"), hex("C4C4CA") -- chalk
 	T.walls(116)
-	solid(V(232, 4, 232), T.at(0, -3.2, 0), "8FA0C8", "Sand") -- the bed of the sea: you wade
-	local sea = solid(V(232, 0.3, 232), T.at(0, -0.35, 0), "7C9CE0", "SmoothPlastic")
-	sea.CanCollide, sea.Transparency, sea.Reflectance = false, 0.2, 0.05
-	disc(3, 92, T.at(0, -1.5, 8), SAND, "Sand")
-	disc(3, 40, T.at(0, -1.5, 78), SAND, "Sand")
-	disc(3, 46, T.at(-62, -1.5, -44), SAND, "Sand")
-	disc(3, 40, T.at(66, -1.5, -52), SAND, "Sand")
+	solid(V(232, 4, 232), T.at(0, -3.2, 0), "2A9AC8", "SmoothPlastic") -- the bed of the sea: you wade
+	local sea = solid(V(232, 0.3, 232), T.at(0, -0.35, 0), "20C0F8", "Neon") -- client/Shores marbles it
+	sea.CanCollide = false
+	for i, q in { { 92, 0, 8 }, { 40, 0, 78 }, { 46, -62, -44 }, { 40, 66, -52 } } do -- islands of it, each with its yellow edge and the foam round that
+		disc(3, q[1], T.at(q[2], -1.5 - i * 0.004, q[3]), SAND)
+		K.cyl(2.9, q[1] + 2.4, T.at(q[2], -1.54, q[3]), hex("C0A050"), nil, m)
+		K.cyl(2.9, q[1] + 4.4, T.at(q[2], -1.565, q[3]), hex("D8F8FC"), nil, m)
+	end
 	-- the ruin in the middle: three broken steps, a ring of columns, and an arch that still stands
-	for i = 0, 2 do disc(0.8, 34 - i * 6, T.at(0, 0.2 + i * 0.8, -6), i % 2 == 0 and STONE or hex("C6BCD0"), "Marble") end
+	for i = 0, 2 do disc(0.8, 34 - i * 6, T.at(0, 0.2 + i * 0.8, -6), i % 2 == 0 and STONE or hex("A8A8B4"), "Marble") end
 	for i = 1, 8 do
 		local a = i / 8 * math.pi * 2 + 0.2
 		K.column(T.at(math.cos(a) * 14, 0.4, -6 + math.sin(a) * 14), ({ 15, 6, 11, 15, 4, 13, 8, 15 })[i], 2.4, STONE, m, true)
@@ -197,20 +198,20 @@ local function lolar()
 	solid(V(13, 2.4, 2.8), T.at(0, 16.4, -20) * A(0, 0, 0.04), STONE, "Marble")
 	for i = 1, 6 do solid(V(5 + i % 3, 1.6, 2.4), T.at(math.cos(i * 1.9) * 34, 0.4, 8 + math.sin(i * 1.9) * 30) * A(0.1, i, 0.16), STONE, "Marble") end
 	-- turtle houses: shells of white stone, half in the sand
-	for i, q in { { -30, 28 }, { 30, 26 }, { -34, -8 }, { 35, -4 } } do
+	for _, q in { { -30, 28 }, { 30, 26 }, { -34, -8 }, { 35, -4 } } do
 		local c = CFrame.lookAt(O + V(q[1], 0, q[2]), V(O.X, O.Y, O.Z + 8))
-		local dome = B.ellipsoid(V(13, 11, 13), "E88AC8", c * CF(0, 0.6, 0), m)
-		dome.Material, dome.CanCollide = Enum.Material.Slate, true
-		for k = 1, 5 do local a = k / 5 * math.pi * 2 deco(V(3, 0.5, 3), c * A(0, a, 0) * CF(0, 4.6, 3.6) * A(0.9, 0, 0), i % 2 == 0 and "F6B4DE" or "D870B4", "Slate") end
-		deco(V(3.2, 4, 0.6), c * CF(0, 1.8, -6.3), "3A2450")
-		deco(V(1.2, 1.2, 0.4), c * CF(3.4, 3.6, -5.2) * A(0, 0.5, 0), GOLD, "Neon", K.NEON)
+		K.dressed("alternia", "shellhouse", c, 6.6, m, function(p) -- lookAt: its door is at -Z, towards the middle
+			local dome = B.ellipsoid(V(13, 11, 13), "E870B8", c * CF(0, 0.6, 0), p)
+			dome.CanCollide = true
+			K.part(V(3.2, 4, 0.6), c * CF(0, 1.8, -6.3), hex("3A2450"), nil, p)
+		end)
 	end
 	-- the chimes
 	for i, c in TUNE do
 		local at = T.at((i - 3) * 15, 0, -58 - math.abs(i - 3) * -4)
 		disc(1.4, 7, at * CF(0, -0.4, 0), STONE, "Marble")
-		for s = -1, 1, 2 do solid(V(0.6, 12, 0.6), at * CF(s * 2.4, 6, 0), "E8E0EC", "Marble") end
-		solid(V(6.4, 0.7, 0.9), at * CF(0, 12, 0), "E8E0EC", "Marble")
+		for s = -1, 1, 2 do solid(V(0.6, 12, 0.6), at * CF(s * 2.4, 6, 0), "D8D8E0", "Marble") end
+		solid(V(6.4, 0.7, 0.9), at * CF(0, 12, 0), "D8D8E0", "Marble")
 		local pipe = K.cyl(8 - i * 0.7, 1.5, at * CF(0, 7.4 + i * 0.3, 0), hex(c[2]), "Glass", m, { CanCollide = false, Reflectance = 0.1 })
 		pipe.Name = "Chime"
 		pipe:SetAttribute("I", i)
@@ -236,11 +237,14 @@ local function lolar()
 		end)
 	end
 	-- the lighthouse: the light in Light and Rain
-	disc(26, 7, T.at(-62, 13, -44), STONE, "Marble")
-	disc(1, 10, T.at(-62, 26.5, -44), "C6BCD0", "Marble")
-	local lamp = K.ball(5, T.at(-62, 30, -44), hex("FFE27A"), "Neon", m, K.NEON)
+	local tower = T.at(-62, 0, -44) * A(0, math.pi, 0)
+	K.dressed("alternia", "lighthouse", tower, 36.6, m, function(p)
+		K.cyl(26, 7, tower * CF(0, 13, 0), STONE, nil, p, { CanCollide = true })
+		K.cyl(1, 10, tower * CF(0, 26.5, 0), hex("A8A8B4"), nil, p)
+		K.cyl(1, 8, tower * CF(0, 33.4, 0), hex("E870B8"), nil, p)
+	end)
+	local lamp = K.ball(4, T.at(-62, 29.4, -44), hex("F8E040"), "Neon", m, K.NEON)
 	K.light(lamp, hex("FFE8A8"), 46, 0.8)
-	K.cyl(1, 8, T.at(-62, 33.4, -44), hex("E88AC8"), "Slate", m)
 	T.look(T.at(-62, 3, -38.6), "A DOOR IN THE LIGHTHOUSE", "It's locked from the outside. Somebody has scratched a line on the stone for every day the light has been on. The scratches are older than the building.")
 	T.look(T.at(8, 3, 12), "A STONE TABLET", "Fish, hundreds of them, cut very small and very well. Under them, in newer scratches: THERE USED TO BE THIS MANY. Then a sum, and the sum comes to none.")
 	solid(V(3, 3.6, 0.8), T.at(8, 1.6, 12) * A(-0.15, 0.4, 0), STONE, "Marble")
@@ -248,9 +252,12 @@ local function lolar()
 	K.ball(1.6, T.at(-14, 0.8, 22), hex("9A4AC8"), "SmoothPlastic", m)
 	for i = 1, 4 do K.cyl(0.2, 1.68, T.at(-14, 0.8, 22) * A(i, i * 0.8, i * 1.7), hex("6A2A92"), "SmoothPlastic", m) end
 	for i = 1, 6 do deco(V(0.16, 0.1, 5), T.at(-16.5 - i * 4, 0.06, 22 + math.sin(i * 1.4) * 1.6) * A(0, math.pi / 2 + math.cos(i * 1.4) * 0.4, 0), "9A4AC8") end
-	-- her house, on the horizon side, as a drowned roof
-	for s = -1, 1, 2 do solid(V(20, 1, 9), T.at(66, 4.6, -52) * A(0.4, 0, 0) * CF(0, 0, 0) * A(0, 0, 0) * CF(0, -s * 0.2, s * 3.6) * A(s * 0.6, 0, 0), "3A3450", "Slate") end
-	T.look(T.at(66, 6.6, -45), "A WHITE ROOF", "The rest of the house is under it, probably. There's a cat flap in the chimney.")
+	-- her house, out at the edge, under water to its second floor
+	local home = CFrame.lookAt(O + V(90, -13, -88), V(O.X, O.Y - 13, O.Z))
+	K.dressed("alternia", "house_rain", home, 40.6, m, function(p)
+		for _, w in { { -14, 8, 8, 30, 13, 7 }, { -24, -12, 18, 34, 13, 14 }, { -11, 20, 3, 31, 20, 9 } } do K.part(V(w[2] - w[1], w[6], w[4] - w[3]), home * CF(-(w[1] + w[2]) / 2, w[5] + w[6] / 2, (w[3] + w[4]) / 2), hex("C8C8D0"), nil, p, { CanCollide = true }) end
+	end)
+	T.look(T.at(76, 3, -68), "A WHITE ROOF", "The rest of the house is under it, probably. There's a cat flap in the chimney.")
 
 	Lands.paint(m)
 	T.folk("turtle", {
@@ -310,27 +317,30 @@ local HIT = 0.085 -- how much of a turn either side of twelve counts, with some 
 local function lohac()
 	local T = kit("lohac")
 	local O, m, solid, deco, disc = T.O, T.m, T.solid, T.deco, T.disc
-	local IRON, BRASS, BLACK, LAVA = hex("7A4636"), hex("E0A860"), hex("1C1A1C"), hex("FF6A1F")
+	local IRON, BRASS, BLACK = hex("443C3C"), hex("A85A28"), hex("242222")
 	T.walls(112)
 	solid(V(224, 4, 224), T.at(0, -4.4, 0), "2A0F0A", "Basalt")
-	local lava = solid(V(224, 0.4, 224), T.at(0, -2.2, 0), "FF4A0E", "Neon")
+	local lava = solid(V(224, 0.4, 224), T.at(0, -2.2, 0), "F81000", "Neon")
 	lava.CanCollide, lava.CastShadow = false, false
-	for _, q in { { 0, 6, 104, 104 }, { 0, 80, 40, 52 }, { -80, -20, 60, 40 }, { 80, -20, 60, 40 }, { 0, -78, 52, 66 } } do solid(V(q[3], 3, q[4]), T.at(q[1], -1.5, q[2]), BLACK, "Slate") end
+	for _, q in { { 0, 6, 104, 104 }, { 0, 80, 40, 52 }, { -80, -20, 60, 40 }, { 80, -20, 60, 40 }, { 0, -78, 52, 66 } } do solid(V(q[3], 3, q[4]), T.at(q[1], -1.5, q[2]), BLACK) end
 	for i = -4, 4 do -- the floor of the exchange
-		deco(V(0.5, 0.1, 104), T.at(i * 12, 0.04, 6), "FF9A1A", "Neon", K.NEON)
-		deco(V(104, 0.1, 0.5), T.at(0, 0.04, 6 + i * 12), "FF9A1A", "Neon", K.NEON)
+		deco(V(0.5, 0.1, 104), T.at(i * 12, 0.04, 6), "F89018", "Neon", K.NEON)
+		deco(V(104, 0.1, 0.5), T.at(0, 0.04, 6 + i * 12), "F89018", "Neon", K.NEON)
 	end
 	for _, q in { { -46, 6, -36, 26, 1 }, { 46, 6, -36, 26, 1 }, { -34, 4, 52, 17, -1 }, { 34, 4, 52, 17, -1 }, { 0, 14, -108, 40, 1 } } do
 		K.gear(T.at(q[1], q[2], q[3]) * A(0, q[1] == 0 and 0 or (q[1] < 0 and 0.6 or -0.6), 0), q[4], q[5] > 0 and BRASS or BRASS:Lerp(IRON, 0.5), IRON, m, 3, true)
 	end
-	-- the ticker: what everything is worth, on two pillars
-	for s = -1, 1, 2 do disc(22, 5, T.at(s * 17, 11, -22), "3A3438", "Slate") end
-	solid(V(30, 11, 1.4), T.at(0, 14, -22), "0C0C10")
+	-- the exchange (4640): two pillars of figures standing in cogs, and the board of every kind of grist
 	local COLS = { "40DDE2", "FF4A4A", "FFD24A", "6AE08A", "A07AFF", "FF8A2A" }
-	for r = 0, 5 do
-		deco(V(1, 1, 0.3), T.at(-12.6, 18 - r * 1.6, -21.2), COLS[r + 1], "Neon", K.NEON)
-		for c = 0, 4 do deco(V(({ 3, 2.2, 3.4, 2.6 })[(r + c) % 4 + 1], 0.5, 0.2), T.at(-9 + c * 4.6, 18 - r * 1.6, -21.2), (r * 3 + c) % 4 == 0 and "FF5A3A" or "6AE08A", "Neon", K.NEON) end
+	for s = -1, 1, 2 do
+		local at = T.at(s * 21, 0, -22)
+		K.dressed("alternia", "ticker", at, 43.8, m, function(p) K.cyl(43, 8, at * CF(0, 21.5, 0), hex("481818"), nil, p, { CanCollide = true }) K.cyl(4, 13, at * CF(0, 2, 0), hex("3A3434"), nil, p, { CanCollide = true }) end)
 	end
+	local board = T.at(0, 8, -22) * A(0, math.pi, 0)
+	K.dressed("alternia", "gristboard", board, 20, m, function(p)
+		K.part(V(30, 12.4, 1.4), board * CF(0, 6.2, 0), hex("101010"), nil, p, { CanCollide = true })
+		for i = 0, 23 do K.part(V(1.6, 1.6, 0.4), board * CF(-12 + i % 8 * 3.4, 2.6 + math.floor(i / 8) * 3.4, -0.8) * A(0, 0, i), hex(COLS[i % 6 + 1]), "Neon", p, K.NEON) end
+	end)
 	-- desks, and grist rolling about on the floor
 	for i, q in { { -14, 2 }, { 12, 4 }, { -24, -10 }, { 25, -8 }, { 0, 28 } } do
 		solid(V(7, 2.6, 3), T.at(q[1], 1.3, q[2]) * A(0, i * 0.5, 0), "5A2A1C", "Wood")
@@ -435,7 +445,7 @@ local function lohac()
 			} },
 	})
 	Bonds.marble("lohac", O + V(-55, 0.4, 41), m) -- behind the wall of clocks
-	solid(V(12, 3, 12), T.at(-55, -1.5, 41), BLACK, "Slate")
+	solid(V(12, 3, 12), T.at(-55, -1.5, 41), BLACK)
 	T.gates(O + V(0, 4, 86), "FF6A1F", "THE LAND OF HEAT AND CLOCKWORK", "lofaf")
 	T.underlings(V(0, 0, -66), { "imp", "imp", "ogre" }, 26)
 	T.stray({ V(40, 0, 40), V(-40, 0, -30), V(36, 0, -34), V(78, 0, -10), V(14, 0, 90) })

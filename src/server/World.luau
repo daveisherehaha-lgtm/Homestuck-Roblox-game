@@ -525,34 +525,6 @@ end
 
 --[[ Land of Tombs and Krypton, Dirk's (act6_05634-05635): a forest of black-green spires, every one a tomb with windows,
 under a sky of green and orange lightning. The wind howls through the gaps (gusts). ]]
-local LOTAK = { spire = "1A2E30", edge = "2A4448", window = "3CFF8A", slab = "22302E" }
-local function spire(cf, w, h, p, lit)
-	block(V(w, h, w), cf * CFrame.new(0, h / 2, 0), LOTAK.spire, p, "Slate")
-	for i = 1, 3 do -- the point, in shrinking steps
-		block(V(w * (1 - i * 0.24), w * 0.7, w * (1 - i * 0.24)), cf * CFrame.new(0, h + (i - 0.5) * w * 0.7, 0), LOTAK.edge, p, "Slate").CanCollide = false
-	end
-	if lit then
-		for y = 6, h - 4, 7 do
-			if (y // 7) % 2 == 0 then K.part(V(w * 0.6, 1.2, 0.3), cf * CFrame.new(0, y, -w / 2 - 0.1), LOTAK.window, "Neon", p, { CastShadow = false }) end
-		end
-	end
-end
-function props.tombs(cf, rng, p, out)
-	local g = cf * CFrame.Angles(0, rng:NextInteger(0, 3) * math.pi / 2 + rng:NextNumber(-0.2, 0.2), 0)
-	local rel = cf.Position - out.center
-	if rel.Magnitude > 80 then
-		spire(CFrame.lookAt(cf.Position, out.center), rng:NextNumber(9, 14), rng:NextNumber(28, 50), p, true)
-	else -- a sarcophagus with krypton glowing in its seams
-		block(V(5, 2.6, 10), g * CFrame.new(0, 1.3, 0), LOTAK.slab, p, "Slate")
-		block(V(5.6, 0.8, 10.6), g * CFrame.new(0, 2.9, 0), LOTAK.edge, p, "Slate")
-		K.part(V(5.7, 0.2, 10.7), g * CFrame.new(0, 2.45, 0), LOTAK.window, "Neon", p, { CastShadow = false })
-	end
-end
-local function lotakSpires(o, p)
-	local c = CFrame.new(o + V(0, 0, -100)) * CFrame.Angles(0, math.pi, 0) -- windows face the fight
-	spire(c, 22, 90, p, true)
-	for s = -1, 1, 2 do spire(c * CFrame.new(s * 26, 0, 6), 14, 58, p, true) end
-end
 
 --[[ The troll hives on Alternia (act 5 act 1). Hives are stacks of rounded grey blocks with little grid windows and
 slanted red awnings (act5_02004). Front = -Z: every hive faces the fight. ]]
@@ -944,7 +916,6 @@ local landmarks = {
 		K.moon("derse", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 104, 18, p, true)
 	end,
 	crypts = locahSkeleton,
-	tombs = lotakSpires,
 	karkat = karkatHive,
 	aradia = aradiaHive,
 	tavros = tavrosHive,

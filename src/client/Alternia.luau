@@ -889,7 +889,7 @@ function Alternia.round(troll, C, parent, rng, still)
 		return Moons.put("alternia", piece, C * cf, k or 1, parent)
 	end
 	local inside = troll == "nepeta" -- the walls of a cave are a good deal nearer than the sky
-	local sky = put("sky_" .. troll, CF(), inside and 0.26 or 1)
+	local sky = put("sky_" .. troll:gsub("_walk$", ""), CF(), inside and 0.26 or 1)
 	if not sky then return false end
 	sky.Material, sky.CastShadow = Enum.Material.Neon, false
 	put("land_" .. troll, CF())

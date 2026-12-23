@@ -913,6 +913,7 @@ do -- the same house by firelight
 	end
 end
 
+Alternia.spread, Alternia.sweep, Alternia.flat, Alternia.lalonde = spread, sweep, flat, lalonde -- client/Shores paints with these too
 Alternia.register(MAKE)
 for name, sky in SKY do Alternia.paint(name, sky, LAND[name], FAR[name]) end
 return true

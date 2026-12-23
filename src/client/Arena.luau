@@ -15,7 +15,8 @@ local MenuWorld = require(script.Parent.MenuWorld)
 local Moons = require(script.Parent.Moons)
 local Alternia = require(script.Parent.Alternia)
 require(script.Parent.Homes) -- Dave's roof, Dirk's and Jake's Land
-require(script.Parent.Houses) -- John, Jane, Jade and Roxy at home
+require(script.Parent.Houses) -- the six at home
+require(script.Parent.Shores) -- Light and Rain, Heat and Clockwork
 require(script.Parent.TrollLands) -- adds the trolls' ten Lands to it
 local Veil = require(script.Parent.Veil)
 local U = require(script.Parent.Underlings)
@@ -31,12 +32,12 @@ local BLACK = Color3.new(0, 0, 0)
 local LOOK = {
 	lobby = { 0, 1.9, 0, "68608C", "706A9A", { 0.1, 0.8, 0, "6854A8", "1A1434" }, { "FFFFFF", 0.1, 0.12 } },
 	lowas = { 0.5, 2.1, 23, "50659C", "5D78BE", { 0.2, 1.6, 0, "2F4FA0", "0C1430" }, { "EAF0FF", 0.12, 0.14 } },
-	lohac = { 0.45, 2, 1, "8A4438", "A8523C", { 0.24, 2.4, 0.2, "B03A14", "2A0604" }, { "FFF0E6", 0.14, 0.16 } },
+	lohac = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "380000", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Shores paints it
 	lofaf = { 0.05, 1.7, 0.5, "5E78A0", "7090BC", { 0.17, 1.4, 0, "4FA0C8", "0C2440" }, { "F2FAFF", 0.1, 0.14 } },
-	lolar = { 0.15, 1.7, 23.5, "7A6A98", "8C7CB0", { 0.2, 1.8, 0, "B07CC0", "241A40" }, { "FFF4FA", 0.16, 0.1 } },
+	lolar = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "A8E8F8", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Shores paints it
 	prospit = { 0.5, 1.9, 0.7, "C09A50", "D0A858", { 0.14, 1, 0, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
 	derse = { 0.28, 2, 23, "A080C8", "B090D8", { 0.14, 1, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
-	dreambubble = { 0, 1.8, 0, "A890C8", "B8A0DC", { 0.14, 1.8, 0.1, "D89CD8", "403068" }, { "FFF6FF", 0.12, 0.06 } },
+	dreambubble = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "C8B8E8", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Shores paints it
 	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
 	johnhouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "2E2E2D", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
 	rosehouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "582020", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
@@ -49,7 +50,7 @@ local LOOK = {
 	dirkroom = { -0.25, 1.5, 14, "8E929A", "989CA4", { 0.06, 0.4, 0, "40D0E0", "0A6A80" }, { "FFFFFF", 0.08, 0.1 } }, -- white as drawn, but not so bright that white shirts vanish in it
 	locah = { 1, 2.4, 0, "8A8A92", "9A9AA2", { 0.22, 1.2, 0, "4A4A52", "101014" }, { "F2F2F6", -0.55, 0.15 } }, -- grey, as the panels are
 	lomax = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "2A1A5A", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Homes paints it
-	lotak = { 1, 2.6, 0, "6A9A82", "7AAA92", { 0.12, 1.4, 0.2, "1E5A34", "0A1A10" }, { "F0FFF4", 0.1, 0.16 } }, -- the storm's green
+	lotak = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "1E6A3A", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Shores paints it
 	-- Alternia: flat and even, with the game's own film grade cancelled, so client/Alternia's colours come out as the panels'.
 	karkathive = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "4A2A5A", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } },
 	aradiahive = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "1E4A5A", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } },
@@ -633,18 +634,20 @@ local function alternia(o)
 end
 
 --[[ Alternia, round the hives: client/Alternia paints each troll's own sky and land from their panel. ]]
+local WALKS = require(Shared.Content).LANDS -- the Lands you walk about in: the same place without what is painted on a session's floor
 local function hive(troll, o, plain) -- plain: what to build without meshes, if it isn't one of the trolls'
 	o.bare = true
 	plain = plain or alternia(o)
 	return function()
-		common(BLACK, BLACK, { checks = 10, homeless = true, bare = true, gate = o.gate or 128, plain = o.plain })
+		local walk = o.walk and WALKS[troll] == C.Position
+		common(BLACK, BLACK, { checks = 10, homeless = true, bare = true, gate = o.gate or 128, plain = o.plain or walk })
 		local c, f, mine = C, F, rng
 		if o.also then o.also() end
 		if o.bolts then lightning(o.bolts, 3) end
 		task.spawn(function()
 			local ok, err = pcall(function()
 				local still = function() return F == f and f.Parent ~= nil end
-				if Alternia.round(troll, c, f, mine, still) or not still() then return end
+				if Alternia.round(walk and troll .. "_walk" or troll, c, f, mine, still) or not still() then return end
 				again = true
 				plain()
 				again = false
@@ -664,6 +667,7 @@ BUILD.jakeisland = hive("jakeisland", { plain = true, gate = 200, also = functio
 	for i, x in { -58, -8, 30, 74 } do P(V(({ 16, 30, 12, 22 })[i], 190, 1), CF(x, 60, -46 + i * 14) * A(0, 0, 0.42), hex("E8FFE0"), "Neon", { Transparency = 0.93, CastShadow = false }) end
 end }, BUILD.jakeisland)
 BUILD.lomax = hive("lomax", { bolts = { hex("E8E0FF"), hex("B8C8FF") } }, BUILD.lomax)
+BUILD.lotak = hive("lotak", { gate = 170, bolts = { hex("B8FFF0"), hex("8AFFC8"), hex("FFD8A0") } }, BUILD.lotak)
 BUILD.karkathive = hive("karkat", { rock = "3A3A40", ground = "2A4A2A", bands = { "6A2A8A", "8A1030" }, hills = { "1E4A2A", "2A5A30" }, hives = { "4A4A50", "FF7A1A" } })
 BUILD.aradiahive = hive("aradia", { rock = "2A3A2A", ground = "2E5A2A", bands = { "1E5A6A", "0E2A3A" }, hills = { "2E5A2A", "1E4A24" },
 	extra = function() -- ruins on the hills
@@ -840,6 +844,10 @@ function BUILD.lohac() -- heat and clockwork: the whole land is a machine standi
 		table.insert(steps, function(t) m:PivotTo(pivot * A(0, 0, math.sin(t * 1.6) * 0.5 * i)) end)
 	end
 end
+BUILD.lohac = hive("lohac", { gate = 150, walk = true, also = function()
+	local ash = P(V(260, 2, 260), CF(0, -4, 0), PAPER, nil, { Transparency = 1 })
+	K.emitter(ash, hex("FF9A3C"), 30, 6, 12, 0.4, 25, { EmissionDirection = Enum.NormalId.Top })
+end }, BUILD.lohac)
 
 function BUILD.lofaf() -- frost and frogs: a frozen forest, a temple, and the sky on fire in green
 	local rock, snow, pine = hex("34506E"), hex("CFE0F2"), hex("1E5A4A")
@@ -884,6 +892,12 @@ function BUILD.lofaf() -- frost and frogs: a frozen forest, a temple, and the sk
 	for i = 1, 6 do GL(polar(i, 6, 430, rng:NextNumber(40, 150), 0.3), 330, i % 2 == 0 and hex("2E8FB0") or hex("3C5CB8"), 0.6) end
 end
 
+local function colours()
+	local cloud = P(V(220, 1, 220), CF(0, 62, 0), PAPER, nil, { Transparency = 1 }) -- the land's own colours in the rain
+	for i, c in { "FF8FB8", "FFE08A", "8FE8C8", "9FB8FF" } do
+		K.emitter(cloud, hex(c), 34, 1.1, 78, 0.14, 0, { EmissionDirection = Enum.NormalId.Bottom, Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(3) })
+	end
+end
 function BUILD.lolar() -- light and rain: white ruins on a shallow sea, and every colour falling
 	local sand, sea, stone = hex("D8CCD8"), hex("3A4E88"), hex("E6DEEA")
 	common(hex("6C5E86"), sand, { checks = 12 })
@@ -919,13 +933,11 @@ function BUILD.lolar() -- light and rain: white ruins on a shallow sea, and ever
 		beam.Color, beam.Transparency = ColorSequence.new(hex("FFE8A8")), NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.82), NumberSequenceKeypoint.new(1, 1) })
 		beam.Parent = holder
 	end
-	local cloud = P(V(220, 1, 220), CF(0, 62, 0), PAPER, nil, { Transparency = 1 }) -- the land's own colours in the rain
-	for i, c in { "FF8FB8", "FFE08A", "8FE8C8", "9FB8FF" } do
-		K.emitter(cloud, hex(c), 34, 1.1, 78, 0.14, 0, { EmissionDirection = Enum.NormalId.Bottom, Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(3) })
-	end
+	if not again then colours() end
 	skaia(V(330, 210, -520), 130, 0.1)
 	for i = 1, 8 do GL(polar(i, 8, 430, rng:NextNumber(40, 190), 0.3), 350, hex(({ "E88AC8", "8A7CF0", "FFB88A", "62A8F0" })[i % 4 + 1]), 0.58) end
 end
+BUILD.lolar = hive("lolar", { walk = true, also = colours }, BUILD.lolar)
 
 --[[ The two dream moons: the paved square is the top of a small ball with the kingdom's city standing out of it on every side, and the
 chain goes up to the planet overhead (client/Moons has the panels and the buildings). The plain ball shows until the city is up. ]]
@@ -994,9 +1006,7 @@ function BUILD.veil() -- the belt of meteors: black sky, not a star in it, and a
 	end)
 end
 
-function BUILD.dreambubble() -- other people's memories, each in its own bubble
-	common(hex("8A78B0"), hex("E8DCF8"), { checks = 26, homeless = true })
-	sky("B45AA8", "5A78C8", "8458C8", "C08A68")
+local function memories()
 	local pastel = { "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0", "E0CCFF" }
 	for i = 1, 12 do
 		local at, d = C * polar(i, 12, rng:NextNumber(150, 215), rng:NextNumber(4, 80), 0.15), rng:NextNumber(40, 66)
@@ -1015,9 +1025,15 @@ function BUILD.dreambubble() -- other people's memories, each in its own bubble
 		m.Parent = F
 		bob(m, 5, 0.3)
 	end
+end
+function BUILD.dreambubble() -- other people's memories, each in its own bubble
+	common(hex("8A78B0"), hex("E8DCF8"), { checks = 26, homeless = true })
+	sky("B45AA8", "5A78C8", "8458C8", "C08A68")
+	if not again then memories() end
 	for i = 1, 8 do GL(polar(i, 8, 420, rng:NextNumber(0, 190), 0.3), 380, hex(({ "FF9ADC", "8AB8FF", "B08AFF", "FFD09A" })[i % 4 + 1]), 0.5) end
 	skaia(V(0, 260, -640), 190)
 end
+BUILD.dreambubble = hive("dreambubble", { also = memories }, BUILD.dreambubble)
 
 function BUILD.dreams() -- the social world (server/Dreams): a green sky full of other people's bubbles, none of them close
 	sky("2E9A6A", "1E6A6A", "5AC08A", "24507A")
