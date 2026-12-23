@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local S = require(script.Parent.Style)
+local Kit = require(script.Parent.Kit)
 local C, new = S.C, S.new
 
 local Pester = {}
@@ -26,9 +27,11 @@ hs:GetPropertyChangedSignal("Enabled"):Connect(sync)
 pg.DescendantAdded:Connect(watch)
 local found = pg:FindFirstChild("BoonOffer", true)
 if found then watch(found) end
+local function place(x) return Kit.short() and UDim2.new(1, x, 0, 64) or UDim2.new(1, x, 0.3, 0) end -- on a phone: above Dodge and Block
 local win = new("CanvasGroup", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y,
-	Position = UDim2.new(1, 360, 0.3, 0), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },
+	Position = place(360), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },
 	{ S.border(C.ink, 4), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
+Kit.bigger(win, 0.7)
 local bar = new("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundColor3 = C.pester, BorderSizePixel = 0, LayoutOrder = 0, Parent = win })
 new("Frame", { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = bar })
 S.text({ Text = "pesterchum", Size = UDim2.new(1, -16, 1, -2), Position = UDim2.fromOffset(8, 0), FontFace = S.COMIC, TextSize = 19, Parent = bar })
@@ -45,7 +48,7 @@ local function esc(s) return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "
 local function show(on)
 	if on == shown then return end
 	shown = on
-	S.tween(win, 0.3, { Position = UDim2.new(1, on and -16 or 360, 0.3, 0), GroupTransparency = on and 0 or 1 })
+	S.tween(win, 0.3, { Position = place(on and -16 or 360), GroupTransparency = on and 0 or 1 })
 end
 
 local function addLine(l)

@@ -113,21 +113,24 @@ end
 local back = Kit.chip({ Text = "<== BACK", Size = UDim2.fromOffset(150, 42), Position = UDim2.fromOffset(20, 18), TextSize = 18, FontFace = S.HEAVY, Visible = false, ZIndex = 30, Parent = gui }, function() go("home") end)
 local holder = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = gui })
 local fitFrame = new("Frame", { Size = UDim2.fromOffset(640, 590), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, Parent = holder })
-Kit.page(fitFrame, 640, 590, 90, { onClose = function() go("home") end, bottom = 22 })
+local fitScale = Kit.page(fitFrame, 640, 590, 90, { onClose = function() go("home") end, bottom = 22 })
 local _, openSettings = SettingsUI.build(fitFrame, { onClose = function() go("home") end, onReplay = function() Menu.replay() end })
 
 local credits = new("Frame", { Size = UDim2.fromOffset(600, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.36, 0.5), BackgroundColor3 = P.paper, BorderSizePixel = 0, Rotation = -0.7, Visible = false, Parent = gui }, { S.border(P.void, 5) })
 Kit.page(credits, 600, 560, 150, { onClose = function() go("home") end, bottom = 22 })
 text({ Text = "THE RESPONSIBLE PARTIES", Size = UDim2.new(1, -40, 0, 60), Position = UDim2.fromOffset(24, 12), FontFace = S.COMIC, TextSize = 50, TextColor3 = P.void, Parent = credits })
-for i, c in {
+local creditY = 84
+for _, c in {
 	{ "HOMESTUCK, ITS WORLD AND ITS CHARACTERS", "Andrew Hussie. This is an unofficial fan game, not affiliated with or endorsed by its creators." },
 	{ "CONCEPT AND DIRECTION", "The person who made this place. They asked for falling checkerboards. They got falling checkerboards." },
 	{ "OUTFITS (ROBLOX CATALOG)", "SKAIA NET, Quick Dive, Soup's Madhouse, Sigma Rizzlers Ohio Clothing, Sillycon Valley, NYCTO'S CESSPOOL, AlumxX, Viridiantly, Furude Shrine, VoidThe_Unknown, Bicyclopss, Cultist_Daniel, NBC Shirt Makers, mametchi. Hoods: Hivebent. Horns: Archie's UGC Workshop." },
 	{ "SOUND", "Recordings from APM Music and Pro Sound Effects, licensed through Roblox. The eight-note theme belongs to this game." },
 	{ "SPECIAL THANKS", "The salamander. Whoever is behind the sun. You, for reading credits." },
 } do
-	text({ Text = c[1], Size = UDim2.new(1, -48, 0, 16), Position = UDim2.fromOffset(26, 84 + (i - 1) * 92), FontFace = S.PIXEL, TextSize = 11, TextColor3 = P.blood, Parent = credits })
-	text({ Text = c[2], Size = UDim2.new(1, -52, 0, 60), Position = UDim2.fromOffset(26, 106 + (i - 1) * 92), FontFace = S.CLEAN, TextSize = 18, TextColor3 = P.void, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = credits })
+	local tall = math.ceil(#c[2] / 64) * 20 + 4 -- the outfit makers are the longest, and nobody is to be left out
+	text({ Text = c[1], Size = UDim2.new(1, -48, 0, 16), Position = UDim2.fromOffset(26, creditY), FontFace = S.PIXEL, TextSize = 11, TextColor3 = P.blood, Parent = credits })
+	text({ Text = c[2], Size = UDim2.new(1, -52, 0, tall), Position = UDim2.fromOffset(26, creditY + 20), FontFace = S.CLEAN, TextSize = 18, TextColor3 = P.void, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = credits })
+	creditY += tall + 40
 end
 
 local function placePanels() -- beside the scenery on wide screens, in front of it on narrow ones
@@ -139,9 +142,11 @@ local function placePanels() -- beside the scenery on wide screens, in front of 
 	strip.Size, readScale.Scale = UDim2.new(1, 0, 0, short and 22 or 30), short and 0.62 or 1
 	if strip.Position.Y.Offset < 0 then strip.Position = UDim2.new(0, 0, 1, -strip.Size.Y.Offset) end
 	wide = wide and not short -- those have the whole width of a phone to themselves
-	fitFrame.Position, credits.Position = UDim2.fromScale(wide and 0.7 or 0.5, 0.5), UDim2.fromScale(wide and 0.34 or 0.5, 0.5)
+	local k = fitScale.Scale * 320 -- half of it
+	fitFrame.Position, credits.Position = wide and UDim2.new(0, math.min(vp.X * 0.7, vp.X - k - 24), 0.5, 0) or UDim2.fromScale(0.5, 0.5), UDim2.fromScale(wide and 0.34 or 0.5, 0.5)
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(placePanels)
+fitScale:GetPropertyChangedSignal("Scale"):Connect(placePanels)
 placePanels()
 local function padFocus(inst) GuiService.SelectedObject = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and inst or nil end
 local function slide(on)

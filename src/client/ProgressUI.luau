@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Progress = require(Shared.Progress)
 local S = require(script.Parent.Style)
+local Kit = require(script.Parent.Kit)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
 local player = Players.LocalPlayer
@@ -133,7 +134,7 @@ return function(UI, kit)
 		end
 		goalBtn.Text = "==> GOALS" .. (ready > 0 and string.format(" · %d DONE", ready) or "")
 		upBtn.Text = "==> UPGRADES" .. (afford > 0 and string.format(" · %d READY", afford) or "")
-		track.Visible = top ~= nil
+		track.Visible = top ~= nil and not (Kit.short() and player:GetAttribute("Run")) -- on a phone the boons need its place
 		if not top then return end
 		trackT.Text = top.done and string.format("DONE: %s · +%d", top.text:upper(), top.reward) or string.format("%s · %d/%d", top.text:upper(), top.have, top.need)
 		trackFill.BackgroundColor3 = top.done and C.health or C.sburb
@@ -147,8 +148,9 @@ return function(UI, kit)
 	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
 	local keys = pad and { "<", "v", ">" } or { "1", "2", "3" } -- D-pad on a controller
 	local cards = {}
+	local STEP = Kit.short() and 81 or 86 -- a phone's Dodge is right under the third
 	for i = 1, 3 do
-		local b = button({ Text = "", Size = UDim2.new(1, 0, 0, 78), Position = UDim2.fromOffset(0, 32 + (i - 1) * 86) }, function() UI.pickBoon(i) end)
+		local b = button({ Text = "", Size = UDim2.new(1, 0, 0, 78), Position = UDim2.fromOffset(0, 32 + (i - 1) * STEP) }, function() UI.pickBoon(i) end)
 		b.Parent = boonF
 		local band = new("Frame", { Size = UDim2.new(0, 44, 1, 0), BorderSizePixel = 0, Parent = b })
 		cards[i] = { b = b, band = band,
@@ -162,7 +164,7 @@ return function(UI, kit)
 	local touch
 	local function placeBoons() -- touch: the cards go up and the reroll beside them, clear of the fight buttons
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		boonF.Position = touch and UDim2.new(1, -306, 0, 142) or UDim2.new(1, -306, 0.5, -160)
+		boonF.Position = touch and UDim2.new(1, -306, 0, Kit.short() and 80 or 142) or UDim2.new(1, -306, 0.5, -160)
 		rerollB.Position = touch and UDim2.fromOffset(-136, 118) or UDim2.fromOffset(0, 292)
 		rerollB.Size = touch and UDim2.fromOffset(122, 78) or UDim2.new(1, 0, 0, 28)
 	end
@@ -170,6 +172,7 @@ return function(UI, kit)
 	placeBoons()
 	local chips = new("Frame", { Size = UDim2.fromOffset(520, 28), Position = UDim2.new(0, 134, 1, -174), BackgroundTransparency = 1, Parent = gui },
 		{ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	UI.boonChips = chips -- client/Hud puts them beside MENU on a phone
 
 	function UI.pickBoon(i)
 		if boonF.Visible and gui.Enabled then task.spawn(request, i == 4 and "reroll" or "boon", i) end
@@ -199,7 +202,7 @@ return function(UI, kit)
 			c.name.Text, c.text.Text = b.name:upper(), b.text
 			c.rarity.Text, c.rarity.TextColor3 = b.rarity:upper(), ink(col)
 			if sig ~= shown then -- deal the cards in from the edge, one after another
-				local home = UDim2.fromOffset(0, 32 + (i - 1) * 86)
+				local home = UDim2.fromOffset(0, 32 + (i - 1) * STEP)
 				c.b.Position = home + UDim2.fromOffset(340, 0)
 				task.delay((i - 1) * 0.09, tween, c.b, 0.4, { Position = home }, Enum.EasingStyle.Back)
 			end

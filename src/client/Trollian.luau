@@ -496,6 +496,7 @@ local function nextSlip()
 	if now or #queue == 0 then return end
 	now = table.remove(queue, 1)
 	local mine = now
+	Kit.turn(slip)
 	slipT.Text, slipS.Text, slipBar.BackgroundColor3 = mine.title, mine.line, hex(mine.color)
 	slip.Yes.Visible, slip.No.Visible = mine.yes ~= nil, mine.yes ~= nil
 	if mine.yes then slip.Yes.Text = mine.yes end
@@ -503,15 +504,15 @@ local function nextSlip()
 	if slipArt then slipArt:Destroy() slipArt = nil end
 	if mine.badge then slipArt = token(slip, mine.badge, 50, O(242, 7), 8) end
 	slipT.Size, slipS.Size = O(mine.badge and 220 or 272, 24), O(mine.badge and 220 or 272, mine.badge and 28 or 16)
-	slip.Visible, slip.Position = true, U2(1, 320, 0.5, 0)
+	slip.Visible, slip.Position = true, Kit.out(300, 0.5)
 	Audio.play("select", 0.6)
-	S.tween(slip, 0.3, { Position = U2(1, -316, 0.5, 0) })
+	S.tween(slip, 0.3, { Position = Kit.home(300, slip.Size.Y.Offset, 0.5) })
 	task.delay(mine.dur, function() if now == mine then Trollian.shut() end end)
 end
 function Trollian.shut()
-	S.tween(slip, 0.25, { Position = U2(1, 320, 0.5, 0) })
+	S.tween(slip, 0.25, { Position = Kit.out(300, 0.5) })
 	local was = now
-	task.delay(0.3, function() if now == was then now = nil slip.Visible = false nextSlip() end end)
+	task.delay(0.3, function() if now == was then now = nil slip.Visible = false Kit.over(slip) nextSlip() end end)
 end
 S.button({ Name = "Yes", Text = "", Size = O(132, 30), Position = O(18, 52), TextSize = 13, ZIndex = 8 }, function()
 	local mine = now

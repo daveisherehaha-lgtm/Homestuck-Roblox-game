@@ -428,13 +428,15 @@ local function popNext()
 		if #waiting >= 4 then popName.Text = #waiting + 1 .. " NEW THINGS TO WEAR" table.clear(waiting)
 		else popName.Text = d.name .. (d.cost and "\n" .. d.cost .. " GRIST" or "") end
 		popArt.Image, popArt.BackgroundColor3 = picture(d), hex(d.color):Lerp(C.ink, 0.35)
-		pop.Position, pop.Visible = U2(1, 320, 0.38, 0), true
+		Kit.turn(pop)
+		pop.Position, pop.Visible = Kit.out(300, 0.38), true
 		Audio.play("select", 0.6)
-		S.tween(pop, 0.3, { Position = U2(1, -316, 0.38, 0) })
+		S.tween(pop, 0.3, { Position = Kit.home(300, 78, 0.38) })
 		task.wait(3)
-		S.tween(pop, 0.25, { Position = U2(1, 320, 0.38, 0) })
+		S.tween(pop, 0.25, { Position = Kit.out(300, 0.38) })
 		task.wait(0.3)
 		pop.Visible = false
+		Kit.over(pop)
 	end
 	popping = false
 end

@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Net = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Net"))
 local S = require(script.Parent.Style)
 local UI = require(script.Parent.UI)
+local Kit = require(script.Parent.Kit)
 
 local player = Players.LocalPlayer
 local P, new, text = S.P, S.new, S.text
@@ -83,6 +84,7 @@ S.button({ Text = "STOP", Size = UDim2.fromOffset(84, 32), Position = UDim2.from
 	function() UI.request("seek") end)
 player:GetAttributeChangedSignal("Seeking"):Connect(function()
 	local s = player:GetAttribute("Seeking")
+	seek.Position = UDim2.new(0.5, -196, 0, Kit.short() and 74 or 12) -- on a phone your health is up there
 	seek.Visible, what.Text = s ~= nil, s or ""
 end)
 

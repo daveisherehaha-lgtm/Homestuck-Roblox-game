@@ -85,8 +85,9 @@ local Hud = require(script.Parent.Hud)(UI, gui, overlay)
 UI.refreshAbilities, UI.cooldown, UI.cooldownCut, UI.setAspect, UI.boss, UI.bossBar = Hud.refresh, Hud.cooldown, Hud.cooldownCut, Hud.aspect, Hud.boss, Hud.bossBar
 Settings.onChange(function() rescale() Hud.refresh() end)
 ------------------------------------------------------------------ session objective
-local obj = new("Frame", { Size = UDim2.fromOffset(540, 74), Position = UDim2.new(0.5, -270, 0, 14), BackgroundColor3 = S.P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = gui }, { S.border(S.P.paper, 2) })
+local obj = new("Frame", { Size = UDim2.fromOffset(540, 74), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), BackgroundColor3 = S.P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = gui }, { S.border(S.P.paper, 2) })
 new("Frame", { Size = UDim2.new(0, 8, 1, 0), BackgroundColor3 = C.sburb, BorderSizePixel = 0, Parent = obj })
+Kit.bigger(obj, 1.25)
 local objFloor = text({ Text = "", Size = UDim2.new(1, -28, 0, 26), Position = UDim2.fromOffset(20, 4), FontFace = S.COMIC, TextSize = 24, TextColor3 = S.P.green, Parent = obj })
 local objText = text({ Text = "", Size = UDim2.new(1, -28, 0, 18), Position = UDim2.fromOffset(20, 31), FontFace = S.BOLD, TextSize = 14, TextColor3 = S.P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = obj })
 local objMeta = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = UDim2.fromOffset(20, 53), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = S.P.dream, Parent = obj })
@@ -96,14 +97,18 @@ local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 
 function UI.toast(msg, color, small)
+	local edge = S.border(S.P.paper, 2) -- a group doesn't take its own outline along when it fades
+	edge.Transparency = 1
 	local g = new("CanvasGroup", { Size = UDim2.fromOffset(small and 200 or 500, small and 28 or 36), BackgroundColor3 = S.P.void,
-		BorderSizePixel = 0, GroupTransparency = 1, Parent = toasts }, { S.border(S.P.paper, 2) })
+		BorderSizePixel = 0, GroupTransparency = 1, Parent = toasts }, { edge })
 	new("Frame", { Size = UDim2.new(0, 6, 1, 0), BackgroundColor3 = color and hex(color) or S.P.green, BorderSizePixel = 0, Parent = g })
 	text({ Text = small and msg or ("-- " .. msg .. " --"), Size = UDim2.new(1, -24, 1, 0), Position = UDim2.fromOffset(16, 0), FontFace = S.BOLD, TextColor3 = S.P.paper,
 		TextSize = small and SZ.caption or SZ.body, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, Parent = g })
 	tween(g, 0.18, { GroupTransparency = 0 })
+	tween(edge, 0.18, { Transparency = 0 })
 	task.delay(small and 1.1 or 3.4, function()
 		tween(g, 0.35, { GroupTransparency = 1 })
+		tween(edge, 0.35, { Transparency = 1 })
 		task.wait(0.4)
 		g:Destroy()
 	end)
@@ -928,7 +933,7 @@ for i, t in { { "stats", "PROFILE" }, { "items", "INVENTORY" } } do
 end
 
 ------------------------------------------------------------------ SESSION LOBBY (shown while standing on the gate)
-local lobbyW, yBody = S.window({ Size = UDim2.fromOffset(760, 318), Position = UDim2.new(0.5, -380, 0, 12), Visible = false, ZIndex = 4, Parent = gui }, "SESSION LOBBY", C.sburb)
+local lobbyW, yBody = S.window({ Size = UDim2.fromOffset(760, 318), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Visible = false, ZIndex = 4, Parent = gui }, "SESSION LOBBY", C.sburb)
 local seats = {}
 for i = 1, 4 do
 	local f = card({ Size = UDim2.fromOffset(134, 222), Position = UDim2.fromOffset(12 + (i - 1) * 144, 12), BackgroundColor3 = C.page, Parent = yBody })
@@ -989,12 +994,13 @@ local waitFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 =
 lobbyVisible = function(on)
 	if on and not lobbyW.Visible then
 		UI.close() -- the gate is the news; anything opened after this stays open
-		lobbyW.Position = UDim2.new(0.5, -380, 0, -340)
-		tween(lobbyW, 0.45, { Position = UDim2.new(0.5, -380, 0, 12) })
+		lobbyW.Position = UDim2.new(0.5, 0, 0, -540)
+		tween(lobbyW, 0.45, { Position = UDim2.new(0.5, 0, 0, Kit.short() and 116 or 12) })
 	end
 	lobbyW.Visible = on
-	toasts.Position = UDim2.new(0.5, -260, 0, on and lobbyW.Size.Y.Offset + 26 or 164)
+	toasts.Position = UDim2.new(0.5, -260, 0, on and (Kit.short() and 10 or lobbyW.Size.Y.Offset + 26) or 164)
 end
+Kit.bigger(lobbyW, 1.25)
 local lobbyTitle
 for _, t in lobbyW:GetDescendants() do if t:IsA("TextLabel") and t.Text == "SESSION LOBBY" then lobbyTitle = t end end
 showLobby = function(d)
@@ -1199,26 +1205,23 @@ end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
 local sessionBtn = sideBtn("SBURB GATE", 11, function()
-	if busy() then request("leave") else
-		if menus.phone.Visible then UI.close() end
-		request("enter")
-	end
+	if menus.phone.Visible then UI.close() end
+	request(busy() and "leave" or "enter")
 end, "command")
 -- A phone has no room for the list: its lower half is where the thumb steers. There it is one button, and the list a window of its own, as big as fingers.
 local phoneW, phoneBody = window(660, 282, "WHAT WILL YOU DO?", C.sburb)
 menus.phone = phoneW
 local menuBtn = button({ Name = "Menu", Text = "MENU", Size = UDim2.fromOffset(190, 72), TextSize = 34, Visible = false }, function() UI.open("phone") end, "command")
 menuBtn.Parent = gui
-local sideList, sideScale = side:FindFirstChildOfClass("UIListLayout"), new("UIScale", { Parent = side })
+local sideList = side:FindFirstChildOfClass("UIListLayout")
 local function dress()
-	local small = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	local folded = small and not busy()
+	local folded = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	for _, x in side:GetChildren() do if x:IsA("UIGridLayout") then x:Destroy() end end
 	sideList.Parent = not folded and side or nil
 	if folded then new("UIGridLayout", { CellSize = UDim2.fromOffset(206, 52), CellPadding = UDim2.fromOffset(9, 9), SortOrder = Enum.SortOrder.LayoutOrder, Parent = side }) end
 	side.Size = folded and UDim2.new(1, -20, 1, -16) or UDim2.fromOffset(210, 506)
 	side.Parent = folded and phoneBody or gui
-	sideScale.Scale = small and not folded and 1.5 or 1
+	phoneW.Size = UDim2.fromOffset(660, busy() and 99 or 282) -- a fight only has the way out and the settings
 	menuBtn.Visible = folded
 	placeSide()
 	if folded then menuBtn.Position, side.Position = side.Position, UDim2.fromOffset(10, 10) end

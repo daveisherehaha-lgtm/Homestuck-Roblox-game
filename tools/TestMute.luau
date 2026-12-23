@@ -24,6 +24,7 @@ local function box(o) -- what of the screen its scrolling frames leave it
 end
 local function scaleOf(o) local k = 1 while o do local u = o:FindFirstChildOfClass("UIScale") if u then k *= u.Scale end o = o.Parent end return k end
 f.OnInvoke = function(what, name)
+	if what == "heap" then return gcinfo() / 1024 end -- MB of Luau memory in the client's own scripts
 	local vp, texts, small, off, cut = workspace.CurrentCamera.ViewportSize, {}, {}, {}, {}
 	for _, g in pl.PlayerGui:GetChildren() do
 		if not g:IsA("ScreenGui") or type(what) == "table" and not table.find(what, g.Name) then continue end

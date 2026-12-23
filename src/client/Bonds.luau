@@ -190,13 +190,15 @@ local function slip()
 		local d = L.kinds[b.kind]
 		popSign.Text, popSign.TextColor3 = d.sign, ink(d.color)
 		popWho.Text, popName.Text = first(b.a) .. " AND " .. first(b.b) .. " · +" .. L.PAY, b.name
-		pop.Position, pop.Visible = U2(1, 300, 0.52, 88), true
-		TweenService:Create(pop, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = U2(1, -302, 0.52, 88) }):Play()
+		Kit.turn(pop)
+		pop.Position, pop.Visible = Kit.out(286, 0.52, 88), true
+		TweenService:Create(pop, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = Kit.home(286, 64, 0.52, 88) }):Play()
 		Audio.play("sparkle", 0.5)
 		task.wait(3.6)
-		TweenService:Create(pop, TweenInfo.new(0.25), { Position = U2(1, 300, 0.52, 88) }):Play()
+		TweenService:Create(pop, TweenInfo.new(0.25), { Position = Kit.out(286, 0.52, 88) }):Play()
 		task.wait(0.3)
 		pop.Visible = false
+		Kit.over(pop)
 	end
 	showing = false
 end

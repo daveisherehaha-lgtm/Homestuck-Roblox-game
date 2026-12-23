@@ -88,10 +88,14 @@ return function(UI, gui, overlay)
 				if me:GetAttribute("Run") or me:GetAttribute("Match") then
 					home, side.Position = UDim2.fromOffset(22, under + 20), UDim2.fromOffset(22, under + 152)
 				else
-					home, side.Position = UDim2.fromOffset(top.Min.X / k + 22, 30), UDim2.fromOffset(22, under)
+					home, side.Position = UDim2.fromOffset(math.max(top.Min.X / k + 22, Kit.short() and 0 or 264), 30), UDim2.fromOffset(22, under) -- a tablet has the whole list there
 				end
 			end
 			status.Position = home
+			local fight = me:GetAttribute("Run") or me:GetAttribute("Match")
+			local small = workspace.CurrentCamera.ViewportSize.Y < 480 and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			if UI.boonChips then UI.boonChips.Position = small and UDim2.fromOffset(224, side.Position.Y.Offset + 22) or UDim2.new(0, 134, 1, -174) end
+			if Hud.party then Hud.party.Position = small and fight and UDim2.fromOffset(22, side.Position.Y.Offset + 84) or UDim2.new(0, 22, 0.5, -70) end -- under MENU
 		end
 		go()
 		return go -- client/UI calls it when the size, the input or what the player is doing changes
@@ -294,7 +298,7 @@ return function(UI, gui, overlay)
 		bossName.Text, bossF.Visible = title:upper(), true
 		bossFill.Size, bossLag.Size = UDim2.fromScale(0, 1), UDim2.fromScale(0, 1)
 		bossF.Position = UDim2.new(0.5, -320, 0, -80)
-		tween(bossF, 0.5, { Position = UDim2.new(0.5, -320, 0, 100) }, Enum.EasingStyle.Back)
+		tween(bossF, 0.5, { Position = UDim2.new(0.5, -320, 0, Kit.short() and 114 or 100) }, Enum.EasingStyle.Back)
 		local function upd()
 			if my ~= bossToken then return end
 			local left = 0
@@ -322,6 +326,7 @@ return function(UI, gui, overlay)
 
 	------------------------------------------------------------------ the rest of the party
 	local partyF = new("Frame", { Size = UDim2.fromOffset(210, 160), Position = UDim2.new(0, 22, 0.5, -70), BackgroundTransparency = 1, Parent = gui }, { new("UIListLayout", { Padding = UDim.new(0, 8) }) })
+	Hud.party = partyF -- Hud.place puts it where there is room
 	local mates = {}
 	local function refreshParty()
 		local run = player:GetAttribute("Run")

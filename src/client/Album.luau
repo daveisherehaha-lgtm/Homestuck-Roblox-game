@@ -558,13 +558,15 @@ local function popNext()
 			art = new("Frame", { Size = U2(1, 0, 1, -8), BackgroundTransparency = 1, Parent = popBack })
 			mark(c, art, 30)
 		end
-		pop.Position, pop.Visible = U2(1, 20, 0.52, 0), true
+		Kit.turn(pop)
+		pop.Position, pop.Visible = Kit.out(286, 0.52), true
 		Audio.play("select", 0.6)
-		S.tween(pop, 0.3, { Position = U2(1, -302, 0.52, 0) })
+		S.tween(pop, 0.3, { Position = Kit.home(286, 78, 0.52) })
 		task.wait(2.3)
-		S.tween(pop, 0.25, { Position = U2(1, 20, 0.52, 0) })
+		S.tween(pop, 0.25, { Position = Kit.out(286, 0.52) })
 		task.wait(0.3)
 		pop.Visible = false
+		Kit.over(pop)
 		art:Destroy()
 	end
 	popping = false

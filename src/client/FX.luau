@@ -724,8 +724,12 @@ local LADDER = 7 -- rungs on the card
 local function echeladder(d)
 	local top = math.max(d.rung, LADDER)
 	local gui = S.new("ScreenGui", { Name = "Echeladder", IgnoreGuiInset = true, DisplayOrder = 30, ResetOnSpawn = false, Parent = player.PlayerGui })
-	local card = S.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 260, 0.45, 0), Size = UDim2.fromOffset(232, 348),
+	local small = workspace.CurrentCamera.ViewportSize.Y < 480 -- a phone: half the size, over the attack buttons, and what it paid beside it
+	local away, home = UDim2.new(1, 260, 0.45, 0), UDim2.new(1, -16, 0.45, 0)
+	if small then away, home = UDim2.new(1, 140, 0, 124), UDim2.new(1, -16, 0, 124) end
+	local card = S.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = away, Size = UDim2.fromOffset(232, 348),
 		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Rotation = 1.5, Parent = gui }, { S.border(S.C.ink, 4) })
+	S.new("UIScale", { Scale = small and 0.5 or 1, Parent = card })
 	S.new("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = S.C.ink, BorderSizePixel = 0, Parent = card }, {
 		S.text({ Text = "ECHELADDER", Size = UDim2.fromScale(1, 1), FontFace = S.BOLD, TextSize = S.SIZE.heading,
 			TextColor3 = S.P.gold, TextXAlignment = Enum.TextXAlignment.Center }) })
@@ -741,10 +745,10 @@ local function echeladder(d)
 	end
 	for _, x in { 12, 212 } do S.new("Frame", { Position = UDim2.fromOffset(x, 32), Size = UDim2.fromOffset(8, 312), BackgroundColor3 = S.C.ink, BorderSizePixel = 0, Parent = card }) end
 	local paid = S.text({ Text = "+" .. (d.grist or 0) .. " GRIST" .. (#(d.opens or {}) > 0 and ("\nGOD TIER OPENS: " .. table.concat(d.opens, ", ")) or ""),
-		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0.45, 182), Size = UDim2.fromOffset(300, 40), TextWrapped = true,
+		AnchorPoint = Vector2.new(1, 0), Position = small and UDim2.new(1, -142, 0, 60) or UDim2.new(1, -16, 0.45, 182), Size = UDim2.fromOffset(300, 40), TextWrapped = true,
 		FontFace = S.BOLD, TextSize = S.SIZE.heading, TextColor3 = S.P.gold, TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Top, TextTransparency = 1, TextStrokeTransparency = 1, Parent = gui })
-	S.tween(card, 0.35, { Position = UDim2.new(1, -16, 0.45, 0) })
+	S.tween(card, 0.35, { Position = home })
 	-- climb: each rung lights in turn, the pitch rising with it
 	local from = math.max(top - LADDER, d.from or d.rung - 1)
 	for r = from + 1, d.rung do
@@ -763,7 +767,7 @@ local function echeladder(d)
 		S.tween(paid, 0.25, { TextTransparency = 0, TextStrokeTransparency = 0.2 })
 	end)
 	task.delay(landed + 2.4, function()
-		S.tween(card, 0.3, { Position = UDim2.new(1, 260, 0.45, 0) })
+		S.tween(card, 0.3, { Position = away })
 		S.tween(paid, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
 		task.delay(0.35, function() gui:Destroy() end)
 	end)

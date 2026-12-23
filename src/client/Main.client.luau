@@ -36,6 +36,7 @@ require(script.Parent.Gallery) -- the Trophy Hall's exhibits
 require(script.Parent.Archive) -- the ancestors in theirs
 require(script.Parent.Ascents) -- the God Tier trials
 require(script.Parent.Lairs) -- the Denizens, in their chambers
+require(script.Parent.Far) -- what is too far off to see isn't drawn
 
 local player = Players.LocalPlayer
 local V = Vector3.new
