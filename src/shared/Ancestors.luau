@@ -18,7 +18,7 @@ A.pieces = { { id = "found", name = "DISCOVERED", worth = 10 }, { id = "page", n
 	{ id = "won", name = "THEIR PAGE, CLOSED", worth = 30 }, { id = "goal", name = "HOW IT SHOULD HAVE GONE", worth = 20 }, { id = "heir", name = "IN THE FAMILY", worth = 10 } }
 A.order = { "mindfang", "dualscar", "redglare", "darkleer", "highblood", "summoner", "condesce" }
 
-A.size = { mindfang = { h = 9.2, w = 4.6 }, dualscar = { h = 10.4, w = 6 }, redglare = { h = 9.2, w = 4.6 }, darkleer = { h = 10.2, w = 5.6 }, highblood = { h = 15, w = 9 }, summoner = { h = 11.4, w = 11 }, condesce = { h = 12, w = 7 } } -- their bodies (client/Forebears), in studs: for cameras and plinths
+A.size = { mindfang = { h = 9.2, w = 4.6 }, dualscar = { h = 10.4, w = 6 }, redglare = { h = 9.2, w = 4.6 }, darkleer = { h = 10.2, w = 5.6 }, highblood = { h = 16, w = 11 }, summoner = { h = 13, w = 11.5 }, condesce = { h = 12, w = 7 } } -- their bodies (client/Forebears), in studs: for cameras and plinths
 
 A.list = {
 	mindfang = { name = "Marquise Spinneret Mindfang", short = "MINDFANG", sign = "scorpio", color = "005682", glow = "2A9AE0", heirs = { "vriska", "aranea" }, floor = "vriskahive", second = "eridanhive",

@@ -34,9 +34,11 @@ end
 for kind, looks in LOOKS do
 	for v = 1, #looks do table.insert(wanted, kind .. ":" .. v) end
 end
+for kind, looks in U.FOREBEARS do LOOKS[kind] = looks end -- after the queue: only when one is asked for
 task.spawn(function() -- one at a time; a kind seen in a fight jumps the queue
-	while #wanted > 0 do
+	while true do
 		local key = table.remove(wanted, 1)
+		if not key then task.wait(0.2) continue end
 		if ready[key] == nil then
 			local kind, v = key:match("^(%a+):(%d+)$")
 			local ok, err = pcall(function() U.new(kind, tonumber(v)):Destroy() end)

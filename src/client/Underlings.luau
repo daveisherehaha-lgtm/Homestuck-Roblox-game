@@ -2182,6 +2182,9 @@ U.EXILES = Exiles.looks
 -- THE CONDESCE: client/Condesce, on the Exiles' helpers.
 local Condesce = require(script.Parent.Condesce)(TALK, Exiles)
 U.CONDESCE = Condesce.looks
+-- The ancestors in the archive: client/Forebears. Not in client/Creatures' queue either: built when somebody has found one.
+local Forebears = require(script.Parent.Forebears)(TALK, Exiles)
+U.FOREBEARS = Forebears.looks
 -- LORD ENGLISH: client/English.
 local English = require(script.Parent.English)(TALK, Exiles)
 U.ENGLISH = English.looks
@@ -2199,6 +2202,7 @@ for kind, looks in U.ROBOTS do KINDS[kind] = { parts = Robots.parts[kind], looks
 for kind, looks in U.FELT do KINDS[kind] = { parts = Felt.parts[kind], looks = looks } end
 for kind, looks in U.EXILES do KINDS[kind] = { parts = Exiles.parts[kind], looks = looks } end
 for kind, looks in U.CONDESCE do KINDS[kind] = { parts = Condesce.parts[kind], looks = looks } end
+for kind, looks in U.FOREBEARS do KINDS[kind] = { parts = Forebears.parts[kind], looks = looks } end
 for kind, looks in U.ENGLISH do KINDS[kind] = { parts = English.parts[kind], looks = looks } end
 for kind, looks in U.DENIZENS do KINDS[kind] = { parts = Denizens.parts[kind], looks = looks } end
 
@@ -2291,7 +2295,7 @@ function U.attack(model, windup) local r = rigOf(model) r.atkT, r.atkW = os.cloc
 -- One of a person's or a robot's own moves ("present", "victory"...: client/HumanBroRevised's MOVES, client/Robots). Returns whether this kind has it.
 function U.play(model, name)
 	local r = rigOf(model)
-	local who = r.kind == "bro" and Bro or U.CREW[r.kind] and CREW or r.kind == "lilcal" and PUPPET or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
+	local who = r.kind == "bro" and Bro or U.CREW[r.kind] and CREW or r.kind == "lilcal" and PUPPET or U.ROBOTS[r.kind] and Robots or U.FELT[r.kind] and Felt or U.EXILES[r.kind] and Exiles or U.CONDESCE[r.kind] and Condesce or U.FOREBEARS[r.kind] and Forebears or U.ENGLISH[r.kind] and English or U.DENIZENS[r.kind] and Denizens
 	if not who or not table.find(who.moves, name) then return false end
 	r.act, r.actT, r.actW = name, os.clock(), 0
 	return true
@@ -3069,6 +3073,7 @@ for kind, pose in Robots.pose do POSES[kind] = pose end
 for kind, pose in Felt.pose do POSES[kind] = pose end
 for kind, pose in Exiles.pose do POSES[kind] = pose end
 for kind, pose in Condesce.pose do POSES[kind] = pose end
+for kind, pose in Forebears.pose do POSES[kind] = pose end
 for kind, pose in English.pose do POSES[kind] = pose end
 for kind, pose in Denizens.pose do POSES[kind] = pose end
 

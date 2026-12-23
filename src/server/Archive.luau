@@ -13,6 +13,7 @@ local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local An = require(Shared.Ancestors)
+local Paint = require(Shared.Paint)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
@@ -514,6 +515,10 @@ function Archive.step(pl, id)
 	pg.arena.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	SCENES.floor(o, pg.arena)
 	SCENES[id](o, pg.arena)
+	for _, q in pg.arena:GetDescendants() do -- so that the colours come out as they are written
+		if not q:IsA("BasePart") then continue end
+		if q.Name == "Sky" then q.Material, q.Color = Enum.Material.Neon, Paint.glowing(q.Color) elseif q.Material ~= Enum.Material.Neon then q.Color = Paint.lit(q.Color) end
+	end
 	pg.arena.Parent = workspace:WaitForChild("World")
 	local exit = pg.arena:FindFirstChild("Out")
 	World.prompt(exit, "Close the page", "THE ARCHIVE", 7).Triggered:Connect(function(who) if inside[who] == pg then out(who) end end)
@@ -529,8 +534,8 @@ function Archive.step(pl, id)
 	local go = { t[2][2][1], act = function() begin(pg) end }
 	local c = { title = a.short, color = a.glow, anywhere = true, model = e.model, start = function() return "hello" end,
 		nodes = { hello = { text = t[1], choices = { { t[2][1][1], to = "more" }, go } }, more = { text = t[2][1][2], choices = { go } } } }
-	task.delay(1.6, function() if inside[pl] == pg and not pg.t0 then Adventure.show(pl, c, "hello") end end)
-	task.delay(25, begin, pg) -- they have waited long enough
+	task.delay(3.4, function() if inside[pl] == pg and not pg.t0 then Adventure.show(pl, c, "hello") end end)
+	task.delay(27, begin, pg) -- they have waited long enough
 end
 function Archive.leave(pl, stay) -- stay: something else is about to move them (the gate button)
 	if not pl:GetAttribute("Archive") then return end
@@ -552,14 +557,14 @@ function SCENES.floor(o, parent)
 	end
 	local exit = K.cyl(0.12, 4, CF(o + V(0, 0.08, ROOM - 4)), hex("A6FF45"), "Neon", parent, { CanQuery = true, CastShadow = false })
 	exit.Name = "Out"
-	for i = 0, 4 do K.light(K.part(V(0.4, 0.4, 0.4), CF(o + V(i == 0 and 0 or math.cos(i * 1.57) * 26, 24, i == 0 and 0 or math.sin(i * 1.57) * 26)), Color3.new(), nil, parent, { Transparency = 1 }), hex("FFFFFF"), 50, 0.5) end
+	for i = 0, 4 do K.light(K.part(V(0.4, 0.4, 0.4), CF(o + V(i == 0 and 0 or math.cos(i * 1.57) * 26, 24, i == 0 and 0 or math.sin(i * 1.57) * 26)), Color3.new(), nil, parent, { Transparency = 1 }), hex("FFFFFF"), 60, 0.2) end
 end
 local function ground(o, parent, color, mat) K.cyl(4, ROOM * 2 + 8, CF(o + V(0, -2, 0)), hex(color), mat or "SmoothPlastic", parent, { CanCollide = true }) end
 local function sky(o, parent, bands, far) -- { from height, to height, colour }..., like sheets of cut paper standing round it
 	for _, b in bands do
 		for i = 0, 19 do
 			local c = CF(o) * A(0, i / 20 * math.pi * 2, 0) * CF(0, 0, -(far or 92))
-			K.part(V((far or 92) * 0.33, b[2] - b[1], 1), c * CF(0, (b[1] + b[2]) / 2, 0), hex(b[3]), b[4] or "SmoothPlastic", parent, { CastShadow = false })
+			K.part(V((far or 92) * 0.33, b[2] - b[1], 1), c * CF(0, (b[1] + b[2]) / 2, 0), hex(b[3]), nil, parent, { CastShadow = false, Name = "Sky" })
 		end
 	end
 end
@@ -586,8 +591,8 @@ local function ship(o, parent, id, wood, sail, rail) -- a deck, its rail, and tw
 	K.cyl(0.5, 178, CF(o + V(0, -7, 0)), hex("07131C"), "SmoothPlastic", parent) -- the sea
 end
 function SCENES.mindfang(o, parent)
-	ship(o, parent, "mindfang", "1A2A3E", "0A3A66", "0E1A2A")
-	sky(o, parent, { { -8, 16, "0A2A4A" }, { 16, 44, "081C36" }, { 44, 96, "050E20" } })
+	ship(o, parent, "mindfang", "2E4A6C", "0A3A66", "1A3048")
+	sky(o, parent, { { -8, 16, "12406E" }, { 16, 44, "0C2A50" }, { 44, 96, "081A36" } })
 	moons(o, parent)
 	for i = 0, 6 do -- plunder
 		local a = 0.5 + i * 0.9
@@ -597,11 +602,11 @@ function SCENES.mindfang(o, parent)
 	end
 end
 function SCENES.dualscar(o, parent)
-	ship(o, parent, "dualscar", "2A1A30", "4A0A5A", "180A20")
-	sky(o, parent, { { -8, 20, "3A1050" }, { 20, 50, "260A3A" }, { 50, 96, "14061F" } })
+	ship(o, parent, "dualscar", "4C3460", "4A0A5A", "301A40")
+	sky(o, parent, { { -8, 20, "4E1A6C" }, { 20, 50, "34104E" }, { 50, 96, "1E0A30" } })
 	for i = 0, 17 do -- cloud, low and heavy
 		local a = i * 2.4
-		K.ball(16 + i % 4 * 6, CF(o + V(math.cos(a) * (60 + i % 3 * 8), 46 + i % 5 * 5, math.sin(a) * (60 + i % 3 * 8))), hex(i % 2 == 0 and "1C0A28" or "2C1240"), "SmoothPlastic", parent, { CastShadow = false })
+		K.ball(16 + i % 4 * 6, CF(o + V(math.cos(a) * (80 + i % 3 * 4), 46 + i % 5 * 5, math.sin(a) * (80 + i % 3 * 4))), hex(i % 2 == 0 and "280E3C" or "3E1A58"), "SmoothPlastic", parent, { CastShadow = false, Name = "Sky" })
 	end
 end
 function SCENES.redglare(o, parent)
@@ -628,14 +633,14 @@ function SCENES.redglare(o, parent)
 	K.cyl(3, 2, desk * CF(5, 18.4, 0) * A(0, 0, 1.2), hex("060608"), "SmoothPlastic", parent)
 end
 function SCENES.darkleer(o, parent)
-	ground(o, parent, "20222E", "Slate")
-	sky(o, parent, { { -4, 60, "0A0C16", "Slate" } }, 58)
+	ground(o, parent, "4A5078", "Slate")
+	sky(o, parent, { { -4, 60, "10142C" } }, 58)
 	K.cyl(2, 120, CF(o + V(0, 58, 0)), hex("06070E"), "Slate", parent)
 	for i = 0, 33 do -- the walls of it, and what hangs off the roof
 		local a, d = i / 34 * math.pi * 2, 47 + i * 5 % 4 * 1.6
 		local h = 12 + i * 7 % 5 * 6
-		K.part(V(11, h, 10), CF(o + V(math.cos(a) * d, h / 2 - 1, math.sin(a) * d)) * A(0.12, a * 3, 0.1 - i % 3 * 0.1), hex(i % 2 == 0 and "161826" or "1E2132"), "Slate", parent)
-		if i % 2 == 0 then K.part(V(3, 10 + i % 5 * 3, 3), CF(o + V(math.cos(a * 2.6) * (d * 0.75), 50, math.sin(a * 2.6) * (d * 0.75))) * A(0, a, 0.05), hex("161826"), "Slate", parent) end
+		K.part(V(11, h, 10), CF(o + V(math.cos(a) * d, h / 2 - 1, math.sin(a) * d)) * A(0.12, a * 3, 0.1 - i % 3 * 0.1), hex(i % 2 == 0 and "343A60" or "424A78"), "Slate", parent)
+		if i % 2 == 0 then K.part(V(3, 10 + i % 5 * 3, 3), CF(o + V(math.cos(a * 2.6) * (d * 0.75), 50, math.sin(a * 2.6) * (d * 0.75))) * A(0, a, 0.05), hex("2A3054"), "Slate", parent) end
 	end
 	local bench = CF(o + V(-27, 0, -26)) * A(0, math.rad(45), 0) -- his work, and hers
 	K.part(V(11, 0.8, 4), bench * CF(0, 4, 0), hex("3A3C50"), "Metal", parent, { CanCollide = true })
@@ -680,7 +685,7 @@ function SCENES.summoner(o, parent)
 	sky(o, parent, { { -6, 14, "FF7A1E" }, { 14, 36, "D8280E" }, { 36, 62, "A00E10" }, { 62, 98, "5E060C" } })
 	for i = 0, 25 do -- smoke and fire
 		local a, y = i * 2.4, i % 5 * 11
-		K.ball(18 + i % 4 * 7, CF(o + V(math.cos(a) * (70 + i % 3 * 6), y, math.sin(a) * (70 + i % 3 * 6))), hex(({ "C01A10", "8E0E10", "E8481A", "6A0A0E" })[i % 4 + 1]), "SmoothPlastic", parent, { CastShadow = false })
+		K.ball(18 + i % 4 * 7, CF(o + V(math.cos(a) * (70 + i % 3 * 6), y, math.sin(a) * (70 + i % 3 * 6))), hex(({ "C01A10", "8E0E10", "E8481A", "6A0A0E" })[i % 4 + 1]), "SmoothPlastic", parent, { CastShadow = false, Name = "Sky" })
 	end
 	for i = 0, 11 do -- the cavalry's banners
 		local c = CF(o) * A(0, (i + 0.5) / 12 * math.pi * 2, 0) * CF(0, 0, -(ROOM + 6 + i % 3 * 3))

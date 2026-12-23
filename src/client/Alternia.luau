@@ -19,6 +19,7 @@ Everything is a piece of client/Moons' kit (built once, cloned after, dressed ov
 tag), under the realm "alternia": sky_<troll>, land_<troll>, hive_<troll>, and the scenery that goes between them. ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Paint = require(Shared.Paint)
 local B = require(Shared.Builders)
 local Moons = require(script.Parent.Moons)
 
@@ -145,23 +146,9 @@ function Kit:ridge(r, e, amp, col, seed, shape) -- land far off, against the sky
 end
 
 ------------------------------------------------------------------ the land: from the edge of the fight out to the sky
---[[ Every colour in this file is the panel's own. The game's light and film grade don't show a colour as it is written (darks sink,
-neon burns), so each is mixed to come out right: { shows as, written as }, read off paint chips in Studio under Arena's look for the hives. ]]
-local GLOWING = { { 0, 0 }, { 4, 28 }, { 16, 48 }, { 41, 64 }, { 84, 80 }, { 134, 96 }, { 181, 112 }, { 215, 128 }, { 252, 160 }, { 255, 175 } }
-local LIT = { { 0, 0 }, { 5, 16 }, { 11, 32 }, { 21, 48 }, { 36, 64 }, { 51, 80 }, { 68, 96 }, { 86, 112 }, { 104, 128 }, { 142, 160 }, { 175, 192 }, { 191, 224 }, { 207, 255 }, { 255, 255 } }
-local function mixed(c, chart)
-	local function one(x)
-		x *= 255
-		for i = 2, #chart do
-			local a, b = chart[i - 1], chart[i]
-			if x <= b[1] then return (a[2] + (b[2] - a[2]) * (x - a[1]) / (b[1] - a[1])) / 255 end
-		end
-		return 1
-	end
-	return Color3.new(one(c.R), one(c.G), one(c.B))
-end
-function Alternia.lit(c) return mixed(c, LIT) end
-function Alternia.glowing(c) return mixed(c, GLOWING) end
+-- Every colour in this file is the panel's own; shared/Paint mixes each so that it comes out right under the game's light.
+local GLOWING, LIT, mixed = Paint.GLOWING, Paint.LIT, Paint.mixed
+Alternia.lit, Alternia.glowing = Paint.lit, Paint.glowing
 local function noise(x, z, s, seed) return math.noise(x * s, z * s, seed or 0) * 2 end
 local function rise(a, b, x) local t = math.clamp((x - a) / (b - a), 0, 1) return t * t * (3 - 2 * t) end
 function Kit:land(height, colour, reach) -- height(x, z, d) and colour(x, z, y, d); shared corners, so slopes are lit smoothly
