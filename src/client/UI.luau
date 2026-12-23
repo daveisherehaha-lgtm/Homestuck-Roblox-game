@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
+local Cards = require(Shared.Cards)
 local Companions = require(Shared.Companions)
 local CompanionSprites = require(Shared.CompanionSprites)
 local Content = require(Shared.Content)
@@ -23,13 +24,13 @@ local UI = { menuOpen = false, profile = nil, showcase = function() end, openFil
 local player = Players.LocalPlayer
 
 local function request(...)
-	local ok, a, b = pcall(Net.Request.InvokeServer, Net.Request, ...)
+	local ok, a, b, c = pcall(Net.Request.InvokeServer, Net.Request, ...)
 	if ok and not a and b == "Slow down." then -- turned away for coming right behind another request (a preview loading): nothing was done, so once more
 		task.wait(0.2)
-		ok, a, b = pcall(Net.Request.InvokeServer, Net.Request, ...)
+		ok, a, b, c = pcall(Net.Request.InvokeServer, Net.Request, ...)
 	end
 	if not ok then return false, "Couldn't reach the server." end
-	return a, b
+	return a, b, c
 end
 local function keyLabel(i) -- what the player actually presses on this device
 	return Settings.label("ability" .. i)
@@ -348,7 +349,7 @@ local function stageModel(id, form)
 		model:PivotTo(CFrame.new())
 		model.Parent = world
 		local hand = model:FindFirstChild("RightHand")
-		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand, c.model) end
+		if hand then B.weapon(c.weapon, hex(c.weaponColor), hand, UI.profile and Cards.look(UI.profile, id) or c.model) end
 		for jn, partName in Poses.JOINTS do
 			local part = model:FindFirstChild(partName)
 			motors[jn] = part and part:FindFirstChild(jn)
@@ -1135,7 +1136,7 @@ function UI.open(name, tab)
 end
 
 -- Main menu: the lobby's command list
-local side = new("Frame", { Size = UDim2.fromOffset(210, 460), Position = UDim2.new(0, 22, 0.5, -262), BackgroundTransparency = 1, Parent = gui },
+local side = new("Frame", { Size = UDim2.fromOffset(210, 506), Position = UDim2.new(0, 22, 0.5, -285), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
 local function sideBtn(label, order, fn, kind)
 	local b = button({ Text = kind == "command" and label or ("==> " .. label), Size = UDim2.new(1, order % 2 * 14, 0, 40), LayoutOrder = order,
@@ -1148,12 +1149,13 @@ end
 Hud.place(side)
 sideBtn("CHARACTERS", 1, function() UI.open("characters") end)
 sideBtn("FILES", 2, function() UI.openFile() end)
-sideBtn("COMPANIONS", 3, function() UI.open("companions") end)
-local upBtn = sideBtn("UPGRADES", 4, function() UI.open("upgrades") end)
-local goalBtn = sideBtn("GOALS", 5, function() UI.open("goals") end)
-sideBtn("PROFILE", 6, function() UI.open("profile") end)
-sideBtn("EMOTES", 7, function() UI.open("emotes") end)
-sideBtn("SETTINGS", 8, function() UI.open("settings") end)
+sideBtn("ALBUM", 3, function() UI.openAlbum() end)
+sideBtn("COMPANIONS", 4, function() UI.open("companions") end)
+local upBtn = sideBtn("UPGRADES", 5, function() UI.open("upgrades") end)
+local goalBtn = sideBtn("GOALS", 6, function() UI.open("goals") end)
+sideBtn("PROFILE", 7, function() UI.open("profile") end)
+sideBtn("EMOTES", 8, function() UI.open("emotes") end)
+sideBtn("SETTINGS", 9, function() UI.open("settings") end)
 sideBtn("MAIN MENU", 0, function()
 	UI.close()
 	request("leavegate") -- or the countdown would start a session behind the menu
@@ -1161,13 +1163,13 @@ sideBtn("MAIN MENU", 0, function()
 end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
-local sessionBtn = sideBtn("SBURB GATE", 9, function()
+local sessionBtn = sideBtn("SBURB GATE", 10, function()
 	if busy() then request("leave") else request("enter") end
 end, "command")
 local function onBusy()
 	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
-		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 8 end
+		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 9 end
 	end
 	if busy() then
 		UI.close()

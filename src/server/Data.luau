@@ -40,6 +40,7 @@ local function default()
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
 		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
+		Cards = {}, Trinkets = {}, Looks = {}, CardPay = {}, -- shared/Cards
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -221,6 +222,9 @@ function Data.refreshBody(player, heal) -- after anything that changes health or
 	hum.MaxHealth += gained
 	hum.Health = heal and hum.MaxHealth or math.clamp(hum.Health + math.max(gained, 0), 1, hum.MaxHealth)
 	hum.WalkSpeed = Data.speed(player)
+	local base = hum:GetAttribute("JumpBase") or hum.JumpHeight
+	hum:SetAttribute("JumpBase", base)
+	hum.JumpHeight = base * (1 + Data.mod(player, "jump"))
 end
 
 -- Count something towards goals. Kills, floors and wins have their own lifetime totals; the rest live in Stats.

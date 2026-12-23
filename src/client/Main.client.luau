@@ -16,6 +16,7 @@ local FX = require(script.Parent.FX)
 local Comps = require(script.Parent.CompanionsClient)
 require(script.Parent.Pester) -- unprompted Pesterchum chatter
 require(script.Parent.Files) -- character files, and the echoes on a floor
+require(script.Parent.Album) -- captchalogue cards, trinkets and the alchemiter
 local Poses = require(script.Parent.Poses)
 local Prefs = require(Shared.Prefs)
 local Settings = require(script.Parent.Settings)

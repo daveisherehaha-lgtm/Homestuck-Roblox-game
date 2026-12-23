@@ -746,6 +746,246 @@ function M.kurloz_clubs.build(add)
 	end
 end
 
+------------------------------------------------------------------ weapons made at the alchemiter (shared/Cards): looks for John, Rose, Dave and Jade
+-- Drawn from the comic's own panels: Pogo Hammer 2535, Telescopic Sassacrusher 2957, Fear No Anvil 3639, Thorns of Oglogoth 3712,
+-- Scarlet Ribbitar 3726, SORD..... 3727, Girl's Best Friend 5060, Green Sun Streetsweeper 5067.
+local UP = ANG(0, 0, math.pi / 2) -- a cylinder standing along the striking line
+
+-- A long white haft with a green end, a grey block between two springs with black feet, and the slime ghost still smiling on the front of it.
+M.pogo_hammer = { scale = 0.72, tilt = 1.1 }
+function M.pogo_hammer.build(add)
+	seg(add, 0.5, -0.75, -0.6, "1E9A2A")
+	seg(add, 0.38, -0.6, 0.65, "2ECC3A")
+	seg(add, 0.46, 0.65, 0.78, "1E9A2A")
+	seg(add, 0.3, 0.78, 3.5, "EDEBF0")
+	seg(add, 0.6, 3.4, 3.62, "18161F")
+	add("Block", V(0.86, 1.1, 1), CF(0, 0, -4.1), "5E5E66", "Metal")
+	add("Block", V(0.9, 0.12, 1.04), CF(0, 0.5, -4.1), "3A3A42", "Metal")
+	add("Block", V(0.9, 0.12, 1.04), CF(0, -0.5, -4.1), "3A3A42", "Metal")
+	for _, s in { -1, 1 } do
+		for i = 0, 3 do add("Cylinder", V(0.09, 0.74, 0.74), CF(0, s * (0.68 + i * 0.2), -4.1) * ANG((i % 2 == 0 and 1 or -1) * 0.14, 0, 0) * UP, i % 2 == 0 and "18161F" or "8A8A92", "Metal") end
+		add("Cylinder", V(0.5, 1.16, 1.16), CF(0, s * 1.68, -4.1) * UP, "18161F")
+		add("Cylinder", V(0.12, 1.2, 1.2), CF(0, s * 1.52, -4.1) * UP, "3A3A42")
+	end
+	add("Ball", V(1, 1, 1), CF(0, 0.3, -5), "2ECC3A")
+	add("Ball", V(0.8, 0.8, 0.8), CF(0, -0.25, -4.95), "2ECC3A")
+	add("Ball", V(0.5, 0.5, 0.5), CF(0, -0.75, -4.85), "2ECC3A")
+	add("Wedge", V(0.3, 0.4, 0.4), CF(0, -1.05, -4.8) * ANG(math.pi, 0, 0), "2ECC3A")
+	for _, s in { -1, 1 } do
+		add("Block", V(0.06, 0.2, 0.42), CF(s * 0.46, 0.3, -5.12), "EDEBF0")
+		add("Block", V(0.07, 0.05, 0.46), CF(s * 0.47, 0.42, -5.12), "18161F")
+		for _, z in { -5.02, -5.24 } do add("Block", V(0.07, 0.14, 0.05), CF(s * 0.43, 0.56, z), "18161F") end
+	end
+end
+
+-- A telescope drawn out to its full length with Colonel Sassacre's book twice over at the end, either side of a magenta spine.
+M.telescopic_sassacrusher = { scale = 0.7, tilt = 1.1 }
+function M.telescopic_sassacrusher.build(add)
+	seg(add, 0.42, -0.95, -0.5, "18161F", "Metal")
+	seg(add, 0.3, -0.5, 1.0, "EDEBF0")
+	seg(add, 0.44, 1.0, 1.4, "18161F", "Metal")
+	seg(add, 0.37, 1.4, 2.6, "EDEBF0")
+	seg(add, 0.52, 2.6, 2.95, "18161F", "Metal")
+	seg(add, 0.45, 2.95, 3.8, "EDEBF0")
+	seg(add, 0.6, 3.7, 3.95, "18161F", "Metal")
+	for _, f in { -0.72, 1.2, 2.78 } do seg(add, f == -0.72 and 0.44 or f == 1.2 and 0.46 or 0.54, f - 0.04, f + 0.04, "8A8A92", "Metal") end
+	add("Block", V(1.1, 0.56, 1.1), CF(0, 0, -4.7), "8E2A5E")
+	for _, s in { -1, 1 } do
+		add("Block", V(1.86, 0.14, 1.86), CF(0, s * 0.3, -4.7), "B0407A")
+		add("Block", V(1.7, 1.5, 1.7), CF(0, s * 1.12, -4.7), "6E6C3C")
+		add("Block", V(1.74, 0.08, 1.74), CF(0, s * 0.5, -4.7), "4A4826")
+		add("Block", V(1.74, 0.08, 1.74), CF(0, s * 1.8, -4.7), "4A4826")
+		for k = 0, 3 do -- the scrollwork on its cover
+			local face = CF(0, s * 1.12, -4.7) * ANG(0, k * math.pi / 2, 0)
+			for i, d in { { -0.42, 0.32, 0.5 }, { 0.3, 0.4, -0.7 }, { 0.36, -0.3, 0.6 }, { -0.36, -0.36, -0.5 }, { 0, 0, 1.2 } } do
+				add("Cylinder", V(0.04, 0.4, 0.4), face * CF(0.86, d[2], d[1]), i % 2 == 0 and "A8A060" or "4E6A34")
+				add("Cylinder", V(0.05, 0.2, 0.2), face * CF(0.86, d[2], d[1]), "6E6C3C")
+				add("Block", V(0.05, 0.08, 0.4), face * CF(0.86, d[2] * 0.4, d[1] * 0.5) * ANG(d[3], 0, 0), "A8A060")
+			end
+		end
+	end
+end
+
+-- Hephaestus's anvil wouldn't have stood a chance: a black and red grip, a clock's works of copper where haft meets head, both hands of the clock
+-- standing off it in black ironwork, and a head cut from one red stone.
+M.fear_no_anvil = { scale = 0.72, tilt = 1.1 }
+function M.fear_no_anvil.build(add)
+	add("Ball", V(0.62, 0.62, 0.62), CF(0, 0, 0.72), "18161F")
+	seg(add, 0.5, -0.7, -0.35, "18161F")
+	for i = 0, 7 do seg(add, 0.42 + i * 0.012, -0.35 + i * 0.26, -0.09 + i * 0.26, i % 2 == 0 and "D01820" or "18161F") end
+	seg(add, 0.78, 1.73, 1.86, "18161F")
+	seg(add, 0.62, 1.86, 1.98, "D01820")
+	seg(add, 0.36, 1.98, 3.5, "6A6A72", "Metal")
+	seg(add, 0.12, 2.0, 3.5, "9A9AA4", "Metal", 0.14)
+	seg(add, 0.8, 3.45, 3.7, "3A3A42", "Metal")
+	seg(add, 0.66, 3.7, 3.86, "5E5E66", "Metal")
+	local hub = CF(0, 0.1, -4.5)
+	add("Cylinder", V(0.8, 1.6, 1.6), hub, "B85A1E", "Metal")
+	add("Cylinder", V(0.86, 1.2, 1.2), hub, "D8782A", "Metal")
+	add("Cylinder", V(0.92, 0.7, 0.7), hub, "8A3E12", "Metal")
+	add("Cylinder", V(0.96, 0.3, 0.3), hub, "E8B04A", "Metal")
+	for i = 0, 11 do add("Block", V(0.62, 0.26, 0.24), hub * ANG(i * math.pi / 6, 0, 0) * CF(0, 0.86, 0), "8A3E12", "Metal") end
+	for i = 0, 5 do add("Block", V(0.9, 0.08, 1.02), hub * ANG(i * math.pi / 6, 0, 0), "A84E18", "Metal") end
+	for n, h in { { ANG(-0.15, 0, 0), 1.9 }, { ANG(-1.35, 0, 0), 1.6 } } do -- the clock's hands: +Y of each frame runs out along the hand
+		local f = hub * h[1]
+		add("Block", V(0.1, h[2], 0.1), f * CF(0, 0.8 + h[2] / 2, 0), "18161F", "Metal")
+		add("Wedge", V(0.08, 0.5, 0.12), f * CF(0, 0.8 + h[2] + 0.2, 0), "18161F", "Metal")
+		for _, s in { -1, 1 } do
+			for i, d in { { 0.25, 0.3, 0.9 }, { 0.6, 0.24, 0.6 }, { 0.92, 0.16, 0.4 } } do
+				add("Cylinder", V(0.07, 0.36 - i * 0.06, 0.36 - i * 0.06), f * CF(0, 0.8 + d[1], s * d[2]), "18161F", "Metal")
+				add("Block", V(0.07, 0.4 - i * 0.05, 0.07), f * CF(0, 0.7 + d[1], s * d[2] * 0.5) * ANG(s * d[3], 0, 0), "18161F", "Metal")
+			end
+		end
+	end
+	add("Block", V(0.62, 0.5, 0.7), CF(0, -0.85, -4.5), "3A3A42", "Metal")
+	add("Block", V(1.36, 1.3, 1.36), CF(0, -1.75, -4.5), "E01820")
+	add("Block", V(1.0, 1.5, 1.4), CF(0, -1.75, -4.5), "F03A3A")
+	add("Block", V(1.4, 1.5, 1.0), CF(0, -1.75, -4.5), "C01018")
+	add("Block", V(1.1, 0.26, 1.1), CF(0, -2.5, -4.5), "FF6A5A")
+	for _, s in { -1, 1 } do add("Block", V(0.05, 1.5, 0.05), CF(s * 0.7, -1.75, -4.02), "FFA090", "Neon") end
+end
+
+-- The Needlewands after the grimoire: a skull on the end, a guard of two black horns, and the needle gone black and bone under a violet light.
+M.thorns_of_oglogoth = { scale = 0.72, tilt = 1.1, dual = true }
+function M.thorns_of_oglogoth.build(add)
+	add("Ball", V(0.52, 0.52, 0.52), CF(0, 0, 0.52), "EDEBF0")
+	add("Block", V(0.3, 0.2, 0.28), CF(0, -0.24, 0.56), "EDEBF0")
+	for _, s in { -1, 1 } do
+		for _, y in { -0.11, 0.11 } do add("Ball", V(0.16, 0.16, 0.16), CF(s * 0.21, y + 0.02, 0.56), "18161F") end
+	end
+	seg(add, 0.22, -0.3, 0.2, "2E2838")
+	seg(add, 0.32, 0.2, 0.36, "18161F")
+	for _, s in { -1, 1 } do
+		rod(add, V(0, 0, -0.28), V(0, s * 0.5, -0.24), 0.14, "18161F")
+		rod(add, V(0, s * 0.48, -0.22), V(0, s * 0.66, -0.5), 0.11, "18161F")
+		rod(add, V(0, s * 0.65, -0.48), V(0, s * 0.56, -0.74), 0.07, "18161F")
+	end
+	local n = 13
+	for i = 0, n - 1 do
+		local shaft = seg(add, 0.2 - 0.12 * i / n, 0.36 + i * 0.25, 0.61 + i * 0.25, i % 2 == 0 and "2E2838" or "B8B4C8")
+		if i % 4 == 2 then seg(add, 0.24 - 0.12 * i / n, 0.44 + i * 0.25, 0.5 + i * 0.25, "9A4AF0", "Neon") end
+		if i == 6 then
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Parent = Color3.fromRGB(170, 90, 255), 5, 0.9, shaft
+		end
+	end
+	tip(add, 0.08, 0.34, 0.36 + n * 0.25, 0, "18161F", nil, 0.08)
+end
+
+-- Caledscratch with a frog in it: a wound red grip, the frog's face for a guard with its toes fanned out to both sides, and a wide red blade
+-- with one edge, barred twice with white.
+M.scarlet_ribbitar = { scale = 0.62, tilt = 1.15 }
+function M.scarlet_ribbitar.build(add)
+	local red, deep, hot = "E01820", "8A0A10", "FF5A3A"
+	add("Cylinder", V(0.24, 0.42, 0.42), CF(0, 0, 0.8) * ANG(0, math.pi / 2, 0), deep)
+	seg(add, 0.28, -0.7, 0.85, "A81018")
+	for i = 0, 5 do add("Cylinder", V(0.06, 0.33, 0.33), CF(0, 0, 0.5 - i * 0.22) * ANG(0, math.pi / 2, 0) * ANG(0, 0, 0.4), deep) end
+	add("Block", V(0.4, 1.1, 0.5), CF(0, 0, -1.1), deep)
+	add("Block", V(0.46, 0.8, 0.56), CF(0, 0, -1.3), red)
+	add("Wedge", V(0.42, 0.5, 0.4), CF(0, 0.26, -0.72) * ANG(math.pi, 0, 0), deep)
+	for _, s in { -1, 1 } do -- the eyes, one to each side of the blade
+		add("Ball", V(0.5, 0.5, 0.5), CF(0, s * 0.42, -1.6), red)
+		for _, x in { -1, 1 } do
+			add("Cylinder", V(0.05, 0.36, 0.36), CF(x * 0.23, s * 0.42, -1.6), "F5C518")
+			add("Cylinder", V(0.07, 0.18, 0.18), CF(x * 0.23, s * 0.42, -1.6), red)
+		end
+		for i, d in { { 0.3, 1.15, 0.24 }, { 0.75, 1.0, 0.22 }, { 1.2, 0.8, 0.2 } } do -- toes
+			local f = CF(0, s * 0.45, -1.0) * ANG(s * (math.pi / 2 - d[1] + 0.35), 0, 0)
+			add("Block", V(0.14, d[3], d[2]), f * CF(0, 0, -d[2] / 2), i % 2 == 0 and hot or red)
+			add("Ball", V(0.26, 0.26, 0.26), f * CF(0, 0, -d[2]), hot)
+		end
+	end
+	local at = -1.7
+	for i, d in { { 0.9, red }, { 0.24, "EDEBF0" }, { 0.12, red }, { 0.24, "EDEBF0" }, { 1.5, red }, { 0.26, "EDEBF0" }, { 0.12, red }, { 0.26, "EDEBF0" }, { 0.7, red } } do
+		local lean = 0.02 * i
+		add("Block", V(0.1, 0.74, d[1]), CF(0, lean, at - d[1] / 2), d[2], "Metal")
+		add("Block", V(0.05, 0.12, d[1]), CF(0, lean - 0.42, at - d[1] / 2), "F5C518", "Metal")
+		at -= d[1]
+	end
+	add("Wedge", V(0.1, 0.74, 1.2), CF(0, 0.18, at - 0.6) * ANG(0, 0, math.pi), red, "Metal")
+	add("Block", V(0.16, 0.14, 2.6), CF(0, 0.44, -3), deep, "Metal")
+end
+
+-- SORD..... It isn't finished, the edges are wrong, and somebody has saved it too many times.
+M.sord = { scale = 0.62, tilt = 1.15 }
+function M.sord.build(add)
+	local blue, edge = "1838E0", "A8A0C8"
+	add("Block", V(0.3, 0.5, 0.4), CF(0, 0.08, 0.95) * ANG(0.5, 0, 0), "3AA8E8")
+	add("Block", V(0.24, 0.24, 0.9), CF(0, 0.05, 0.3) * ANG(0.12, 0, 0), "F2DC90")
+	add("Block", V(0.2, 0.3, 0.8), CF(0, -0.05, -0.45) * ANG(-0.14, 0, 0), "E8C870")
+	for i, d in { { 0.1, 0.9, 0.7, 0.4 }, { -0.35, 0.8, 0.5, -0.5 }, { 0.5, 0.5, 0.4, 0.9 }, { 0.15, 0.4, 0.7, -0.2 } } do
+		add("Block", V(0.26 + i * 0.03, d[3], d[2] * 0.6), CF(0, d[1], -0.9 - i * 0.12) * ANG(d[4], 0, 0), ({ "F03A9A", "3CE05A", "3AD8F0", "F58A1E" })[i])
+	end
+	local at = -1.1
+	for i, d in { { 0.8, 1.15, -0.1 }, { 0.7, 0.8, -0.02 }, { 0.8, 0.62, 0.16 }, { 0.7, 0.9, 0.3 }, { 0.6, 1.1, 0.26 }, { 0.8, 0.6, 0.12 }, { 0.7, 0.42, 0.24 }, { 0.6, 0.24, 0.4 } } do
+		local lean = ({ 0.1, -0.16, 0.05, 0.2, -0.1, -0.2, 0.12, 0.25 })[i]
+		add("Block", V(0.07, d[2] + 0.18, d[1] + 0.1), CF(0, d[3], at - d[1] / 2) * ANG(lean, 0, 0), edge)
+		add("Block", V(0.12, d[2], d[1] + 0.06), CF(0, d[3], at - d[1] / 2) * ANG(lean, 0, 0), blue)
+		at -= d[1]
+	end
+	for i, d in { { -1.9, -0.85, 0.7, 0.9 }, { -2.0, 0.75, 0.5, -0.8 }, { -4.6, 0.98, 0.5, -0.5 } } do -- bits that came off the side of it
+		add("Wedge", V(0.1, 0.4, d[3]), CF(0, d[2], d[1]) * ANG(d[4], 0, i == 1 and math.pi or 0), blue)
+	end
+	for i, d in { { -1.6, 0.1, 0.8, "3AD8F0" }, { -1.8, -0.2, 0.6, "3CE05A" }, { -2.1, 0.16, 0.5, "F03A9A" }, { -4.2, 0.3, 0.6, "3AD8F0" }, { -4.35, 0.34, 0.5, "3AD8F0" }, { -5.3, 0.2, 0.3, "F58A1E" }, { -6.6, 0.44, 0.24, "F5C518" } } do
+		add("Block", V(0.16, 0.07, d[3]), CF(0, d[2], d[1]) * ANG(i * 0.9, 0, 0), d[4], "Neon")
+	end
+end
+
+-- Jade's rifle with the Midnight Crew in it: black and grey, a skeleton of a stock, a long curved magazine and one red diamond.
+M.girls_best_friend = { scale = 0.82, hold = ANG(1.0, 0, 0) }
+function M.girls_best_friend.build(add)
+	local dark, grey, ink = "3A3A40", "56565E", "18161F"
+	seg(add, 0.13, 2.6, 4.0, ink, "Metal", 0.3)
+	seg(add, 0.22, 3.75, 4.1, dark, "Metal", 0.3)
+	add("Block", V(0.05, 0.06, 0.05), CF(0, 0.3, -4.14), ink).Name = "Muzzle"
+	add("Block", V(0.3, 0.3, 1.3), CF(0, 0.32, -2.2), dark)
+	add("Block", V(0.34, 0.12, 1.2), CF(0, 0.16, -2.2), grey)
+	for i = 0, 4 do add("Block", V(0.36, 0.05, 0.12), CF(0, 0.42, -1.8 - i * 0.22), ink) end
+	add("Block", V(0.28, 0.42, 2.0), CF(0, 0.26, -0.65), grey, "Metal")
+	add("Block", V(0.2, 0.08, 2.4), CF(0, 0.52, -1.0), ink, "Metal")
+	add("Block", V(0.06, 0.22, 0.1), CF(0, 0.66, -3.1), ink, "Metal")
+	add("Block", V(0.1, 0.18, 0.16), CF(0, 0.64, 0.05), ink, "Metal")
+	add("Block", V(0.08, 0.08, 0.34), CF(0.2, 0.4, -0.7), "8A8A92", "Metal")
+	for i = 0, 4 do add("Block", V(0.22, 0.36, 0.5), CF(0, -0.12 - i * 0.28, -1.2 - i * i * 0.035) * ANG(-0.06 * i, 0, 0), i % 2 == 0 and dark or grey) end
+	guard(add, 0.36, 0.12, ink)
+	add("Block", V(0.22, 0.6, 0.28), CF(0, -0.2, 0.18) * ANG(-0.35, 0, 0), ink)
+	seg(add, 0.2, -1.0, -0.3, ink, "Metal", 0.3)
+	add("Block", V(0.22, 0.2, 1.1), CF(0, 0.34, 1.3), dark)
+	add("Block", V(0.2, 0.14, 0.9), CF(0, -0.16, 1.4) * ANG(0.3, 0, 0), dark)
+	add("Block", V(0.24, 0.86, 0.16), CF(0, 0.02, 1.86), ink)
+	for _, s in { -1, 1 } do add("Block", V(0.02, 0.2, 0.2), CF(s * 0.15, 0.26, -0.25) * ANG(math.pi / 4, 0, 0), "D8262A") end
+end
+
+-- And that one with the Green Sun in it: all of it green, the magazine behind the grip, and a white sun on its side.
+M.green_sun_streetsweeper = { scale = 0.82, hold = ANG(1.0, 0, 0) }
+function M.green_sun_streetsweeper.build(add)
+	local green, deep, pale = "1EE02E", "12A01E", "8AFF8A"
+	add("Block", V(0.34, 0.6, 2.9), CF(0, 0.28, -0.4), green)
+	add("Block", V(0.36, 0.14, 2.7), CF(0, 0.5, -0.5), deep)
+	add("Block", V(0.36, 0.05, 2.5), CF(0, 0.2, -0.4), deep)
+	add("Block", V(0.32, 0.46, 1.1), CF(0, 0.26, -2.3), green)
+	seg(add, 0.2, 2.7, 3.7, deep, "Metal", 0.3)
+	seg(add, 0.3, 3.5, 3.75, green, "Metal", 0.3)
+	add("Block", V(0.05, 0.06, 0.05), CF(0, 0.3, -3.8), pale).Name = "Muzzle"
+	rod(add, V(0, 0.55, -2.6), V(0, 0.95, -3.3), 0.1, green)
+	rod(add, V(0, 0.95, -3.3), V(0, 0.34, -3.4), 0.1, green)
+	rod(add, V(0, 0.55, 0.6), V(0, 0.85, 0.2), 0.1, green)
+	rod(add, V(0, 0.85, 0.2), V(0, 0.56, -0.3), 0.1, green)
+	add("Block", V(0.22, 0.66, 0.3), CF(0, -0.2, 0.05) * ANG(-0.3, 0, 0), deep)
+	guard(add, 0.34, 0.0, deep)
+	add("Block", V(0.2, 0.6, 0.26), CF(0, -0.22, -1.9) * ANG(-0.2, 0, 0), deep)
+	for i = 0, 5 do add("Block", V(0.24, 0.32, 0.56), CF(0, -0.1 - i * 0.26, 0.9 - i * i * 0.05) * ANG(-0.09 * i, 0, 0), i % 2 == 0 and green or deep) end
+	add("Block", V(0.36, 0.76, 0.18), CF(0, 0.2, 1.1), deep)
+	for _, s in { -1, 1 } do
+		add("Cylinder", V(0.04, 0.32, 0.32), CF(s * 0.18, 0.3, -0.7), "FFFFFF", "Neon")
+		for i = 0, 3 do add("Block", V(0.03, 0.54, 0.05), CF(s * 0.18, 0.3, -0.7) * ANG(i * math.pi / 4, 0, 0), "FFFFFF", "Neon") end
+	end
+	local sun = add("Ball", V(0.12, 0.12, 0.12), CF(0, 0.3, -0.7), "FFFFFF")
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = Color3.fromRGB(80, 255, 90), 5, 0.8, sun
+end
+
+
 -- Builds weapon parts welded to `hand` (BasePart): the canon `model` when there is one, else the stand-in for `kind`.
 -- Returns a Folder.
 function B.weapon(kind, color, hand, model)

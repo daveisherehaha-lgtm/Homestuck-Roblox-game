@@ -5,6 +5,7 @@ A character with no catalog clothing falls back to its canon colours on the tors
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
+local Cards = require(Shared.Cards)
 local Builders = require(Shared.Builders)
 local Net = require(Shared.Net)
 local Research = require(Shared.Research)
@@ -119,7 +120,7 @@ function Avatar.apply(player)
 	end
 
 	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
-	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand, c.model) end
+	if hand then Builders.weapon(c.weapon, Builders.hex(c.weaponColor), hand, Cards.look(p, p.Selected)) end
 	if form == "GT" and c.gtGear then Builders.gear(char, c.gtGear, c.gearColors) end
 
 	local color = Builders.hex(c.color)

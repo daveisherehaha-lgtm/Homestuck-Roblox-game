@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local shared = RS:WaitForChild("Shared")
 local Characters = require(shared:WaitForChild("Characters"))
 local Companions = require(shared:WaitForChild("Companions"))
+local Cards = require(shared:WaitForChild("Cards"))
 local Content = require(shared:WaitForChild("Content"))
 local Net = require(shared:WaitForChild("Net"))
 
@@ -53,6 +54,7 @@ local function grantEverything(player)
 		if c.forms.GT then p.Owned[id .. "_GT"] = true end
 	end
 	for _, id in Companions.order do p.Comps[id] = true end
+	for id, c in Cards.list do if not c.has and not c.given then p.Cards[id] = true end end
 	p.Depth = math.max(p.Depth or 1, 5)
 	p.PickDepth = p.Depth
 	Data.checkUnlocks(player, true)

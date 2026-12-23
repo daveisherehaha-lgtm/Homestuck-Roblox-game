@@ -25,6 +25,7 @@ local Exiles = require(script.Parent.Exiles)
 local Hangout = require(script.Parent.Hangout)
 local Research = require(script.Parent.Research)
 local Ascents = require(script.Parent.Ascents)
+local Cards = require(script.Parent.Cards)
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
 World.setupLighting()
@@ -77,6 +78,7 @@ lobby.prompts.characters.Triggered:Connect(openMenu("characters", "O"))
 lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
 lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
+lobby.prompts.album.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "openalbum", {}) end)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
 -- The lobby gates (server/Pvp) start every mode; these are the ones that live outside Pvp.
@@ -264,6 +266,16 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Research.track(pl, a)
 	elseif cmd == "heirloom" then
 		return Archive.carry(pl, a)
+	elseif cmd == "alchemize" then
+		return Cards.make(pl, a)
+	elseif cmd == "code" then
+		return Cards.type(pl, a)
+	elseif cmd == "wear" then
+		return Cards.wear(pl, a)
+	elseif cmd == "wield" then
+		return Cards.wield(pl, a)
+	elseif cmd == "page" then
+		return Cards.claim(pl, a)
 	elseif cmd == "archive" then
 		return Archive.enter(pl)
 	elseif cmd == "ascend" then

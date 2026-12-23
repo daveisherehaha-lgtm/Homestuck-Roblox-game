@@ -79,7 +79,7 @@ return function(UI, gui, overlay)
 			local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 			home = touch and UDim2.fromOffset(22, 30) or UDim2.new(0, 22, 1, -138)
 			status.Position = home
-			side.Position = touch and UDim2.fromOffset(22, 166) or UDim2.new(0, 22, 0.5, -262)
+			side.Position = touch and UDim2.fromOffset(22, 166) or UDim2.new(0, 22, 0.5, -285)
 		end
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(go)
 		go()

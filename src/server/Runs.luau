@@ -481,7 +481,8 @@ local function begin(list, extra) -- everything a session and a PvBots run have 
 		Data.newTally(pl)
 		run.players[pl] = true
 		pl:SetAttribute("Run", run.id)
-		Research.hook.arm(pl) -- the heirloom they carry (server/Archive)
+		Research.tell("arm", pl) -- the heirloom they carry (server/Archive) and the trinkets they wear (server/Cards)
+		Data.refreshBody(pl, true)
 		offers[pl] = { queue = {}, rerolls = Data.mod(pl, "reroll") }
 	end
 	runs[run.id] = run

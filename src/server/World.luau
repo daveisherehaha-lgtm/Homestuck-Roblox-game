@@ -203,7 +203,7 @@ local function dressLobby(m)
 		neon(cyl(1.4, 2.2, CFrame.new(lz + V(sx, 6.6, -6)), "FFE0B0", m), 20)
 	end
 	-- light where people gather (the board's own lights are the neon edges)
-	for _, g in { { V(-46, 12, -6), "D8F2DC", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
+	for _, g in { { V(-46, 12, -6), "D8F2DC", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-24, 9, 14), "CFF4F6", 16 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
 		{ V(40, 9, 36), "FFC94D", 24 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "F2A33A", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
 		glowAt(g[1], g[2], g[3], m)
 	end
@@ -292,6 +292,33 @@ function World.buildLobby()
 	beam.Transparency, beam.CanCollide, beam.CastShadow = 0.82, false, false
 	out.prompts.characters = prompt(pad, "Alchemize characters", "ALCHEMITER", 14)
 	label(pad, "ALCHEMITER · CHARACTERS", "6BDB52", V(0, 15, 0))
+
+	-- Holopad (pages 3465 to 3468): four stacked discs with a star etched on top, and a slot at the back for the punched card. The captchalogue
+	-- album and the alchemy; client/Album puts a hologram over it of something that can be made.
+	local hp = CFrame.lookAt(V(-30, 0, 11), V(0, 0, 20)) -- the slot on the far side from whoever walks up
+	cyl(0.8, 5.2, hp * CFrame.new(0, 0.4, 0), STEEL, m, "Metal")
+	local drum
+	for i = 0, 3 do
+		drum = cyl(0.62, 6.4 - i * 0.18, hp * CFrame.new(0, 1.12 + i * 0.68, 0), PALE, m, "Metal")
+		if i < 3 then cyl(0.08, 6.3 - i * 0.18, hp * CFrame.new(0, 1.46 + i * 0.68, 0), INK, m) end
+	end
+	for t = 0, 2 do -- the star: three squares a third of a turn apart
+		for k = 0, 3 do
+			local a1, a2 = math.rad(t * 30 + k * 90), math.rad(t * 30 + (k + 1) * 90)
+			local p1, p2 = hp * V(math.cos(a1) * 2.2, 3.5, math.sin(a1) * 2.2), hp * V(math.cos(a2) * 2.2, 3.5, math.sin(a2) * 2.2)
+			block(V(0.09, 0.05, (p2 - p1).Magnitude), CFrame.lookAt((p1 + p2) / 2, p2), INK, m).CanCollide = false
+		end
+	end
+	local slot = hp * CFrame.new(0, 3.2, 3.3) * CFrame.Angles(math.rad(-24), 0, 0)
+	block(V(3, 3.4, 1), hp * CFrame.new(0, 1.7, 3.4), PALE, m, "Metal")
+	block(V(3, 1.8, 0.9), slot * CFrame.new(0, 0.5, 0), PALE, m, "Metal")
+	for _, sx in { -1.15, 0, 1.15 } do block(V(0.7, 0.4, 0.9), slot * CFrame.new(sx, 1.55, 0), PALE, m, "Metal") end -- its notched top
+	block(V(2.1, 0.7, 0.1), slot * CFrame.new(0, 0.6, -0.46), INK, m)
+	neon(block(V(1.8, 0.42, 0.16), slot * CFrame.new(0, 0.62, -0.48), "FFD93B", m)) -- the card in it
+	drum.Name = "Holopad"
+	drum:SetAttribute("Over", hp * V(0, 5.6, 0))
+	out.prompts.album = prompt(drum, "Cards and alchemy", "HOLOPAD", 11)
+	label(drum, "HOLOPAD · ALBUM AND ALCHEMY", "40DDE2", V(0, 8.4, 0))
 
 	-- Cruxtruder: companions (kernelsprites are born here)
 	local cx = V(42, 0, -8)

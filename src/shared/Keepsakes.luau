@@ -47,11 +47,12 @@ local T = {
 }
 
 function M.has(id) return T[id] ~= nil end
-function M.build(id, cf, parent, scale) -- one model; nothing in it can be touched or bumped into
+function M.build(id, cf, parent, scale) return M.make(T[id], cf, parent, scale) end
+function M.make(list, cf, parent, scale) -- one model out of a list of pieces (shared/Things has more of them); nothing in it can be touched or bumped into
 	local k = scale or 1
 	local m = Instance.new("Model")
 	m.Name = "Keepsake"
-	for _, d in T[id] do
+	for _, d in list do
 		local p = Instance.new("Part")
 		p.Shape = Enum.PartType[SHAPE[d[1]]]
 		p.Size = Vector3.new(d[2], d[3], d[4]) * k

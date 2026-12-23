@@ -32,7 +32,7 @@ local function tell(name, ...) -- the first answer counts, if an answer is wante
 	return out
 end
 Research.shared = R
-Research.tell = tell -- for the tests
+Research.tell = tell -- for Runs (arm) and the tests
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local PAPER, CYAN = "EDEBF0", "40DDE2"
 local rng = Random.new()

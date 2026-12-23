@@ -85,7 +85,9 @@ local function count(t, suffix)
 	for k in t do if not suffix or k:sub(-#suffix) == suffix then n += 1 end end
 	return n
 end
+P.extra = {} -- stats counted somewhere that needs this file itself: key -> function(p) (shared/Cards)
 function P.stat(p, key) -- lifetime value of a goal's stat
+	if P.extra[key] then return P.extra[key](p) end
 	if key == "kills" then return p.Kills
 	elseif key == "floors" then return p.FloorsCleared
 	elseif key == "wins" then return p.Clears.battlefield or 0
@@ -137,6 +139,7 @@ P.milestones = {
 	{ id = "pvpwins", stat = "pvpwins", text = "Win %d strifes", steps = { 1, 10, 50 }, rewards = { 400, 1500, 5000 } },
 	{ id = "memories", stat = "memories", text = "Remember %d things in the Dream Bubbles", steps = { 3, 7 }, rewards = { 300, 900 } },
 	{ id = "quests", stat = "quests", text = "Finish %d quests out in the world", steps = { 1, 3 }, rewards = { 300, 1200 } },
+	{ id = "album", stat = "album", text = "Captchalogue %d cards", steps = { 20, 60, 120, 200 }, rewards = { 300, 1000, 3000, 8000 } },
 	{ id = "cards", stat = "cards", text = "Find %d playing cards that aren't yours", steps = { 4 }, rewards = { 800 } },
 }
 

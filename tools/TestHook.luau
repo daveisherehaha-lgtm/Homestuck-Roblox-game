@@ -220,6 +220,14 @@ f.OnInvoke = function(cmd, a, b)
 		if a == "save" then Data.save(pl) elseif a == "back" then Data.release(pl) local free = S.data["u" .. pl.UserId]._lock == nil Data.load(pl) Data.push(pl) return "let go " .. tostring(free) end
 		local d = S.data["u" .. pl.UserId]
 		return game:GetService("HttpService"):JSONEncode({ writes = S.writes, lock = d and d._lock, d = d })
+	elseif cmd == "cards" then -- a: nil what I have, "wipe", or an id to be given; b with it takes it away
+		local C = require(S.Cards)
+		if a == "wipe" then p.Cards, p.Trinkets, p.Looks, p.CardPay = {}, {}, {}, {} Data.push(pl)
+		elseif a == "wanted" then local r = Runs.get(pl) return r and table.concat(C.wanted(r), ",") or "no run"
+		elseif a then if b then p.Cards[a] = nil Data.push(pl) else C.give(pl, a) end end
+		local t = {} for id in p.Cards do table.insert(t, id) end table.sort(t)
+		return game.HttpService:JSONEncode({ cards = t, worn = p.Trinkets, looks = p.Looks, pay = p.CardPay, boons = Data.boons(pl), grist = p.Grist })
+	elseif cmd == "grist" then p.Grist = a Data.push(pl) return p.Grist
 	elseif cmd == "disc" then return game.HttpService:JSONEncode(p.Discoveries)
 	elseif cmd == "info" then return ("run=%s floor=%s kills=%d"):format(tostring(pl:GetAttribute("Run")), tostring(pl:GetAttribute("Floor")), p.Kills)
 	elseif cmd == "enemies" then
