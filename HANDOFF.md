@@ -1909,9 +1909,9 @@ The main menu's Character Database already shows anyone you don't own as a corru
 
 **Next:** Phase 4 (the Ancestor Archive), when the owner says so.
 
-## 23 December 2026, later: the Ancestor Archive, Phase 4 (IN PROGRESS)
+## 23 December 2026, later: the Ancestor Archive, Phase 4 (DONE)
 
-Design, so that whoever picks this up can carry on. Backup from before it: `backups/src-2026-12-23-before-archive`.
+Backup from before it: `backups/src-2026-12-23-before-archive`.
 
 **Who:** the seven the plan names: Mindfang, Dualscar, the Grand Highblood, Darkleer, Redglare, the Summoner, the Condesce (she already has a body, `client/Condesce`).
 The Signless, the Disciple, the Dolorosa, the Psiioniic and the Handmaid are only in the documents for now.
@@ -1923,3 +1923,33 @@ The comic draws all of them as black figures with only their colours, sign and h
 an encounter in a place of its own (you step into the page from the archive, and others in the hall may follow you in), a goal inside that fight, a picture, and one heirloom nobody else gives.
 **Where:** a new room behind the reading room in the Trophy Hall, where Doc Scratch is, since he is the one who tells the tale.
 **Files:** `shared/Ancestors` (data and rules), `server/Archive` (finding, paying, encounters), `server/AncestorFights` (their moves), `client/Archive` (room, tab, pictures), `client/AncestorFX`, and the bodies, two at a time.
+
+**How it works now**
+
+| Ancestor | Found by | Page (second document) | Goal in the fight | Heirloom |
+|---|---|---|---|---|
+| Mindfang | her journal in Vriska's hive | Eridan's hive | none of her dice hurt you | critical hits |
+| Dualscar | three foes in a row from far off, on Eridan's floor | Vriska's hive | the last blow from arm's reach | damage, hits that leap |
+| Redglare | evidence at Terezi's, then the court in the lobby | Gamzee's hive | within 100 seconds | speed, recharge |
+| Darkleer | the crypt with the arrow, on Equius's floor (the other three aren't empty) | Nepeta's hive | don't strike when he can't loose the last arrow | health, armour |
+| Grand Highblood | eight honks at the horn pile, once Dualscar's page is closed | Equius's hive | not fooled by the voodoos | damage for health |
+| Summoner | five foes from the air on Tavros's floor with a companion, once all Mindfang left is read | Terezi's hive | the last blow off the ground | speed, a critical after a dodge |
+| Condesce | clear Feferi's floor, having beaten her and closed three pages | a Dream Bubble | the beams never touch you | health, healing |
+
+- **A file** is worth 100: discovered 10, their page 15, the research 15, the fight 30, the goal 20, won as one of their descendants 10. It pays 250 grist at 50% and 1000 in all by 100%, with a title and the heirloom. One heirloom is carried at a time and is in force from the start of every session.
+- **The archive** is a room inside the book in the reading room of the Trophy Hall (FILES > ANCESTORS has a button there too). Whoever opens a page can be followed until the fight starts (their talk, or 27 seconds). Their health grows with the players. Falling puts you back in the archive while the others go on. A guest who hasn't discovered that ancestor gets the fight, not the file. LEAVE THE PAGE is in the side menu.
+- **Bodies:** `client/Forebears` (bench and motion), `ForebearsA` (Mindfang, Dualscar), `B` (Redglare, Darkleer), `C` (Highblood, Summoner). They're built only when somebody first needs one, about 2 seconds each.
+- **Everything is decided on the server.** Clients can ask for: the archive, following a file, a title, an heirloom. All four are checked against the save.
+
+**Checked in Studio, muted.**
+- Alone: all seven pages, every move in them, the talk, all six new bodies beside their panels and in a 24-pose sheet. Six fights to their end (not the Condesce's); both endings of Darkleer's; the gaze hurting when you look and not when you look away; dying in a page; the file window; the book.
+- Alone, with plain clicks, an unimproved John would need roughly 45 to 90 seconds a fight. That is reckoned from a short burst, not from a whole fight.
+- Two players: `tests/two-players/part6.luau` is new. It covers all seven discoveries, sharing a page, falling, leaving and the rewards. It passes (49 checks).
+- After it, parts 1 to 5 were run again and pass in full (45, 26, 29, 24 and 31 checks), and the damage check between players has no errors.
+- In part 6 one session is told it stands on each ancestor's floor in turn; only Vriska's hive was reached the real way, by following the file. The five kills from the air and the Condesce's call were handed to the archive directly, not fought.
+
+**Not checked:** phones, controllers, more than two players, sound by ear, saving in a published place, and any whole fight played by hand against their real attacks.
+
+**Our own guesses, for the owner to change:** all numbers, titles, heirlooms, goals and rumours. The words are written for this game, not the comic's.
+
+**Next:** Phase 5, God Tier progression.

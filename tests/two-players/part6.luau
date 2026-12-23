@@ -121,6 +121,7 @@ local function run()
 	check("she calls whoever has beaten her and closed three pages", until_(5, function() return has("condesce", "found") == "A-" end), has("condesce", "found"))
 	for _, id in { "dualscar", "redglare", "darkleer" } do pa.Anc[id].won = nil end
 
+	pa.Anc.mindfang.work = 0 -- the blows above were lucky now and then
 	Research.hook.count(a, "crits", 87)
 	local w = An.has(pa, "mindfang", "work") Research.hook.count(a, "crits", 1)
 	check("88 lucky hits, A's alone", not w and has("mindfang", "work") == "A-")

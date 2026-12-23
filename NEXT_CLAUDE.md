@@ -32,7 +32,9 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 2 C: PvP | Done. The rules between players are in `shared/Duels`. After changing anyone's attacks run `tests/pvp-damage.luau` and keep them level |
 | Phase 2 D: lobby and social | Done. `server/Hangout`, `client/Hangout`, `shared/Hangout` |
 | Phase 3: research and unlocks | Done. Files on the 36 characters (`shared/Research`) and the 30 others (`shared/FoeFiles`), run by `server/Research`, shown by `client/Files`; the last section of `HANDOFF.md` says what was and wasn't checked |
-| Phases 4 to 10 | Not started. Next is Phase 4, the Ancestor Archive, once the owner says yes |
+| Phase 4: Ancestor Archive | Done. `shared/Ancestors`, `server/Archive`, `server/AncestorFights`, `client/Forebears*`, `client/AncestorFX`; the last section of `HANDOFF.md` says what was and wasn't checked |
+| Phase 5: God Tier | Next. On the night of 23 December the owner said to keep going while they sleep |
+| Phases 6 to 10 | Not started |
 
 **Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.
 
@@ -59,8 +61,8 @@ Waiting on the owner, so don't start or ask again unless they bring it up:
 - **Before you say a feature works, see it work in Studio.** Write what you checked and what you didn't in HANDOFF.md and in the commit message.
 - **Overnight runs (only if they leave you working while they sleep):**
   - Mute the whole PC.
-  - Show a black full-screen window, and keep the display and PC from sleeping (keep-awake, plus `SetThreadExecutionState` with display-required, re-asserted on a timer).
-  - The screen must never turn off. This once woke them four times in a night.
+  - The owner has had a desktop PC since 23 December (one 3440x1440 monitor, sleep turned off). `tools/night.ps1` lowers the backlight, switches the monitor itself off and puts black behind it; Windows doesn't notice, so Studio keeps drawing. Any key or the mouse brings it back. Run it in the background; make a file `dark.stop` in `%TEMP%\supaburb-night` to end it.
+  - On the old laptop a screen that Windows turned off kept waking, four times in a night. Don't use Windows' own display-off.
   - Ask for every permission up front, before they go.
 
 ## The Obsidian vault (on this PC only)
@@ -82,7 +84,7 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
    - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
    - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
    - `screen_capture` takes `camera_position` and `look_at_position`.
-2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 5, one after the other (4 is the lobby, 5 the files). Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 6, one after the other (4 is the lobby, 5 the files, 6 the archive). Start `-Wait` straight after the test: it only reads logs that are newer than itself. Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
 3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
 4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
 5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
