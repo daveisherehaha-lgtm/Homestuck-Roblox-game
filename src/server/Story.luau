@@ -207,6 +207,37 @@ local function buildHideout()
 	-- the card table under one lamp: everything else stays in the dark
 	K.cyl(0.6, 10, CF(o + V(0, 3, -3)), hex("5A1820"), "Fabric", m, { CanCollide = true })
 	K.cyl(2.6, 1.4, CF(o + V(0, 1.3, -3)), hex("1A1210"), "Wood", m, { CanCollide = true })
+	for i = 0, 11 do deco(V(1.6, 0.35, 0.5), CF(o + V(0, 3.3, -3)) * A(0, i / 12 * math.pi * 2, 0) * CF(0, 0, -5), hex("4A2A1A"), "Wood") end -- the rail round it
+	for i = 0, 3 do -- a chair a head, pushed back
+		local c = CF(o + V(0, 0, -3)) * A(0, i * math.pi / 2 + 0.6, 0) * CF(0, 0, -8.2) * A(0, (i % 2 - 0.5) * 0.4, 0)
+		solid(V(3, 0.5, 3), c * CF(0, 2.2, 0), hex("5A1820"), "Leather")
+		for _, x in { -1.3, 1.3 } do
+			for _, z in { -1.3, 1.3 } do deco(V(0.35, 2.2, 0.35), c * CF(x, 1.1, z), hex("2A1810"), "Wood") end
+			deco(V(0.35, 4, 0.35), c * CF(x, 4.2, -1.4) * A(0.1, 0, 0), hex("2A1810"), "Wood")
+		end
+		for y = 0, 2 do deco(V(2.7, 0.5, 0.25), c * CF(0, 3.6 + y * 1.1, -1.42 - y * 0.1), hex("2A1810"), "Wood") end
+	end
+	for i, q in { { "F4F2EC", 0.2 }, { "F4F2EC", 0.6 }, { "F4F2EC", -0.3 }, { "F4F2EC", 1.4 } } do deco(V(0.7, 0.04, 1), CF(o + V(1.4 + i * 0.35, 3.33 + i * 0.012, -4.6 + i * 0.1)) * A(0, q[2], 0), hex(q[1])) end
+	-- what a gang keeps in the back: cabinets with everybody's name in, crates, a coat stand, boards along the wall, and the plan of the next job
+	for i = 0, 2 do
+		local c = CF(o + V(-20, 0, -14 + i * 3.4)) * A(0, -math.pi / 2, 0)
+		solid(V(3, 6.4, 2.4), c * CF(0, 3.2, 0), hex(i == 1 and "3E4A44" or "46524C"), "Metal")
+		for y = 0, 3 do deco(V(2.6, 1.3, 0.14), c * CF(0, 0.9 + y * 1.52, -1.24), hex("56645C"), "Metal") deco(V(0.9, 0.2, 0.2), c * CF(0, 1.1 + y * 1.52, -1.36), hex("C9A227"), "Metal") end
+	end
+	for _, q in { { -16, 17, 4, 0.2, 0 }, { -11.5, 18, 3.2, -0.3, 0 }, { -15.6, 17, 2.8, 0.7, 4 } } do
+		local c = CF(o + V(q[1], q[5] + q[3] / 2, q[2])) * A(0, q[4], 0)
+		solid(V(q[3], q[3], q[3]), c, hex("6A4A2C"), "WoodPlanks")
+		for _, s in { -1, 1 } do deco(V(q[3] + 0.2, 0.5, q[3] + 0.2), c * CF(0, s * (q[3] / 2 - 0.3), 0), hex("4A3220"), "Wood") deco(V(0.5, q[3], q[3] + 0.2), c * CF(s * (q[3] / 2 - 0.3), 0, 0), hex("4A3220"), "Wood") end
+	end
+	for _, z in { -20.8, 20.8 } do deco(V(42, 3.4, 0.4), CF(o + V(0, 1.7, z)), hex("3A2418"), "Wood") deco(V(42, 0.4, 0.6), CF(o + V(0, 3.5, z)), hex("5A3A24"), "Wood") end
+	for _, x in { -20.8, 20.8 } do deco(V(0.4, 3.4, 42), CF(o + V(x, 1.7, 0)), hex("3A2418"), "Wood") deco(V(0.6, 0.4, 42), CF(o + V(x, 3.5, 0)), hex("5A3A24"), "Wood") end
+	local plan = CF(o + V(-6, 7.6, -20.7))
+	deco(V(11, 6, 0.3), plan, hex("6A4A2C"), "Wood") deco(V(10.4, 5.4, 0.4), plan, hex("9A7A50"), "Fabric")
+	for i, q in { { -3.6, 1, 2.4, 1.7 }, { 0.2, 1.3, 2, 1.4 }, { 3.4, 0.6, 2.2, 1.8 }, { -1.8, -1.4, 2.4, 1.6 }, { 2.2, -1.6, 1.8, 1.4 } } do
+		deco(V(q[3], q[4], 0.1), plan * CF(q[1], q[2], 0.26) * A(0, 0, (i % 3 - 1) * 0.08), i % 2 == 0 and hex("EDEBF0") or hex("C8DCEC"))
+		K.ball(0.24, plan * CF(q[1], q[2] + q[4] / 2 - 0.15, 0.36), hex("E00707"), nil, m)
+	end
+	for _, q in { { -1.7, 1.15, 2, 0.1 }, { 1.8, 0.95, 1.8, -0.2 }, { -2.6, -0.2, 2.2, 0.9 }, { 0.3, -1.5, 2.4, 0 }, { 2.8, -0.5, 1.9, 1.1 } } do deco(V(q[3], 0.07, 0.07), plan * CF(q[1], q[2], 0.4) * A(0, 0, q[4]), hex("E00707")) end
 	for i = 1, 5 do -- stacks of chips
 		for k = 1, 2 + i % 3 do
 			K.cyl(0.12, 0.7, CF(o + V(-2.4 + i * 0.9, 3.3 + k * 0.13, -1.6 + (i % 2) * 0.7)), i % 2 == 0 and hex("BD2438") or hex("D8D4C8"), "SmoothPlastic", m)
@@ -215,14 +246,22 @@ local function buildHideout()
 	for _, c in { V(-18, 10, -18), V(18, 10, -18), V(-18, 10, 18), V(18, 10, 18) } do -- wall lamps: dim, warm, enough to see faces by
 		local sconce = deco(V(1.2, 1.6, 0.6), CF(o + c * V(1, 1, 1.15)), hex("C9A227"), "Metal")
 		K.light(sconce, hex("FFC98A"), 26, 0.9)
+		K.cyl(1.7, 1.5, CF(o + c * V(1, 1, 1.09) + V(0, 0.9, 0)), hex("8A5A28"), "Neon", m, K.NEON)
+		for _, y in { 0, 1.8 } do K.cyl(0.2, 1.8, CF(o + c * V(1, 1, 1.09) + V(0, y, 0)), hex("2A1810"), "Metal", m) end
 	end
-	local lampHead = K.cyl(0.8, 4, CF(o + V(0, 11, -3)), hex("1E3A22"), "Metal", m)
+	for i, q in { { 0.4, 4.6 }, { 0.4, 3.8 }, { 0.4, 2.8 }, { 0.5, 1.6 }, { 0.8, 0.7 } } do K.cyl(q[1], q[2], CF(o + V(0, 11 + i * 0.36, -3)), hex(i == 5 and "C9A227" or "2A6A3A"), "Metal", m) end
+	local lampHead = K.cyl(0.3, 4, CF(o + V(0, 11, -3)), hex("FFE8B0"), "Neon", m, K.NEON)
 	K.light(lampHead, hex("FFE2A8"), 22, 1.6)
 	deco(V(0.1, 3, 0.1), CF(o + V(0, 12.5, -3)), hex("111111"))
 	-- the vault Boxcars is working on
 	local vault = K.cyl(1.2, 12, CF(o + V(10, 7, -21)) * A(math.pi / 2, 0, 0), hex("5A5A64"), "Metal", m)
 	vault.CanCollide = true
-	for i = 1, 6 do deco(V(0.5, 0.5, 2.6), CF(o + V(10, 7, -20.2)) * A(0, 0, i * math.pi / 3) * CF(0, 2.2, 0), hex("C9A227"), "Metal") end
+	K.cyl(0.8, 13.4, CF(o + V(10, 7, -20.9)) * A(math.pi / 2, 0, 0), hex("42424C"), "Metal", m)
+	K.cyl(0.4, 9.4, CF(o + V(10, 7, -20.3)) * A(math.pi / 2, 0, 0), hex("6C6C78"), "Metal", m)
+	for i = 1, 12 do K.cyl(0.4, 0.8, CF(o + V(10, 7, -20.3)) * A(0, 0, i * math.pi / 6) * CF(0, 5.4, 0) * A(math.pi / 2, 0, 0), hex("8A8A96"), "Metal", m) end -- its bolts
+	for i = 0, 4 do deco(V(0.45, 3.2, 0.45), CF(o + V(10, 7, -19.4)) * A(0, 0, i * math.pi * 0.4) * CF(0, 1.6, 0), hex("C9A227"), "Metal") K.ball(0.8, CF(o + V(10, 7, -19.4)) * A(0, 0, i * math.pi * 0.4) * CF(0, 3.2, 0), hex("C9A227"), "Metal", m) end -- and the wheel
+	K.cyl(1.4, 1.4, CF(o + V(10, 7, -19.6)) * A(math.pi / 2, 0, 0), hex("C9A227"), "Metal", m)
+	K.cyl(0.5, 1.8, CF(o + V(14, 9.4, -20)) * A(math.pi / 2, 0, 0), hex("1A1A20"), "Metal", m) K.cyl(0.6, 1, CF(o + V(14, 9.4, -20)) * A(math.pi / 2, 0, 0), hex("D8D4C8"), "Metal", m)
 	World.label(vault, "SOMEBODY ELSE'S VAULT", "C9A227", V(0, 8, 0))
 	-- the way out
 	local door = solid(V(4, 8, 0.6), CF(o + V(0, 4, 21.6)), hex("0A0A0A"), "Wood")
@@ -242,6 +281,10 @@ local function buildHideout()
 
 	-- the door in the lobby: black, unlabelled, in a corner of the board nothing else uses
 	local lobbyDoor = solid(V(4, 8, 0.6), CF(-64, 4, -40) * A(0, math.pi / 2, 0), hex("0A0A0A"), "Wood")
+	for _, z in { -42.4, -37.6 } do deco(V(1, 9, 0.8), CF(-64, 4.5, z), hex("2A1810"), "Wood") end
+	deco(V(1, 1, 5.6), CF(-64, 9, -40), hex("2A1810"), "Wood")
+	for _, q in { { 6.1, 2.6 }, { 2.3, 3.4 } } do deco(V(0.14, q[2], 2.8), CF(-63.66, q[1], -40), hex("1A1618"), "Wood") deco(V(0.18, q[2] - 0.5, 2.3), CF(-63.64, q[1], -40), hex("0A0A0A"), "Wood") end
+	deco(V(0.2, 0.7, 1.6), CF(-63.55, 6.4, -40), hex("3A3438"), "Metal") -- the slot somebody looks at you through
 	deco(V(0.4, 0.4, 0.2), CF(-63.6, 4, -41.3), hex("C9A227"), "Metal")
 	World.prompt(lobbyDoor, "Knock", "A DOOR", 8).Triggered:Connect(function(pl) Story.knock(pl) end)
 end
@@ -291,6 +334,15 @@ local function buildTable(o, parent) -- a pool table the size of a room, a clock
 	for _, q in { V(-54, 0.02, -31), V(0, 0.02, -32), V(54, 0.02, -31), V(-54, 0.02, 31), V(0, 0.02, 32), V(54, 0.02, 31) } do
 		K.cyl(0.1, 6, CF(o + q), hex("050505"), "SmoothPlastic", parent)
 	end
+	for _, q in { V(-54, 1, -31), V(0, 1, -33), V(54, 1, -31), V(-54, 1, 31), V(0, 1, 33), V(54, 1, 31) } do K.cyl(0.3, 7.4, CF(o + q * V(1, 0, 1)), hex("C9A227"), "Metal", parent) end -- brass round each pocket
+	for _, z in { -1, 1 } do
+		K.part(V(48, 1.6, 0.6), CF(o + V(-27, 1.2, z * 31.9)), hex("246230"), "Fabric", parent) K.part(V(48, 1.6, 0.6), CF(o + V(27, 1.2, z * 31.9)), hex("246230"), "Fabric", parent) -- the cushions
+		for i = -3, 3 do if i ~= 0 then K.part(V(0.9, 0.1, 0.9), CF(o + V(i * 13.4, 3.02, z * 34)) * A(0, math.pi / 4, 0), hex("EDEBF0"), nil, parent) end end
+		K.part(V(0.6, 1.6, 54), CF(o + V(z * 54.9, 1.2, 0)), hex("246230"), "Fabric", parent)
+		for i = -1, 1 do K.part(V(0.9, 0.1, 0.9), CF(o + V(z * 57, 3.02, i * 15)) * A(0, math.pi / 4, 0), hex("EDEBF0"), nil, parent) end
+	end
+	K.part(V(0.3, 0.06, 60), CF(o + V(-27, 0.04, 0)), hex("CFE8D0"), nil, parent) K.cyl(0.08, 1, CF(o + V(27, 0.04, 0)), hex("CFE8D0"), nil, parent)
+	K.cyl(0.7, 32.4, CF(o + V(0, 26, -60.2)) * A(math.pi / 2, 0, 0), hex("4A2A1A"), "Wood", parent)
 	local clock = K.cyl(0.8, 30, CF(o + V(0, 26, -60)) * A(math.pi / 2, 0, 0), hex("EDEBF0"), "SmoothPlastic", parent)
 	K.light(clock, hex("FFF6E0"), 60, 0.6)
 	for i = 1, 12 do K.part(V(0.6, 2, 0.4), CF(o + V(0, 26, -59.4)) * A(0, 0, i * math.pi / 6) * CF(0, 12.5, 0), K.INK, "SmoothPlastic", parent) end

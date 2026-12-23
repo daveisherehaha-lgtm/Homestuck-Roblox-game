@@ -15,6 +15,7 @@ local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Enemies = require(script.Parent.Enemies)
 local Folk = require(script.Parent.Folk)
+local Grounds = require(script.Parent.Grounds)
 local Bonds = require(script.Parent.Bonds)
 
 local Adventure = {}
@@ -35,19 +36,17 @@ m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 local function solid(size, cf, color, mat) return B.part({ Size = size, CFrame = cf, Color = color, Material = mat or "SmoothPlastic", Parent = m }) end
 local function deco(size, cf, color, mat, props) return K.part(size, cf, color, mat, m, props) end
-local function lamp(at, h, lit) -- a LOWAS lamp: an iron post with a head of pale blue leaves
-	K.cyl(h, 0.7, CF(at + V(0, h / 2, 0)), hex("1A2236"), "Metal", m, { CanCollide = true })
-	local head = K.ball(3.4, CF(at + V(0, h + 1, 0)), lit and hex(LIT) or hex("2A3450"), lit and "Neon" or "Glass", m, K.NEON)
-	for i = 1, 5 do deco(V(0.3, 1.8, 1.1), CF(at + V(0, h + 0.4, 0)) * A(0, i * 1.26, 0.7) * CF(0, 0.9, 0), hex("3E5A8A"), "Grass") end
+local function lamp(at, h, lit) -- a LOWAS lamp: an iron post on a stone, a cage of four bars, and the light in it under a hood of leaves
+	K.cyl(1, 2.6, CF(at + V(0, 0.5, 0)), hex("3A4694"), "Slate", m)
+	K.cyl(h, 0.7, CF(at + V(0, h / 2, 0)), hex("4A5480"), "Metal", m, { CanCollide = true })
+	for _, y in { 1.4, h * 0.6 } do K.cyl(0.4, 1.1, CF(at + V(0, y, 0)), hex("6A78B0"), "Metal", m) end
+	K.cyl(0.4, 2.8, CF(at + V(0, h - 0.6, 0)), hex("4A5480"), "Metal", m)
+	local head = K.ball(2.6, CF(at + V(0, h + 1, 0)), lit and hex(LIT) or hex("2A3450"), lit and "Neon" or "Glass", m, K.NEON)
+	for i = 0, 3 do deco(V(0.24, 3.4, 0.24), CF(at + V(0, h + 1, 0)) * A(0, i * math.pi / 2 + 0.4, 0) * CF(0, 0, -1.4), hex("4A5480"), "Metal") end
+	for i = 0, 6 do deco(V(1.4, 0.3, 2.4), CF(at + V(0, h + 2.9, 0)) * A(0, i / 7 * math.pi * 2, 0) * CF(0, 0, -0.9) * A(-0.5, 0, 0), hex(i % 2 == 0 and "249474" or "167058"), "Grass") end
 	local light = K.light(head, hex("A8CCFF"), 26, 1.3)
 	light.Enabled = lit
 	return head, light
-end
-local function hut(cf) -- round walls, a domed roof, a dark door facing the plaza
-	K.cyl(6, 9, cf * CF(0, 3, 0), hex("3A4C78"), "Slate", m, { CanCollide = true })
-	B.ellipsoid(V(10, 7, 10), hex("22304E"), cf * CF(0, 6, 0), m).Material = Enum.Material.Slate
-	deco(V(2.4, 3.8, 0.3), cf * CF(0, 1.9, -4.4), hex("0A0E1A"), "SmoothPlastic")
-	deco(V(1.2, 1.2, 0.2), cf * CF(2.6, 4, -4.2), hex("A8CCFF"), "Neon", K.NEON)
 end
 
 ------------------------------------------------------------------ the consorts
@@ -158,6 +157,7 @@ local LAMPS = { O + V(-70, 0, -62), O + V(78, 0, -40), O + V(-60, 0, 66) }
 
 ------------------------------------------------------------------ build
 function Adventure.build()
+	local rng = Random.new(413)
 	solid(V(230, 4, 230), CF(O + V(0, -2, 0)), hex("2A3D70"), "Slate")
 	for _, w in { { V(230, 80, 2), V(0, 40, 116) }, { V(230, 80, 2), V(0, 40, -116) }, { V(2, 80, 230), V(116, 40, 0) }, { V(2, 80, 230), V(-116, 40, 0) } } do
 		solid(w[1], CF(O + w[2]), hex("000000")).Transparency = 1
@@ -168,7 +168,9 @@ function Adventure.build()
 	for i = 1, 7 do
 		local ang = i / 7 * math.pi * 2 + 0.3
 		local at = O + V(math.cos(ang) * 40, 0, math.sin(ang) * 40)
-		hut(CFrame.lookAt(at, V(O.X, 0, O.Z)))
+		Grounds.stump(CFrame.lookAt(at, V(O.X, 0, O.Z)), m, rng)
+		Grounds.shroom(CFrame.lookAt(at, V(O.X, 0, O.Z)) * CF(6.6, 0, -2), 1.4, m, i % 2 == 0)
+		Grounds.shroom(CFrame.lookAt(at, V(O.X, 0, O.Z)) * CF(-6.4, 0, 1), 1, m)
 	end
 	for i = 1, 6 do -- small lamps along the paths out
 		local ang = i / 6 * math.pi * 2
@@ -178,9 +180,15 @@ function Adventure.build()
 	local oil = solid(V(228, 0.4, 40), CF(O + V(0, 0.05, -94)), hex("07070D"), "Glass")
 	oil.Reflectance, oil.CanCollide = 0.35, false
 	-- the old pipe the imps hang around
-	K.cyl(28, 4, CF(O + V(84, 2, -52)) * A(0, 0, math.pi / 2) * A(0.3, 0, 0), hex("4A5268"), "Metal", m, { CanCollide = true })
+	Grounds.pipe(CF(O + V(98, 2, -52)) * A(0, 0, math.pi / 2) * A(0.3, 0, 0), 28, 4, m)
+	Grounds.pipe(CF(O + V(92, 0, -66)), 24, 4.4, m, true)
+	Grounds.pyxis(CF(O + V(17, 0, 24)) * A(0, 0.5, 0), m)
+	for _, t in { { 88, 40, 40, 7 }, { -92, -20, 52, 8 }, { -40, 96, 36, 6 }, { 60, 92, 44, 7 } } do Grounds.trunk(CF(O + V(t[1], 0, t[2])), t[3], t[4], rng, m) end
+	for _, t in { { 62, 20 }, { 98, -14 }, { -70, 20 }, { -78, 50 }, { 20, 76 }, { -20, 84 }, { 96, 78 }, { -98, 92 } } do Grounds.slabs(CF(O + V(t[1], 0, t[2])), rng:NextNumber(6, 11), rng, m) end
+	for _, t in { { 70, 34 }, { -74, 2 }, { 34, 88 }, { -96, 70 }, { 100, 8 }, { 58, -16 }, { -60, 98 } } do Grounds.glowtree(CF(O + V(t[1], 0, t[2])), rng:NextNumber(12, 19), m, rng) end
+	for i = 1, 16 do local ang, r = i * 2.4, rng:NextNumber(58, 104) local z = math.sin(ang) * r if z > -66 then Grounds.shroom(CF(O + V(math.cos(ang) * r, 0, z)), rng:NextNumber(0.8, 2), m, i % 5 == 0) end end
 	for i, r in { V(-66, 1.5, 72), V(-54, 2.5, 74), V(-64, 1, 58) } do -- the rocks by the third lamp
-		solid(V(5 + i, 3 + i, 4 + i), CF(O + r) * A(0.2 * i, i, 0.1), hex("1E2A48"), "Slate")
+		Grounds.slabs(CF(O + r * V(1, 0, 1)), 4 + i, rng, m)
 	end
 	-- the way home: a gate that goes back to the lobby
 	local gate = World.pylon(SPAWN - V(0, 4, -10), m, "9FD8FF")

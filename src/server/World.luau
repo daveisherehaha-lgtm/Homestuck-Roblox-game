@@ -12,6 +12,8 @@ local K = require(Shared.Sets)
 local DirkRoom = require(script.Parent.DirkRoom)
 local Mesa = require(script.Parent.Mesa)
 local Rooftop = require(script.Parent.Rooftop)
+local Machines = require(script.Parent.Machines)
+local Grounds = require(script.Parent.Grounds)
 
 local World = {}
 local V = Vector3.new
@@ -108,57 +110,6 @@ end
 -- The Sburb machines past their bare blocks, light where people gather, and the title over the gate.
 -- Only adds parts: every prompt and label stays on the part buildLobby gave it.
 local function dressLobby(m)
-	local A = CFrame.Angles
-	local CRUXITE = "63C7E6"
-	-- Totem Lathe: headstock with its card slot, tailstock, and a carved cruxite totem on the spindle
-	local lt = V(-30, 0, -34)
-	block(V(2.2, 4.2, 4.2), CFrame.new(lt + V(-4.4, 5, 0)), "8A9AAA", m, "Metal")
-	block(V(1.6, 3, 3), CFrame.new(lt + V(4.6, 4.5, 0)), "8A9AAA", m, "Metal")
-	neon(block(V(0.15, 1.4, 2), CFrame.new(lt + V(-5.55, 5.4, 0)), "6BDB52", m))
-	for i, d in { 1.5, 1.1, 1.8, 1.3, 1.6, 1.0, 1.4 } do
-		cyl(0.86, d, CFrame.new(lt + V(-3.25 + i * 0.86, 4, 0)) * A(0, 0, math.pi / 2), CRUXITE, m, "Ice")
-	end
-	-- Punch Designix: a row of punch keys, and a screen showing the card it is about to punch
-	local dx = V(30, 0, -34)
-	for i = 0, 7 do
-		block(V(0.62, 0.25, 0.62), CFrame.new(dx + V(-2.45 + i * 0.7, 4.12, 1.45)), i % 3 == 1 and "EDEBF0" or "3A4656", m)
-	end
-	block(V(0.6, 2.6, 0.6), CFrame.new(dx + V(0, 5.2, -1.7)), "5C6B7A", m, "Metal")
-	local screen = block(V(5, 2.4, 0.3), CFrame.new(dx + V(0, 6.6, -1.7)) * A(-0.12, 0, 0), "1A1E26", m)
-	local sg = surface(screen, Enum.NormalId.Back, 40)
-	local card = Instance.new("Frame")
-	card.Size, card.Position, card.BackgroundColor3, card.BorderSizePixel = UDim2.new(1, -16, 1, -16), UDim2.fromOffset(8, 8), B.hex("EDEBF0"), 0
-	card.Parent = sg
-	local holes = Random.new(612) -- a fixed pattern, the same for everyone
-	for r = 0, 3 do
-		for c = 0, 11 do
-			if holes:NextNumber() < 0.45 then
-				local h = Instance.new("Frame")
-				h.Size, h.Position, h.BackgroundColor3, h.BorderSizePixel = UDim2.fromOffset(10, 12), UDim2.fromOffset(14 + c * 15, 12 + r * 18), B.hex("13121C"), 0
-				h.Parent = card
-			end
-		end
-	end
-	-- Cruxtruder: the stepped lid and spout the kernelsprite comes out of, the crank, and the countdown on its side
-	local cx = V(42, 0, -8)
-	cyl(1.2, 7.4, CFrame.new(cx + V(0, 7.6, 0)), "B8C4D6", m, "Metal")
-	cyl(1.2, 3.6, CFrame.new(cx + V(0, 8.8, 0)), "8090A8", m, "Metal")
-	cyl(0.5, 4.2, CFrame.new(cx + V(5.9, 3, 0)) * A(0, 0, math.pi / 2), "4A5A78", m, "Metal")
-	cyl(1.2, 0.5, CFrame.new(cx + V(6.6, 4.5, 0)) * A(0, 0, math.pi / 2), "2A2A2A", m)
-	local timer = block(V(0.3, 1.6, 3.2), CFrame.new(cx + V(-4.85, 3.6, 0)), "0C0C10", m)
-	local tg = surface(timer, Enum.NormalId.Left, 50)
-	local digits = Instance.new("TextLabel")
-	digits.Size, digits.BackgroundTransparency, digits.Font, digits.TextScaled = UDim2.fromScale(1, 1), 1, Enum.Font.Code, true
-	digits.Text, digits.TextColor3 = "4:13", B.hex("FF3B3B")
-	digits.Parent = tg
-	-- Quest Bed: a headboard with a gold seal, and broken columns around the slab
-	local qb = V(40, 0, 36)
-	block(V(6.6, 3.4, 0.9), CFrame.new(qb + V(0, 2.7, -5.5)), "8A8070", m, "Slate")
-	neon(cyl(0.12, 2.4, CFrame.new(qb + V(0, 3.2, -5.02)) * A(math.pi / 2, 0, 0), "FFC94D", m))
-	for i, h in { 6, 4.2, 6, 3.4 } do
-		local a = (i - 0.5) / 4 * math.pi * 2
-		K.column(CFrame.new(qb + V(math.cos(a) * 7.4, 1, math.sin(a) * 7.4)), h, 1.2, B.hex("D8D0B8"), m, true)
-	end
 	-- Dave's turntables: two decks and a mixer on a table, crates of records, speakers stacked either side
 	local sd = V(-40, 0, 36)
 	local desk = CFrame.lookAt(sd, sd + V(1, 0, -0.6)) -- turned toward the middle of the lobby
@@ -194,17 +145,9 @@ local function dressLobby(m)
 			gem.Transparency, gem.CanCollide = 0.15, false
 		end
 	end
-	-- Pesterchum lounge: a rug and two warm floor lamps
-	local lz = V(0, 0, 50)
-	local rug = block(V(24, 0.1, 20), CFrame.new(lz + V(0, 0.05, 1)), "B8642E", m, "Fabric")
-	rug.CanCollide = false
-	for _, sx in { -11, 11 } do
-		cyl(6, 0.3, CFrame.new(lz + V(sx, 3, -6)), "2A2A2A", m, "Metal")
-		neon(cyl(1.4, 2.2, CFrame.new(lz + V(sx, 6.6, -6)), "FFE0B0", m), 20)
-	end
 	-- light where people gather (the board's own lights are the neon edges)
 	for _, g in { { V(-46, 12, -6), "D8F2DC", 26 }, { V(42, 14, -8), "9FD8FF", 26 }, { V(-24, 9, 14), "CFF4F6", 16 }, { V(-30, 9, -30), "CFE8FF", 18 }, { V(30, 9, -30), "3FA9F5", 18 },
-		{ V(40, 9, 36), "FFC94D", 24 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "F2A33A", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
+		{ V(42, 12, 37), "D8E8FF", 26 }, { V(-40, 9, 36), "FF5A5A", 24 }, { V(0, 9, 50), "FFF0DC", 24 }, { Content.PLAZA + V(0, 12, 0), "9FD8FF", 30 } } do
 		glowAt(g[1], g[2], g[3], m)
 	end
 	-- the title, as a comic panel hung over the gate
@@ -322,13 +265,11 @@ function World.buildLobby()
 
 	-- Cruxtruder: companions (kernelsprites are born here)
 	local cx = V(42, 0, -8)
-	local crux = cyl(6, 10, CFrame.new(cx + V(0, 3, 0)), "B8C4D6", m, "Metal")
-	cyl(1, 11, CFrame.new(cx + V(0, 6.5, 0)), "8090A8", m, "Metal")
-	cyl(1, 2.5, CFrame.new(cx + V(5.2, 3, 0)) * CFrame.Angles(0, 0, math.pi / 2), "4A5A78", m, "Metal")
-	local kernel = neon(B.ball(3, "FFFFFF", CFrame.new(cx + V(0, 11, 0)), m), 14)
+	local crux = Machines.cruxtruder(CFrame.lookAt(cx, V(0, 0, 8)), m)
+	local kernel = neon(B.ball(3, "FFFFFF", CFrame.new(cx + V(0, 15, 0)), m), 14)
 	kernel.Anchored = true
 	out.prompts.companions = prompt(crux, "Manage companions", "CRUXTRUDER", 14)
-	label(crux, "CRUXTRUDER · COMPANIONS", "9FD8FF", V(0, 12.5, 0)) -- clear of the kernelsprite, which floats at 8
+	label(crux, "CRUXTRUDER · COMPANIONS", "9FD8FF", V(0, 16.4, 0)) -- clear of the kernelsprite
 
 	-- The Wardrobifier: Jade has one in her tower, and it picks what she wears. Ours is a tall cupboard with a machine's back to it: doors folded
 	-- open on a rail of everybody's shirts, a screen on top that can't make its mind up (client/Wardrobe), and a mirror on the inside of one door.
@@ -424,23 +365,16 @@ function World.buildLobby()
 	out.prompts.trollian = prompt(desk, "Look closer", "TROLLIAN", 14)
 	label(big, "TROLLIAN · PARTIES, BOARDS, BADGES", "FF5A5A", V(0, 8.4, 0))
 
-	-- Totem Lathe (goals) and Punch Designix (permanent upgrades)
-	local lathe = block(V(9, 3, 4), CFrame.new(-30, 1.5, -34), "7A8A9A", m, "Metal")
-	out.prompts.goals = prompt(lathe, "Check goals", "GOALS", 12)
-	label(lathe, "GOALS AND REWARDS", "6BDB52", V(0, 8, 0))
-	cyl(7, 1.2, CFrame.new(-30, 4, -34) * CFrame.Angles(0, 0, math.pi / 2), "D0D0D0", m, "Metal")
-	local designix = block(V(7, 4, 4), CFrame.new(30, 2, -34), "7A8A9A", m, "Metal")
-	out.prompts.upgrades = prompt(designix, "Upgrade yourself", "UPGRADES", 12)
-	label(designix, "PERMANENT UPGRADES", "FFC94D", V(0, 6, 0))
-	neon(block(V(5, 0.2, 2), CFrame.new(30, 4.15, -34), "3FA9F5", m))
-
-	-- Quest Bed: God Tier ascension
-	local qb = V(40, 0, 36)
-	cyl(1, 18, CFrame.new(qb + V(0, 0.5, 0)), "8A8070", m, "Slate")
-	local bed = block(V(6, 2, 10), CFrame.new(qb + V(0, 2, 0)), "A89F8C", m, "Slate")
-	neon(cyl(0.2, 14, CFrame.new(qb + V(0, 1.05, 0)), "FFC94D", m))
-	out.prompts.godtier = prompt(bed, "Ascend", "QUEST BED", 12)
-	label(bed, "QUEST BED · GOD TIER", "FFC94D", V(0, 5, 0))
+	-- Totem Lathe (goals), Punch Designix (permanent upgrades) and the Quest Bed (a God Tier's trial): server/Machines
+	local lathe = Machines.lathe(CFrame.lookAt(V(-33, 0, -38), V(-14, 0, 6)), m)
+	out.prompts.goals = prompt(lathe, "Check goals", "GOALS", 15)
+	label(lathe, "GOALS AND REWARDS", "6BDB52", V(0, 9.5, 0))
+	local designix = Machines.designix(CFrame.lookAt(V(31, 0, -37), V(14, 0, 6)), m)
+	out.prompts.upgrades = prompt(designix, "Upgrade yourself", "UPGRADES", 13)
+	label(designix, "PERMANENT UPGRADES", "FFC94D", V(0, 6.6, 0))
+	local bed = Machines.questbed(CFrame.lookAt(V(42, 0, 37), V(6, 0, 20)), m)
+	out.prompts.godtier = prompt(bed, "Ascend", "QUEST BED", 13)
+	label(bed, "QUEST BED · GOD TIER", "FFC94D", V(0, 9, 0))
 
 	-- The Sburb Gates (99 Nights style): four identical pads in the middle, facing the spawn. Step on one and the queue
 	-- window lets the first one on (the host) pick any mode: the session, Adventure, the Dream Bubbles, rooftop
@@ -449,20 +383,15 @@ function World.buildLobby()
 	for i = 1, 4 do
 		local at = Content.plazaPad(i)
 		local face = (V(0, 0, 44) - at).Unit -- every sign turns to face the spawn
-		cyl(0.6, 11, CFrame.new(at + V(0, 0.3, 0)), "13121C", m, "Slate")
-		local ring = { neon(cyl(0.12, 11.6, CFrame.new(at + V(0, 0.25, 0)), "9FD8FF", m), 18) }
-		for _, d in { 8.4, 5.2 } do -- the gate's own spirograph rings, flat on the pad
-			table.insert(ring, neon(cyl(0.08, d, CFrame.new(at + V(0, 0.62, 0)), "9FD8FF", m)))
-			cyl(0.09, d - 0.5, CFrame.new(at + V(0, 0.63, 0)), "13121C", m, "Slate")
-		end
-		table.insert(ring, ring[1]:FindFirstChildOfClass("PointLight"))
-		block(V(2.6, 0.1, 2.6), CFrame.new(at + V(0, 0.7, 0)) * CFrame.Angles(0, math.rad(45), 0), "DAD6E2", m, "Marble").CanCollide = false
+		local ring = Machines.transportalizer(CFrame.lookAt(at, at + face), m)
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Parent = B.hex("9FD8FF"), 16, 0.8, ring[1]
+		table.insert(ring, light)
 		-- the sign, behind the pad and facing out over it
 		local base = at - face * 6.4 + V(0, 7.2, 0)
 		local cf = CFrame.lookAt(base, base + face)
-		for _, sx in { -5.1, 5.1 } do block(V(0.6, 7.2, 0.6), cf * CFrame.new(sx, -3.6, 0.4), "2A2A2A", m, "Metal") end
-		local board = block(V(11.2, 6.2, 0.4), cf, "090910", m)
-		board.CastShadow = false
+		for _, sx in { -5.7, 5.7 } do block(V(0.8, 4.4, 0.7), cf * CFrame.new(sx, -5, 0), "8E94A4", m) block(V(1.8, 0.5, 2.4), cf * CFrame.new(sx, -6.95, 0), "A4AAB4", m, "Metal") end
+		local board = Machines.fenestra(10.6, 5.6, cf, m, nil, "090910")
 		local panel = Instance.new("Frame")
 		panel.Size, panel.Position, panel.BackgroundColor3, panel.BorderSizePixel = UDim2.new(1, -24, 1, -24), UDim2.fromOffset(12, 12), B.hex("090910"), 0
 		local edge = Instance.new("UIStroke")
@@ -483,28 +412,29 @@ function World.buildLobby()
 	for g = 1, 7 do
 		spirograph(Content.PLAZA + V(0, 30 + g * 16 + g * g * 1.5, 0), { 3 + g * 1.6, 4.4 + g * 1.9 }, m, g % 2 == 0 and "A6FF45" or "9FD8FF")
 	end
-	local watch = block(V(1.2, 5, 1.2), CFrame.new(Content.PLAZA + V(0, 2.5, 0)), "2A2A2A", m)
-	neon(block(V(2.6, 1.6, 0.3), CFrame.new(Content.PLAZA + V(0, 5.6, 0.2)), "FF5A5A", m))
-	out.prompts.watch = prompt(watch, "Watch", "A STRIFE IN PROGRESS", 8)
-	label(watch, "SPECTATE", "FF5A5A", V(0, 4, 0))
+	local wall = CFrame.lookAt(Content.PLAZA + V(14, 5.8, 6), V(2, 5.8, 20))
+	local watch = Machines.fenestra(9.4, 7, wall, m, true, "3A1E5C")
+	for _, sx in { -5.1, 5.1 } do block(V(0.8, 1.6, 0.7), wall * CFrame.new(sx, -5, 0), "ECEEF2", m) block(V(1.8, 0.5, 2.6), wall * CFrame.new(sx, -5.55, 0), "A4AAB4", m, "Metal") end
+	for _, x in { -2.4, 2.4 } do for _, y in { -1.8, 1.8 } do -- two strokes of light on every pane
+		for k = 0, 1 do block(V(0.35 - k * 0.2, 2.4, 0.05), wall * CFrame.new(x + 0.9 - k * 0.6, y, -0.05) * CFrame.Angles(0, 0, -0.5), "7A54A8", m).CanCollide = false end
+	end end
+	out.prompts.watch = prompt(watch, "Watch", "A STRIFE IN PROGRESS", 10)
+	label(watch, "SPECTATE", "FF5A5A", V(0, 6.4, 0))
 
 	-- Pesterchum lounge: social space
 	local lz = V(0, 0, 50)
-	block(V(6, 1.6, 4), CFrame.new(lz + V(0, 0.8, 0)), "4A3A2A", m, "Wood")
-	for _, s in { { V(-8, 0, 0), -math.pi / 2 }, { V(8, 0, 0), math.pi / 2 }, { V(0, 0, 7), 0 } } do -- couches face the table
-		local cf = CFrame.new(lz + s[1]) * CFrame.Angles(0, s[2], 0)
-		for k = -1, 1 do
-			local seat = Instance.new("Seat")
-			seat.Anchored, seat.Size, seat.Color = true, V(3, 1, 3), B.hex("B53A3A")
-			seat.CFrame = cf * CFrame.new(k * 3.2, 1, 0)
-			seat.TopSurface, seat.Material = Enum.SurfaceType.Smooth, Enum.Material.Fabric
-			seat.Parent = m
-		end
-		block(V(10, 3, 1), cf * CFrame.new(0, 2, 1.8), "8A2A2A", m, "Fabric")
+	Machines.rug(24, 20, CFrame.new(lz + V(0, 0, 1)), m)
+	block(V(7, 0.4, 4.4), CFrame.new(lz + V(0, 1.8, 0)), "5A3E2A", m, "Wood") -- the table: a top on four turned legs
+	block(V(6.4, 0.5, 3.8), CFrame.new(lz + V(0, 1.4, 0)), "48301F", m, "Wood")
+	for _, x in { -2.8, 2.8 } do for _, z in { -1.5, 1.5 } do cyl(1.3, 0.55, CFrame.new(lz + V(x, 0.65, z)), "48301F", m, "Wood") cyl(0.3, 0.8, CFrame.new(lz + V(x, 0.7, z)), "5A3E2A", m, "Wood") end end
+	for _, s in { { V(-8, 0, 0), -math.pi / 2 }, { V(8, 0, 0), math.pi / 2 }, { V(0, 0, 7), 0 } } do -- sofas face the table
+		Machines.sofa(CFrame.new(lz + s[1]) * CFrame.Angles(0, s[2], 0), m, "A4A4B0", 3)
 	end
-	local screen = block(V(4.5, 2.8, 0.3), CFrame.new(lz + V(0, 3.2, 0)) * CFrame.Angles(math.rad(-10), 0, 0), "1A1A1A", m)
+	for _, sx in { -1, 1 } do Machines.lamptable(CFrame.new(lz + V(sx * 9.4, 0, 8.2)), m) end
+	Machines.cake(CFrame.new(lz + V(2.4, 2, 1.1)) * CFrame.Angles(0, 0.5, 0), m)
+	local screen = Machines.computer(CFrame.new(lz + V(-0.7, 2, -0.6)) * CFrame.Angles(0, math.pi, 0), m)
 	local sg = Instance.new("SurfaceGui")
-	sg.Face, sg.SizingMode, sg.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 60
+	sg.Face, sg.SizingMode, sg.PixelsPerStud = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 60
 	sg.Parent = screen
 	local txt = Instance.new("TextLabel")
 	txt.Size, txt.BackgroundColor3, txt.Font, txt.TextSize = UDim2.fromScale(1, 1), B.hex("F2A33A"), Enum.Font.Code, 22
@@ -515,7 +445,8 @@ function World.buildLobby()
 
 	-- Captchalogue lore cards
 	for i, pos in { V(-58, 3, -58), V(58, 3, -58), V(58, 3, 58) } do
-		local c = neon(block(V(2, 2.8, 0.15), CFrame.new(pos) * CFrame.Angles(0, i, 0), "6BDB52", m), 6)
+		local c = Machines.card(CFrame.new(pos) * CFrame.Angles(0.2, i, 0.25), m)
+		glowAt(pos + V(0, 3, 0), "EDEBF0", 7, m)
 		c.CanCollide = false
 		out.lore[Content.lore[i].id] = prompt(c, "Captchalogue", "CARD", 8)
 	end
@@ -540,68 +471,11 @@ end
 -- Props the fight happens around. Only their trunks collide; the rest is for looking at.
 local props = {}
 local SOLID = { CanCollide = true }
-function props.wind(cf, rng, p)
-	local h = rng:NextInteger(15, 26)
-	if rng:NextNumber() < 0.35 then -- an oil pipe, still breathing
-		K.cyl(h, 5, cf * CFrame.new(0, h / 2, 0), B.hex("4C6C9C"), "Metal", p, SOLID)
-		for i = 1, 2 do K.cyl(1.4, 6, cf * CFrame.new(0, h * i / 2.6, 0), B.hex("6E90C0"), "Metal", p) end
-		K.cyl(1.6, 6.4, cf * CFrame.new(0, h, 0), B.hex("6E90C0"), "Metal", p)
-		neon(K.cyl(0.4, 4.4, cf * CFrame.new(0, h + 0.8, 0), B.hex("86B8FF"), nil, p), 18)
-		return
-	end
-	K.cyl(h, 2.2, cf * CFrame.new(0, h / 2, 0), B.hex("141C36"), "Wood", p, SOLID)
-	for i = 0, 2 do
-		local a = i * 2.1
-		K.part(V(0.9, h * 0.4, 0.9), cf * CFrame.new(math.cos(a) * 2, h * 0.86, math.sin(a) * 2) * CFrame.Angles(math.sin(a) * 0.6, 0, -math.cos(a) * 0.6), B.hex("141C36"), "Wood", p)
-		local leaf = K.ball(h * (0.36 - i * 0.05), cf * CFrame.new(math.cos(a) * 3.6, h * (1 + i % 2 * 0.14), math.sin(a) * 3.6), B.hex("86B8FF"):Lerp(B.hex("2A3E74"), i * 0.35), i == 0 and "Neon" or "SmoothPlastic", p, { CastShadow = false })
-		leaf.Transparency = i == 0 and 0.3 or 0.1
-		if i == 0 then K.light(leaf, leaf.Color, 20, 1) end
-	end
-end
-function props.clock(cf, rng, p)
-	local d = rng:NextInteger(9, 16)
-	local g = cf * CFrame.Angles(0, rng:NextNumber(0, 3), 0)
-	local brass, iron = B.hex("B07A3C"), B.hex("3C2420")
-	K.cyl(1.2, d * 0.8, g * CFrame.new(0, 0.6, 0), iron, "Metal", p, SOLID)
-	K.gear(g * CFrame.new(0, d * 0.62, 0), d, brass, iron, p, 1.6, true)
-	K.gear(g * CFrame.new(d * 0.62, d * 0.34, 1.7), d * 0.5, brass:Lerp(iron, 0.45), iron, p, 1.2)
-	neon(K.part(V(d * 0.16, d * 0.16, 2.2), g * CFrame.new(0, d * 0.62, 0), B.hex("FF7A2A"), nil, p), 14)
-	K.cyl(d * 1.1, 1.1, g * CFrame.new(-d * 0.42, d * 0.55, -2), iron, "Metal", p)
-end
-function props.frost(cf, rng, p)
-	local pick = rng:NextNumber()
-	if pick < 0.45 then -- a cluster of ice with light caught in it
-		local h = rng:NextInteger(9, 17)
-		for i = 0, 3 do
-			local k, a = 1 - i * 0.2, i * 1.9
-			K.part(V(2.6 * k, h * k, 2.6 * k), cf * CFrame.new(math.cos(a) * i * 0.8, h * k / 2 - 1, math.sin(a) * i * 0.8) * CFrame.Angles(math.sin(a) * 0.28, a, math.cos(a) * 0.28), B.hex("A8E0FF"), "Glass", p, { CanCollide = i == 0, Transparency = 0.2, CastShadow = false })
-		end
-		neon(K.part(V(0.7, h * 0.7, 0.7), cf * CFrame.new(0, h * 0.32, 0), B.hex("C8F6FF"), nil, p), 14)
-	elseif pick < 0.75 then
-		K.pine(cf, rng:NextInteger(17, 27), B.hex("1E5A4A"), B.hex("DCEAF8"), p, true)
-	else -- frog statue
-		K.cyl(1.6, 8, cf * CFrame.new(0, 0.8, 0), B.hex("7A90A8"), "Slate", p, SOLID)
-		K.frog(cf * CFrame.new(0, 1.6, 0), 0.75, B.hex("3E8E3A"), p, true)
-	end
-end
-function props.light(cf, rng, p, out)
-	local h = rng:NextInteger(13, 21)
-	K.column(cf, h, 2.6, B.hex("E6DEEA"), p, true)
-	local top = neon(B.ball(3, "FFC94D", cf * CFrame.new(0, h + 4.4, 0), p), 24)
-	K.part(V(0.3, 5, 0.3), cf * CFrame.new(0, h + 3, 0), B.hex("FFE6A0"), "Neon", p, { CastShadow = false, Transparency = 0.4 })
-	table.insert(out.lights, cf.Position + V(0, 1, 0))
-end
 function props.prospit(cf, rng, p)
 	K.moon("prospit", "spire", cf, 5, rng:NextInteger(18, 32), 5, p, true)
 end
 function props.derse(cf, rng, p)
 	K.moon("derse", "spire", cf, 5.6, rng:NextInteger(20, 34), 5.6, p, true)
-end
-function props.bubble(cf, rng, p)
-	local c = B.hex(({ "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0" })[rng:NextInteger(1, 4)])
-	local d, y = rng:NextInteger(6, 12), rng:NextInteger(9, 22)
-	K.ball(d, cf * CFrame.new(0, y, 0), c, "SmoothPlastic", p, { Transparency = 0.72, CastShadow = false })
-	K.piece(({ "pawn", "rook", "knight", "bishop" })[rng:NextInteger(1, 4)], d * 0.09, c:Lerp(Color3.new(1, 1, 1), 0.4), cf * CFrame.new(0, y - d * 0.25, 0), p)
 end
 --[[ John's House, just after entry (act 1, pages 2155-2191: panels act1_00255-00291). The house and its yard were cut out
 of the street and stand on a pillar of rock in fog; LOWAS's oil is already everywhere. The yard is the fight. ]]
@@ -1888,50 +1762,14 @@ local function cubesHive(o, p)
 	nepetaCave(o + V(62, 0, 24), p)
 end
 
-function props.battlefield(cf, rng, p)
-	local white = rng:NextNumber() < 0.5
-	K.piece(({ "pawn", "pawn", "rook", "bishop", "knight" })[rng:NextInteger(1, 5)], rng:NextNumber(2.6, 4), white and K.PAPER or B.hex("3A3652"), cf, p, true)
-end
 
 local landmarks = {
-	wind = function(o, p)
-		cyl(60, 9, CFrame.new(o + V(0, 30, -95)), "33456E", p, "Slate")
-		cyl(9, 13, CFrame.new(o + V(0, 62, -95)), "1A2442", p, "Slate")
-		for i = 1, 4 do
-			local blade = CFrame.new(o + V(0, 62, -86)) * CFrame.Angles(0, 0, i * math.pi / 2 + 0.4)
-			block(V(1.4, 34, 1), blade * CFrame.new(0, 17, 0), "C8D6F0", p, "Wood")
-			block(V(8, 24, 0.5), blade * CFrame.new(4.2, 20, 0), "8FB2E8", p, "Fabric")
-		end
-		neon(block(V(5, 8, 0.5), CFrame.new(o + V(0, 18, -90.3)), "86B8FF", p), 26)
-	end,
-	clock = function(o, p)
-		block(V(20, 66, 18), CFrame.new(o + V(0, 33, -97)), "4A2420", p, "Brick")
-		for y = 0, 3 do block(V(22, 2, 20), CFrame.new(o + V(0, 4 + y * 20, -97)), "B07A3C", p, "Metal") end
-		for s = -1, 1, 2 do block(V(2.4, 66, 2.4), CFrame.new(o + V(s * 10, 33, -88)), "B07A3C", p, "Metal") end
-		K.gear(CFrame.new(o + V(0, 50, -87.4)), 17, B.hex("B07A3C"), B.hex("3C2420"), p, 1)
-		neon(B.part({ Shape = Enum.PartType.Cylinder, Size = V(0.6, 14, 14), CFrame = CFrame.new(o + V(0, 50, -86.6)) * CFrame.Angles(0, math.pi / 2, 0), Color = "FFE0B0", Parent = p }), 30)
-		block(V(0.7, 6, 0.5), CFrame.new(o + V(0, 52.4, -86)), "1A0C0A", p)
-		block(V(4.4, 0.7, 0.5), CFrame.new(o + V(1.8, 50, -86)), "1A0C0A", p)
-		block(V(26, 12, 22), CFrame.new(o + V(0, 70, -97)) * CFrame.Angles(0, math.pi / 4, 0), "2A1210", p, "Slate")
-	end,
-	frost = function(o, p)
-		for i = 0, 2 do block(V(44 - i * 9, 4, 30 - i * 6), CFrame.new(o + V(0, 2 + i * 4, -97)), i % 2 == 0 and "8FA4B8" or "7A90A8", p, "Slate") end
-		K.frog(CFrame.new(o + V(0, 12, -97)) * CFrame.Angles(0, math.pi, 0), 2.6, B.hex("3E8E3A"), p, true)
-		for s = -1, 1, 2 do neon(block(V(1.4, 10, 1.4), CFrame.new(o + V(s * 18, 9, -88)), "A6FF45", p), 22) end
-	end,
-	light = function(o, p)
-		K.column(CFrame.new(o + V(0, 0, -95)), 62, 10, B.hex("E6DEEA"), p, true)
-		neon(B.ball(12, "FFC94D", CFrame.new(o + V(0, 76, -95)), p), 60)
-		for s = -1, 1, 2 do K.column(CFrame.new(o + V(s * 20, 0, -98)), 30, 6, B.hex("D8CCE0"), p, true) end
-		block(V(52, 5, 8), CFrame.new(o + V(0, 35.5, -98)), "E6DEEA", p, "Marble")
-	end,
 	prospit = function(o, p)
 		K.moon("prospit", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 96, 18, p, true)
 	end,
 	derse = function(o, p)
 		K.moon("derse", "front", CFrame.new(o + V(0, 0, -98)) * CFrame.Angles(0, math.pi, 0), 54, 104, 18, p, true)
 	end,
-	bubble = function(o, p) K.piece("queen", 8, K.PAPER, CFrame.new(o + V(0, 0, -97)), p, true) end,
 	john = house,
 	rose = roseHouse,
 	dave = daveRoof,
@@ -1966,10 +1804,9 @@ local landmarks = {
 	brains = brainsHive,
 	thought = thoughtHive,
 	cubes = cubesHive,
-	battlefield = function(o, p)
-		for s = -1, 1, 2 do K.piece(s == 1 and "king" or "queen", 8.5, s == 1 and K.PAPER or B.hex("3A3652"), CFrame.new(o + V(s * 26, 0, -97)), p, true) end
-	end,
 }
+for id, build in Grounds.props do props[id] = build end
+for id, build in Grounds.marks do landmarks[id] = build end
 function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever cover one side has the other has too
 	local f = Content.floors[id]
 	local m = Instance.new("Model")

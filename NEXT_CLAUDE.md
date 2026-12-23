@@ -36,9 +36,11 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 5: God Tier | Done. Risen to, not bought: `shared/Ascents`, `server/Ascents`, `client/Ascents`, `server/GodTier`, `client/GodTiers`. No modelled costume pieces: the owner turned them down twice |
 | Phase 6: trinkets and collections | Done. `shared/Cards`, `shared/Things`, `server/Cards`, `client/Album`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phase 7: Dream Bubbles, planets, relationships, secrets | Done. `shared/Bonds`, `server/Lands`, `server/Drift`, `server/Bonds`, `client/Bonds`, `client/Consorts`; the last sections of `HANDOFF.md` say what was and wasn't checked |
-| Phases 8 to 10 | Not started |
+| Phase 8: skins and collections | Done. `shared/Skins`, `server/Skins`, `client/Wardrobe`, `client/SkinFX` |
+| Phase 9: Roblox features and community | Done as far as it can be before publishing. `shared/Social`, `server/Social`, `server/Party`, `client/Trollian`. `HANDOFF.md` lists the owner's own steps |
+| Phase 10: optional monetisation | Built and switched off. `shared/Shop` has the rules; nothing is on sale and nothing of Homestuck's may ever be |
 
-**Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.
+**Under way (asked for on 23 December, for after all the phases):** redoing the old models: maps, props and anything that looks worse than the newer work. Always from the panels. Begun with the lobby's machines (`server/Machines`).
 
 Waiting on the owner, so don't start or ask again unless they bring it up:
 - which human is remodelled after Bro (`client/HumanBroRevised.luau` is the approved standard for humans);
@@ -86,7 +88,7 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
    - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
    - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
    - `screen_capture` takes `camera_position` and `look_at_position`.
-2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 8, one after the other (4 is the lobby, 5 the files, 6 the archive, 7 God Tier, 8 the cards). Start `-Wait` straight after the test: it only reads logs that are newer than itself. Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 11, one after the other (4 is the lobby, 5 the files, 6 the archive, 7 God Tier, 8 the cards, 9 the Lands, 10 skins and outfits, 11 Trollian). Start `-Wait` straight after the test: it only reads logs that are newer than itself. Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
 3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
 4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
 5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
@@ -105,6 +107,7 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
 - **Panels:** `https://storage.homestuck.com/story/homestuck/media/images/panels/<act>/<file>.gif`. Zoom in before you trust a detail: Droog's buttons are hearts, and Clubs carries a hooked crowbar.
 - A sculpted body in a ViewportFrame needs a WorldModel round it, or its joints fall in a heap. The bodies are built one at a time after joining, so the first look at one can take a few seconds.
 - A test that kills "an imp" must pick the newest living one: a floor is full of others. A fresh spawn shield also stops a test's first hurt.
+- Anything a client asks for on a timer counts against its limit of requests, and a player's own click is then refused. Reads (`READS` in `Main.server`) have a limit of their own.
 - A dodge has to get you out of every follow-up as well. Test each move three ways: standing still, dodging, and stunned.
 - Don't push players about from the server; their own client owns their body.
 - A strife between players needs its own numbers (`shared/Duels`): abilities are tuned against crowds.

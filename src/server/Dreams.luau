@@ -48,16 +48,28 @@ end
 ------------------------------------------------------------------ the memories (canon places; the words are ours)
 -- c: the island's top centre, looking back at the meeting place. at: where the fragment floats.
 local MEMORIES = {
-	{ id = "egbert", title = "A HOUSE ON A HILL", color = "C8E8FF", rise = 5, at = V(-10, 2, 2),
+	{ id = "egbert", title = "A HOUSE ON A HILL", color = "C8E8FF", rise = 5, at = V(5, 2, -6),
 		text = "A boy's house on the morning of his thirteenth birthday. It smells of cake. There are a lot of clowns on the walls.",
 		build = function(c)
-			local h = c * CF(2, 0, 7)
-			solid(V(16, 9, 11), h * CF(0, 4.5, 0), PAPER)
-			for s = -1, 1, 2 do deco(V(17.4, 0.8, 7.4), h * CF(0, 11.1, s * 2.9) * A(s * 0.72, 0, 0), hex("3A4882"), "Slate") end
-			deco(V(2.2, 4.6, 0.2), h * CF(0, 2.3, -5.6), hex("BD2438"), "Wood")
-			for x = -1, 1, 2 do deco(V(2.6, 2.8, 0.2), h * CF(x * 4.6, 5.2, -5.6), K.GOLD, "Neon", K.NEON) end
-			deco(V(1.8, 5, 1.8), h * CF(5.4, 13, 2), hex("783C3C"), "Brick")
-			K.pine(c * CF(10, 0, -4), 13, hex("3E8A4A"), hex("4E9A5A"), m, true)
+			K.egbert(c, m, true)
+			-- the tree in the yard and the tire on it, and the mailbox with its flag up
+			local t = c * CF(-12, 0, -1)
+			local BARK = hex("D08A44")
+			local trunk = K.cyl(7, 1.6, t * CF(0, 3.5, 0) * A(0.05, 0, 0.06), BARK, "Wood", m, { CanCollide = true })
+			trunk.Name = "Tree"
+			for i = 0, 3 do local w = deco(V(0.7, 1, 1.9), t * A(0, i * 1.57, 0) * CF(0, 0.5, -1.2), BARK, "Wood") w.Shape = Enum.PartType.Wedge end
+			for i, q in { { 3.4, 9.6, 0 }, { -2.6, 10.6, 1 }, { 0.6, 11.4, -1.8 } } do
+				local from, to = (t * CF(0, 6.4, 0)).Position, (t * CF(q[1], q[2], q[3])).Position
+				deco(V(0.8, 0.8, (to - from).Magnitude), CFrame.lookAt((from + to) / 2, to), BARK, "Wood")
+				for k = 0, 2 do local ang = k * 2.1 + i deco(V(0.3, 2, 0.3), CF(to) * A(math.sin(ang) * 0.8, 0, math.cos(ang) * 0.8) * CF(0, 0.9, 0), BARK, "Wood") K.ball(0.8, CF(to) * A(math.sin(ang) * 0.8, 0, math.cos(ang) * 0.8) * CF(0, 2, 0), hex("4AC94A"), "Grass", m) end
+			end
+			deco(V(0.14, 6, 0.14), t * CF(3.2, 6.2, 0), PAPER)
+			for i = 0, 9 do deco(V(0.62, 0.6, 0.6), t * CF(3.2, 2.4, 0) * A(0, 0, i / 10 * math.pi * 2) * CF(0, 0.85, 0), hex("2A2A32"), "Rubber") end
+			local box = c * CF(-8, 0, -9)
+			deco(V(0.5, 2.4, 0.5), box * CF(0, 1.2, 0), PAPER, "Wood")
+			deco(V(1.4, 1, 2.4), box * CF(0, 2.8, 0), PAPER) K.cyl(2.4, 1.4, box * CF(0, 3.2, 0) * A(math.pi / 2, 0, 0), PAPER, nil, m)
+			deco(V(0.14, 1, 0.24), box * CF(0.8, 3.3, 0.2), hex("E00707")) deco(V(0.14, 0.4, 0.7), box * CF(0.8, 3.8, 0.4), hex("E00707"))
+			for i = 0, 5 do K.cyl(0.06, 4.6 - i % 2, c * CF(-1.5 - i * 0.2, 0.05 + i * 0.005, 0.5 - i * 3), hex("9A9488"), "Concrete", m) end
 		end },
 	{ id = "frogs", title = "THE FROG TEMPLE", color = "DCFFD0", rise = -4, at = V(9, 2, -2),
 		text = "Snow on everything, and under the snow a temple built for frogs that have not been bred yet. Somebody here was very good at waiting.",
