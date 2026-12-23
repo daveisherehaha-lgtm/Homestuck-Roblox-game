@@ -1,13 +1,13 @@
---[[ What could be sold for Robux one day. NOTHING IS ON SALE: every `pass` below is empty, and while it is, no player sees any of this.
+--[[ What is sold for Robux. The owner decided on 23 December 2026 to sell, and says they have permission for Homestuck. Each thing goes on sale by itself once its `pass`
+has a number; while every `pass` is empty, no player sees any of this.
 
 Read before filling one in (looked up on 24 December 2026, the pages are in HANDOFF.md):
-- Homestuck isn't ours. Roblox's rules say that using somebody else's characters needs their permission, paid or not, and that passes based on them need a licence for
-  sales as well. So nothing here is Homestuck's: no character, outfit, sign, name or line of it is ever behind a pass. What is here is plain patterns and plain movements.
-- Selling anything at all inside a fan game still draws attention to it. Whether to, is the owners' decision and nobody else's.
+- Roblox's rules say that using somebody else's characters needs their permission, and that passes based on them need a licence for sales as well. Nothing here is
+  Homestuck's: no character, outfit, sign, name or line of it is behind a pass. What is here is plain patterns and plain movements.
 - Nothing here changes a fight, saves anybody time, or is left to chance. It stays that way (PLAN.md, phase 10).
 - Emotes, skins, badges, titles and backgrounds that are earned in the game stay earned: they are never sold as well.
 
-To put one on sale: make a pass on the Creator Hub (Monetization, Passes), copy its ID into `pass`, publish. server/Shop asks Roblox who owns it every time somebody joins;
+To put one on sale: make a pass on the Creator Hub (Monetization, Passes) for the experience it is played in, set its price there, copy its ID into `pass`, publish. server/Shop asks Roblox who owns it every time somebody joins;
 that is never saved, so a refund or a trial running out needs nothing doing. ]]
 
 local K = {}

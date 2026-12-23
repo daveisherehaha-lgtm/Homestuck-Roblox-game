@@ -97,6 +97,8 @@ local readout = new("Frame", { Size = UDim2.fromOffset(250, 74), AnchorPoint = V
 local readScale = new("UIScale", { Parent = readout })
 local readL = text({ Text = "", Size = UDim2.new(1, -20, 1, 0), Position = UDim2.fromOffset(12, 0), FontFace = S.BOLD, TextSize = 13, TextColor3 = P.paper, RichText = true, Parent = readout })
 
+local by = text({ Name = "By", Text = "HOMESTUCK IS BY ANDREW HUSSIE · THIS IS AN UNOFFICIAL FAN GAME", Size = UDim2.new(0.6, 0, 0, 20), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -36), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 13,
+	TextColor3 = P.paper, TextStrokeTransparency = 0.2, Visible = false, Parent = gui }) -- on the title screen, where everybody passes
 local IDLE_LINES = { "session stable. definition of stable pending.", "the white king would like a word. he does not have a mouth.", "413 checks placed. 412 checks accounted for.", "time is passing normally in most rooms.",
 	"reminder: you are somewhere between two moves.", "a salamander has filed a complaint. it says glub.", "nothing is behind the sun.", "nobody has fallen off the board today. it is early.", "somebody is already dead, and they are being very nice about it." }
 local function help()
@@ -116,21 +118,28 @@ local fitFrame = new("Frame", { Size = UDim2.fromOffset(640, 640), AnchorPoint =
 local fitScale = Kit.page(fitFrame, 640, 640, 90, { onClose = function() go("home") end, bottom = 22 })
 local _, openSettings = SettingsUI.build(fitFrame, { onClose = function() go("home") end, onReplay = function() Menu.replay() end })
 
-local credits = new("Frame", { Size = UDim2.fromOffset(600, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.36, 0.5), BackgroundColor3 = P.paper, BorderSizePixel = 0, Rotation = -0.7, Visible = false, Parent = gui }, { S.border(P.void, 5) })
-Kit.page(credits, 600, 560, 150, { onClose = function() go("home") end, bottom = 22 })
+local credits = new("Frame", { Size = UDim2.fromOffset(600, 636), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.36, 0.5), BackgroundColor3 = P.paper, BorderSizePixel = 0, Rotation = -0.7, Visible = false, Parent = gui }, { S.border(P.void, 5) })
+Kit.page(credits, 600, 636, 150, { onClose = function() go("home") end, bottom = 22 })
 text({ Text = "THE RESPONSIBLE PARTIES", Size = UDim2.new(1, -40, 0, 60), Position = UDim2.fromOffset(24, 12), FontFace = S.COMIC, TextSize = 50, TextColor3 = P.void, Parent = credits })
-local creditY = 84
+do -- first, and biggest: whose it is
+	local f = new("Frame", { Name = "Hussie", Size = UDim2.new(1, -48, 0, 176), Position = UDim2.fromOffset(24, 82), BackgroundColor3 = P.void, BorderSizePixel = 0, Parent = credits })
+	new("Frame", { Size = UDim2.new(0, 8, 1, 0), BackgroundColor3 = P.green, BorderSizePixel = 0, Parent = f })
+	text({ Text = "HOMESTUCK", Size = UDim2.new(1, -40, 0, 30), Position = UDim2.fromOffset(26, 10), FontFace = S.COMIC, TextSize = 28, TextColor3 = P.green, Parent = f })
+	text({ Text = "CREATED BY ANDREW HUSSIE", Size = UDim2.new(1, -40, 0, 46), Position = UDim2.fromOffset(26, 38), FontFace = S.COMIC, TextSize = 44, TextColor3 = P.paper, Parent = f })
+	text({ Text = "MS Paint Adventures, 2009 to 2016. The story, its world, its characters, its signs and its words belong to Andrew Hussie and Homestuck's rights holders, with thanks to every artist and musician who worked on it. SUPABURB is an unofficial fan game. If you haven't read the comic, go and read it.",
+		Size = UDim2.new(1, -44, 0, 82), Position = UDim2.fromOffset(26, 88), FontFace = S.CLEAN, TextSize = 16, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = P.paper, Parent = f })
+end
+local creditY = 276
 for _, c in {
-	{ "HOMESTUCK, ITS WORLD AND ITS CHARACTERS", "Andrew Hussie. This is an unofficial fan game, not affiliated with or endorsed by its creators." },
 	{ "CONCEPT AND DIRECTION", "The person who made this place. They asked for falling checkerboards. They got falling checkerboards." },
 	{ "OUTFITS (ROBLOX CATALOG)", "SKAIA NET, Quick Dive, Soup's Madhouse, Sigma Rizzlers Ohio Clothing, Sillycon Valley, NYCTO'S CESSPOOL, AlumxX, Viridiantly, Furude Shrine, VoidThe_Unknown, Bicyclopss, Cultist_Daniel, NBC Shirt Makers, mametchi. Hoods: Hivebent. Horns: Archie's UGC Workshop." },
 	{ "SOUND", "Recordings from APM Music and Pro Sound Effects, licensed through Roblox. The eight-note theme belongs to this game." },
 	{ "SPECIAL THANKS", "The salamander. Whoever is behind the sun. You, for reading credits." },
 } do
-	local tall = math.ceil(#c[2] / 64) * 20 + 4 -- the outfit makers are the longest, and nobody is to be left out
+	local tall = math.ceil(#c[2] / 70) * 20 + 4 -- the outfit makers are the longest, and nobody is to be left out
 	text({ Text = c[1], Size = UDim2.new(1, -48, 0, 16), Position = UDim2.fromOffset(26, creditY), FontFace = S.PIXEL, TextSize = 11, TextColor3 = P.blood, Parent = credits })
 	text({ Text = c[2], Size = UDim2.new(1, -52, 0, tall), Position = UDim2.fromOffset(26, creditY + 20), FontFace = S.CLEAN, TextSize = 18, TextColor3 = P.void, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = credits })
-	creditY += tall + 40
+	creditY += tall + 32
 end
 
 local function placePanels() -- beside the scenery on wide screens, in front of it on narrow ones
@@ -168,6 +177,7 @@ go = function(to)
 	end
 	local home = to == "home"
 	slide(home)
+	by.Visible = home
 	back.Visible, readout.Visible = not home and (to == "database" or not Kit.short()), home -- on a phone the others have an X in the corner
 	fitFrame.Visible, credits.Visible = to == "config" or to == "input", to == "credits"
 	if fitFrame.Visible then openSettings(to) end
@@ -204,7 +214,7 @@ leave = function() -- through the portal, out above the lobby, down to the playe
 	page = "leaving"
 	slide(nil)
 	S.tween(column, 0.3, { Position = UDim2.new(0, -900, 0.5, -10) }, Enum.EasingStyle.Quad)
-	readout.Visible, back.Visible = false, false
+	readout.Visible, back.Visible, by.Visible = false, false, false
 	World.allowEvents(false)
 	GuiService.SelectedObject = nil
 	Audio.play("portal")
@@ -245,7 +255,7 @@ local function opening(full)
 	page = "intro"
 	slide(nil)
 	column.Position = UDim2.new(0, -900, 0.5, -10)
-	readout.Visible, back.Visible, fitFrame.Visible, credits.Visible = false, false, false, false
+	readout.Visible, back.Visible, fitFrame.Visible, credits.Visible, by.Visible = false, false, false, false, false
 	World.allowEvents(false)
 	Intro.play(full, function() go("home") end)
 end

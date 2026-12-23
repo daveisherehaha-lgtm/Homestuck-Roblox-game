@@ -1217,7 +1217,12 @@ sideBtn("MAIN MENU", 0, function()
 end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
-local sessionBtn = sideBtn("SBURB GATE", 11, function()
+if require(Shared.Shop).selling() or RunService:IsStudio() and workspace:GetAttribute("TestShop") then -- shared/Shop. Thirteen in the room of twelve
+	UI.extras = sideBtn("EXTRAS", 12, function() UI.openShop() end)
+	side.UIListLayout.Padding = UDim.new(0, 3)
+	for _, b in side:GetChildren() do if b:IsA("TextButton") then b.Size -= UDim2.fromOffset(0, 1) end end
+end
+local sessionBtn = sideBtn("SBURB GATE", 13, function()
 	if menus.phone.Visible then UI.close() end
 	request(busy() and "leave" or "enter")
 end, "command")
@@ -1231,7 +1236,7 @@ local function dress()
 	local folded = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	for _, x in side:GetChildren() do if x:IsA("UIGridLayout") then x:Destroy() end end
 	sideList.Parent = not folded and side or nil
-	if folded then new("UIGridLayout", { CellSize = UDim2.fromOffset(206, 52), CellPadding = UDim2.fromOffset(9, 9), SortOrder = Enum.SortOrder.LayoutOrder, Parent = side }) end
+	if folded then new("UIGridLayout", { CellSize = UDim2.fromOffset(206, UI.extras and 41 or 52), CellPadding = UDim2.fromOffset(9, UI.extras and 7 or 9), SortOrder = Enum.SortOrder.LayoutOrder, Parent = side }) end
 	side.Size = folded and UDim2.new(1, -20, 1, -16) or UDim2.fromOffset(210, 506)
 	side.Parent = folded and phoneBody or gui
 	phoneW.Size = UDim2.fromOffset(660, busy() and 99 or 282) -- a fight only has the way out and the settings
@@ -1243,7 +1248,7 @@ end
 local function onBusy()
 	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
-		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 10 end
+		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 10 and b ~= UI.extras end
 	end
 	dress()
 	if busy() then

@@ -2388,7 +2388,7 @@ Backup from before it: `backups/src-2026-12-23-before-stage7`.
 **Next:** PLAN2 is built. What is left needs the owner: the list above by hand, the artists' stickers, and whether to push.
 
 
-## 23 December 2026: the Owner Dashboard (newest)
+## 23 December 2026: the Owner Dashboard
 
 The owner's brief is `PLAN4.md`, word for word. Backup from before it: `backups/src-2026-12-23-before-dashboard`. The old F4 panel (`CodexAdmin`) is gone; everything it did is in here.
 
@@ -2427,3 +2427,16 @@ The owner's brief is `PLAN4.md`, word for word. Backup from before it: `backups/
 - Whether a prompt can be tapped by a real finger on a phone. Real devices. Four players at once. CAMERA SPEED by hand. PvBots played honestly past room 5.
 
 **Next:** the list above needs the owners and a published place. Ask before pushing.
+
+
+## 23 December 2026: the shop is ready, and the credits (newest)
+
+The owner decided to sell, and says they have permission for Homestuck. That overrides "nothing for Robux gets switched on"; what is sold is still only the four things of `shared/Shop`, none of them Homestuck's, none of them strength.
+
+**The shop.** Still nothing on sale: it waits for four numbers. The owner makes the passes on the Creator Hub, for the experience the game is played in, and each number goes into `pass` in `shared/Shop`. That is all it takes: an EXTRAS button then shows in the lobby's list (not in a session), in Trollian's card page as before, and the price comes from Roblox.
+- Prices suggested, the owner's to choose: PATRON 199, SIX MORE EMOTES 99, FOUR CARD BACKGROUNDS 79, NINE MORE OUTFIT SLOTS 99.
+
+**The credits.** Andrew Hussie first and biggest on the CREDITS page, and a line on the title screen for everybody.
+
+**Checked in Studio (muted, no errors):** the title screen, the credits, the lobby's list and the shop on a PC and a simulated phone; each pass gives what it says; no EXTRAS without a pass, nor in a session. Studio with `workspace.TestShop` shows the shop; `TestHook "own"` gives a pass.
+**Not checked:** a real purchase, a real price. Both need real passes and a published place.
