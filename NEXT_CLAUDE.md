@@ -13,7 +13,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 
 ## The repo
 
-- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game. **The newest work is on the branch `phase1/black-king-and-crew`, NOT merged (a push was started on 23 December and waited for the owner's sign-in: check with `git ls-remote --heads origin`): `main` is far behind it.** The repo is public. The owner said: do not merge, push or overwrite anything without approval, so ask before each push. Committing each finished piece to this branch is fine.
+- **GitHub:** https://github.com/daveisherehaha-lgtm/Homestuck-Roblox-game. **The newest work is on the branch `phase1/black-king-and-crew`, pushed on 23 December at the owner's word and NOT merged: `main` is far behind it.** The repo is public. The owner said: do not merge, push or overwrite anything without approval, so ask before each push. Committing each finished piece to this branch is fine.
 - **On this PC:** `C:\Users\Admin\Claude Code\Homestuck Roblox game`.
 - **Read in this order:**
   1. `CLAUDE.md`: the rules the owners set. They are binding.
