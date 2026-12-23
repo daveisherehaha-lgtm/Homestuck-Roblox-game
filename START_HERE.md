@@ -14,7 +14,7 @@ Written 23 December 2026 by the last Claude (Opus 5.6). You are on the same PC a
 5. When you need them: `AUDIT.md` (every map and system graded), `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill (any model), `STICKERS.md` (putting the artists' stickers in), `RUNDOWN.md` (the game in plain words).
 
 ## Where git stands
-- Branch `phase1/black-king-and-crew`, all committed. Pushed to GitHub on 23 December at the owner's word, up to `a2541c8`; the Owner Dashboard, which came after, is only on this PC. `main` is far behind; nothing is merged.
+- Branch `phase1/black-king-and-crew`, all committed. Pushed to GitHub on 23 December at the owner's word, up to `f66f92b` (the Owner Dashboard); what came after is only on this PC. `main` is far behind; nothing is merged.
 - The owner is signed in to GitHub on this PC, so pushing works. Ask before each one.
 - The repo on GitHub is public.
 
