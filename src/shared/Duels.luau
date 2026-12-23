@@ -75,10 +75,18 @@ function D.drain(over) return 4 + math.floor(over / 5) * 4 end -- health everyon
 
 ------------------------------------------------------------------ teams, and the pay
 function D.skill(stats) return (stats.pvpwins or 0) / ((stats.pvp or 0) + 4) end
-function D.teams(list, skill, teams) -- { [player] = team }: a side each, or the best with the least practised
+function D.teams(list, skill, teams, same) -- { [player] = team }: a side each, or the best with the least practised. same(a, b): these two came together, so they stay together
 	local out, order = {}, table.clone(list)
 	if teams < #list then table.sort(order, function(a, b) return skill[a] > skill[b] end) end
 	for i, pl in order do out[pl] = teams == #list and i or ({ 1, 2, 2, 1 })[(i - 1) % 4 + 1] end
+	for _, a in same and teams == 2 and #list == 4 and list or {} do
+		for _, b in list do
+			if a == b or out[a] == out[b] or not same(a, b) then continue end
+			for _, c in list do -- whoever was with a goes over to b's old side
+				if c ~= a and out[c] == out[a] and not same(a, c) then out[c], out[b] = out[b], out[a] return out end
+			end
+		end
+	end
 	return out
 end
 
@@ -109,6 +117,8 @@ do -- the rules hold for everyone in the game
 			end
 		end
 	end
+	local pals = D.teams({ "a", "b", "c", "d" }, { a = 9, b = 5, c = 4, d = 1 }, 2, function(x, y) return x .. y == "ab" or x .. y == "ba" end) -- a with d and b with c, but for that
+	assert(pals.a == pals.b and pals.c == pals.d and pals.a ~= pals.c, "who came together stays together")
 	assert(D.pay(2, 2, 1, 1, 1, true) == 175 and D.pay(4, 4, 2, 0, 0, true) == 90 and D.pay(2, 2, 1, 0, 1, false) == 37)
 end
 

@@ -80,6 +80,9 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		for _, p in f and root and f:GetChildren() or {} do if p.Size.Magnitude > 0.05 and (p.Position - root.Position).Magnitude < 7 then n += 1 end end
 		local plate = c and c:FindFirstChild("Plate", true)
 		return { id = c and c:GetAttribute("Skin"), n = n, plate = plate and plate.Text, idle = c and c:GetAttribute("SkinIdle") }
+	elseif cmd == "slip" then -- what the slip at the side says
+		local f = pl.PlayerGui.HS:FindFirstChild("Slip", true)
+		return f and f.Visible and f:FindFirstChildOfClass("TextLabel").Text or nil
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)
 	elseif cmd == "sees" then local p = game.Players:FindFirstChild((...)) local c = p and p.Character return c ~= nil and c.PrimaryPart ~= nil and pl.Character ~= nil and (c:GetPivot().Position - pl.Character:GetPivot().Position).Magnitude < 60 end
 end

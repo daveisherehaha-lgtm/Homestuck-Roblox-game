@@ -2058,3 +2058,22 @@ The design first; what was built and checked is at the end. The owner is asleep 
 - Phones, controllers, and the sounds by ear.
 - The marbles in the lobby and the study are placed but not looked at.
 - Saving, which needs a published place.
+
+## 24 December 2026: skins and cosmetic collections, Phase 8
+
+Backup from before it: `backups/src-2026-12-24-before-skins`.
+
+**What it is:** 63 skins in seven collections (Trickster, the guardians' beasts, the ancestors, dream and dead, alchemy outfits, holidays, things that happened). Each is real catalog clothing on the player's own avatar, with something drifting round them and sometimes another way of standing. Looks only: no skin touches damage, health, speed or reach.
+
+- **How they are come by:** earned from what a save already knows, bought for grist, both, or on sale only during a holiday that comes back every year. Never by chance, never for Robux.
+- **Plates:** finishing a collection gives a name plate worn over the head and pays once. So does having all of one character's.
+- **Where:** the Wardrobifier, a cupboard in the lobby, and WARDROBE on the characters window.
+
+**Where it is in the code**
+- `shared/Skins`: every skin, collection, holiday and plate. `where` has to be the kind the catalog files the asset under, or Roblox leaves the piece off without saying so.
+- `server/Skins`: buying, wearing, plates. `server/Avatar` puts the clothes on, and remembers what a player arrived in for when their own avatar can't be fetched.
+- `client/SkinFX`: the 28 things that drift. `client/Poses`: the ways of standing. `client/Wardrobe`: the window.
+- A save keeps `Skins`, `Wear`, `SkinPay` and `Plate`.
+- Test: `TestHook "skin"`.
+
+**A bug this found, now fixed:** when Roblox couldn't fetch a player's own avatar, taking a skin off left pieces of it on.

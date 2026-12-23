@@ -279,6 +279,9 @@ f.OnInvoke = function(cmd, a, b)
 		local L = require(game.ReplicatedStorage.Shared.Bonds)
 		local s = {} for k in p.Secrets do table.insert(s, k) end table.sort(s)
 		return ("%d of %d known, %d secrets [%s], white %d, paid %s"):format(L.count(p), #L.order, L.solved(p), table.concat(s, " "), L.white(p), tostring(p.BondPay))
+	elseif cmd == "social" then -- a: a stat to count (b times), "badges" to look for new ones, or nothing: what the week and the card say
+		if a == "badges" then require(S.Social).told(pl) elseif a then Data.bump(pl, a, b or 1) Data.push(pl) end
+		return game.HttpService:JSONEncode({ week = p.Week, holiday = p.Holiday or 0, face = p.Face, badges = p.Badges, total = require(S.Social).total() })
 	elseif cmd == "land" then require(S.Adventure).go(pl, a) return tostring(pl:GetAttribute("Floor")) -- a: lowas, lolar, lohac, lofaf
 	elseif cmd == "adv" then return game.HttpService:JSONEncode(p.Adventure)
 	elseif cmd == "drift" then -- a: landing 1 to 3 or "ghost". b: what it holds, or "go" to let it drift off

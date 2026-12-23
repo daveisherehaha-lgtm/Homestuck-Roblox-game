@@ -30,6 +30,8 @@ local Research = require(script.Parent.Research)
 local Ascents = require(script.Parent.Ascents)
 local Cards = require(script.Parent.Cards)
 local Skins = require(script.Parent.Skins)
+local Social = require(script.Parent.Social)
+local Party = require(script.Parent.Party)
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
 World.setupLighting()
@@ -57,6 +59,8 @@ Archive.build()
 Denizens.build()
 Exiles.build()
 Hangout.build()
+Social.build()
+Party.build()
 Bonds.marble("lobby", Vector3.new(-62.5, 0.4, 62.5), workspace.World.Lobby)
 Bonds.marble("study", require(Shared.Hangout).STUDY + Vector3.new(-18.6, 0.5, -13.6), workspace.World.Lobby) -- behind the safe
 
@@ -88,6 +92,7 @@ lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
 lobby.prompts.album.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "openalbum", {}) end)
 lobby.prompts.wardrobe.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "openwardrobe", {}) end)
+lobby.prompts.trollian.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "opentrollian", { tab = "boards" }) end)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
 -- The lobby gates (server/Pvp) start every mode; these are the ones that live outside Pvp.
@@ -172,6 +177,7 @@ end
 Players.PlayerAdded:Connect(onPlayer)
 for _, pl in Players:GetPlayers() do task.spawn(onPlayer, pl) end
 Players.PlayerRemoving:Connect(function(pl)
+	task.spawn(Social.write, pl) -- the boards first: it reads the profile before that is let go
 	Data.release(pl)
 	task.defer(updatePester)
 end)
@@ -239,7 +245,18 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		if Runs.get(pl) or Pvp.inMatch(pl) then return false, "Leave your session first." end
 		return Data.upgrade(pl, a)
 	elseif cmd == "claim" then
+		if a == "week" or a == "holiday" or a == "together" then return Social.claim(pl, a, b) end
 		return Data.claim(pl, a, b)
+	elseif cmd == "party" then
+		return Party.ask(pl, a, b)
+	elseif cmd == "board" then
+		return Social.rows(pl, a)
+	elseif cmd == "week" then
+		return Social.week(pl)
+	elseif cmd == "card" then
+		return Social.card(pl, a)
+	elseif cmd == "face" then
+		return Social.face(pl, a, b)
 	elseif cmd == "boon" then
 		return Runs.takeBoon(pl, a)
 	elseif cmd == "reroll" then

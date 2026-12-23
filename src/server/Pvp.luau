@@ -215,7 +215,7 @@ local function start(mode, list)
 	matches[m.id] = m
 	local skill = {}
 	for _, pl in list do local p = Data.get(pl) skill[pl] = p and Duels.skill(p.Stats) or 0 end
-	local teams = Duels.teams(list, skill, def.teams)
+	local teams = Duels.teams(list, skill, def.teams, Pvp.together)
 	m.card = { id = m.id, mode = def.name, ends = workspace:GetServerTimeNow() + 4.6 + Duels.CLOCK[def.size], length = Duels.CLOCK[def.size], teams = def.teams < def.size, fighters = {} }
 	for _, pl in list do table.insert(m.card.fighters, { player = pl, team = teams[pl] }) end
 	for _, pl in list do
@@ -354,6 +354,27 @@ function Pvp.seek(pl, id)
 	return true
 end
 local function free(pl) return not inMatch(pl) and not pl:GetAttribute("Run") and not pl:GetAttribute("Transforming") and Combat.rootOf(pl) ~= nil end
+Pvp.free = free
+function Pvp.gateOf(pl) -- the number of the gate somebody is standing on, and what is played there
+	for i, p in padState do if table.find(p.order, pl) then return i, Pvp.MODES[p.mode].name end end
+end
+function Pvp.join(pl, other) -- onto the gate somebody else is on (server/Party)
+	local p = padOf(other)
+	if not p then return false, "They aren't on a gate." end
+	if table.find(p.order, pl) then return false, "You're on it." end
+	if not free(pl) then return false, "Finish this one first." end
+	if #p.order >= Pvp.MODES[p.mode].size then return false, "That gate is full." end
+	Pvp.seek(pl, nil)
+	local was = padOf(pl)
+	if was then table.remove(was.order, table.find(was.order, pl)) end
+	Pvp.fetch(pl)
+	if not free(pl) or not padOf(other) then return false, "They've gone." end
+	p.hold = now() + 3
+	table.insert(p.order, pl)
+	local a = #p.order / Pvp.MODES[p.mode].size * math.pi * 2
+	pl.Character:PivotTo(CFrame.new(p.at + V(math.sin(a) * 2.5, 4, math.cos(a) * 2.5)))
+	return true
+end
 local function gather() -- once a second: whoever wants the same strife, on different gates or on none, ends up on one gate
 	for _, id in ORDER do
 		local def = Pvp.MODES[id]

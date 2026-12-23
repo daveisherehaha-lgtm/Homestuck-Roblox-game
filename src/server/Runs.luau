@@ -284,6 +284,7 @@ local function record(list, e, field) -- the Trophy Hall (shared/Exhibits) keeps
 	end
 end
 
+function Runs.quiet() return false end -- a private server can keep them out (server/Party)
 local function invade(run, idx, inv)
 	if run.floorIdx ~= idx or not runs[run.id] or run.gateOpen then return end
 	local n, d = count(run), level(run)
@@ -309,7 +310,7 @@ local function invade(run, idx, inv)
 end
 
 local function rollInvasion(run, idx)
-	if run.invaded then return end
+	if run.invaded or Runs.quiet() then return end
 	for _, inv in Content.invasions do
 		if run.calComes and inv.id == "lilcal" then -- somebody fist bumped him, and now he is coming along
 			run.calComes, run.invaded = nil, true
@@ -565,6 +566,7 @@ local function victory(run)
 				run.opened[pl] = p.Depth
 			end
 			Data.bump(pl, "wins")
+			if #members(run) > 1 then Data.bump(pl, "together") end
 			if Content.grade(true, math.floor(now() - run.startT), Data.tally(pl).falls) == "S" then Data.bump(pl, "sgrades") end
 			Data.checkUnlocks(pl)
 		end

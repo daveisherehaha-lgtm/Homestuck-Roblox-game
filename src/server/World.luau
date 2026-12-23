@@ -384,6 +384,46 @@ function World.buildLobby()
 	out.prompts.wardrobe = prompt(cupboard, "Change clothes", "WARDROBIFIER", 13)
 	label(cupboard, "THE WARDROBIFIER · SKINS", "E7C94B", V(0, 12, 0))
 
+	-- Trollian's terminal, at the back under the title: three screens on a desk of Skaianet's, a big one between two that turn in towards whoever
+	-- stands there. client/Trollian writes them: the boards, the week's goals, and the count everybody adds to.
+	local tl = CFrame.lookAt(V(0, 0, -58.5), V(0, 0, 0))
+	local CASE, RED = "7A8296", "BD2438"
+	block(V(34, 0.6, 9), tl * CFrame.new(0, 0.3, 0), INK, m, "Metal")
+	block(V(20, 3, 3.4), tl * CFrame.new(0, 2.1, -0.6), CASE, m, "Metal")
+	local desk = block(V(21, 0.4, 4.6), tl * CFrame.new(0, 3.7, -1) * CFrame.Angles(math.rad(-12), 0, 0), STEEL, m, "Metal")
+	for r = 0, 2 do for k = 0, 11 do -- the keys
+		block(V(0.5, 0.16, 0.5), desk.CFrame * CFrame.new(-3.6 + k * 0.64 + r * 0.16, 0.26, -1.2 + r * 0.66), (k * 3 + r) % 11 == 0 and RED or "DCE0E8", m).CanCollide = false
+	end end
+	for _, sx in { -7.4, 7.4 } do -- a big round dial each side of them
+		cyl(0.3, 2.6, desk.CFrame * CFrame.new(sx, 0.3, 0), INK, m, "Metal")
+		cyl(0.36, 1.9, desk.CFrame * CFrame.new(sx, 0.34, 0), PALE, m, "Metal")
+		block(V(0.18, 0.1, 1), desk.CFrame * CFrame.new(sx, 0.56, 0) * CFrame.Angles(0, sx * 0.2, 0) * CFrame.new(0, 0, -0.35), RED, m).CanCollide = false
+	end
+	local function monitor(name, w, h, cf)
+		block(V(w + 1.4, h + 1.4, 1.2), cf * CFrame.new(0, 0, 0.7), CASE, m, "Metal")
+		for _, e in { { V(w + 1.8, 0.5, 1.7), V(0, h / 2 + 0.55, 0.6) }, { V(w + 1.8, 0.5, 1.7), V(0, -h / 2 - 0.55, 0.6) }, { V(0.5, h + 1.6, 1.7), V(w / 2 + 0.65, 0, 0.6) }, { V(0.5, h + 1.6, 1.7), V(-w / 2 - 0.65, 0, 0.6) } } do
+			block(e[1], cf * CFrame.new(e[2]), INK, m, "Metal")
+		end
+		block(V(w * 0.6, h * 0.6, 1.4), cf * CFrame.new(0, 0, 1.8), INK, m, "Metal") -- the back of the tube
+		local s = block(V(w, h, 0.1), cf, "0C0A14", m)
+		s.Name, s.CastShadow = name, false
+		block(V(0.5, 0.2, 0.2), cf * CFrame.new(w / 2 - 0.6, -h / 2 - 0.55, -0.3), "6BDB52", m, "Neon").CanCollide = false
+		return s
+	end
+	local big = monitor("TrollianBoard", 14, 11, tl * CFrame.new(0, 11.2, 0.6))
+	monitor("TrollianWeek", 9, 8, tl * CFrame.new(12.6, 9.6, -1.6) * CFrame.Angles(0, math.rad(28), 0))
+	monitor("TrollianAll", 9, 8, tl * CFrame.new(-12.6, 9.6, -1.6) * CFrame.Angles(0, math.rad(-28), 0))
+	for _, sx in { -1, 1 } do
+		cyl(6, 0.8, tl * CFrame.new(sx * 5, 3.6, 1.6), STEEL, m, "Metal")
+		cyl(5.6, 1, tl * CFrame.new(sx * 13, 3.1, 0), STEEL, m, "Metal")
+		for k = 0, 3 do -- cables off the back of the desk, down and away
+			block(V(0.28, 0.28, 3.4), tl * CFrame.new(sx * (9.6 + k * 0.5), 1.3, 1.6 + k * 0.2) * CFrame.Angles(math.rad(-50), sx * k * 0.2, 0), k % 2 == 0 and RED or INK, m).CanCollide = false
+		end
+	end
+	glowAt(V(0, 10, -50), "FFD8D8", 22, m)
+	out.prompts.trollian = prompt(desk, "Look closer", "TROLLIAN", 14)
+	label(big, "TROLLIAN · PARTIES, BOARDS, BADGES", "FF5A5A", V(0, 8.4, 0))
+
 	-- Totem Lathe (goals) and Punch Designix (permanent upgrades)
 	local lathe = block(V(9, 3, 4), CFrame.new(-30, 1.5, -34), "7A8A9A", m, "Metal")
 	out.prompts.goals = prompt(lathe, "Check goals", "GOALS", 12)
