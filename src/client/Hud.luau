@@ -263,6 +263,19 @@ return function(UI, gui, overlay)
 	local gem = new("Frame", { Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(28, 26), Rotation = 45, BackgroundColor3 = P.gold, BorderSizePixel = 0, Parent = purse }, { S.border(P.paper, 2) })
 	local gristL = text({ Text = "0", Size = UDim2.new(1, -60, 1, 0), Position = UDim2.fromOffset(52, 0), FontFace = S.COMIC, TextSize = 34, TextColor3 = P.gold, Parent = purse })
 	local saveL = text({ Text = "", Size = UDim2.fromOffset(300, 14), Position = UDim2.new(1, -300, 1, 4), TextXAlignment = RIGHT, TextSize = 10, FontFace = S.BOLD, TextColor3 = hex("E85A6C"), Parent = purse })
+	-- In the lobby it is a button: the grist shop (client/Shop). In a fight it is only a number, and lets a click through
+	local more = new("TextButton", { Name = "GristShop", Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = purse })
+	local plus = text({ Text = "+", Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -40, 0, 12), BackgroundTransparency = 0, BackgroundColor3 = P.green, TextXAlignment = CENTER, FontFace = S.HEAVY, TextSize = 24, TextColor3 = P.void, Parent = more })
+	more.MouseEnter:Connect(function() plus.BackgroundColor3 = P.paper end)
+	more.MouseLeave:Connect(function() plus.BackgroundColor3 = P.green end)
+	more.Activated:Connect(function() if UI.openGrist then UI.openGrist() end end)
+	function UI.fighting() -- a session, a strife, an ancestor's page or a trial: no shopping there
+		local z = player:GetAttribute("Zone") or ""
+		return (player:GetAttribute("Run") or player:GetAttribute("Match") or z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") and true or false
+	end
+	local function shopping() more.Visible = not UI.fighting() end
+	for _, k in { "Run", "Match", "Zone" } do player:GetAttributeChangedSignal(k):Connect(shopping) end
+	shopping()
 	local shownGrist, grist = 0, nil
 	function Hud.profile(p)
 		saveL.Text = p.Saving and "" or "NOT SAVING (STUDIO / API ACCESS OFF)"

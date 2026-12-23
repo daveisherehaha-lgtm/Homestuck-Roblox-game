@@ -2429,14 +2429,39 @@ The owner's brief is `PLAN4.md`, word for word. Backup from before it: `backups/
 **Next:** the list above needs the owners and a published place. Ask before pushing.
 
 
-## 23 December 2026: the shop is ready, and the credits (newest)
+## 23 December 2026: the shop is ready, and the credits
 
 The owner decided to sell, and says they have permission for Homestuck. That overrides "nothing for Robux gets switched on"; what is sold is still only the four things of `shared/Shop`, none of them Homestuck's, none of them strength.
 
-**The shop.** Still nothing on sale: it waits for four numbers. The owner makes the passes on the Creator Hub, for the experience the game is played in, and each number goes into `pass` in `shared/Shop`. That is all it takes: an EXTRAS button then shows in the lobby's list (not in a session), in Trollian's card page as before, and the price comes from Roblox.
+**The shop.** (The four passes exist since the evening: see the next section.) The owner makes the passes on the Creator Hub, for the experience the game is played in, and each number goes into `pass` in `shared/Shop`. That is all it takes: an EXTRAS button then shows in the lobby's list (not in a session), in Trollian's card page as before, and the price comes from Roblox.
 - Prices suggested, the owner's to choose: PATRON 199, SIX MORE EMOTES 99, FOUR CARD BACKGROUNDS 79, NINE MORE OUTFIT SLOTS 99.
 
 **The credits.** Andrew Hussie first and biggest on the CREDITS page, and a line on the title screen for everybody.
 
 **Checked in Studio (muted, no errors):** the title screen, the credits, the lobby's list and the shop on a PC and a simulated phone; each pass gives what it says; no EXTRAS without a pass, nor in a session. Studio with `workspace.TestShop` shows the shop; `TestHook "own"` gives a pass.
 **Not checked:** a real purchase, a real price. Both need real passes and a published place.
+
+## 23 December 2026, evening: four passes on sale, a grist shop, donations and a board of spenders (newest)
+
+All of it at the owner's word. Backup from before: `backups/src-2026-12-23-before-grist-shop`.
+
+**The four passes exist** on CHECKERFALL (universe 10790974756), on sale, managed pricing off. Their numbers are in `shared/Shop`: PATRON 2129224143 (199 Robux), SIX MORE EMOTES 2129989879 (99), FOUR CARD BACKGROUNDS 2129037889 (79), NINE MORE OUTFIT SLOTS 2132864341 (99). EXTRAS therefore shows for everybody from the next publish on.
+
+**The grist bar opens a window** (`client/Shop`): what you have, what it buys, where it comes from, and four packs for Robux. The packs only show once one of them has a product. Not in a session or a strife.
+
+**Donations.** A tip jar in the lobby, between the Cruxtruder and the Wardrobifier, with five amounts. A donation gives nothing but a thank you that everybody on the server sees. Until one has a product the jar is only a jar.
+
+**TOP SPENDERS**, the board beside the jar: Robux spent here on grist, passes and donations. Read again every minute, and asked for every 20 seconds by whoever stands near. It is one more board of `Social` (`K.spent`), kept out of Trollian and out of every goal.
+- A pass counts once, at its price when Roblox first says that somebody has it. The two owners' passes don't count.
+- Everybody who spends is on it by name; there is no way to hide yet.
+
+**Still needed: nine developer products** (they can't be deleted, so the owner sees the prices first). Each number goes into `product` in `K.packs` and `K.gifts`. Give a donation's product exactly the price in `robux`, or its button stays off.
+
+**Nobody pays twice, and nobody pays for nothing.** `Data.paid` keeps the last 100 receipts in the save (`Paid`) and says yes to Roblox only when the save went through. Otherwise Roblox asks again on the next visit. A save now also keeps `Spent` and `PassPaid`.
+
+**Checked in Studio (muted, no script errors)**
+- `TestHook "receipts"`, 18 checks: every pack pays what it says, once, also with three receipts at the same moment and in the middle of an owner's test; an unknown product or player is refused; a donation gives no grist; the board has it at once.
+- The grist window and its five buttons on a simulated phone; the window on a PC; the jar's window on both; the bar's button gone in a session; the four passes' real prices read from Roblox.
+- Two players: part 11 with six new checks (B donates, both are thanked, A reads it on the board) and part 15, all passing.
+
+**Not checked:** a real purchase, saving, and the board across servers. All three need a published place.

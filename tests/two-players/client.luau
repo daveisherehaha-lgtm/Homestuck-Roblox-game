@@ -20,6 +20,13 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	elseif cmd == "clear" then table.clear(talks) table.clear(heard) table.clear(fxs)
 	elseif cmd == "talks" then return talks
 	elseif cmd == "fx" then return fxs
+	elseif cmd == "spenders" then -- the first line of the board by the tip jar, as it hangs there
+		local p = workspace:FindFirstChild("SpenderBoard", true)
+		local g = p and p:FindFirstChild("Screen")
+		if not g then return "no board" end
+		local row for _, f in g:GetChildren() do if f:IsA("Frame") and f.Position.Y.Offset == 60 then row = f end end
+		local out = {} for _, t in row and row:GetChildren() or {} do if t:IsA("TextLabel") then table.insert(out, t.Text) end end
+		return out[2] and out[2] .. " " .. out[3]
 	elseif cmd == "owner" then return RS:FindFirstChild("Owner", true):InvokeServer(...)
 	elseif cmd == "claim" then pl:SetAttribute("Owner", true) workspace:SetAttribute("TestOwners", "-1,-2")
 	elseif cmd == "plates" then -- whose head has the owners' nameplate, as seen from here, and is it showing

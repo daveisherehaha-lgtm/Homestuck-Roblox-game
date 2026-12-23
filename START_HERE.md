@@ -43,7 +43,7 @@ These were said to the last Claude. Treat them as how they like things, and ask 
 - **Never turn the PC off, or let it sleep or restart.** Mute every Studio test.
 - No 3D clothes. No God Tier costume pieces made by us. Don't change how players' own avatars work.
 - **Never draw or generate a sticker.** The artists do that.
-- Nothing for Robux gets switched on. Canon characters only. No made-up asset IDs.
+- For Robux only what the owner said yes to: the four passes, grist packs and donations (`shared/Shop`). Canon characters only. No made-up asset IDs.
 - Don't say something works unless you saw it work. They notice.
 - Everything finished goes in the notes, the vault and a commit, as you go: they run out of usage and swap Claudes.
 

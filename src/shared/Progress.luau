@@ -1,6 +1,6 @@
 --[[ Everything there is to work towards: permanent upgrades, session boons, daily and lifetime goals, and depths
 (harder sessions that pay more). Pure data and rules, shared so menus show exactly what the server enforces.
-Nothing here is sold for Robux, and boon rolls are free. ]]
+Nothing here is sold for Robux by itself, though grist is (shared/Shop). Boon rolls are free and stay free. ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)

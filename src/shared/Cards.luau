@@ -6,7 +6,7 @@
 - Every card has an eight-character code. A made thing's code really is the AND or the OR of the codes that went in, 6 bits to a character: the
   pogo ride's and the hammer's (2425, 2427) really do give the Pogo Hammer's. Typing a code in makes a copy, for more grist.
 - Trinkets are worn two at a time, one to a place, and act as a small boon from the start of a session (Progress.boons, server/Cards). Each does
-  a little more for whoever it belongs to. Never in a strife, never by chance, never for Robux.
+  a little more for whoever it belongs to. Never in a strife, never by chance.
 - A weapon is only a look for whoever it was made for. Damage doesn't change.
 A profile keeps p.Cards = { [id] = true }, p.Trinkets = { up to two ids }, p.Looks = { [character] = weapon card }, p.CardPay = { [page] = steps paid }.
 What the objects look like is shared/Things. ]]

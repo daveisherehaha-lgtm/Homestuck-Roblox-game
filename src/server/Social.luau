@@ -41,12 +41,13 @@ local function budget(kind) local ok, n = pcall(DataStoreService.GetRequestBudge
 
 ------------------------------------------------------------------ writing: when something changed, every few minutes and on the way out
 local wrote = setmetatable({}, { __mode = "k" }) -- player -> { [board] = the last value written }
-local function write(pl)
+local ALL = table.clone(K.boards) table.insert(ALL, K.spent)
+local function write(pl, only) -- only: one board, and not all of them
 	local p = Data.real(pl) -- never what a test paid
 	if not p or p._noSave or TEST or pl.UserId <= 0 then return end
 	local mine = wrote[pl] or {}
 	wrote[pl] = mine
-	for _, b in K.boards do
+	for _, b in only and { only } or ALL do
 		local v, key = math.floor(b.of(p)), b.id .. (b.weekly and K.week() or "")
 		local s = v > 0 and mine[key] ~= v and store(b)
 		if not s then continue end
@@ -83,7 +84,7 @@ local function read(b)
 end
 function Social.board(id) -- what to show of one: the fetched rows, with everybody on this server at what they have now
 	local b
-	for _, x in K.boards do if x.id == id then b = x end end
+	for _, x in ALL do if x.id == id then b = x end end
 	if not b then return nil end
 	local by, out = {}, {}
 	local kept = boards[id]
@@ -271,6 +272,13 @@ function Social.build()
 		while true do
 			for _, b in K.boards do read(b) task.wait(30) end
 			for _, pl in Players:GetPlayers() do write(pl) end
+		end
+	end)
+	task.spawn(function() -- the spenders have a clock of their own: once a minute
+		while true do
+			for _, pl in Players:GetPlayers() do write(pl, K.spent) end
+			read(K.spent)
+			task.wait(60)
 		end
 	end)
 	game:BindToClose(flush)

@@ -18,7 +18,7 @@ require(script.Parent.Pester) -- unprompted Pesterchum chatter
 require(script.Parent.Files) -- character files, and the echoes on a floor
 require(script.Parent.Bonds) -- who is what to whom, the secrets, and the people in the Dream Bubbles
 require(script.Parent.Album) -- captchalogue cards, trinkets and the alchemiter
-require(script.Parent.Shop) -- what could be sold one day. Nothing is, so nobody sees it
+require(script.Parent.Shop) -- what is sold, and the grist shop behind the grist bar
 require(script.Parent.Trollian) -- parties, boards, the week, badges and the card others see
 require(script.Parent.Wardrobe) -- skins: the window, and with it what drifts round whoever has one on
 require(script.Parent.Profile) -- the profile: what somebody shows of themselves

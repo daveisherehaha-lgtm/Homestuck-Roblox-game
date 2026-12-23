@@ -280,6 +280,31 @@ function World.buildLobby()
 	out.prompts.wardrobe = prompt(cupboard, "Change clothes", "WARDROBIFIER", 13)
 	label(cupboard, "THE WARDROBIFIER · SKINS", "E7C94B", V(0, 14.4, 0))
 
+	-- The spenders' board and the tip jar by it (shared/Shop; client/Shop writes the board), to the right of whoever arrives. It is as wide as the gap between the
+	-- Cruxtruder and the Wardrobifier, seen from there, so that it hides neither
+	local tb = CFrame.lookAt(V(30, 0, 8), V(0, 0, 20))
+	block(V(7.4, 0.5, 2.6), tb * CFrame.new(0, 0.25, 0), INK, m, "Metal")
+	for _, sx in { -3, 3 } do block(V(0.6, 8.6, 0.6), tb * CFrame.new(sx, 4.6, 0.45), STEEL, m, "Metal") end
+	block(V(6.7, 7.4, 0.5), tb * CFrame.new(0, 5.4, 0.3), INK, m, "Metal")
+	for _, e in { { V(7.2, 0.3, 0.8), 0, 9.1 }, { V(7.2, 0.3, 0.8), 0, 1.7 }, { V(0.3, 7.7, 0.8), 3.45, 5.4 }, { V(0.3, 7.7, 0.8), -3.45, 5.4 } } do block(e[1], tb * CFrame.new(e[2], e[3], 0.2), GOLD, m, "Metal") end
+	local spend = block(V(6.4, 7.07, 0.1), tb * CFrame.new(0, 5.4, 0), "0C0A14", m)
+	spend.Name = "SpenderBoard"
+	local jar = tb * CFrame.new(5.6, 0, -1.2)
+	cyl(2.6, 2.4, jar * CFrame.new(0, 1.3, 0), INK, m, "Metal")
+	cyl(0.3, 3, jar * CFrame.new(0, 2.75, 0), GOLD, m, "Metal")
+	local glass = cyl(2.8, 2.2, jar * CFrame.new(0, 4.3, 0), "DCEBF5", m, "Glass")
+	glass.Transparency = 0.6
+	for i = 0, 10 do -- what has been left in it so far
+		local a = i * 2.4
+		block(V(0.52, 0.52, 0.52), jar * CFrame.new(math.cos(a) * 0.5, 3.25 + i * 0.12, math.sin(a) * 0.5) * CFrame.Angles(i, i * 2, 0.6), Content.grist[i % #Content.grist + 1][2], m, "Neon").CanCollide = false
+	end
+	cyl(0.24, 2.5, jar * CFrame.new(0, 5.8, 0), GOLD, m, "Metal")
+	glowAt((tb * CFrame.new(2, 6, -5)).Position, "FFE9B0", 16, m)
+	out.prompts.donate = prompt(glass, "Leave something", "TIP JAR", 11)
+	local open = require(Shared.Shop).giving() or game:GetService("RunService"):IsStudio() and workspace:GetAttribute("TestShop") == true
+	out.prompts.donate.Enabled = open -- a jar nobody can put anything in says nothing
+	label(spend, open and "DONATE · TOP SPENDERS" or "TOP SPENDERS", "FFC94D", V(0, 5, 0))
+
 	-- Trollian's terminal, at the back under the title: three screens on a desk of Skaianet's, a big one between two that turn in towards whoever
 	-- stands there. client/Trollian writes them: the boards, the week's goals, and the count everybody adds to.
 	local tl = CFrame.lookAt(V(0, 0, -58.5), V(0, 0, 0))

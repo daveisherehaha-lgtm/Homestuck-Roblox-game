@@ -58,7 +58,7 @@ Read these before you change anything:
   - `Adventure` is John's Land and every conversation in the world; `Lands` builds the other three Lands, `Folk` puts consorts down in them. `Drift` runs the Dream Bubbles that come and go, and the ghosts. `Bonds` is finding out who is what to whom, and the secrets.
   - `Boons` is what the boons do, on hooks in `Combat` (`worth`, `struck`, `casted`, `dodged`, `evaded`, `soften`, `stung`). `Events` is what happens on a floor and its twist; `Runs` calls it. `Events.force` is for tests.
   - `BossFights` is what is said in a boss fight and what the ground does in its second half; `Enemies.turn` starts that half with the numbers of `shared/Bosses`. `Audience` is three verses in front of a Denizen.
-  - `Skins` is buying and wearing skins, plates and outfits. `Social` counts goals, badges, boards and cards; `Party` is parties and a private server's commands. `Shop` asks Roblox which passes somebody owns (none exist).
+  - `Skins` is buying and wearing skins, plates and outfits. `Social` counts goals, badges, boards and cards; `Party` is parties and a private server's commands. `Shop` asks Roblox which passes somebody owns and answers every receipt (`Data.paid` keeps them; never pay anything out elsewhere).
   - `Machines` builds the Totem Lathe, the Punch Designix, the Cruxtruder and the Quest Bed in the lobby, after the comic's panels.
   - `Grounds` is what stands about on the floors of the four Lands, the Dream Bubble and the Battlefield, and the salamanders' houses. `World` calls it.
   - `Place` puts a player somewhere: always use it, never `PivotTo` by itself (a seated player took the sofa along).
@@ -85,7 +85,7 @@ Read these before you change anything:
   - `Forebears` is the bench and the motion for the six ancestors; `ForebearsA`, `B` and `C` hold two bodies each (the seventh is `Condesce`). `AncestorFX` draws their moves, `Archive` their figures and pictures in the room, `Signs` their signs in windows.
   - `Album` is the captchalogue album, the trinkets and the alchemiter in one window, and the slip for a new card.
   - `Bonds` is the wall of connections, the secrets page, and the people in the drifting bubbles; `Consorts` sculpts the four kinds of consort.
-  - `Wardrobe` is the skins and outfits window, `SkinFX` what drifts round a skin, `Poses` the ways of standing and the emotes. `Trollian` is its window, the slips at the side and the lobby terminal's screens. `Shop` is a window nobody can reach until something is on sale.
+  - `Wardrobe` is the skins and outfits window, `SkinFX` what drifts round a skin, `Poses` the ways of standing and the emotes. `Trollian` is its window, the slips at the side and the lobby terminal's screens. `Shop` is EXTRAS (the passes), the GRIST window behind the grist bar, DONATE at the tip jar and the TOP SPENDERS board.
   - `Ascents` draws the ten trials. `GodTiers` has each God Tier's awakening, flight, victory pose and effects.
   - `Denizens` sculpts Typheus and Yaldabaoth, the only two the comic draws; `Lairs` puts them in their chambers (`server/Denizens`, `shared/Denizens`).
   - `Moons` draws Prospit and Derse: the skyline (called by `Arena`) and the look of the solid stones the server puts down with `K.moon` (`shared/Sets`).
@@ -114,7 +114,7 @@ Read these before you change anything:
   - `Boons` has every boon and how a hand is dealt, `Events` every event and twist, `Bosses` every boss's second half and lines.
   - `Skins` has every skin, collection, holiday and plate. A save keeps `Skins`, `Wear`, `SkinPay`, `Plate`, `Outfits`.
   - `Social` has the goals, badges, backgrounds and boards. A save keeps `Week`, `Holiday`, `Badges`, `Face`.
-  - `Shop` lists what a pass could give, all switched off, and the rules to read before filling one in.
+  - `Shop` lists the passes, the packs of grist and the donations, and the rules to read before adding one. What has no number yet isn't on sale. A save keeps `Paid`, `Spent`, `PassPaid`.
   - `Ascents` has the five steps to a God Tier and the numbers of the trials. A save keeps `Ascent[id]`.
   - `Paint` corrects a written colour for Roblox's lighting (`lit`, `glowing`).
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.

@@ -189,6 +189,8 @@ do -- self-check
 end
 
 ------------------------------------------------------------------ the boards. A value only ever goes up; `show` is how it reads
+-- What the board by the tip jar shows (client/Shop): Robux spent here, on grist, passes and donations. Not one of Trollian's, and it earns nothing.
+K.spent = { id = "spent", name = "TOP SPENDERS", of = function(p) return p.Spent or 0 end, color = "E7C94B" }
 K.boards = {
 	{ id = "xp", name = "ECHELADDER", unit = "XP", of = function(p) return p.XP end, show = function(v) return "RUNG " .. Content.rung(v) end, color = "4A92F7" },
 	{ id = "wins", name = "SESSIONS WON", of = function(p) return Progress.stat(p, "wins") end, color = "4AC925" },

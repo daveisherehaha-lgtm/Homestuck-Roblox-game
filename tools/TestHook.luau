@@ -417,6 +417,40 @@ f.OnInvoke = function(cmd, a, b, ...)
 	elseif cmd == "social" then -- a: a stat to count (b times), "badges" to look for new ones, or nothing: what the week and the card say
 		if a == "badges" then require(S.Social).told(pl) elseif a then Data.bump(pl, a, b or 1) Data.push(pl) end
 		return game.HttpService:JSONEncode({ week = p.Week, holiday = p.Holiday or 0, face = p.Face, badges = p.Badges, total = require(S.Social).total() })
+	elseif cmd == "receipts" then -- grist that is bought (server/Shop, Data.paid): each pack, twice over, in the middle of a test and with nobody there
+		local K, Shop, out, g = require(game.ReplicatedStorage.Shared.Shop), require(S.Shop), {}, function() return Data.get(pl).Grist end
+		local YES, NO = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
+		local function check(n, ok, d) table.insert(out, (ok and "ok   " or "FAIL ") .. n .. "  [" .. tostring(d) .. "]") end
+		local function buy(product, id, who) return Shop.receipt({ ProductId = product, PurchaseId = id, PlayerId = who or pl.UserId }) end
+		local was, tag = {}, tostring(os.clock())
+		for i, d in K.packs do was[i] = d.product d.product = 900 + i end
+		local gifts = {} for i, d in K.gifts do gifts[i] = d.product d.product = 950 + i end
+		local spent = function() return Data.get(pl).Spent or 0 end
+		local s0, g0 = spent(), g()
+		check("a donation gives no grist, and counts once", Shop.receipt({ ProductId = 952, PurchaseId = tag .. "g", PlayerId = pl.UserId, CurrencySpent = 50 }) == YES
+			and Shop.receipt({ ProductId = 952, PurchaseId = tag .. "g", PlayerId = pl.UserId, CurrencySpent = 50 }) == YES and spent() == s0 + 50 and g() == g0, spent() - s0)
+		Shop.receipt({ ProductId = 901, PurchaseId = tag .. "h", PlayerId = pl.UserId, CurrencySpent = 49 })
+		check("grist that is bought counts too, at what was paid", spent() == s0 + 99, spent() - s0)
+		local row for _, r in require(S.Social).board("spent") do if r.id == pl.UserId then row = r end end
+		check("and the board has it at once", row ~= nil and row.value == spent(), row and row.value)
+		for i, d in K.gifts do d.product = gifts[i] end
+		for i, d in K.packs do
+			local a = g()
+			check(d.name .. " pays " .. d.grist, buy(900 + i, tag .. i) == YES and g() == a + d.grist, g() - a)
+			check("the same receipt again pays nothing, and is granted", buy(900 + i, tag .. i) == YES and g() == a + d.grist, g() - a)
+		end
+		local a = g()
+		Data.shield(pl, true) buy(901, tag .. "t") check("in the middle of a test it is there", g() == a + 1000, g() - a)
+		Data.shield(pl, false) check("and kept after it", g() == a + 1000, g() - a)
+		check("still once", buy(901, tag .. "t") == YES and g() == a + 1000, g() - a)
+		check("an unknown product is not swallowed", buy(5, tag .. "u") == NO and g() == a + 1000)
+		check("nor one for somebody who isn't here", buy(901, tag .. "v", 1) == NO)
+		local get, n = Data.get(pl), 0
+		for _ = 1, 3 do task.spawn(function() if buy(902, tag .. "w") == YES then n += 1 end end) end task.wait(0.5)
+		check("three at the same moment pay once", n == 3 and g() == a + 4000, g() - a)
+		check("the list of receipts stays short", #get.Paid <= 100, #get.Paid)
+		for i, d in K.packs do d.product = was[i] end
+		return table.concat(out, "\n")
 	elseif cmd == "own" then require(S.Shop).give(pl, a, b == false) return game.HttpService:JSONEncode(p.Own) -- a: a pass of shared/Shop, b: false takes it away
 	elseif cmd == "land" then require(S.Adventure).go(pl, a) return tostring(pl:GetAttribute("Floor")) -- a: lowas, lolar, lohac, lofaf
 	elseif cmd == "adv" then return game.HttpService:JSONEncode(p.Adventure)

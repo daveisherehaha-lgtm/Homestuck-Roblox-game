@@ -62,6 +62,21 @@ local function run()
 	local _, d = req(a, "board", "xp")
 	check("the board has both, the better first", d and #d.rows == 2 and d.rows[1].id == b.UserId and d.rows[1].value == 9000 and d.rows[2].id == a.UserId and d.live == false, d and #d.rows)
 
+	------------------------------------------------------------------ a donation (server/Shop), and the board of spenders by the tip jar
+	local ShopK, Shop = require(RS.Shared.Shop), require(S.Shop)
+	local gift, was = ShopK.gifts[2], ShopK.gifts[2].product
+	gift.product = 777
+	local ga, gb = pa.Grist, pb.Grist
+	ask(a, "clear") ask(b, "clear")
+	local function give() return Shop.receipt({ ProductId = 777, PurchaseId = "two-gift", PlayerId = b.UserId, CurrencySpent = 50 }) end
+	check("B donates 50, and the same receipt again is only granted", give() == Enum.ProductPurchaseDecision.PurchaseGranted and give() == Enum.ProductPurchaseDecision.PurchaseGranted and pb.Spent == 50 and (pa.Spent or 0) == 0, pb.Spent)
+	check("nobody gets grist for it", pa.Grist == ga and pb.Grist == gb)
+	check("both see the thank you", until_(4, function() return table.find(ask(a, "fx"), "toast") and table.find(ask(b, "fx"), "toast") end) ~= nil)
+	_, d = req(a, "board", "spent")
+	check("A finds B on the board of spenders", d and #d.rows == 1 and d.rows[1].id == b.UserId and d.rows[1].value == 50, d and #d.rows)
+	check("and reads it in the lobby", until_(26, function() return ask(a, "spenders") == b.DisplayName .. " 50" end), ask(a, "spenders"))
+	gift.product = was
+
 	------------------------------------------------------------------ a party
 	check("A asks B along", req(a, "party", "invite", b.UserId))
 	check("B sees it", until_(4, function() return ask(b, "slip") == a.DisplayName:upper() end))

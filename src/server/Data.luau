@@ -153,10 +153,10 @@ local function bare(p) -- a copy without the fields that are only for this serve
 end
 function Data.save(player, last)
 	local p = real[player] or profiles[player]
-	if not p or p._noSave or not store then return end
+	if not p or p._noSave or not store then return false end
 	local lost
 	writing += 1
-	update(player, function(old)
+	local wrote = update(player, function(old)
 		lost = not old or not old._lock or old._lock.id ~= p._lock
 		if lost then return nil end
 		local copy = bare(p) -- taken here, so what is written is never older than what it replaces
@@ -169,6 +169,26 @@ function Data.save(player, last)
 		warn("[Data]", player.Name, "is playing on another server now; this one stops saving")
 		player:Kick("Your progress was opened on another server, so this one stopped saving it.")
 	end
+	return wrote and not lost -- whether it is safely in the store
+end
+
+-- Something somebody paid for (server/Shop): n grist, or 0 for a donation, and the Robux it was, which the board of spenders counts. True only once it is in the store: until then Roblox is told "not yet" and asks again, and the receipt kept beside the
+-- grist sees to it that it is paid once. It goes into the real save, also while a test is on. Yields. Second result: whether it was new.
+function Data.paid(player, receipt, n, robux)
+	local p = real[player] or profiles[player]
+	local studio = RunService:IsStudio() -- nothing is saved there, and nothing is charged
+	if not p or p._noSave and not studio then return false end
+	p.Paid = p.Paid or {}
+	local new = not table.find(p.Paid, receipt)
+	if new then
+		table.insert(p.Paid, receipt)
+		if #p.Paid > 100 then table.remove(p.Paid, 1) end
+		p.Grist += n
+		p.Spent = (p.Spent or 0) + math.max(0, math.floor(robux or 0))
+		if real[player] then profiles[player].Grist += n end
+		Data.push(player)
+	end
+	return Data.save(player) or studio and p._noSave == true, new
 end
 
 function Data.release(player)
