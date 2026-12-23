@@ -11,16 +11,20 @@ local Characters = require(Shared.Characters)
 local Content = require(Shared.Content)
 local Keepsakes = require(Shared.Keepsakes)
 local R = require(Shared.Research)
+local F = require(Shared.FoeFiles)
+local Exhibits = require(Shared.Exhibits)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
 local Dolls = require(script.Parent.Dolls)
+local U = require(script.Parent.Underlings)
+local Creatures = require(script.Parent.Creatures)
 
 local me = Players.LocalPlayer
 local C, P, new, text, hex, SZ = S.C, S.P, S.new, S.text, S.hex, S.SIZE
 local CENTER, TOP = Enum.TextXAlignment.Center, Enum.TextYAlignment.Top
-local U, O = UDim2.new, UDim2.fromOffset
+local U2, O = UDim2.new, UDim2.fromOffset
 local W, H = 980, 604
 local Files = {}
 
@@ -41,24 +45,46 @@ window:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 
 ------------------------------------------------------------------ left: everybody's file, and what was found of theirs
-local sel = "john"
+local sel, page = "john", "cast" -- page "foes": sel is one of theirs instead
 local show
 local tiles = {}
-local grid = new("Frame", { Size = O(300, 306), Position = O(14, 12), BackgroundTransparency = 1, Parent = body },
+local tabs = {}
+local grid = new("Frame", { Size = O(300, 306), Position = O(14, 48), BackgroundTransparency = 1, Parent = body },
 	{ new("UIGridLayout", { CellSize = O(46, 47), CellPadding = O(4, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
 for i, id in Characters.order do
 	local b = S.button({ Name = id, Text = "", LayoutOrder = i }, function() show(id) end)
 	b.Parent = grid
-	tiles[id] = { b = b, init = text({ Text = Characters.list[id].initials, Size = U(1, 0, 0, 30), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, Parent = b }),
-		back = new("Frame", { Size = U(1, -8, 0, 6), Position = U(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
+	tiles[id] = { b = b, init = text({ Text = Characters.list[id].initials, Size = U2(1, 0, 0, 30), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, Parent = b }),
+		back = new("Frame", { Size = U2(1, -8, 0, 6), Position = U2(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
 	tiles[id].fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = tiles[id].back })
 end
-local view = new("ViewportFrame", { Size = O(300, 206), Position = O(14, 328), BackgroundColor3 = P.dream:Lerp(P.dusk, 0.45), BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
+local gridF = new("Frame", { Name = "Foes", Size = O(300, 306), Position = O(14, 48), BackgroundTransparency = 1, Visible = false, Parent = body },
+	{ new("UIGridLayout", { CellSize = O(56, 47), CellPadding = O(5, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local foeTiles = {}
+for i, id in F.order do
+	local b = S.button({ Name = id, Text = "", LayoutOrder = i }, function() show(id) end)
+	b.Parent = gridF
+	local ball = F.files[id] and Exhibits.byId[id].ball
+	local t = { b = b, ball = ball, init = text({ Text = "", Size = U2(1, -4, 0, 30), Position = O(2, 2), TextXAlignment = CENTER, TextWrapped = true, Parent = b }),
+		short = ball and "#" .. ball or Content.enemies[id].name:gsub("^The ", ""):upper(), back = new("Frame", { Size = U2(1, -8, 0, 6), Position = U2(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
+	t.fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = t.back })
+	foeTiles[id] = t
+end
+for i, d in { { "cast", "CHARACTERS" }, { "foes", "EVERYBODY ELSE" } } do
+	tabs[d[1]] = S.button({ Name = "Tab_" .. d[1], Text = d[2], Size = O(148, 28), Position = O(14 + (i - 1) * 152, 12), TextSize = 12 }, function()
+		if page ~= d[1] then page = d[1] show(page == "cast" and "john" or "imp") end
+	end)
+	tabs[d[1]].Parent = body
+end
+local viewBack = new("Frame", { Size = O(300, 172), Position = O(14, 362), BackgroundColor3 = P.dream:Lerp(P.dusk, 0.45), BorderSizePixel = 0, Parent = body }) -- its own, as a tint on the figure would colour it too
+local view = new("ViewportFrame", { Size = O(300, 172), Position = O(14, 362), BackgroundTransparency = 1, BorderSizePixel = 0, Ambient = Color3.fromRGB(170, 170, 180), LightColor = C.white,
 	LightDirection = Vector3.new(-0.5, -1, 0.8), Parent = body }, { S.border() })
 view.CurrentCamera = new("Camera", { FieldOfView = 30, CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero), Parent = view })
-local viewName = text({ Text = "", Size = U(1, -16, 0, 18), Position = U(0, 8, 1, -24), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 12, TextColor3 = P.paper, ZIndex = 2, Parent = view })
+local viewName = text({ Text = "", Size = U2(1, -16, 0, 18), Position = U2(0, 8, 1, -24), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 12, TextColor3 = P.paper, ZIndex = 2, Parent = view })
 local viewLost = text({ Text = "?", Size = UDim2.fromScale(1, 0.9), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 110, TextColor3 = P.dusk, ZIndex = 2, Parent = view })
 local thing
+local eye = view.CurrentCamera
+local ring = new("WorldModel", { Parent = view }) -- a sculpted body hangs on joints, and joints only hold in one of these
 local tally = text({ Text = "", Size = O(300, 20), Position = O(14, 542), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = body })
 
 ------------------------------------------------------------------ right: the file
@@ -71,18 +97,20 @@ local EXTRA = { [75] = " AND SOMETHING IN CONFIDENCE", [100] = ", A TITLE, A GOL
 local function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and C.health or C.danger end
 local follow = S.button({ Name = "Follow", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
 	local p = UI.profile
-	if p then tell(UI.request("track", p.Track ~= sel and sel)) end
+	local key = page == "foes" and F.PREFIX .. sel or sel
+	if p then tell(UI.request("track", p.Track ~= key and key)) end
 end)
 follow.Parent = body
 local wear = S.button({ Name = "Wear", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
 	local p = UI.profile
-	if p then tell(UI.request("title", p.Title ~= sel and sel)) end
+	local key = page == "foes" and F.PREFIX .. sel or sel
+	if p then tell(UI.request("title", p.Title ~= key and key)) end
 end)
 wear.Parent = body
 local bar = new("Frame", { Size = O(WIDE - 70, 16), Position = O(X, 68), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = body }, { S.border() })
 local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.sylladex, BorderSizePixel = 0, Parent = bar })
 for _, step in R.STEPS do
-	if step.at < 100 then new("Frame", { Size = U(0, 2, 1, 0), Position = UDim2.fromScale(step.at / 100, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 2, Parent = bar }) end
+	if step.at < 100 then new("Frame", { Size = U2(0, 2, 1, 0), Position = UDim2.fromScale(step.at / 100, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 2, Parent = bar }) end
 end
 local pctL = text({ Text = "", Size = O(62, 24), Position = O(W - 16 - 62, 63), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.COMIC, TextSize = 24, Parent = body })
 local opens = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 88), FontFace = S.BOLD, TextSize = SZ.caption, TextColor3 = C.dim, Parent = body })
@@ -90,21 +118,28 @@ local opens = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 88), FontFac
 local list = new("ScrollingFrame", { Name = "Pieces", Size = O(WIDE + 8, 444), Position = O(X - 2, 110), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink,
 	AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }), new("UIPadding", { PaddingLeft = UDim.new(0, 2), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4) }) })
-local rows = {}
+local rowList = {}
+local function fillRow(r, d, has, says, color)
+	r.hole.BackgroundColor3 = has and C.ink or C.page
+	r.f.BackgroundColor3 = has and C.white or C.paper
+	r.name.Text, r.name.TextColor3, r.worth.Text = d.name, has and C.ink or C.dim, d.worth .. "%"
+	r.body.Text, r.body.TextColor3 = says, color or (has and C.ink or C.dim)
+end
 for i, d in R.pieces do
-	local f = new("Frame", { Name = d.id, Size = U(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.white, BorderSizePixel = 0, LayoutOrder = i * 2, Parent = list },
+	local f = new("Frame", { Name = d.id, Size = U2(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.white, BorderSizePixel = 0, LayoutOrder = i * 2, Parent = list },
 		{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 7) }) })
 	local hole = new("Frame", { Size = O(18, 18), Position = O(9, 8), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = f }, { S.border() }) -- a card is punched as it is filled in
-	rows[d.id] = { f = f, hole = hole, name = text({ Text = d.name, Size = U(1, -110, 0, 18), Position = O(38, 7), FontFace = S.BOLD, TextSize = SZ.body, Parent = f }),
-		worth = text({ Text = d.worth .. "%", Size = O(50, 18), Position = U(1, -60, 0, 7), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = f }),
-		body = text({ Text = "", Size = U(1, -52, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(38, 26), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
+	rowList[i] = { f = f, hole = hole, name = text({ Text = d.name, Size = U2(1, -110, 0, 18), Position = O(38, 7), FontFace = S.BOLD, TextSize = SZ.body, Parent = f }),
+		worth = text({ Text = d.worth .. "%", Size = O(50, 18), Position = U2(1, -60, 0, 7), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = f }),
+		body = text({ Text = "", Size = U2(1, -52, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(38, 26), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
 end
-local whisper = new("Frame", { Name = "Whisper", Size = U(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = P.void, BorderSizePixel = 0, Visible = false, LayoutOrder = 20, Parent = list },
-	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 8) }), text({ Text = "BETWEEN YOU AND THEM", Size = U(1, -20, 0, 18), Position = O(10, 7), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = P.cyan }) })
-local whispered = text({ Text = "", Size = U(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 27), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = whisper })
+local whisper = new("Frame", { Name = "Whisper", Size = U2(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = P.void, BorderSizePixel = 0, Visible = false, LayoutOrder = 20, Parent = list },
+	{ S.border(), new("UIPadding", { PaddingBottom = UDim.new(0, 8) }), text({ Name = "T", Text = "BETWEEN YOU AND THEM", Size = U2(1, -20, 0, 18), Position = O(10, 7), FontFace = S.BOLD, TextSize = SZ.body, TextColor3 = P.cyan }) })
+local whisperT = whisper.T
+local whispered = text({ Text = "", Size = U2(1, -20, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = O(10, 27), FontFace = S.CLEAN, TextSize = 15, TextWrapped = true, TextYAlignment = TOP, TextColor3 = P.paper, Parent = whisper })
 -- the conversation, under its row while there is one to be had
-local talk = new("Frame", { Name = "Talk", Size = U(1, -14, 0, 82), BackgroundColor3 = C.pester, BorderSizePixel = 0, Visible = false, LayoutOrder = 11, Parent = list }, { S.border() })
-local asks = text({ Text = "", Size = U(1, -24, 0, 34), Position = O(12, 5), FontFace = S.BOLD, TextSize = SZ.body, TextWrapped = true, Parent = talk })
+local talk = new("Frame", { Name = "Talk", Size = U2(1, -14, 0, 82), BackgroundColor3 = C.pester, BorderSizePixel = 0, Visible = false, LayoutOrder = 11, Parent = list }, { S.border() })
+local asks = text({ Text = "", Size = U2(1, -24, 0, 34), Position = O(12, 5), FontFace = S.BOLD, TextSize = SZ.body, TextWrapped = true, Parent = talk })
 local says = {}
 for i = 1, 3 do
 	says[i] = S.button({ Name = "Say" .. i, Text = "", Size = O(196, 32), Position = O(10 + (i - 1) * 204, 43), TextSize = 12, TextWrapped = true }, function()
@@ -141,9 +176,54 @@ local function known(id, piece) -- what a piece says once it is there
 	else return f.master.text .. ". Done." end
 end
 
+local function paintFoe(p)
+	for id, t in foeTiles do
+		local pct, met = F.percent(p, id), F.has(p, id, "met")
+		t.init.Text = met and t.short or "?"
+		t.init.FontFace, t.init.TextSize = (t.ball or not met) and S.COMIC or S.BOLD, (t.ball or not met) and 20 or 9
+		t.init.TextColor3 = met and C.ink or C.dim
+		t.fill.Size, t.fill.BackgroundColor3 = UDim2.fromScale(pct / 100, 1), pct >= 100 and C.gold or C.ink
+		local on = p.Track == F.PREFIX .. id
+		t.b.UIStroke.Thickness, t.b.UIStroke.Color = (id == sel or on) and 4 or 2, on and C.danger or C.ink
+	end
+	tally.Text = string.format("%d OF %d FILES COMPLETE · RED EDGE = FOLLOWING", F.complete(p), #F.order)
+	local id, f, def = sel, F.files[sel], Content.enemies[sel]
+	local pct, met, beaten = F.percent(p, id), F.has(p, id, "met"), F.has(p, id, "beaten")
+	name.Text, name.TextColor3 = met and F.name(id):upper() or "?????", C.ink
+	under.Text = (met and (def.sub or "AN UNDERLING") or "NOT MET YET"):upper() .. (pct >= 100 and " · " .. f.title or "")
+	pctL.Text = pct .. "%"
+	fill.BackgroundColor3 = pct >= 100 and C.gold or C.sylladex
+	S.tween(fill, 0.4, { Size = UDim2.fromScale(pct / 100, 1) })
+	local key = F.PREFIX .. id
+	opens.Text = pct >= 100 and "COMPLETE" or F.canFollow(id) and "FOLLOW THIS FILE AND THEY WILL FIND YOU" or ""
+	follow.Visible = pct < 100 and F.canFollow(id)
+	follow.Text = p.Track == key and "STOP FOLLOWING" or "FOLLOW THIS FILE"
+	wear.Visible = pct >= 100
+	wear.Text = p.Title == key and "TAKE TITLE OFF" or "WEAR THEIR TITLE"
+	local list_ = F.pieces(id)
+	for i, r in rowList do
+		local d = list_[i]
+		r.f.Visible = d ~= nil
+		if d then fillRow(r, d, F.has(p, id, d.id), F.has(p, id, d.id) and F.known(p, id, d.id) or F.hint(p, id, d.id)) end
+	end
+	whisper.Visible, whisperT.Text, whispered.Text = pct >= 100, "THE LAST PAGE", f.page
+	pays.Text = pct < 50 and "AT 50%: " .. F.STEPS[1].grist .. " GRIST" or pct < 100 and "AT 100%: " .. F.STEPS[2].grist .. " GRIST, THE LAST PAGE AND A TITLE" or ""
+	talk.Visible, viewLost.Visible = false, not met
+	viewName.Text = met and "" or "NOT MET YET"
+	view.ImageColor3 = beaten and C.white or P.void -- only a shape until then, like the Trophy Hall
+	if thing and (thing.id ~= "foe_" .. id or not met) then thing.m:Destroy() thing = nil end
+end
 local function paint()
 	local p = UI.profile
 	if not p or not p.Files then return end
+	grid.Visible, gridF.Visible = page == "cast", page == "foes"
+	for k, b in tabs do
+		b.BackgroundColor3, b.TextColor3 = k == page and C.ink or C.paper, k == page and C.paper or C.ink
+		b:SetAttribute("Base", b.BackgroundColor3:ToHex())
+	end
+	if page == "foes" then return paintFoe(p) end
+	view.ImageColor3 = C.white
+	eye.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero)
 	for id, t in tiles do
 		local pct, own = R.percent(p, id), p.Owned[id .. "_O"]
 		local col = own and hex(Characters.list[id].color) or C.paper
@@ -168,15 +248,12 @@ local function paint()
 	follow.Text = p.Track == id and "STOP FOLLOWING" or "FOLLOW THIS FILE"
 	wear.Visible = pct >= 100
 	wear.Text = p.Title == id and "TAKE TITLE OFF" or "WEAR THEIR TITLE"
-	for _, d in R.pieces do
-		local r, has = rows[d.id], R.has(p, id, d.id)
-		r.hole.BackgroundColor3 = has and C.ink or C.page
-		r.f.BackgroundColor3 = has and C.white or C.paper
-		r.name.TextColor3 = has and C.ink or C.dim
-		r.body.Text = has and known(id, d.id) or hint(p, id, d.id)
-		r.body.TextColor3 = has and (d.id == "talk" and ink(c.color) or C.ink) or C.dim
+	for i, d in R.pieces do
+		local has = R.has(p, id, d.id)
+		rowList[i].f.Visible = true
+		fillRow(rowList[i], d, has, has and known(id, d.id) or hint(p, id, d.id), has and d.id == "talk" and ink(c.color) or nil)
 	end
-	whisper.Visible, whispered.Text = pct >= 75, R.quirk(id, f.secret)
+	whisper.Visible, whisperT.Text, whispered.Text = pct >= 75, "BETWEEN YOU AND THEM", R.quirk(id, f.secret)
 	pays.Text = ""
 	for _, step in R.STEPS do
 		if step.at > pct then pays.Text = string.format("AT %d%%: %d GRIST%s", step.at, step.grist, EXTRA[step.at] or "") break end
@@ -201,19 +278,37 @@ show = function(id)
 end
 function Files.open(id)
 	local p = UI.profile
-	show(id or p and (p.Track or p.Selected) or "john")
+	local foe = not id and p and F.of(p.Track)
+	page = foe and "foes" or "cast"
+	show(foe or id or p and (p.Track or p.Selected) or "john")
 	UI.present(window)
 	Audio.play("select", 0.7)
 end
 function Files.isOpen() return window.Visible end
 UI.openFile = Files.open
 RunService.RenderStepped:Connect(function()
-	if window.Visible and thing then thing.m:PivotTo(CFrame.Angles(0.12, math.sin(os.clock() * 0.7) * 0.9, 0)) end
+	if not window.Visible then return end
+	if page == "foes" then
+		local p, body_ = UI.profile, thing and thing.m
+		if p and not thing and F.has(p, sel, "met") and Creatures.built(sel, 1) then
+			body_ = U.new(sel, 1)
+			body_:PivotTo(CFrame.new())
+			body_.Parent = ring
+			local x = Exhibits.byId[sel]
+			local r = math.max(x.h, x.w * 0.7)
+			thing = { id = "foe_" .. sel, m = body_ }
+			eye.CFrame = CFrame.lookAt(Vector3.new(0, x.h * 0.56, -r * 2.5), Vector3.new(0, x.h * 0.44, 0))
+		end
+		if body_ then body_:PivotTo(CFrame.Angles(0, math.sin(os.clock() * 0.6) * 0.8, 0)) end
+		if p and F.has(p, sel, "met") then viewName.Text = not body_ and "LOADING" or F.has(p, sel, "beaten") and "" or "MET, NOT BEATEN" end
+		return
+	end
+	if thing then thing.m:PivotTo(CFrame.Angles(0.12, math.sin(os.clock() * 0.7) * 0.9, 0)) end
 end)
 
 ------------------------------------------------------------------ the slip under the objective
-local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), Position = U(0.5, -270, 0, 96), BackgroundColor3 = P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = UI.gui }, { S.border(P.cyan, 2) })
-local slipT = text({ Text = "", Size = U(1, -16, 1, 0), Position = O(8, 0), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 11, TextColor3 = P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = slip })
+local slip = new("Frame", { Name = "FileSlip", Size = O(540, 22), Position = U2(0.5, -270, 0, 96), BackgroundColor3 = P.void, BackgroundTransparency = 0.12, BorderSizePixel = 0, Visible = false, Parent = UI.gui }, { S.border(P.cyan, 2) })
+local slipT = text({ Text = "", Size = U2(1, -16, 1, 0), Position = O(8, 0), TextXAlignment = CENTER, FontFace = S.BOLD, TextSize = 11, TextColor3 = P.paper, TextTruncate = Enum.TextTruncate.AtEnd, Parent = slip })
 local function note()
 	local s = me:GetAttribute("FileNote")
 	slip.Visible, slipT.Text = s ~= nil and not UI.bossBar.Visible, s or "" -- a boss's name hangs in the same place
@@ -262,9 +357,10 @@ for _, m in CollectionService:GetTagged("FileEcho") do task.spawn(echo, m) end
 ------------------------------------------------------------------ a finished file
 Net.FX.OnClientEvent:Connect(function(kind, d)
 	if kind ~= "fileDone" then return end
-	local c = Characters.list[d.id]
+	local c, foe = Characters.list[d.id], F.of(d.id)
 	Audio.play("impact", 0.7)
-	UI.title(c.name:upper() .. "'S FILE IS COMPLETE", R.files[d.id].title, c.color, 4)
+	if foe then UI.title("FILE COMPLETE: " .. F.name(foe):upper(), F.files[foe].title, "E7C94B", 4)
+	else UI.title(c.name:upper() .. "'S FILE IS COMPLETE", R.files[d.id].title, c.color, 4) end
 end)
 
 UI.onFiles = paint -- UI calls it with every new profile

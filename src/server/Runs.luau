@@ -317,14 +317,16 @@ local function rollInvasion(run, idx)
 			return
 		end
 	end
+	run.sent = nil -- whoever somebody here is following the file of, if this is his sort of place
+	for _, inv in Content.invasions do if inv.floors[run.fid] and Research.sentFor(members(run), inv.id) then run.sent = inv.id break end end
 	for _, inv in Content.invasions do
-		if not inv.floors[run.fid] then continue end
+		if not inv.floors[run.fid] or run.sent and run.sent ~= inv.id then continue end
 		local ok = not inv.need
 		for _, pl in members(run) do
 			local p = Data.get(pl)
 			if p and inv.need and (p.Clears[inv.need.clears] or 0) > 0 then ok = true end
 		end
-		if ok and run.rng:NextNumber() < inv.chance then
+		if ok and (run.sent == inv.id or run.rng:NextNumber() < inv.chance) then
 			run.invaded = true
 			task.delay(run.rng:NextNumber(12, 30), invade, run, idx, inv)
 			return
@@ -434,8 +436,9 @@ local function loadFloor(run, idx)
 		obj = "memories"
 	else
 		obj = ({ "slay", "harvest", "gate" })[run.rng:NextInteger(1, 3)]
-		if run.rng:NextNumber() < 0.45 then
-			run.event = ({ "reckoning", "torrent", "guardian" })[run.rng:NextInteger(1, 3)]
+		local bro = run.fid == "daveapt" and Research.sentFor(members(run), "bro") -- somebody is following his file
+		if bro or run.rng:NextNumber() < 0.45 then
+			run.event = bro and "guardian" or ({ "reckoning", "torrent", "guardian" })[run.rng:NextInteger(1, 3)]
 			if run.event == "torrent" then run.mult = 2 end
 		end
 		rollInvasion(run, idx)
@@ -599,12 +602,13 @@ end
 Enemies.onKilled = function(e)
 	local run = runs[e.runId]
 	if not run then -- the village's imps and the rooftop drill
-		if e.lastAttacker then record({ e.lastAttacker }, e, "beaten") end
+		if e.lastAttacker then record({ e.lastAttacker }, e, "beaten") Research.foe({ e.lastAttacker }, e) end
 		return
 	end
 	run.kills += 1
 	Research.killed(run, e, e.lastAttacker)
 	record(members(run), e, "beaten")
+	if not e.invasion then Research.foe(members(run), e) end -- before a victory clears away what the fight cost
 	if e.lastAttacker then
 		local p = Data.get(e.lastAttacker)
 		if p then
@@ -651,6 +655,7 @@ Enemies.onKilled = function(e)
 			end
 		end
 	end
+	if e.invasion then Research.foe(members(run), e) end
 	hud(run)
 end
 

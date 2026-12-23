@@ -66,7 +66,18 @@ f.OnInvoke = function(cmd, a, b)
 		return table.concat(out, "\n")
 	end
 	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
-	if cmd == "file" then -- a: id. How far a file is, and what is in it
+	if cmd == "foe" then -- a: id. The same for a foe's file
+		local F = require(game.ReplicatedStorage.Shared.FoeFiles)
+		local has = {}
+		for _, d in F.pieces(a) do if F.has(p, a, d.id) then table.insert(has, d.id) end end
+		return ("%d%% [%s] paid=%s wins=%d track=%s"):format(F.percent(p, a), table.concat(has, " "), tostring((p.Foes[a] or {}).paid), (p.Discoveries[a] or {}).beaten or 0, tostring(p.Track))
+	elseif cmd == "forget" then p.Foes[a], p.Discoveries[a] = nil, nil
+	elseif cmd == "spare" then Story.spare(pl, p) return "spared"
+	elseif cmd == "place" then -- a: id. b: how far off. Puts the newest of them there
+		local new
+		for e in Combat.enemies do if e.id == a and e.alive and (not new or e.born > new.born) then new = e end end
+		if new then new.root.CFrame = pl.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -b) end return new and "there" or "none"
+	elseif cmd == "file" then -- a: id. How far a file is, and what is in it
 		local R = require(game.ReplicatedStorage.Shared.Research)
 		return ("%d%% %s track=%s title=%s owned=%s"):format(R.percent(p, a), game.HttpService:JSONEncode(p.Files[a] or {}), tostring(p.Track), tostring(p.Title), tostring(p.Owned[a .. "_O"]))
 	elseif cmd == "clearfloor" then -- the objective is met now, by the game's own clock. a: count this many kills first
@@ -159,8 +170,11 @@ f.OnInvoke = function(cmd, a, b)
 		for e in Combat.enemies do if not e.dummy then table.insert(t, ("%s hp=%d/%d alive=%s y=%.1f"):format(e.id, e.hum.Health, e.hum.MaxHealth, tostring(e.alive), e.root.Position.Y)) end end
 		return table.concat(t, "; ")
 	elseif cmd == "kill" then
-		for e in Combat.enemies do if e.id == a then e.hum.Health = 1 e.mark = nil Combat.damageEnemy(e, 10, pl) return "hit " .. a end end
-		return "none"
+		local new
+		for e in Combat.enemies do if e.id == a and e.alive and not e.copyOf and (not new or e.born > new.born) then new = e end end
+		if not new then return "none" end
+		new.hum.Health = 1 new.mark = nil Combat.damageEnemy(new, 10, pl)
+		return ("%s %s"):format(a, new.alive and "is still up" or "is down")
 	elseif cmd == "force" then -- Dirk's route every time, and this invasion every time
 		local C = require(game.ReplicatedStorage.Shared.Content)
 		for k, r in C.routes do r.chance, r.anyone = k == (b or "dirk") and 1 or 0, k == (b or "dirk") and 1 or 0 end

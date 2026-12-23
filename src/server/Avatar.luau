@@ -8,6 +8,7 @@ local Characters = require(Shared.Characters)
 local Builders = require(Shared.Builders)
 local Net = require(Shared.Net)
 local Research = require(Shared.Research)
+local FoeFiles = require(Shared.FoeFiles)
 local Data = require(script.Parent.Data)
 
 local Avatar = {}
@@ -88,7 +89,7 @@ function Avatar.preview(player, id, form)
 end
 
 local function under(p, c, form) -- the line under a name: the title they chose to wear (shared/Research), or their classpect
-	local worn = p.Title and Research.files[p.Title]
+	local worn = p.Title and (Research.files[p.Title] or FoeFiles.files[FoeFiles.of(p.Title) or ""])
 	return worn and "- " .. worn.title .. " -" or (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
 end
 function Avatar.title(player) -- after choosing a title

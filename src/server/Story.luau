@@ -15,6 +15,7 @@ local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
 local Data = require(script.Parent.Data)
+local Research = require(script.Parent.Research)
 local World = require(script.Parent.World)
 local Combat = require(script.Parent.Combat)
 local Enemies = require(script.Parent.Enemies)
@@ -65,6 +66,7 @@ function Story.takeCard(pl, c)
 	Net.FX:FireClient(pl, "lore", { title = c.title, text = c.text })
 	if crew(p).cards[c.id] then return end
 	crew(p).cards[c.id] = true
+	Research.check(pl)
 	local n = cardCount(p)
 	Data.addGrist(pl, CARD_GRIST)
 	Data.toast(pl, "CARD " .. n .. " OF 4", c.red and "BD2438" or "EDEBF0")
@@ -274,7 +276,7 @@ local SNOW = { id = "snowman", title = "SNOWMAN", color = "1E5A30", anywhere = t
 		spare = { text = "Good. Tell Slick he still owes me, and that he always will. Now wake up.", choices = { { "Wake up.", to = nil, act = function(pl) Story.endFight(pl) end } } },
 		wake = { text = "Leaving already? Put it down on your way out.", choices = { { "Wake up.", to = nil, act = function(pl) Story.endFight(pl) end } } },
 		yield = { text = "Enough. You've made your point, and if I go down, so does everything else. Keep the ball. Tell Slick it changes nothing.",
-			choices = { { "Wake up.", to = nil, act = function(pl, p) crew(p).outcome = "beaten" Story.endFight(pl) end } } },
+			choices = { { "Wake up.", to = nil, act = function(pl, p) crew(p).outcome = "beaten" Research.check(pl) Story.endFight(pl) end } } },
 	} }
 
 local function buildTable(o, parent) -- a pool table the size of a room, a clock that won't stop, and nothing else
@@ -370,6 +372,7 @@ end
 
 function Story.spare(pl, p)
 	crew(p).outcome = "spared"
+	Research.check(pl)
 	local f = fights[pl]
 	if f then f.done = true end
 end

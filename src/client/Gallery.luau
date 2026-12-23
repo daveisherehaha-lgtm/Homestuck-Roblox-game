@@ -20,6 +20,7 @@ local U = require(script.Parent.Underlings)
 local Creatures = require(script.Parent.Creatures)
 local Dolls = require(script.Parent.Dolls)
 local Research = require(Shared.Research)
+local FoeFiles = require(Shared.FoeFiles)
 local Database = require(script.Parent.Database)
 
 local Gallery = {}
@@ -112,6 +113,8 @@ local function paint(e, p) -- writes the plate for what this save knows
 	e.name.Text = state == 0 and number .. "?????" or number .. (def.title or def.name):upper()
 	e.name.TextColor3 = state == 2 and P.gold or P.paper
 	e.sub.Text = state == 0 and "NOT MET YET" or state == 1 and "MET, NOT BEATEN" or f.id == "snowman" and (p.Crew.outcome == "spared" and "SPARED" or "SHE YIELDED") or wins > 0 and "BEATEN " .. wins .. (wins == 1 and " TIME" or " TIMES") or "BEATEN"
+	if FoeFiles.percent(p, f.id) >= 100 then e.sub.Text = FoeFiles.files[f.id].title end
+	e.sub.TextColor3 = FoeFiles.percent(p, f.id) >= 100 and P.gold or P.paper
 	e.prompt.Enabled, e.prompt.ObjectText = state > 0, (def.title or def.name):upper()
 end
 
@@ -123,7 +126,8 @@ local function foe(f)
 	e.name, e.sub = line(panel, 0.08, 0.54, S.COMIC, P.paper), line(panel, 0.64, 0.26, S.BOLD, P.paper)
 	e.prompt = prompt(part, "Read", "", 9, function()
 		local def = Content.enemies[f.id]
-		UI.lore((def.title or def.name), (def.sub and def.sub .. "\n\n" or "") .. (e.state == 2 and f.note or "Beat him first, and the rest gets written down."))
+		UI.lore((def.title or def.name), (def.sub and def.sub .. "\n\n" or "") .. (e.state == 2 and f.note or "Beat " .. (f.id == "condesce" and "her" or "them") .. " first, and the rest gets written down.")
+			.. (FoeFiles.percent(UI.profile, f.id) >= 100 and "\n\n" .. FoeFiles.files[f.id].page or ""))
 	end)
 	return e
 end

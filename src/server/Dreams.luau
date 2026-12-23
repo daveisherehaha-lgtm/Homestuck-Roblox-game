@@ -186,6 +186,7 @@ function Dreams.remember(pl, mem)
 	Net.FX:FireClient(pl, "lore", { title = mem.title, text = mem.text })
 	if p.Memories[mem.id] then return end
 	p.Memories[mem.id] = true
+	Research.check(pl)
 	local n = 0
 	for _ in p.Memories do n += 1 end
 	Data.addGrist(pl, FIRST)

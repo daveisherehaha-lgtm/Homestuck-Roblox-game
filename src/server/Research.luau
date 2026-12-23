@@ -13,6 +13,7 @@ local Characters = require(Shared.Characters)
 local Content = require(Shared.Content)
 local Keepsakes = require(Shared.Keepsakes)
 local R = require(Shared.Research)
+local F = require(Shared.FoeFiles)
 local Data = require(script.Parent.Data)
 local Combat = require(script.Parent.Combat)
 
@@ -38,15 +39,21 @@ local function note(text, delay) return { handle = "FILE", initials = "FILE", co
 local counts = setmetatable({}, { __mode = "k" }) -- player -> { floor = {}, run = {}, streak = {} }
 local function counter(pl)
 	local c = counts[pl]
-	if not c then c = { floor = {}, run = {}, times = {} } counts[pl] = c end
+	if not c then c = { floor = {}, run = {}, times = {}, hits = {} } counts[pl] = c end
 	return c
+end
+local skip = RaycastParams.new() -- the ground under someone: not them, not a foe
+local function aloft(pl, root, hum)
+	skip.FilterDescendantsInstances = { pl.Character, Combat.enemyFolder }
+	return not workspace:Raycast(root.Position, V(0, -(hum.HipHeight + root.Size.Y / 2 + 1.6), 0), skip)
 end
 local floors = {} -- run -> what stands on its floor: { items = { id = true }, pages, echo = id, n }
 local FEW = 10 -- a clean floor only counts if there was something to fight on it
 
+local function hunting(p) return F.of(p.Track) end -- the foe whose file they follow, if it is a foe's
 local function feats(pl, p) -- what they are being measured on now: the followed file's trial, and whoever they are playing at their best
 	local out = {}
-	if p.Track and not R.has(p, p.Track, "trial") then table.insert(out, { id = p.Track, piece = "trial", feat = R.files[p.Track].trial }) end
+	if R.files[p.Track or ""] and not R.has(p, p.Track, "trial") then table.insert(out, { id = p.Track, piece = "trial", feat = R.files[p.Track].trial }) end
 	local as = pl.Character and pl.Character:GetAttribute("CharId")
 	if as and R.files[as] and not R.has(p, as, "master") then table.insert(out, { id = as, piece = "master", feat = R.files[as].master }) end
 	return out
@@ -62,9 +69,13 @@ local function slip(pl)
 			table.insert(out, string.format("%s'S ECHO IS HERE: FIGHT BESIDE IT (%d/%d)", first(id), here.n, R.ECHO_KILLS))
 		end
 	end
-	if p.Track and here then
+	if R.files[p.Track or ""] and here then
 		if here.items[p.Track] and not R.has(p, p.Track, "item") then table.insert(out, "SOMETHING OF " .. first(p.Track) .. "'S IS HERE") end
 		if here.pages[p.Track] and not R.has(p, p.Track, "page") then table.insert(out, "A PAGE ABOUT " .. first(p.Track) .. " IS HERE") end
+	end
+	local foe = hunting(p)
+	for _, piece in foe and { "feat", "clean" } or {} do
+		if not F.files[foe].story and not F.has(p, foe, piece) then table.insert(out, (F.name(foe) .. ": " .. F.need(foe, piece)):upper()) end
 	end
 	local c = counter(pl)
 	for _, f in feats(pl, p) do
@@ -104,12 +115,66 @@ local function milestones(pl, p, id) -- pays for how far the file has come; each
 		Data.toast(pl, first(id) .. " CAN BE ALCHEMIZED NOW", "A6FF45")
 	end
 end
+local function foePays(pl, p, id) -- the same for a foe's file: halfway, and all of it
+	local pct, got, new = F.percent(p, id), p.Foes[id], false
+	for _, step in F.STEPS do
+		if pct < step.at or got and (got.paid or 0) >= step.at then continue end
+		got = got or {}
+		p.Foes[id], got.paid, new = got, step.at, true
+		Data.addGrist(pl, step.grist)
+		local name = F.name(id):upper()
+		if step.at == 100 then
+			Data.toast(pl, name .. ": FILE COMPLETE · +" .. step.grist .. " GRIST", "E7C94B")
+			Data.toast(pl, "TITLE: " .. F.files[id].title .. ". Wear it from the file.", "E7C94B")
+			Net.FX:FireClient(pl, "fileDone", { id = F.PREFIX .. id })
+			if hunting(p) == id then p.Track = nil end
+		else Data.toast(pl, name .. string.format(": FILE %d%% REPAIRED · +%d GRIST", step.at, step.grist), "40DDE2") end
+	end
+	if new then task.spawn(Data.save, pl) end
+end
+local NEAR = 90 -- how close you have to be to have been part of it
+function Research.foe(list, e) -- somebody in the Trophy Hall went down, and the save already says so (Runs onKilled)
+	local f = F.files[e.id]
+	if not f or e.copyOf or e.dummy then return end
+	for _, pl in list do
+		local p = Data.get(pl)
+		local root, hum = Combat.rootOf(pl)
+		if not p or not root then continue end
+		local dist = (root.Position - e.root.Position).Magnitude
+		local new, sum = {}, 0
+		local function done(piece)
+			if F.has(p, e.id, piece) then return end
+			p.Foes[e.id] = p.Foes[e.id] or {}
+			p.Foes[e.id][piece] = true
+			for _, d in F.pieces(e.id) do if d.id == piece then table.insert(new, d.name) sum += d.worth end end
+		end
+		if dist <= NEAR and not f.story then
+			local lost = 0
+			for _, h in counter(pl).hits do if h[1] >= e.born then lost += h[2] end end
+			if lost <= F.lose(e.id) then done("clean") end
+			local ok
+			if f.as then ok = F.can(e.id, pl.Character:GetAttribute("CharId"))
+			elseif f.stat == "fast" then ok = os.clock() - e.born <= f.n
+			elseif pl ~= e.lastAttacker then ok = false
+			elseif f.stat == "close" then ok = dist <= F.CLOSE
+			elseif f.stat == "far" then ok = dist >= F.FAR
+			elseif f.stat == "low" then ok = hum.Health < hum.MaxHealth / 3
+			elseif f.stat == "air" then ok = aloft(pl, root, hum) end
+			if ok then done("feat") end
+		end
+		if sum > 0 then Data.toast(pl, string.format("%s: %s · +%d%%", F.name(e.id):upper(), table.concat(new, " AND "), sum), "40DDE2") end
+		local visit = F.visit(e.id)
+		for _, id in visit and visit.with and { visit.enemy, visit.with } or { e.id } do foePays(pl, p, id) end
+		if sum > 0 or visit then slip(pl) Data.push(pl) end
+	end
+end
 function Research.check(pl) -- after something outside this file changed what is known (a floor counted as cleared)
 	local p = Data.get(pl)
 	if not p then return end
 	for id in R.files do
 		if R.percent(p, id) > ((p.Files[id] or {}).paid or 0) then milestones(pl, p, id) end
 	end
+	for _, id in F.order do foePays(pl, p, id) end
 	Data.push(pl)
 	slip(pl)
 end
@@ -129,6 +194,7 @@ end
 ------------------------------------------------------------------ feats
 local function done(f, c) return f.kind ~= "clean" and (c[f.kind][f.stat] or 0) >= f.n end
 function Research.count(pl, stat, n)
+	if stat == "hurt" then table.insert(counter(pl).hits, { os.clock(), n }) end -- for a clean win over somebody in particular
 	local p = Data.get(pl)
 	if not p or not pl:GetAttribute("Run") or not floors[pl:GetAttribute("Run")] then return end
 	local c = counter(pl)
@@ -147,7 +213,6 @@ Data.onBump = function(pl, stat, n)
 	if stat == "crits" or stat == "ults" or stat == "primes" or stat == "boons" then Research.count(pl, stat, n) end
 end
 
-local skip = RaycastParams.new() -- the ground under someone: not them, not a foe
 skip.FilterType = Enum.RaycastFilterType.Exclude
 function Research.killed(run, e, pl) -- a foe went down; pl beat it, if anyone did
 	local at = e.root.Position
@@ -173,8 +238,7 @@ function Research.killed(run, e, pl) -- a foe went down; pl beat it, if anyone d
 	Research.count(pl, "kills", 1)
 	if (at - root.Position).Magnitude >= 38 then Research.count(pl, "far", 1) end
 	if hum.Health < hum.MaxHealth / 3 then Research.count(pl, "low", 1) end
-	skip.FilterDescendantsInstances = { pl.Character, Combat.enemyFolder }
-	if not workspace:Raycast(root.Position, V(0, -(hum.HipHeight + root.Size.Y / 2 + 1.6), 0), skip) then Research.count(pl, "air", 1) end
+	if aloft(pl, root, hum) then Research.count(pl, "air", 1) end
 	local c, t = counter(pl), os.clock()
 	table.insert(c.times, t)
 	while c.times[1] < t - 4 do table.remove(c.times, 1) end
@@ -292,7 +356,7 @@ function Research.furnish(run) -- a floor is ready. Only what somebody here stil
 		if p then
 			table.insert(list, p)
 			local c = counter(pl)
-			c.floor, c.times = {}, {}
+			c.floor, c.times, c.hits = {}, {}, {}
 			if run.floorIdx == 1 then c.run = {} end
 		end
 	end
@@ -357,14 +421,31 @@ function Research.left(pl) -- out of a session
 end
 function Research.over(run) floors[run.id] = nil end
 
+local function wantsFoe(p) local foe = hunting(p) return foe and F.percent(p, foe) < 100 and foe or nil end
+function Research.sentFor(list, id) -- somebody here follows this visitor's file (or his partner's), so he comes
+	for _, pl in list do
+		local p = Data.get(pl)
+		local foe = p and wantsFoe(p)
+		if foe and (foe == id or F.visit(foe) and F.visit(foe).id == id) then return true end
+	end
+	return false
+end
 function Research.route(list, usual) -- a party's floors, if anybody in it follows a file
 	local follow = {}
 	for _, pl in list do
 		local p = Data.get(pl)
-		if p and p.Track and R.files[p.Track] and R.percent(p, p.Track) < 100 then table.insert(follow, p.Track) end
+		if p and (R.files[p.Track or ""] and R.percent(p, p.Track) < 100 or wantsFoe(p)) then table.insert(follow, p.Track) end
 	end
 	if #follow == 0 then return end
-	return R.floors(follow[rng:NextInteger(1, #follow)], usual)
+	local id = follow[rng:NextInteger(1, #follow)]
+	if R.files[id] then return R.floors(id, usual) end
+	local visit, routes = F.visit(F.of(id)), {}
+	for name, route in Content.routes do
+		for _, fid in route.floors do
+			if visit and visit.floors[fid] or not visit and name == "dave" then table.insert(routes, route.floors) break end
+		end
+	end
+	return table.clone(routes[rng:NextInteger(1, #routes)])
 end
 
 ------------------------------------------------------------------ requests from their file (server/Main)
@@ -372,12 +453,14 @@ local quiet = setmetatable({}, { __mode = "k" }) -- player -> { id = os.clock() 
 local HUSH = 30
 function Research.track(pl, id)
 	local p = Data.get(pl)
-	if id ~= false and not (type(id) == "string" and R.files[id]) then return false, "Unknown file." end
-	if id and R.percent(p, id) >= 100 then return false, "That file is complete." end
+	local foe = F.of(id)
+	if id ~= false and not (type(id) == "string" and R.files[id] or foe and F.canFollow(foe)) then return false, "Unknown file." end
+	if foe and F.visit(foe) and F.visit(foe).need and (p.Clears[F.visit(foe).need.clears] or 0) == 0 then return false, "Finish a session first." end
+	if id and (foe and F.percent(p, foe) or R.percent(p, id)) >= 100 then return false, "That file is complete." end
 	p.Track = id or nil
 	Data.push(pl)
 	slip(pl)
-	return true, id and "Following. Your next session goes there." or "Not following anyone."
+	return true, foe and "Following. Expect a visit in your next session." or id and "Following. Your next session goes there." or "Not following anyone."
 end
 function Research.answer(pl, id, i)
 	local p = Data.get(pl)
@@ -397,10 +480,12 @@ function Research.answer(pl, id, i)
 end
 function Research.title(pl, id)
 	local p = Data.get(pl)
-	if id ~= false and not (type(id) == "string" and R.files[id] and R.percent(p, id) >= 100) then return false, "Finish their file first." end
+	local foe = F.of(id)
+	local ok = id == false or foe and F.percent(p, foe) >= 100 or type(id) == "string" and R.files[id] and R.percent(p, id) >= 100
+	if not ok then return false, "Finish their file first." end
 	p.Title = id or nil
 	Data.push(pl)
-	return true, id and R.files[id].title or "No title."
+	return true, foe and F.files[foe].title or id and R.files[id].title or "No title."
 end
 
 ------------------------------------------------------------------ the pages in the Dream Bubbles, in a ring round the meeting place
@@ -415,6 +500,17 @@ end
 if RunService:IsStudio() then -- shortcuts for testing (Main's "dev" command)
 	function Research.dev(pl, a) -- { id, piece or "all" }
 		local p = Data.get(pl)
+		local foe = type(a) == "table" and F.of(a.id)
+		if foe then
+			local d = p.Discoveries
+			local key = F.files[foe].from or foe
+			if a.piece == "met" then d[key] = d[key] or { seen = 1, beaten = 0 }
+			elseif a.piece == "beaten" then d[key] = { seen = 1, beaten = (d[key] and d[key].beaten or 0) + 1 }
+			elseif a.piece == "all" then d[key] = { seen = 1, beaten = 50 } p.Foes[foe] = { clean = true, feat = true, paid = (p.Foes[foe] or {}).paid }
+			else p.Foes[foe] = p.Foes[foe] or {} p.Foes[foe][a.piece] = true end
+			Research.check(pl)
+			return
+		end
 		if type(a) ~= "table" or not R.files[a.id] then return end
 		for _, d in R.pieces do
 			if a.piece ~= "all" and a.piece ~= d.id then continue end

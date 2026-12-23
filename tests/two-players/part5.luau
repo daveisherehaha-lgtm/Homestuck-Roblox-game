@@ -15,6 +15,32 @@ local a, b = table.unpack(Players:GetPlayers())
 local function ask(pl, ...) return R:InvokeClient(pl, ...) end
 local function req(pl, ...) task.wait(0.3) return ask(pl, "req", ...) end
 local function note(pl) return pl:GetAttribute("FileNote") or "" end
+local Enemies, Foes = require(S.Enemies), require(RS.Shared.FoeFiles)
+local function foes(pa, pb) -- files on everybody else: a fight together, judged for each of them
+	local function up(id, off, far) -- one of them, `off` from A, with B `far` away
+		pa.Foes[id], pb.Foes[id], pa.Discoveries[id], pb.Discoveries[id] = nil, nil, nil, nil
+		local ra, rb = a.Character.HumanoidRootPart, b.Character.HumanoidRootPart
+		for _, pl in { a, b } do local h = pl.Character.Humanoid h.Health = h.MaxHealth Combat.state(pl).iframe = os.clock() + 30 end
+		ask(b, "stand", ra.Position + Vector3.new(far, 0.5, 0), ra.Position) task.wait(0.6)
+		local e = Enemies.spawn(id, CFrame.lookAt(ra.Position + Vector3.new(0, 3, -off), ra.Position), a:GetAttribute("Run"), { quiet = true })
+		e.stunUntil = os.clock() + 1e5
+		task.wait(0.2)
+		e.root.CFrame = CFrame.lookAt(ra.Position + Vector3.new(0, 1, -off), ra.Position)
+		return e
+	end
+	local function down(e, by) e.hum.Health, e.mark = 1, nil Combat.damageEnemy(e, 50, by) task.wait(0.4) end
+	local function has(id) local t = {} for _, p in { pa, pb } do table.insert(t, (Foes.has(p, id, "beaten") and "b" or "-") .. (Foes.has(p, id, "clean") and "c" or "-") .. (Foes.has(p, id, "feat") and "f" or "-")) end return table.concat(t, "/") end
+	down(up("basilisk", 6, 5), a)
+	check("a win counts for both, up close only for who landed it", has("basilisk") == "bcf/bc-", has("basilisk"))
+	down(up("lich", 6, 5), b)
+	check("being quick counts for both", has("lich") == "bcf/bcf", has("lich"))
+	local e = up("cans", 6, 5)
+	Combat.state(b).iframe = 0 Combat.damagePlayer(b, 45) Combat.state(b).iframe = os.clock() + 30
+	down(e, a)
+	check("B was hurt, so only A was clean", has("cans") == "bc-/b--", has("cans"))
+	local g = pb.Foes.lich.paid
+	check("halfway pays once each", pa.Foes.lich.paid == 50 and g == 50 and pb.Foes.cans == nil, tostring(g))
+end
 local function run()
 	check("both are ready", until_(30, function() return Data.get(a) and Data.get(b) and a.Character and b.Character and a.Character:GetAttribute("CharId") and b.Character:GetAttribute("CharId") end))
 	local ina, inb
@@ -74,6 +100,7 @@ local function run()
 	check("milestones paid once each", pa.Files.karkat.paid == 25 and pb.Files.karkat.paid == 25 and pb.Grist >= g, pa.Files.karkat.paid .. "/" .. pb.Files.karkat.paid)
 
 	Research.find(a, "karkat", "page") -- 55%: now he can be alchemized
+	foes(pa, pb)
 	req(a, "leave") task.wait(2)
 	check("A's slip goes with the session, B's stays", note(a) == "" and b:GetAttribute("Run") ~= nil and a:GetAttribute("Run") == nil, note(a) .. "/" .. note(b))
 	ok, msg = req(a, "buy", "karkat", "O")
@@ -89,6 +116,7 @@ local function run()
 	ok = req(a, "title", "john")
 	local bad = req(b, "title", "john")
 	local function under(pl) for _, d in pl.Character:GetDescendants() do if d.Name == "Under" and d:IsA("TextLabel") then return d.Text end end return "" end
+	check("A can send for Slick, not for an imp, nor for the Condesce before a session is won", req(a, "track", "foe_spades") and pa.Track == "foe_spades" and not req(a, "track", "foe_imp") and not (pb.Clears.battlefield or req(b, "track", "foe_condesce")))
 	check("A wears the title, B can't", ok and not bad and under(a):find(F.files.john.title, 1, true) and not under(b):find(F.files.john.title, 1, true), under(a) .. " / " .. under(b))
 end
 local ok, err = pcall(run)

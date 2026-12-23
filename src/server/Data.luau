@@ -14,6 +14,7 @@ local Companions = require(Shared.Companions)
 local Progress = require(Shared.Progress)
 local Prefs = require(Shared.Prefs)
 local Research = require(Shared.Research)
+local FoeFiles = require(Shared.FoeFiles)
 
 local Data = {}
 local profiles = {}
@@ -37,7 +38,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Foes = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -106,8 +107,9 @@ function Data.load(player)
 				if not Characters.form(key:match("^(.-)_(%a+)$")) then p.Owned[key] = nil end
 			end
 			for id in table.clone(p.Files) do if not Research.files[id] then p.Files[id] = nil end end
-			if not Research.files[p.Track or ""] then p.Track = nil end
-			if not Research.files[p.Title or ""] then p.Title = nil end
+			for id in table.clone(p.Foes) do if not FoeFiles.files[id] then p.Foes[id] = nil end end
+			if not (Research.files[p.Track or ""] or FoeFiles.of(p.Track)) then p.Track = nil end
+			if not (Research.files[p.Title or ""] or FoeFiles.of(p.Title)) then p.Title = nil end
 			if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
 			if not player.Parent then letGo(player, id) end
 		else -- never overwrite a save we failed to read
