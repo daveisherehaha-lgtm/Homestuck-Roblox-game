@@ -128,7 +128,7 @@ local wear = S.button({ Name = "Wear", Text = "", Size = O(158, 36), Position = 
 	if p then tell(UI.request("title", p.Title ~= key and key)) end
 end)
 wear.Parent = body
-local carry = S.button({ Name = "Carry", Text = "", Size = O(158, 28), Position = O(W - 16 - 158, 84), TextSize = 12, Visible = false }, function() -- an ancestor's heirloom
+local carry = S.button({ Name = "Carry", Text = "", Size = O(158, 26), Position = O(W - 16 - 158, 36), TextSize = 12, Visible = false }, function() -- an ancestor's heirloom
 	local p = UI.profile
 	if p then tell(UI.request("heirloom", p.Heirloom ~= sel and sel)) end
 end)
@@ -280,6 +280,7 @@ local function paint()
 	if not p or not p.Files then return end
 	grid.Visible, gridF.Visible, gridA.Visible = page == "cast", page == "foes", page == "anc"
 	carry.Visible = false
+	wear.Size, wear.Position = O(158, page == "anc" and 26 or 36), O(W - 16 - 158, page == "anc" and 6 or 12) -- an ancestor's file has two buttons there
 	visit.Visible = page == "anc" and not me:GetAttribute("Run") and not me:GetAttribute("Match") and not me:GetAttribute("Archive") and not behind.Visible
 	local a = page == "anc" and An.has(p, sel, "won") and An.list[sel]
 	viewBack.BackgroundColor3 = a and hex(a.color):Lerp(hex(a.glow), 0.35) or P.dream:Lerp(P.dusk, 0.45) -- their picture, once it is earned

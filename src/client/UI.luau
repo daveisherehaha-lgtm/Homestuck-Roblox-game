@@ -1155,12 +1155,13 @@ sideBtn("MAIN MENU", 0, function()
 	request("leavegate") -- or the countdown would start a session behind the menu
 	UI.mainMenu()
 end)
-local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") end -- a session or a Strife match (server/Pvp)
+local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and z:sub(1, 5) == "page_" end -- an ancestor's page (server/Archive)
+local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
 local sessionBtn = sideBtn("SBURB GATE", 9, function()
 	if busy() then request("leave") else request("enter") end
 end, "command")
 local function onBusy()
-	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or "SBURB GATE")
+	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and "LEAVE THE PAGE" or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
 		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 8 end
 	end
@@ -1171,6 +1172,7 @@ local function onBusy()
 end
 player:GetAttributeChangedSignal("Run"):Connect(onBusy)
 player:GetAttributeChangedSignal("Match"):Connect(onBusy)
+player:GetAttributeChangedSignal("Zone"):Connect(onBusy)
 
 ------------------------------------------------------------------ profile
 function UI.setProfile(p)

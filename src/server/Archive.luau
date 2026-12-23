@@ -393,6 +393,7 @@ local function out(pl, stay) -- back into the archive
 	inside[pl], pg.players[pl] = nil, nil
 	pl:SetAttribute("Zone", nil)
 	if pg.died[pl] then pg.died[pl]:Disconnect() end
+	Adventure.hush(pl)
 	if pl.Parent then
 		pl:SetAttribute("Safe", SPAWN)
 		if not stay and pl.Character then
@@ -443,7 +444,7 @@ local function begin(pg)
 	for _ in pg.players do n += 1 end
 	e.hum.MaxHealth *= 1 + 0.6 * (n - 1)
 	e.hum.Health = e.hum.MaxHealth
-	for pl in pg.players do Data.refreshBody(pl, true) end
+	for pl in pg.players do Adventure.hush(pl) Data.refreshBody(pl, true) end
 	Combat.enemies[e] = true
 	e.dummyImmune = nil
 	e.born, e.lastAct = os.clock() + 4, os.clock() + 4
@@ -536,6 +537,11 @@ function Archive.step(pl, id)
 		nodes = { hello = { text = t[1], choices = { { t[2][1][1], to = "more" }, go } }, more = { text = t[2][1][2], choices = { go } } } }
 	task.delay(3.4, function() if inside[pl] == pg and not pg.t0 then Adventure.show(pl, c, "hello") end end)
 	task.delay(27, begin, pg) -- they have waited long enough
+end
+function Archive.turnBack(pl) -- the button: out of the page, into the room
+	if not inside[pl] then return false end
+	out(pl)
+	return true
 end
 function Archive.leave(pl, stay) -- stay: something else is about to move them (the gate button)
 	if not pl:GetAttribute("Archive") then return end
@@ -732,7 +738,7 @@ if RunService:IsStudio() then
 		else for _, d in An.pieces do if a.piece == "all" or a.piece == d.id then Archive.find(pl, a.id, d.id) end end end
 	end
 	function Archive.peek() -- the pages that are open: for the test hook
-		return slots, inside
+		return slots, inside, begin
 	end
 end
 

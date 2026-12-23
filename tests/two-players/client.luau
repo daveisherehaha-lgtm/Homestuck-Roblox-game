@@ -66,6 +66,7 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 		local top = g and g:FindFirstChildOfClass("Frame")
 		for _, f in top and top.Visible and top:GetChildren() or {} do if f:IsA("Frame") then n += 1 end end
 		return n
+	elseif cmd == "pagemenu" then for _, d in pl.PlayerGui:GetDescendants() do if d:IsA("TextLabel") or d:IsA("TextButton") then if d.Text:find("LEAVE THE PAGE", 1, true) and d.Visible then return true end end end return false
 	elseif cmd == "echo" then local g = pl.PlayerGui:FindFirstChild("EchoTag") return g and g.T.Text or nil
 	elseif cmd == "has" then local m = ... return m ~= nil and m:IsDescendantOf(workspace)
 	elseif cmd == "sees" then local p = game.Players:FindFirstChild((...)) local c = p and p.Character return c ~= nil and c.PrimaryPart ~= nil and pl.Character ~= nil and (c:GetPivot().Position - pl.Character:GetPivot().Position).Magnitude < 60 end

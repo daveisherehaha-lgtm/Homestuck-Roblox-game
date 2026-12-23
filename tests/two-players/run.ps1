@@ -1,10 +1,10 @@
 # Builds a throwaway copy of the game with a two-player test inside and opens it in Studio. src/ and Homestuck.rbxlx are not touched.
-#   & .\tests\two-players\run.ps1 -Part 1      (or 2 to 5)
+#   & .\tests\two-players\run.ps1 -Part 1      (or 2 to 6)
 # Then run this in Studio's command bar, or through the Studio MCP in the Edit datamodel (it waits until the test is closed):
 #   game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, {})
 # A server window and two player windows open; the results are in the server's output, one line each, starting "TWO|". A part takes about 90 seconds.
 # Needs about 8 GB of free memory. Studio reuses %LOCALAPPDATA%\Roblox\server.rbxl for this: keep a copy if that file matters to you.
-param([ValidateSet(1, 2, 3, 4, 5)][int]$Part = 1, [string]$Out = "$env:TEMP\supaburb-two-players-$Part.rbxlx")
+param([ValidateSet(1, 2, 3, 4, 5, 6)][int]$Part = 1, [string]$Out = "$env:TEMP\supaburb-two-players-$Part.rbxlx")
 $ErrorActionPreference = 'Stop'
 & "$PSScriptRoot\..\..\build.ps1" -Out $Out
 $t = [IO.File]::ReadAllText($Out)

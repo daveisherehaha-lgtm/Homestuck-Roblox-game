@@ -232,6 +232,12 @@ function Adventure.talk(pl, c)
 end
 Adventure.show = show -- server/Story starts conversations of its own (the Crew, Snowman) with the same window
 
+function Adventure.hush(pl) -- something has started: the window goes
+	if not talking[pl] then return end
+	talking[pl] = nil
+	Net.FX:FireClient(pl, "talk", { close = true })
+end
+
 function Adventure.choose(pl, i) -- the client's pick; 0 or anything invalid just ends the conversation
 	local t, p = talking[pl], Data.get(pl)
 	talking[pl] = nil

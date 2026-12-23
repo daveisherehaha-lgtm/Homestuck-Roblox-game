@@ -288,6 +288,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		Pvp.stepOff(pl)
 		return true
 	elseif cmd == "leave" then
+		if Archive.turnBack(pl) then return true end
 		Runs.leave(pl)
 		Pvp.leave(pl)
 		return true

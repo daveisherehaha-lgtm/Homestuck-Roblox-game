@@ -75,6 +75,10 @@ f.OnInvoke = function(cmd, a, b)
 		if a then Ar.enter(pl) task.wait(0.3) Ar.step(pl, a) return tostring(pl:GetAttribute("Zone")) end
 		for _, q in workspace.World:GetDescendants() do if q.Name == "Out" and q:FindFirstChildOfClass("ProximityPrompt") then q:Destroy() end end
 		Ar.leave(pl) return "left"
+	elseif cmd == "begin" then -- the fight in the page I am in, without the talk
+		local _, inside, begin = require(S.Archive).peek()
+		if not inside[pl] then return "not in a page" end
+		begin(inside[pl]) return "begun"
 	elseif cmd == "act" then -- a: which of a page's moves, now. The one in the page I am in
 		for e in Combat.enemies do if e.alive and e.def.acts and e.runId == pl:GetAttribute("Zone") then e.lastAct = 0 for _, Q in e.def.acts do e.acted = e.acted or {} e.acted[Q.id] = Q.id == a and -999 or os.clock() + 60 end return "asked" end end return "nobody"
 	end

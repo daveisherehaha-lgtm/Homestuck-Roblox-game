@@ -26,7 +26,7 @@ return function(T)
 
 	local function start(model)
 		if on[model] then on[model].stop() end
-		local s = { parts = {}, live = true }
+		local s = { parts = {}, live = true } -- off: really stopped, not just followed by the next one a moment early
 		function s.stop()
 			s.live = false
 			for _, p in s.parts do p:Destroy() end
@@ -131,7 +131,7 @@ return function(T)
 			elseif not Ink.ring(q.p, q.r, wait) then T.zone({ pos = q.p + V(0, 2.8, 0), radius = q.r, color = "BD2438", dur = wait }) end
 			if land[d.act .. "_soon"] then land[d.act .. "_soon"](q, d, i, wait, s) end
 			task.delay(wait, function()
-				if (q.at or 0) == 0 and not s.live then return end
+				if (q.at or 0) == 0 and s.off then return end
 				if q.k == "lane" and s.parts[i] and s.parts[i].Parent then tween(s.parts[i], 0.25, { Transparency = 1 }) end
 				if land[d.act] then land[d.act](q, d, i, root) end
 			end)
@@ -142,7 +142,7 @@ return function(T)
 	end
 	function out.pageoff(d)
 		local s = on[d.model]
-		if s then s.stop() end
+		if s then s.off = true s.stop() end
 		Creatures.play(d.model, "rest")
 	end
 
@@ -248,7 +248,7 @@ return function(T)
 		local way, len = CFrame.lookAt(q.a, q.b), (q.b - q.a).Magnitude
 		local shade = keep(s, fxPart({ Size = V(q.w * 0.9, 0.06, 26), Color = "000000", Material = "SmoothPlastic", Transparency = 1, CFrame = way * CF(0, 0.16, 20) }))
 		task.delay(math.max(wait - 0.75, 0), function()
-			if not s.live and (q.at or 0) == 0 or not d.model.Parent then return end
+			if s.off and (q.at or 0) == 0 or not d.model.Parent then return end
 			local built = dragon()
 			local move, clear
 			if built then move, clear = copy(built) end
@@ -312,7 +312,7 @@ return function(T)
 			if not s.live or not root.Parent then return false end
 			p.CFrame = root.CFrame * CF(math.sin(t * 13) * 0.12, 0.6 + math.sin(t * 17) * 0.08, 0) * A(math.sin(t * 11) * 0.006, math.sin(t * 15) * 0.006, 0) * CF(0, 0, -30) -- his hands shake
 			return nil
-		end)
+		end, s.stop)
 	end
 	function begin.loosed(d, s, root)
 		local a = root.Position
@@ -327,7 +327,7 @@ return function(T)
 		Creatures.windup(d.model, d.warn)
 		if d.i == 1 then Ink.ring(d.pos, 8, d.warn) end
 		task.delay(d.warn, function()
-			if not s.live or not root.Parent then return end
+			if s.off or not root.Parent then return end
 			T.pulse(d.pos, d.speed, d.reach, d.i % 2 == 0 and "5A1AA0" or "8A3AF0")
 			shout(root, 13 + d.i, d.i % 2 == 0 and "honk" or "HONK", "C89AFF", d.i % 2 == 0 and 3 or 4.4, 0.7)
 			Audio.play("honk" .. (d.i - 1) % 3 + 1, 0.9)
@@ -441,6 +441,7 @@ return function(T)
 		task.delay(0.4, T.FX.ui.title, a.name:upper(), a.role, a.glow, 2.6)
 	end
 	function out.pageend(d)
+		for model, s in table.clone(on) do s.off = true s.stop() Creatures.play(model, "rest") end -- it's over: he lowers the bow
 		if me:GetAttribute("Zone") ~= d.zone then return end
 		task.delay(1.4, function()
 			Audio.play("impact", 0.7)
