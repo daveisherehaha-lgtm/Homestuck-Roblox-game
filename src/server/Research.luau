@@ -5,7 +5,6 @@ A found thing counts for whoever looks at it. An echo that settles counts for th
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
-local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local B = require(Shared.Builders)
@@ -525,7 +524,7 @@ function Research.dreams(parent)
 	end
 end
 
-if RunService:IsStudio() then -- shortcuts for testing (Main's "dev" command)
+do -- Studio's dev command (Main), and a test on a shielded profile (server/Owner)
 	function Research.dev(pl, a) -- { id, piece or "all" }
 		local p = Data.get(pl)
 		local foe = type(a) == "table" and F.of(a.id)

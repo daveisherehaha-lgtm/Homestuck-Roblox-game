@@ -39,7 +39,7 @@ local function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and 
 local function ready(p) return p and p.Owned and p.Stats and p.Skins ~= nil end
 
 ------------------------------------------------------------------ which skins a page has
-local function inSeasonNow() local out = {} for _, id in K.order do local d = K.list[id] if d.season and K.inSeason(d.season) then table.insert(out, id) end end return out end
+local function inSeasonNow() local out = {} for _, id in K.order do local d = K.list[id] if d.season and (K.inSeason(d.season) or UI.profile and UI.profile._season == d.season) then table.insert(out, id) end end return out end
 local function on(page)
 	if page == "week" then
 		local out = K.featured()

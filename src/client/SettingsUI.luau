@@ -21,6 +21,7 @@ local ROWS = {
 	{ "flashes", "GLITCHES AND FLASHES", "Turn off if flickering light bothers you.", { { "ON", true }, { "OFF", false } } },
 	{ "events", "UNEXPLAINED EVENTS", "The menu does things. This asks it not to.", { { "ON", true }, { "OFF", false } } },
 	{ "stickers", "OTHER PEOPLE'S STICKERS", "Off: only your own pop up.", { { "ON", true }, { "OFF", false } } },
+	{ "ownerjoin", "OWNER ARRIVALS", "The big news when an owner joins.", { { "ON", true }, { "OFF", false } } },
 	{ "camera", "CAMERA SPEED", "How far the mouse turns the view.", { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 } }, 34 },
 	{ "size", "INTERFACE SIZE", "Bigger is easier on phones and TVs.", { { "SMALL", 0.85 }, { "NORMAL", 1 }, { "LARGE", 1.15 } } },
 }
@@ -43,15 +44,15 @@ function SettingsUI.build(parent, opts)
 		pages[t[1]] = new("Frame", { Name = t[1], Size = UDim2.new(1, -28, 1, -140), Position = UDim2.fromOffset(14, 90), BackgroundTransparency = 1, Visible = false, Parent = win })
 	end
 	local function row(page, i, title, note, h)
-		local r = new("Frame", { Size = UDim2.new(1, 0, 0, h - 6), Position = UDim2.fromOffset(0, (i - 1) * h), BackgroundColor3 = P.dusk, BackgroundTransparency = 0.45, BorderSizePixel = 0, Parent = pages[page] })
+		local r = new("Frame", { Size = UDim2.new(1, 0, 0, note and h - 4 or h - 6), Position = UDim2.fromOffset(0, (i - 1) * h), BackgroundColor3 = P.dusk, BackgroundTransparency = 0.45, BorderSizePixel = 0, Parent = pages[page] })
 		new("Frame", { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = P.dream, BorderSizePixel = 0, Parent = r })
-		text({ Text = title, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(16, note and 4 or (h - 28) / 2), FontFace = S.BOLD, TextSize = 15, TextColor3 = P.paper, Parent = r })
-		if note then text({ Text = note, Size = UDim2.fromOffset(330, 16), Position = UDim2.fromOffset(16, 26), FontFace = S.CLEAN, TextSize = 14, TextColor3 = P.dream:Lerp(P.paper, 0.35), Parent = r }) end
+		text({ Text = title, Size = UDim2.fromOffset(300, 22), Position = UDim2.fromOffset(16, note and 2 or (h - 28) / 2), FontFace = S.BOLD, TextSize = 15, TextColor3 = P.paper, Parent = r })
+		if note then text({ Text = note, Size = UDim2.fromOffset(330, 16), Position = UDim2.fromOffset(16, 22), FontFace = S.CLEAN, TextSize = 14, TextColor3 = P.dream:Lerp(P.paper, 0.35), Parent = r }) end
 		return r
 	end
 
 	for i, d in ROWS do
-		local r, name, options = row("config", i, d[2], d[3], 50), d[1], d[4]
+		local r, name, options = row("config", i, d[2], d[3], 45), d[1], d[4]
 		if not options then -- volume: six steps, silence first
 			options = {}
 			for v = 0, 5 do options[v + 1] = { tostring(v), v } end

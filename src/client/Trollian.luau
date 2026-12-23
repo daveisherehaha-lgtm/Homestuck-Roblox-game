@@ -12,6 +12,7 @@ local K = require(Shared.Social)
 local Shop = require(Shared.Shop)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
+local Tag = require(script.Parent.OwnerTag)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
 local Cardwork = require(script.Parent.Cardwork)
@@ -89,6 +90,7 @@ local function cardFrame(parent, at) -- returns the frame and a function that wr
 		end
 		pic.Image = face(d.id)
 		name.Text, under.Text = d.name:upper(), "RUNG " .. d.rung .. (d.title and " · " .. d.title:upper() or "")
+		Tag.mark(name, Players:GetPlayerByUserId(d.id) or false)
 		pins:ClearAllChildren()
 		for i, id in d.pins do token(pins, id, 48, O((i - 1) * 56, 2), 4) end
 		line.Text = "PLAYING " .. d.handle .. (d.form == "GT" and ", GOD TIER" or "") .. (d.badges and string.format(" · %d OF %d BADGES", d.badges, #K.badges) or "")
@@ -162,6 +164,7 @@ local function paintHere(fetch)
 		if with then n += 1 if pl:GetAttribute("PartyLead") then lead = pl end end
 		r.f.LayoutOrder = i
 		r.name.Text, r.line.Text = pl.DisplayName:upper(), "RUNG " .. (pl:GetAttribute("Rung") or 1) .. " · " .. doing(pl)
+		Tag.mark(r.name, pl)
 		local tag = with and (pl:GetAttribute("PartyLead") and "LEADER" or "PARTY") or pl == me and "YOU" or friend[pl.UserId] and "FRIEND" or ""
 		r.tag.Text, r.tag.Visible = tag, tag ~= ""
 		r.tag.BackgroundColor3 = with and P.green or pl == me and C.page or C.pester
@@ -271,7 +274,7 @@ local function green(b, on) b.BackgroundColor3 = on and P.green or C.paper b:Set
 local function paintWeek(p, fetch)
 	local s = K.weekLeft()
 	left.Text = string.format("THE SAME THREE FOR EVERYBODY. NEW ONES IN %d DAYS AND %d HOURS", s // 86400, s % 86400 // 3600)
-	local holiday = K.holiday()
+	local holiday = K.holiday(nil, p)
 	holidayL.Text = holiday and Skins.seasons[holiday].name .. " · " .. Skins.seasons[holiday].when:upper() or "NO HOLIDAY JUST NOW. THERE ARE FOUR IN A YEAR, AND EACH BRINGS TWO MORE AND ITS OWN CLOTHES"
 	local goals = K.goals(p)
 	for i, g in goalF do

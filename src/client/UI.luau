@@ -905,6 +905,7 @@ local function showStats(roll)
 	local c = Characters.list[char and char:GetAttribute("CharId") or ""] 
 	proView.set(char, c and c.idle or "ready", c and c.color)
 	proName.Text = player.DisplayName:upper()
+	require(script.Parent.OwnerTag).mark(proName, player)
 	proTitle.Text = c and c.classpect:upper() or ""
 	if not p then return end
 	local lo, hi = Content.rungXP(p.Rung), Content.rungXP(p.Rung + 1)
@@ -1032,10 +1033,12 @@ showLobby = function(d)
 			seat.view.set(nil)
 			seat.view.frame.BackgroundColor3 = C.page
 			seat.name.Text, seat.tag.Text, seat.tag.BackgroundColor3 = "", "", C.page
+			require(script.Parent.OwnerTag).mark(seat.name, false)
 			continue
 		end
 		seat.view.set(pl.Character, e.ready and "victory" or "ready", pl:GetAttribute("TextColor") or "29253D")
 		seat.name.Text = pl.DisplayName:upper()
+		require(script.Parent.OwnerTag).mark(seat.name, pl)
 		seat.tag.Text = (e.ready and "READY" or "NOT READY") .. (e.depth and " · D" .. e.depth or "")
 		seat.tag.BackgroundColor3, seat.tag.TextColor3 = e.ready and C.health or C.paper, e.ready and C.white or C.dim
 		if pl == player then S.setCommand(readyB, e.ready and "WAIT" or "READY") end
@@ -1115,7 +1118,7 @@ function UI.results(d)
 	for i, e in d.party do
 		local r = card({ Size = UDim2.new(1, -4, 0, 30), LayoutOrder = i, Parent = board })
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = tint(e.player:GetAttribute("TextColor") or "626262", 0.55), BorderSizePixel = 0, Parent = r })
-		text({ Text = e.player.DisplayName:upper() .. ((i == 1 and #d.party > 1) and "  · MVP" or ""), Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(10, 0), FontFace = S.BOLD, ZIndex = 2, Parent = r })
+		require(script.Parent.OwnerTag).mark(text({ Text = e.player.DisplayName:upper() .. ((i == 1 and #d.party > 1) and "  · MVP" or ""), Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(10, 0), FontFace = S.BOLD, ZIndex = 2, Parent = r }), e.player)
 		text({ Text = string.format("%d DMG · %d KO", e.dmg, e.kills), Size = UDim2.new(0.5, -20, 1, 0), Position = UDim2.fromScale(0.5, 0), TextXAlignment = Enum.TextXAlignment.Right,
 			FontFace = S.BOLD, ZIndex = 2, Parent = r })
 		task.delay(0.8 + i * 0.12, tween, fill, 0.7, { Size = UDim2.fromScale(top > 0 and e.dmg / top or 0, 1) })

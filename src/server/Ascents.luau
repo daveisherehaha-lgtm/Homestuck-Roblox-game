@@ -526,8 +526,8 @@ function Ascents.start(pl) -- the Quest Bed, or the button in the file
 end
 Players.PlayerRemoving:Connect(function(pl) out(pl, true) end)
 
-if RunService:IsStudio() then
-	function Ascents.dev(pl, a) -- { id, step or "all" or "forget" }
+do
+	function Ascents.dev(pl, a) -- { id, step or "all" or "forget" }: Studio's dev command (Main), and a test on a shielded profile (server/Owner)
 		local p = Data.get(pl)
 		if type(a) ~= "table" or not As.list[a.id] then return end
 		if a.piece == "forget" then p.Ascent[a.id] = nil p.Owned[a.id .. "_GT"] = nil if p.Selected == a.id then p.Form = "O" end end

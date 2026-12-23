@@ -14,6 +14,7 @@ local Marks = require(Shared.Marks)
 local Stick = require(Shared.Stickers)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
+local Tag = require(script.Parent.OwnerTag)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
 local Stand = require(script.Parent.Stand)
@@ -192,6 +193,7 @@ function paint()
 	for _, b in own do b.Visible = mine end
 	local d = card
 	nameL.Text, pic.Image = who.DisplayName:upper(), "rbxthumb://type=AvatarHeadShot&w=150&h=150&id=" .. math.max(who.UserId, 1)
+	Tag.mark(nameL, who)
 	page.Visible = d ~= nil
 	shown.Visible = d ~= nil
 	if not d then titleL.Text, lineL.Text, rungL.Text = "", "FETCHING IT...", "" return end

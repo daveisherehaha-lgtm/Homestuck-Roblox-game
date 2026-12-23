@@ -11,6 +11,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local K = require(Shared.Sets)
 local Net = require(Shared.Net)
 local Content = require(Shared.Content)
+local Characters = require(Shared.Characters)
 local Data = require(script.Parent.Data)
 local World = require(script.Parent.World)
 local Adventure = require(script.Parent.Adventure)
@@ -245,6 +246,7 @@ for _, v in VISITORS do
 	v.c.knows = { [v.who] = Life.SELF }
 end
 local here -- { model, v }
+function Life.here() return here and Characters.list[here.v.who].name .. " · " .. Content.floors[here.v.land].name or nil end -- for the owners' overview
 local function send(v) -- they come, or they go
 	if here then here.model:Destroy() here = nil end
 	if not v then return end

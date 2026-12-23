@@ -20,6 +20,7 @@ local Mastery = require(Shared.Mastery)
 
 local Data = {}
 local profiles = {}
+local real = {} -- player -> their own profile, while the one in `profiles` is a copy to test with (Data.shield)
 -- what each player did this session, for the results screen. Runs starts a fresh one per session.
 local tallies = setmetatable({}, { __mode = "k" })
 function Data.newTally(player) tallies[player] = { grist = 0, xp = 0, kills = 0, dmg = 0, falls = 0 } end
@@ -151,7 +152,7 @@ local function bare(p) -- a copy without the fields that are only for this serve
 	return copy
 end
 function Data.save(player, last)
-	local p = profiles[player]
+	local p = real[player] or profiles[player]
 	if not p or p._noSave or not store then return end
 	local lost
 	writing += 1
@@ -163,7 +164,7 @@ function Data.save(player, last)
 		return copy, { player.UserId }
 	end)
 	writing -= 1
-	if lost and not last and profiles[player] == p and not p._noSave then
+	if lost and not last and (real[player] or profiles[player]) == p and not p._noSave then
 		p._noSave = true
 		warn("[Data]", player.Name, "is playing on another server now; this one stops saving")
 		player:Kick("Your progress was opened on another server, so this one stopped saving it.")
@@ -172,7 +173,25 @@ end
 
 function Data.release(player)
 	Data.save(player, true)
-	profiles[player] = nil
+	profiles[player], real[player] = nil, nil
+end
+
+------------------------------------------------------------------ the test shield (server/Owner)
+-- While it is up a player goes on with a copy of their profile. Everything a test pays, unlocks or counts lands in the copy; what is saved, and
+-- what the boards read, is the profile from before. Taking it down throws the copy away.
+local function deep(t) local o = {} for k, v in t do o[k] = type(v) == "table" and deep(v) or v end return o end
+function Data.shielded(player) return real[player] ~= nil end
+function Data.real(player) return real[player] or profiles[player] end
+function Data.shield(player, on)
+	if not profiles[player] or (real[player] ~= nil) == on then return false end
+	if on then
+		real[player] = profiles[player]
+		profiles[player] = deep(profiles[player])
+	else
+		profiles[player], real[player] = real[player], nil
+	end
+	Data.push(player)
+	return true
 end
 
 function Data.rung(player)
@@ -187,6 +206,7 @@ function Data.push(player)
 	local snap = bare(p)
 	snap.Rung = Content.rung(p.XP)
 	snap.Saving = not p._noSave
+	snap.Shield = real[player] ~= nil
 	Net.State:FireClient(player, "profile", snap)
 end
 

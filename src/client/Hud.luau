@@ -9,6 +9,7 @@ local Characters = require(Shared.Characters)
 local Content = require(Shared.Content)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
+local Tag = require(script.Parent.OwnerTag)
 local Audio = require(script.Parent.Audio)
 local Settings = require(script.Parent.Settings)
 
@@ -345,6 +346,7 @@ return function(UI, gui, overlay)
 				local c = Characters.list[char:GetAttribute("CharId") or ""]
 				local k = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
 				m.name.Text = pl.DisplayName:upper()
+				Tag.mark(m.name, pl)
 				m.side.BackgroundColor3 = onVoid(c and c.color or "A6FF45")
 				m.fill.Size, m.fill.BackgroundColor3 = UDim2.fromScale(k, 1), k < 0.3 and P.blood or P.green
 				tween(m.lag, 0.5, { Size = UDim2.fromScale(k, 1) })

@@ -341,7 +341,7 @@ end
 
 function Combat.damagePlayer(player, amount)
 	local root, hum = rootOf(player)
-	if not root then return end
+	if not root or player:GetAttribute("Visit") then return end
 	local st = Combat.state(player)
 	local feat = Combat.onFeat -- set by Research
 	if st.iframe > now() then
@@ -1892,7 +1892,7 @@ function Combat.handleAction(player, kind, aimIn, extra)
 	local char = player.Character
 	local root, hum = rootOf(player)
 	if not root or type(kind) ~= "string" then return end
-	if player:GetAttribute("Transforming") then return end -- no attacking out of a cinematic
+	if player:GetAttribute("Transforming") or player:GetAttribute("Visit") then return end -- no attacking out of a cinematic, nor in a session you are only looking in on (server/OwnerPlaces)
 	local st = Combat.state(player)
 	local t = now()
 	if Combat.onAct then Combat.onAct(player, kind) end -- set by Ascents: a trial judges the press itself

@@ -32,7 +32,9 @@ local MenuWorld = require(script.Parent.MenuWorld)
 local Menu = require(script.Parent.Menu)
 local Arena = require(script.Parent.Arena)
 local AdventureClient = require(script.Parent.Adventure)
-require(script.Parent.Spectate) -- watching a strife (server/Pvp)
+require(script.Parent.Owner) -- the owners' dashboard. Nobody else ever sees any of it
+require(script.Parent.OwnerNews) -- what they say to everybody, and that one has come
+local Spectate = require(script.Parent.Spectate) -- watching a strife (server/Pvp)
 require(script.Parent.Duel) -- and being in one
 task.spawn(require, script.Parent.Hangout) -- the lobby's records, piano, horns and Echeladder; it waits for the server to build them
 require(script.Parent.Gallery) -- the Trophy Hall's exhibits
@@ -282,9 +284,11 @@ end
 
 local function ambience()
 	if MenuWorld.active then return end -- the menu has its own sky; this runs again on the way out
-	local id = player:GetAttribute("Floor")
-	local f = id and Content.floors[id]
-	Arena.show(id)
+	local mine, eye = player:GetAttribute("Floor"), Spectate.eye()
+	local id = mine
+	if eye then id = eye:GetAttribute("Floor") end -- an owner watching somebody sees the sky over them
+	local f = mine and Content.floors[mine]
+	Arena.show(id, eye)
 	if skyFor ~= (id or "lobby") then
 		skyFor = id or "lobby"
 		if skyPart then skyPart:Destroy() end
@@ -301,10 +305,19 @@ local function ambience()
 		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.3), NumberSequenceKeypoint.new(0.8, 0.4), NumberSequenceKeypoint.new(1, 1) })
 		pe.Parent = skyPart
 	end
-	lowGravity(f and f.mechanic == "lowgrav" or id == "dreams" or player:GetAttribute("Twist") == "loose") -- a floor's twist: shared/Events
+	lowGravity(f and f.mechanic == "lowgrav" or mine == "dreams" or player:GetAttribute("Twist") == "loose") -- a floor's twist: shared/Events
 end
 player:GetAttributeChangedSignal("Floor"):Connect(ambience)
 player:GetAttributeChangedSignal("Twist"):Connect(ambience)
+do
+	local follows
+	player:GetAttributeChangedSignal("Eye"):Connect(function()
+		if follows then follows:Disconnect() follows = nil end
+		local eye = Spectate.eye()
+		if eye then follows = eye:GetAttributeChangedSignal("Floor"):Connect(ambience) end
+		ambience()
+	end)
+end
 RunService.RenderStepped:Connect(function()
 	if skyPart then skyPart.ParticleEmitter.Enabled = player:GetAttribute("Room") == nil end -- indoors (server/Rooms)
 	if skyPart then skyPart.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position + skyPart:GetAttribute("Offset")) end

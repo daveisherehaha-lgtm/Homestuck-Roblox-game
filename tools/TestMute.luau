@@ -12,7 +12,7 @@ local f = Instance.new("BindableFunction") f.Name = "Audit" f.Parent = game:GetS
 local edge = Instance.new("ScreenGui") edge.ScreenInsets, edge.ResetOnSpawn, edge.Parent = Enum.ScreenInsets.None, false, pl:WaitForChild("PlayerGui")
 local function shown(o)
 	while o and not o:IsA("ScreenGui") do if o:IsA("GuiObject") and not o.Visible then return false end o = o.Parent end
-	return o ~= nil and o.Enabled and o.Name ~= "CodexAdminPanel"
+	return o ~= nil and o.Enabled
 end
 local function box(o) -- what of the screen its scrolling frames leave it
 	local a, b, p = Vector2.new(0, -80), workspace.CurrentCamera.ViewportSize, o.Parent
@@ -58,4 +58,3 @@ f.OnInvoke = function(what, name)
 	local function list(l, n) return #l .. ": " .. table.concat(l, " / ", 1, math.min(n, #l)) end
 	return "smallest text " .. table.concat(t, " / ") .. "\nsmall buttons " .. list(small, 10) .. "\noff the screen " .. list(off, 8) .. "\ncut off " .. list(cut, 8)
 end
-task.spawn(function() local g = pl:WaitForChild("PlayerGui"):WaitForChild("CodexAdminPanel", 60) if g and game:GetService("UserInputService").TouchEnabled then g.Enabled = false end end)

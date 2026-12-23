@@ -318,6 +318,7 @@ function Drift.ghostAt(n) -- who, if anybody
 	return Drift.GHOSTS[(n * 5 + r:NextInteger(0, 2)) % #Drift.GHOSTS + 1]
 end
 local ghost
+function Drift.here() return ghost and Characters.list[ghost.PrimaryPart:GetAttribute("Id")].name or nil end -- for the owners' overview
 local function haunt(id)
 	if ghost then ghost:Destroy() ghost = nil end
 	if not id then return end

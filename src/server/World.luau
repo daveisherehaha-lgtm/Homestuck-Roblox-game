@@ -957,6 +957,7 @@ function World.buildFloor(id, origin, rng, even) -- even: a strife, so whatever 
 
 	if id == "mesa" or id == "roof" then -- places to strife, with nothing of a Land about them
 		(id == "mesa" and Mesa or Rooftop).build(origin, m)
+		out.spawn = CFrame.new(origin + V(0, 4, 40)) -- for whoever only looks (server/Runs, obj "look"): these are smaller than a Land
 		m.Parent = folder
 		return out
 	end

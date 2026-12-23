@@ -58,7 +58,7 @@ local function levels(pl, p, id, m)
 		elseif run then whole(pl, id)
 		else Combat.fx("mastery", { char = pl.Character, id = id, whole = true }) end
 		for _, o in Players:GetPlayers() do
-			if o ~= pl then Data.toast(o, pl.DisplayName .. " HAS MASTERED " .. Characters.list[id].name:upper(), K.color(id)) end
+			if o ~= pl and not Data.shielded(pl) then Data.toast(o, pl.DisplayName .. " HAS MASTERED " .. Characters.list[id].name:upper(), K.color(id)) end
 		end
 	else
 		Net.FX:FireClient(pl, "masteryUp", { id = id, level = at, reward = K.REWARDS[at].name, text = K.REWARDS[at].text, grist = grist > 0 and grist or nil })

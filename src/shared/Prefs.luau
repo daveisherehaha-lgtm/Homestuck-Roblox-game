@@ -14,6 +14,7 @@ Prefs.values = {
 	music = { 3, { 0, 1, 2, 3, 4, 5 } },
 	ambience = { 4, { 0, 1, 2, 3, 4, 5 } },
 	sfx = { 4, { 0, 1, 2, 3, 4, 5 } },
+	ownerjoin = { true, { true, false } }, -- false: no announcement when an owner joins (client/OwnerNews)
 	stickers = { true, { true, false } }, -- false: nobody else's pop up (shared/Stickers)
 	introSeen = { false, { true, false } },
 }

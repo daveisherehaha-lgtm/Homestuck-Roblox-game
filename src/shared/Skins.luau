@@ -319,7 +319,7 @@ function K.price(id) return math.floor(K.list[id].cost * (table.find(K.featured(
 function K.where(p, id) -- what stands between a save and a skin, or nil if nothing does but the price
 	local d = K.list[id]
 	if d.get and not d.get.has(p) then return d.get.text end
-	if d.season and not K.inSeason(d.season) then return "Comes back for " .. K.seasons[d.season].name .. ", " .. K.seasons[d.season].when .. "." end
+	if d.season and not K.inSeason(d.season) and p._season ~= d.season then return "Comes back for " .. K.seasons[d.season].name .. ", " .. K.seasons[d.season].when .. "." end
 end
 
 ------------------------------------------------------------------ whole collections, and the plates they give

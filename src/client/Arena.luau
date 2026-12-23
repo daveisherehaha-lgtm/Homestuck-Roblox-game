@@ -1236,12 +1236,13 @@ for id in LOOK do assert(BUILD[id], "no scenery for " .. id) end
 
 ------------------------------------------------------------------ show / hide
 local current, token, conn = nil, 0, nil
-local function findCentre(id, my) -- the floor can arrive a moment after the attribute that names it
+local function findCentre(id, my, who) -- the floor can arrive a moment after the attribute that names it
 	if id == "lobby" then return CFrame.identity end
 	local world = workspace:WaitForChild("World")
 	for _ = 1, 100 do
 		if my ~= token then return nil end
-		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local char = (who or Players.LocalPlayer).Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
 		local best, bd = nil, math.huge
 		for _, m in world:GetChildren() do
 			local at = m.Name == "Floor_" .. id and m:GetAttribute("Center")
@@ -1254,13 +1255,13 @@ local function findCentre(id, my) -- the floor can arrive a moment after the att
 	return nil
 end
 
-function Arena.show(id)
+function Arena.show(id, who) -- who: somebody else, if it is them the camera is on
 	id = LOOK[id] and id or "lobby"
 	setLook(id)
 	token += 1
 	local my = token
 	task.spawn(function()
-		local at = findCentre(id, my)
+		local at = findCentre(id, my, who)
 		if my ~= token or not at then return end
 		if current and current.id == id and current.at == at then return end -- respawned on the same floor
 		if F then F:Destroy() end

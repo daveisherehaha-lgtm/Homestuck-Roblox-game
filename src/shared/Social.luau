@@ -40,9 +40,10 @@ K.holidays = {
 	fourthirteen = { { id = "h_kills", stat = "kills", n = 413, text = "Defeat 413 underlings", reward = 1413 }, { id = "h_wins", stat = "wins", n = 4, text = "Win 4 sessions", reward = 1413 } },
 	sixtwelve = { { id = "h_kills", stat = "kills", n = 612, text = "Defeat 612 underlings", reward = 1612 }, { id = "h_pvp", stat = "pvp", n = 6, text = "Fight 6 strifes", reward = 1612 } },
 }
-function K.holiday(t) for id in K.holidays do if Skins.inSeason(id, t) then return id end end end
-function K.holidayKey(t) -- one to a year. The one over New Year belongs to the year it began in
-	local id = K.holiday(t)
+-- p: a profile. One with _season on it is a copy the owners are testing a holiday with (server/Owner)
+function K.holiday(t, p) if p and p._season then return p._season end for id in K.holidays do if Skins.inSeason(id, t) then return id end end end
+function K.holidayKey(t, p) -- one to a year. The one over New Year belongs to the year it began in
+	local id = K.holiday(t, p)
 	if not id then return nil end
 	local d = os.date("!*t", t or os.time())
 	return id .. (Skins.seasons[id].from > Skins.seasons[id].to and d.month < 7 and d.year - 1 or d.year), id
@@ -57,7 +58,7 @@ function K.goals(p) -- the week's and the holiday's, the way Progress.goals give
 		end
 	end
 	if p.Week and p.Week.n == K.week() then add("week", K.weekly(p.Week.n), p.Week) end
-	local key, id = K.holidayKey()
+	local key, id = K.holidayKey(nil, p)
 	if key and p.Holiday and p.Holiday.key == key then add("holiday", K.holidays[id], p.Holiday) end
 	return out
 end

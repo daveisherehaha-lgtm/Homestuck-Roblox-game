@@ -42,7 +42,7 @@ local function budget(kind) local ok, n = pcall(DataStoreService.GetRequestBudge
 ------------------------------------------------------------------ writing: when something changed, every few minutes and on the way out
 local wrote = setmetatable({}, { __mode = "k" }) -- player -> { [board] = the last value written }
 local function write(pl)
-	local p = Data.get(pl)
+	local p = Data.real(pl) -- never what a test paid
 	if not p or p._noSave or TEST or pl.UserId <= 0 then return end
 	local mine = wrote[pl] or {}
 	wrote[pl] = mine
@@ -89,7 +89,7 @@ function Social.board(id) -- what to show of one: the fetched rows, with everybo
 	local kept = boards[id]
 	for _, r in kept and (not b.weekly or kept.week == K.week()) and kept.rows or {} do by[r.id] = { id = r.id, name = r.name, value = r.value } end
 	for _, pl in Players:GetPlayers() do
-		local p = Data.get(pl)
+		local p = Data.real(pl)
 		local v = p and math.floor(b.of(p)) or 0
 		if v > 0 then by[pl.UserId] = { id = pl.UserId, name = pl.DisplayName, value = math.max(v, by[pl.UserId] and by[pl.UserId].value or 0), here = true } end
 	end
@@ -115,7 +115,7 @@ function Social.total() return K.week() == week and total + pending or 0 end
 ------------------------------------------------------------------ the week and the holiday, on a profile
 local function roll(p) -- last week's progress goes the first time anybody looks
 	if not p.Week or p.Week.n ~= K.week() then p.Week = { n = K.week(), prog = {}, claimed = {}, together = 0 } end
-	local key = K.holidayKey()
+	local key = K.holidayKey(nil, p)
 	if key and (not p.Holiday or p.Holiday.key ~= key) then p.Holiday = { key = key, prog = {}, claimed = {} } end
 end
 local function said(pl) -- badges earned since last time, told once. Kept, so that nobody is told again on the next visit
@@ -126,7 +126,7 @@ local function said(pl) -- badges earned since last time, told once. Kept, so th
 		if K.wears(p, b.id) and not p.Badges[b.id] then
 			p.Badges[b.id] = true
 			Net.FX:FireClient(pl, "badge", { id = b.id })
-			if b.roblox then task.spawn(pcall, BadgeService.AwardBadgeAsync, BadgeService, pl.UserId, b.roblox) end
+			if b.roblox and not Data.shielded(pl) then task.spawn(pcall, BadgeService.AwardBadgeAsync, BadgeService, pl.UserId, b.roblox) end
 		end
 	end
 end
@@ -137,8 +137,8 @@ Data.onBump = function(pl, stat, n)
 	local p = Data.get(pl)
 	if not p then return end
 	roll(p)
-	if stat == "kills" then pending += n end
-	local key, holiday = K.holidayKey()
+	if stat == "kills" and not Data.shielded(pl) then pending += n end
+	local key, holiday = K.holidayKey(nil, p)
 	local function add(to, list, what)
 		local was = to.prog[stat] or 0
 		to.prog[stat] = was + n

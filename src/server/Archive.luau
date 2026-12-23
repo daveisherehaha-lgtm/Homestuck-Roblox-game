@@ -740,7 +740,7 @@ function Archive.build()
 end
 
 ------------------------------------------------------------------ shortcuts for testing (Main's "dev" command)
-if RunService:IsStudio() then
+do -- Studio's dev command (Main), and a test on a shielded profile (server/Owner)
 	function Archive.dev(pl, a) -- { id, piece or "all" or "forget" or "proof" }
 		local p = Data.get(pl)
 		if type(a) ~= "table" or not An.list[a.id] then return end

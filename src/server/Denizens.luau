@@ -136,12 +136,12 @@ local function chamber(id)
 end
 
 ------------------------------------------------------------------ in and out
-function Denizens.enter(pl, id)
+function Denizens.enter(pl, id, guest) -- guest: whatever their save says (server/OwnerPlaces)
 	local p, def, way = Data.get(pl), Den.list[id], WAYS[id]
 	local safe = pl:GetAttribute("Safe")
 	-- only from the place his door is in, so a session or a strife can't be walked out of this way
 	if not p or not safe or not pl.Character or pl:GetAttribute("Denizen") or pl:GetAttribute("Run") or pl:GetAttribute("Match") then return end
-	if not way.open(p) then return Data.toast(pl, way.shut, def.color) end
+	if not guest and not way.open(p) then return Data.toast(pl, way.shut, def.color) end
 	home[pl] = { safe = safe, zone = pl:GetAttribute("Zone") }
 	pl:SetAttribute("Zone", nil) -- or the imps up at the pipe would still be after them (server/Enemies)
 	pl:SetAttribute("Safe", def.at + Den.SPAWN) -- where falling or respawning puts you (Main, client/Main)

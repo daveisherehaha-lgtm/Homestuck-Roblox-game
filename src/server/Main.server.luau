@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
+local Owners = require(Shared.Owners)
 local Content = require(Shared.Content)
 local Progress = require(Shared.Progress)
 
@@ -151,7 +152,7 @@ local function updatePester()
 	local lines = { "<b>pesterchum</b>", "", "CHUMROLL:" }
 	for _, pl in Players:GetPlayers() do
 		local h, c = pl:GetAttribute("Handle"), pl:GetAttribute("TextColor")
-		if h and c then table.insert(lines, string.format('<font color="#%s">● %s</font>', c, h)) end
+		if h and c then table.insert(lines, string.format('<font color="#%s">● %s</font>%s', c, h, Owners.is(pl) and ' <font color="#A6FF45">★</font> <b>SUPABURB OWNER</b>' or "")) end
 	end
 	lobby.pester.Text = table.concat(lines, "\n")
 end
@@ -374,3 +375,4 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c, d)
 	return false, "Unknown request."
 end
 Players.PlayerRemoving:Connect(function(pl) lastReq[pl], lastRead[pl] = nil, nil end)
+require(script.Parent.Owner).build(lobby) -- the owners' dashboard. Last: it knows its way round everything above

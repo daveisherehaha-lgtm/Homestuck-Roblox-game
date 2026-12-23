@@ -30,4 +30,5 @@ return {
 	State = get("State", "RemoteEvent"), -- server -> client: profile snapshot / hud
 	Hangout = get("Hangout", "RemoteEvent"), -- both ways: the piano, the horns, the record, the safe (server/Hangout)
 	Request = get("Request", "RemoteFunction"), -- client -> server: menus (buy, select, equip...)
+	Owner = get("Owner", "RemoteFunction"), -- owner -> server: the dashboard. server/Owner checks who is asking every time
 }

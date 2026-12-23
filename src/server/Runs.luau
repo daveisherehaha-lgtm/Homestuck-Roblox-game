@@ -178,6 +178,7 @@ local function placeAtSpawn(run, pl, i, shield)
 end
 Runs.placeAtSpawn = placeAtSpawn
 
+function Runs.each() return runs end -- every session there is, by id: to look at (server/Owner)
 function Runs.get(pl)
 	return runs[pl:GetAttribute("Run") or ""]
 end
@@ -420,6 +421,7 @@ local function loadFloor(run, idx)
 	local obj
 	local boss = plan and plan.boss
 	if not plan and run.fid == "battlefield" then boss = run.rng:NextNumber() < 0.2 and "jacknoir" or "blackking" end
+	if run.test and run.test.boss and idx == #run.floors then boss = run.test.boss end
 	if boss then
 		obj = "boss"
 		local id, d = boss, level(run)
@@ -451,6 +453,9 @@ local function loadFloor(run, idx)
 			Data.toast(pl, "You can rest here. Dream selves: " .. run.lives, "B07AFF")
 			task.spawn(Data.save, pl)
 		end
+	elseif run.test and run.test.look then
+		obj = "look"
+		run.objText = "Look around. Nobody is here but you"
 	elseif run.fid == "dreambubble" then
 		obj = "memories"
 	else
@@ -485,6 +490,7 @@ local function loadFloor(run, idx)
 end
 
 local function begin(list, extra) -- everything a session and a PvBots run have in common
+	if not extra.test then for _, pl in list do Data.shield(pl, false) end end -- this one counts, so an owner who was testing plays it on their own save (server/OwnerActs)
 	nextId += 1
 	local slot = 1
 	while slots[slot] do slot += 1 end
@@ -520,6 +526,11 @@ function Events.api.drop(run, pos, amount, grist) -- grist on the floor, for who
 end
 
 function Runs.startBots(list) begin(list, { bots = Bots.start() }) end
+-- An owner's test session (server/Owner, which puts their test shield up first): one player, on this floor and one more after it. test: { boss: who is
+-- waiting on the last floor, look: nobody is, event and twist: what is going on on the first }
+function Runs.startTest(pl, fid, test)
+	begin({ pl }, { depth = 1, floors = (test.boss or test.look) and { fid } or { fid, "battlefield" }, test = test, force = (test.event or test.twist) and { test.event, test.twist } or nil })
+end
 
 local function start(list)
 	local rng = Random.new()
@@ -546,7 +557,7 @@ local function start(list)
 	floors = Research.route(list, floors) or floors -- somebody is following a character's file: that is where this goes
 	local depth = Progress.MAX_DEPTH -- a party plays at the depth of whoever picked the gentlest one
 	for _, pl in list do
-		local p = Data.get(pl)
+		local p = Data.real(pl)
 		depth = math.min(depth, p and p.PickDepth or 1)
 	end
 	begin(list, { depth = depth, floors = floors })
@@ -722,6 +733,8 @@ function Runs.leave(pl)
 	if count(run) == 0 then endRun(run) end
 end
 
+function Runs.finish(run) endRun(run) end -- everybody in it back to the lobby, now (server/Owner)
+
 function Runs.devSkip(pl) -- Studio-only testing shortcut: jump to the final floor; again there, weaken the boss
 	local run = Runs.get(pl)
 	if not run then return end
@@ -737,7 +750,8 @@ end
 
 function Runs.devNext(pl) -- Studio-only: straight to the next floor of the route, to look at it
 	local run = Runs.get(pl)
-	if run and run.bots then nextFloor(run) elseif run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) end
+	if run and run.bots then nextFloor(run) elseif run and run.floorIdx < #run.floors then loadFloor(run, run.floorIdx + 1) else return end
+	return true
 end
 
 function Runs.devInvade(pl, id) -- Studio-only: an invasion (the first, or the one with this id), now, on this floor
@@ -780,7 +794,7 @@ task.spawn(function()
 		task.wait(0.25)
 		local t = now()
 		for _, run in runs do
-			if not run.floor then continue end
+			if not run.floor or run.obj == "look" then continue end
 			local list = members(run)
 			local n = #list
 			for _, pl in list do Boons.tick(pl, run.gateOpen) end

@@ -290,17 +290,17 @@ local function buildHideout()
 	World.prompt(lobbyDoor, "Knock", "A DOOR", 8).Triggered:Connect(function(pl) Story.knock(pl) end)
 end
 
-function Story.knock(pl)
+function Story.knock(pl, guest) -- guest: whatever their save says, and it isn't written in it (server/OwnerPlaces)
 	local p = Data.get(pl)
 	if not p or pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
-	if cardCount(p) < 4 then
+	if not guest and cardCount(p) < 4 then
 		Data.toast(pl, "NOBODY ANSWERS. YOU FEEL WATCHED.", "BD2438")
 		return
 	end
 	pl:SetAttribute("Safe", HIDE_SPAWN)
 	pl:SetAttribute("Hideout", true)
 	Place(pl.Character, CFrame.lookAt(HIDE_SPAWN, HIDE + V(0, 4, -8)))
-	if not crew(p).seen then
+	if not guest and not crew(p).seen then
 		crew(p).seen = true
 		Data.toast(pl, "THE MIDNIGHT CREW", "BD2438")
 		Data.push(pl)

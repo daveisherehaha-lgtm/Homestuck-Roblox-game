@@ -6,6 +6,7 @@ local Net = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):
 local S = require(script.Parent.Style)
 local UI = require(script.Parent.UI)
 local Kit = require(script.Parent.Kit)
+local Tag = require(script.Parent.OwnerTag)
 
 local player = Players.LocalPlayer
 local P, new, text = S.P, S.new, S.text
@@ -41,6 +42,7 @@ local function show(d)
 		local flip = i > left
 		local name = text({ Text = f.player.DisplayName:upper(), Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 3), FontFace = S.COMIC, TextSize = S.SIZE.title, TextColor3 = P.paper,
 			TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = flip and RIGHT or nil, Parent = frame })
+		Tag.mark(name, f.player)
 		local back = new("Frame", { Size = UDim2.new(1, -16, 0, 12), Position = UDim2.fromOffset(8, 26), BackgroundColor3 = P.dusk, BorderSizePixel = 0, Parent = frame })
 		local fill = new("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(flip and 1 or 0, 0), AnchorPoint = Vector2.new(flip and 1 or 0, 0), BorderSizePixel = 0,
 			BackgroundColor3 = (f.player == player or me and f.team == me) and P.green or P.blood, Parent = back })

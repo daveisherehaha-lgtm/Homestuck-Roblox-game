@@ -19,6 +19,34 @@ RS:WaitForChild("TwoR", 60).OnClientInvoke = function(cmd, ...)
 	elseif cmd == "go" then pl.Character:PivotTo(CFrame.new((...)))
 	elseif cmd == "clear" then table.clear(talks) table.clear(heard) table.clear(fxs)
 	elseif cmd == "talks" then return talks
+	elseif cmd == "fx" then return fxs
+	elseif cmd == "owner" then return RS:FindFirstChild("Owner", true):InvokeServer(...)
+	elseif cmd == "claim" then pl:SetAttribute("Owner", true) workspace:SetAttribute("TestOwners", "-1,-2")
+	elseif cmd == "old" then RS:FindFirstChild("CodexAdminRemote", true):FireServer(...)
+	elseif cmd == "attack" then require(RS.Shared.Net).Action:FireServer("light", pl.Character:GetPivot().LookVector)
+	elseif cmd == "watching" then
+		local s = workspace.CurrentCamera.CameraSubject
+		local m = s and s:FindFirstAncestorOfClass("Model")
+		return m and m.Name
+	elseif cmd == "fuzz" then -- rubbish of every kind at every remote there is. Says how many calls that was
+		local deep = {} deep.a = { { {} } }
+		local junk = { 0 / 0, math.huge, -1, "", "x", string.rep("z", 5000), true, {}, deep, { 1, 2, 3 }, { id = "john", form = {}, slot = 0 / 0 }, Vector3.new(0 / 0, 0, 0), CFrame.new(), workspace, pl, Enum.KeyCode.A }
+		local cmds = { "do", "get", "set", "light", "heavy", "cast", "dodge", "block", "dev", "equip", "select", "claim", "party", "wear", "enter", "boon", "note", "deck", "grantEverything" }
+		local n = 0
+		for _, r in RS:GetDescendants() do
+			if r == RS.TwoR or not (r:IsA("RemoteEvent") or r:IsA("RemoteFunction") or r:IsA("UnreliableRemoteEvent")) then continue end
+			if r.Name == "FX" or r.Name == "State" then continue end -- the server never listens to these
+			for i, j in junk do
+				local calls = { { j }, { cmds[i % #cmds + 1], j }, { cmds[(i * 3) % #cmds + 1], j, junk[(i * 5) % #junk + 1] } }
+				for _, c in calls do
+					n += 1
+					if r:IsA("RemoteFunction") then task.spawn(pcall, r.InvokeServer, r, table.unpack(c)) else pcall(r.FireServer, r, table.unpack(c)) end
+				end
+				task.wait(0.16)
+			end
+			for _, c in cmds do n += 1 if r:IsA("RemoteFunction") then task.spawn(pcall, r.InvokeServer, r, c) task.wait(0.16) else pcall(r.FireServer, r, c) end end
+		end
+		return n
 	elseif cmd == "errors" then return errs
 	elseif cmd == "heard" then return heard
 	elseif cmd == "fire" then require(RS.Shared.Net).Hangout:FireServer(...)

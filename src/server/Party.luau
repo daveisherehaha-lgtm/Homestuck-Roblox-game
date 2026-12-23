@@ -89,6 +89,12 @@ Pvp.together = Party.same
 ------------------------------------------------------------------ a private server: whoever owns it can call everybody together, and keep intruders out of the sessions
 local quiet = false
 function Runs.quiet() return quiet end
+function Party.quiet() -- on or off. Also an owner's to say (server/OwnerActs)
+	quiet = not quiet
+	workspace:SetAttribute("Quiet", quiet or nil)
+	tell(Players:GetPlayers(), quiet and "NOBODY WILL DROP IN ON A SESSION HERE" or "ANYBODY MIGHT DROP IN ON A SESSION AGAIN", "FFC94D")
+	return quiet
+end
 function Party.host(pl)
 	if game.PrivateServerId ~= "" and game.PrivateServerOwnerId ~= 0 then return pl.UserId == game.PrivateServerOwnerId end
 	return RunService:IsStudio() and workspace:GetAttribute("TestHost") == pl.UserId
@@ -109,9 +115,7 @@ function Party.hosted(pl, what)
 		end
 		return true, n == 0 and "Nobody is free just now." or n .. (n == 1 and " person" or " people") .. " called."
 	elseif what == "quiet" then
-		quiet = not quiet
-		workspace:SetAttribute("Quiet", quiet or nil)
-		tell(Players:GetPlayers(), quiet and "NOBODY WILL DROP IN ON A SESSION HERE" or "ANYBODY MIGHT DROP IN ON A SESSION AGAIN", "FFC94D")
+		Party.quiet()
 		return true
 	end
 	return false, "Unknown."
