@@ -618,7 +618,7 @@ task.spawn(function()
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CastShadow = true, false, false, false
-					if not have and p.Transparency < 1 then p.Material, p.Color, p.Transparency = Enum.Material.Neon, P.cyan:Lerp(p.Color, 0.25), 0.35 end
+					if not have and p.Transparency < 1 then p.Material, p.Color, p.Transparency = Enum.Material.SmoothPlastic, P.cyan:Lerp(p.Color, 0.4), 0.3 end
 				end
 			end
 			local cf, size = m:GetBoundingBox()

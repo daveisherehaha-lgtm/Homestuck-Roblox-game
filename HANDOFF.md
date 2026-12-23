@@ -1986,12 +1986,13 @@ John: fly the storm's rings. Rose: see the one path that will be safe, then take
 - Alone: each of the five steps refused in turn with the right words; buying a God Tier refused; all ten trials won by a script playing them (never yet by a person); Jake's and Aradia's seen lost; John's bed found on his floor and remembered; all twelve trait checks; getting up once and not twice; the ascent in a file; the ten awakenings, flights and victory poses looked at; the damage check of all 36, unchanged.
 - Two players, part 7 (new): two trials at once in separate places, one rises and the other doesn't, the bed is only for who needs it, deeds count for whoever did them, Jane mends her partner, a strife has no traits.
 - A bug that test found, now fixed: leaving a trial by the session gate kept the God Tier body without having earned it.
+- After Phase 5 the older two-player parts were run again: 1 (45 checks), 2 (26), 3 (29), 4 (24), 5 (31), 6 (49), all passing.
 
 **Not checked:** a person playing the trials (they may be too hard or too easy), Jade's awakening since its extra cubes were taken out, the victory poses on the real results screen, phones, controllers, sound by ear, saving in the published place.
 
-## 24 December 2026: trinkets, captchalogue and collections, Phase 6 (IN PROGRESS)
+## 24 December 2026: trinkets, captchalogue and collections, Phase 6 (DONE)
 
-The design, so that whoever picks this up can carry on. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-cards`.
+The design first; what was built, and what was and wasn't checked, is at the end. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-cards`.
 
 **One system, three uses.** Everything collected is a captchalogue card (`shared/Cards`). The album shows them, alchemy combines them, and some of them are trinkets.
 
@@ -2003,3 +2004,24 @@ The design, so that whoever picks this up can carry on. The owner is asleep and 
 - **Weapons** that are made are a look for whoever fights with that kind (Pogo Hammer for John, Thorns of Oglogoth for Rose). No change to damage.
 - **Album:** a page per kind, silhouettes for what is missing with where to look, and pay for half a page and a whole one.
 - The server decides everything: what is found, what a combination makes, what it costs, what is worn.
+
+**Where it is in the code**
+- `shared/Cards`: every card (244 on seven pages: people, creatures, weapons, keepsakes, objects, alchemy, rarities), rarities, codes and how two codes join, recipes, prices, trinkets and what a page pays. It checks itself when it loads (every recipe gives one result, every code is different).
+- `shared/Things`: the models of the found and made objects, in blocks, after the comic's own icons (2953 to 2961, 3703 to 3741, 5046 to 5068). Eight new weapon looks are in `shared/Builders`.
+- `server/Cards`: lays up to two objects on a floor for whoever lacks them, runs the alchemiter (`Request "alchemize"`, `"code"`), `"wear"`, `"wield"` and `"page"`, and puts worn trinkets among the boons when a session starts (`Research.tell("arm")` in `Runs`).
+- `client/Album`: the window (ALBUM in the side menu, or the Holopad in the lobby), the trinket page, the alchemiter, the card that slides in when you get a new one, and the hologram over the Holopad.
+- The Holopad (3465 to 3468) stands beside the Alchemiter: `World.buildLobby`.
+- A save keeps `Cards`, `Trinkets`, `Looks` and `CardPay`. Old saves get them empty; nothing is reset.
+- Test: `TestHook "cards"` (nothing: what I have; an id: gives it; `"wipe"`; `"wanted"`: what this floor would lay) and `"grist"`.
+
+**A bug this found, now fixed:** Roblox's own player list lay over the top right corner, on top of the goals slip and the boon cards, and took the clicks meant for whatever button was under it. It doesn't show in Studio-MCP pictures. It is switched off in `Main.client`; the Esc menu still lists everybody.
+
+**Prices:** objects are free to find. Making something costs 150 to 5000 grist by rarity, copying one from its code costs double. All pages together pay about 16,000 grist, once.
+
+**The outfits that can be made** (Wise Guy Slime Suit, Four Aces Suited, the dresses) are cards only for now. Phase 8 (skins) is where they can be put on.
+
+**Checked in Studio (muted)**
+- Alone: all 67 objects and 8 weapons looked at; every page of the album; a Pogo Hammer made by mouse at the alchemiter; Fear No Anvil by its code; the hammer in John's hand; the new-card slip; objects lying on a floor; the damage check of all 36 (no errors).
+- Two players, part 8 (new, 34 checks): paying once, codes shared between players, junk refused, pages paid once, a made weapon seen by the other player, one trinket to a place and two at the most, trinkets counting in a session and gone after it, never in a strife, an object staying until both have it.
+
+**Not checked:** the trinkets' strength over a whole session by a person, the hologram since it stopped glowing, phones, controllers, sound by ear, saving in the published place.

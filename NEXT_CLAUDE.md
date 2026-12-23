@@ -34,8 +34,9 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 3: research and unlocks | Done. Files on the 36 characters (`shared/Research`) and the 30 others (`shared/FoeFiles`), run by `server/Research`, shown by `client/Files`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phase 4: Ancestor Archive | Done. `shared/Ancestors`, `server/Archive`, `server/AncestorFights`, `client/Forebears*`, `client/AncestorFX`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phase 5: God Tier | Done. Risen to, not bought: `shared/Ascents`, `server/Ascents`, `client/Ascents`, `server/GodTier`, `client/GodTiers`. No modelled costume pieces: the owner turned them down twice |
-| Phase 6: trinkets and collections | Next. On the night of 23 December the owner said to keep going while they sleep |
-| Phases 7 to 10 | Not started |
+| Phase 6: trinkets and collections | Done. `shared/Cards`, `shared/Things`, `server/Cards`, `client/Album`; the last section of `HANDOFF.md` says what was and wasn't checked |
+| Phase 7: Dream Bubbles, planets, relationships, secrets | Next. On the night of 23 December the owner said to keep going while they sleep |
+| Phases 8 to 10 | Not started |
 
 **Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.
 
@@ -85,7 +86,7 @@ The tools are in `tools/`; each says how to use it at the top. Run the `.ps1` fi
    - Studio-MCP scripts get a fresh copy of each module, so profiles and runs look empty there. Use `game.ServerStorage.TestHook:Invoke(...)` (real modules) or the remotes in `CLAUDE.md`, about 1.5 s apart.
    - Collect errors yourself: `_G.errs = {}` and `LogService.MessageOut`.
    - `screen_capture` takes `camera_position` and `look_at_position`.
-2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 6, one after the other (4 is the lobby, 5 the files, 6 the archive). Start `-Wait` straight after the test: it only reads logs that are newer than itself. Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
+2. **Two players:** `tools/two.ps1 -Open 1`, start it as its header says, `-Wait 330`, `-Close`. Parts 1 to 8, one after the other (4 is the lobby, 5 the files, 6 the archive, 7 God Tier, 8 the cards). Start `-Wait` straight after the test: it only reads logs that are newer than itself. Prompts don't show behind the main menu: part 4 leaves it first (`lobby` in `client.luau`). It needs about 8 GB of free memory, so 3 or 4 real players can't be opened on this PC: `TestHook:Invoke("four", "team" | "ffa" | "ffa3")` plays those matches with stand-ins.
 3. **Damage between players:** `require(game.ServerScriptService.PvpDamage)()` in the solo copy, 11 seconds for everybody.
 4. **Close Studio when you stop testing** (`tools/solo.ps1 -Close`). Left open it makes the owner's PC lag. Never close a Studio you didn't open.
 5. Finish with `build.ps1`, the notes, `tools/vault-sync.sh`, a session note and a commit.
