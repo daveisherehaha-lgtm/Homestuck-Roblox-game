@@ -21,7 +21,7 @@ local Story = require(script.Parent.Story)
 local Exiles = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
 local PAY = 75
-local TOWN, POST, COURT, FIRE = V(24, 0, 55.5), V(-24, 0, 56), V(48, 0, -50), V(48, 0, 54)
+local TOWN, POST, COURT, FIRE = V(24, 0, 55.5), V(-24, 0, 56), Content.COURT, V(48, 0, 54)
 
 local m = Instance.new("Model")
 m.Name = "Exiles"

@@ -22,6 +22,7 @@ local Dreams = require(script.Parent.Dreams)
 local Pvp = require(script.Parent.Pvp)
 
 local Hangout = {}
+function Hangout.onHonk(_pl) end -- server/Archive listens
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
 local PAY = { safe = 413, porkhollow = 125 } -- 125: what the first two rungs paid John
 local THEME = X.THEME
@@ -322,6 +323,7 @@ local function buildPile()
 		if not pl or quiet[pl] then return end
 		quiet[pl] = true
 		Net.Hangout:FireAllClients("honk", PILE)
+		Hangout.onHonk(pl)
 		task.delay(1.6, function() quiet[pl] = nil end)
 	end)
 	World.prompt(bed, "Lie down", "HORN PILE", 9).Triggered:Connect(function(pl)

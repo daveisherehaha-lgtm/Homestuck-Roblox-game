@@ -19,6 +19,7 @@ local Adventure = require(script.Parent.Adventure)
 local Story = require(script.Parent.Story)
 local Training = require(script.Parent.Training)
 local Gallery = require(script.Parent.Gallery)
+local Archive = require(script.Parent.Archive)
 local Denizens = require(script.Parent.Denizens)
 local Exiles = require(script.Parent.Exiles)
 local Hangout = require(script.Parent.Hangout)
@@ -33,6 +34,7 @@ function Pvp.fetch(pl) -- out of wherever they are, to be put on a gate
 	Denizens.leave(pl, true) -- before the two places his doors are in: it hands back where you came in
 	Adventure.leave(pl, true)
 	Training.leave(pl, true)
+	Archive.leave(pl, true)
 	Gallery.leave(pl, true)
 end
 Pvp.init(lobby.pvpPads)
@@ -41,6 +43,7 @@ Adventure.build()
 Adventure.spawnImps()
 Story.build()
 Gallery.build()
+Archive.build()
 Denizens.build()
 Exiles.build()
 Hangout.build()
@@ -59,6 +62,7 @@ local devCommands = game:GetService("RunService"):IsStudio() and {
 	invade = Runs.devInvade,
 	ult = Combat.devFill,
 	file = Research.dev,
+	anc = Archive.dev,
 }
 
 ------------------------------------------------------------------ lobby interactions
@@ -252,11 +256,17 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "document" then
 		return Gallery.read(pl, a, b)
 	elseif cmd == "track" then
+		if Archive.isOurs(a) then return Archive.track(pl, a) end
 		return Research.track(pl, a)
+	elseif cmd == "heirloom" then
+		return Archive.carry(pl, a)
+	elseif cmd == "archive" then
+		return Archive.enter(pl)
 	elseif cmd == "answer" then
 		return Research.answer(pl, a, b)
 	elseif cmd == "title" then
-		local ok, msg = Research.title(pl, a)
+		local ok, msg
+		if Archive.isOurs(a) then ok, msg = Archive.title(pl, a) else ok, msg = Research.title(pl, a) end
 		if ok then Avatar.title(pl) end
 		return ok, msg
 	elseif cmd == "emote" then

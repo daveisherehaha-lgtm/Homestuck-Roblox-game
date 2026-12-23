@@ -66,6 +66,18 @@ f.OnInvoke = function(cmd, a, b)
 		return table.concat(out, "\n")
 	end
 	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
+	if cmd == "anc" then -- a: id. How far an ancestor's file is
+		local An = require(game.ReplicatedStorage.Shared.Ancestors)
+		return ("%d%% %s told=%s track=%s title=%s heirloom=%s"):format(An.percent(p, a), game.HttpService:JSONEncode(p.Anc[a] or {}), tostring(An.told(p, a)), tostring(p.Track), tostring(p.Title), tostring(p.Heirloom))
+	end
+	if cmd == "page" then -- a: id. Steps into an ancestor's page; false: leaves the one you are in
+		local Ar = require(S.Archive)
+		if a then Ar.enter(pl) task.wait(0.3) Ar.step(pl, a) return tostring(pl:GetAttribute("Zone")) end
+		for _, q in workspace.World:GetDescendants() do if q.Name == "Out" and q:FindFirstChildOfClass("ProximityPrompt") then q:Destroy() end end
+		Ar.leave(pl) return "left"
+	elseif cmd == "act" then -- a: which of a page's moves, now. The one in the page I am in
+		for e in Combat.enemies do if e.alive and e.def.acts and e.runId == pl:GetAttribute("Zone") then e.lastAct = 0 for _, Q in e.def.acts do e.acted = e.acted or {} e.acted[Q.id] = Q.id == a and -999 or os.clock() + 60 end return "asked" end end return "nobody"
+	end
 	if cmd == "foe" then -- a: id. The same for a foe's file
 		local F = require(game.ReplicatedStorage.Shared.FoeFiles)
 		local has = {}

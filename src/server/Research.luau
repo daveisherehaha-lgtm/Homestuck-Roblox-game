@@ -18,6 +18,11 @@ local Data = require(script.Parent.Data)
 local Combat = require(script.Parent.Combat)
 
 local Research = {}
+Research.hook = {} -- server/Archive listens to the same things: furnish(run, here, taken), killed(run, e, pl, aloft), cleared(run), count(pl, stat, n), route(p, usual)
+local function tell(name, ...)
+	local f = Research.hook[name]
+	if f then return f(...) end
+end
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local PAPER, CYAN = "EDEBF0", "40DDE2"
 local rng = Random.new()
@@ -197,6 +202,7 @@ function Research.count(pl, stat, n)
 	if stat == "hurt" then table.insert(counter(pl).hits, { os.clock(), n }) end -- for a clean win over somebody in particular
 	local p = Data.get(pl)
 	if not p or not pl:GetAttribute("Run") or not floors[pl:GetAttribute("Run")] then return end
+	tell("count", pl, stat, n)
 	local c = counter(pl)
 	if stat == "streak" then c.floor.streak, c.run.streak = math.max(c.floor.streak or 0, n), math.max(c.run.streak or 0, n)
 	else c.floor[stat], c.run[stat] = (c.floor[stat] or 0) + (n or 1), (c.run[stat] or 0) + (n or 1) end
@@ -238,7 +244,9 @@ function Research.killed(run, e, pl) -- a foe went down; pl beat it, if anyone d
 	Research.count(pl, "kills", 1)
 	if (at - root.Position).Magnitude >= 38 then Research.count(pl, "far", 1) end
 	if hum.Health < hum.MaxHealth / 3 then Research.count(pl, "low", 1) end
-	if aloft(pl, root, hum) then Research.count(pl, "air", 1) end
+	local up = aloft(pl, root, hum)
+	if up then Research.count(pl, "air", 1) end
+	tell("killed", run, e, pl, up)
 	local c, t = counter(pl), os.clock()
 	table.insert(c.times, t)
 	while c.times[1] < t - 4 do table.remove(c.times, 1) end
@@ -282,6 +290,7 @@ local function prompt(p, action, object, dist, go)
 	pr.Parent = p
 	pr.Triggered:Connect(go)
 end
+Research.put = { clearing = clearing, stand = stand, part = part, prompt = prompt }
 local function item(id, at, parent)
 	local c, f = Characters.list[id], R.files[id]
 	local m = Instance.new("Model")
@@ -371,9 +380,9 @@ function Research.furnish(run) -- a floor is ready. Only what somebody here stil
 		for i = #out, most + 1, -1 do out[i] = nil end
 		return out
 	end
+	local taken = { run.origin }
 	if run.obj ~= "boss" and run.obj ~= "rest" then
 		local homes, pages = R.at(run.fid)
-		local taken = { run.origin }
 		for _, py in run.pylons or {} do table.insert(taken, py.pos) end
 		for _, w in wanted(homes, "echo", 1) do
 			local at = clearing(run, taken)
@@ -388,11 +397,13 @@ function Research.furnish(run) -- a floor is ready. Only what somebody here stil
 			if at then Research.page(w.id, at, run.floor.model) here.pages[w.id] = true end
 		end
 	end
+	tell("furnish", run, here, taken)
 	for pl in run.players do if pl.Parent then slip(pl) end end
 end
 
 function Research.cleared(run) -- the floor's gate is open: a clean floor, and a floor in somebody's shoes
 	if run.obj == "rest" then return end
+	tell("cleared", run)
 	local secs = os.clock() - run.floorStart
 	for pl in run.players do
 		local p = pl.Parent and Data.get(pl)
@@ -435,9 +446,12 @@ function Research.route(list, usual) -- a party's floors, if anybody in it follo
 	for _, pl in list do
 		local p = Data.get(pl)
 		if p and (R.files[p.Track or ""] and R.percent(p, p.Track) < 100 or wantsFoe(p)) then table.insert(follow, p.Track) end
+		local way = p and tell("route", p, usual)
+		if way then table.insert(follow, way) end
 	end
 	if #follow == 0 then return end
 	local id = follow[rng:NextInteger(1, #follow)]
+	if type(id) == "table" then return id end -- the archive knows the way
 	if R.files[id] then return R.floors(id, usual) end
 	local visit, routes = F.visit(F.of(id)), {}
 	for name, route in Content.routes do

@@ -13,6 +13,7 @@ local Keepsakes = require(Shared.Keepsakes)
 local R = require(Shared.Research)
 local F = require(Shared.FoeFiles)
 local Exhibits = require(Shared.Exhibits)
+local An = require(Shared.Ancestors)
 local S = require(script.Parent.Style)
 local Kit = require(script.Parent.Kit)
 local UI = require(script.Parent.UI)
@@ -20,6 +21,7 @@ local Audio = require(script.Parent.Audio)
 local Dolls = require(script.Parent.Dolls)
 local U = require(script.Parent.Underlings)
 local Creatures = require(script.Parent.Creatures)
+local Signs = require(script.Parent.Signs)
 
 local me = Players.LocalPlayer
 local C, P, new, text, hex, SZ = S.C, S.P, S.new, S.text, S.hex, S.SIZE
@@ -45,10 +47,12 @@ window:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 
 ------------------------------------------------------------------ left: everybody's file, and what was found of theirs
-local sel, page = "john", "cast" -- page "foes": sel is one of theirs instead
+local sel, page = "john", "cast" -- page "foes" or "anc" (the ancestor archive): sel is one of theirs instead
+local function keyFor() return page == "foes" and F.PREFIX .. sel or page == "anc" and An.PREFIX .. sel or sel end
 local show
 local tiles = {}
 local tabs = {}
+local tell
 local grid = new("Frame", { Size = O(300, 306), Position = O(14, 48), BackgroundTransparency = 1, Parent = body },
 	{ new("UIGridLayout", { CellSize = O(46, 47), CellPadding = O(4, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
 for i, id in Characters.order do
@@ -70,9 +74,26 @@ for i, id in F.order do
 	t.fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = t.back })
 	foeTiles[id] = t
 end
-for i, d in { { "cast", "CHARACTERS" }, { "foes", "EVERYBODY ELSE" } } do
-	tabs[d[1]] = S.button({ Name = "Tab_" .. d[1], Text = d[2], Size = O(148, 28), Position = O(14 + (i - 1) * 152, 12), TextSize = 12 }, function()
-		if page ~= d[1] then page = d[1] show(page == "cast" and "john" or "imp") end
+local gridA = new("Frame", { Name = "Ancestors", Size = O(300, 306), Position = O(14, 48), BackgroundTransparency = 1, Visible = false, Parent = body },
+	{ new("UIGridLayout", { CellSize = O(97, 74), CellPadding = O(4, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local ancTiles = {}
+for i, id in An.order do
+	local b = S.button({ Name = id, Text = "", LayoutOrder = i }, function() show(id) end)
+	b.Parent = gridA
+	local t = { b = b, q = text({ Text = "?", Size = U2(1, 0, 1, -12), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 34, TextColor3 = C.dim, Parent = b }), sign = new("Frame", { Size = U2(1, 0, 1, -12), BackgroundTransparency = 1, Parent = b }),
+		back = new("Frame", { Size = U2(1, -8, 0, 6), Position = U2(0, 4, 1, -11), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = b }) }
+	t.fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.ink, BorderSizePixel = 0, Parent = t.back })
+	Signs.draw(t.sign, id, 38, 5)
+	ancTiles[id] = t
+end
+local visit = S.button({ Name = "Visit", Text = "GO TO THE ARCHIVE", Size = O(300, 40), Position = O(14, 306), Visible = false }, function() -- a tidy way there: the book itself is in the Trophy Hall's reading room
+	local ok, m = UI.request("archive")
+	if ok then UI.close() else tell(ok, m) end
+end)
+visit.Parent = body
+for i, d in { { "cast", "CHARACTERS", "john" }, { "foes", "EVERYBODY ELSE", "imp" }, { "anc", "ANCESTORS", "mindfang" } } do
+	tabs[d[1]] = S.button({ Name = "Tab_" .. d[1], Text = d[2], Size = O(97, 28), Position = O(14 + (i - 1) * 101, 12), TextSize = 11 }, function()
+		if page ~= d[1] then page = d[1] show(d[3]) end
 	end)
 	tabs[d[1]].Parent = body
 end
@@ -94,19 +115,24 @@ local under = text({ Text = "", Size = O(WIDE - 174, 16), Position = O(X, 44), F
 local msg = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 560), FontFace = S.BOLD, TextSize = 12, Parent = body })
 local pays = text({ Text = "", Size = O(WIDE, 16), Position = O(X, 560), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 12, TextColor3 = C.dim, Parent = body })
 local EXTRA = { [75] = " AND SOMETHING IN CONFIDENCE", [100] = ", A TITLE, A GOLD PLINTH AND THEIR EMOTE" }
-local function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and C.health or C.danger end
+function tell(ok, m) msg.Text, msg.TextColor3 = (m or ""):upper(), ok and C.health or C.danger end
 local follow = S.button({ Name = "Follow", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
 	local p = UI.profile
-	local key = page == "foes" and F.PREFIX .. sel or sel
+	local key = keyFor()
 	if p then tell(UI.request("track", p.Track ~= key and key)) end
 end)
 follow.Parent = body
 local wear = S.button({ Name = "Wear", Text = "", Size = O(158, 36), Position = O(W - 16 - 158, 12) }, function()
 	local p = UI.profile
-	local key = page == "foes" and F.PREFIX .. sel or sel
+	local key = keyFor()
 	if p then tell(UI.request("title", p.Title ~= key and key)) end
 end)
 wear.Parent = body
+local carry = S.button({ Name = "Carry", Text = "", Size = O(158, 28), Position = O(W - 16 - 158, 84), TextSize = 12, Visible = false }, function() -- an ancestor's heirloom
+	local p = UI.profile
+	if p then tell(UI.request("heirloom", p.Heirloom ~= sel and sel)) end
+end)
+carry.Parent = body
 local bar = new("Frame", { Size = O(WIDE - 70, 16), Position = O(X, 68), BackgroundColor3 = C.page, BorderSizePixel = 0, Parent = body }, { S.border() })
 local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.sylladex, BorderSizePixel = 0, Parent = bar })
 for _, step in R.STEPS do
@@ -213,15 +239,55 @@ local function paintFoe(p)
 	view.ImageColor3 = beaten and C.white or P.void -- only a shape until then, like the Trophy Hall
 	if thing and (thing.id ~= "foe_" .. id or not met) then thing.m:Destroy() thing = nil end
 end
+local function paintAnc(p)
+	local done = 0
+	for id, t in ancTiles do
+		local pct, met = An.percent(p, id), An.has(p, id, "found")
+		if pct >= 100 then done += 1 end
+		t.q.Visible, t.sign.Visible = not met, met
+		t.fill.Size, t.fill.BackgroundColor3 = UDim2.fromScale(pct / 100, 1), pct >= 100 and C.gold or C.ink
+		local on = p.Track == An.PREFIX .. id
+		t.b.UIStroke.Thickness, t.b.UIStroke.Color = (id == sel or on) and 4 or 2, on and C.danger or C.ink
+	end
+	tally.Text = string.format("%d OF %d FILES COMPLETE · RED EDGE = FOLLOWING", done, #An.order)
+	local id, a = sel, An.list[sel]
+	local pct, met, told, key = An.percent(p, id), An.has(p, id, "found"), An.told(p, id), An.PREFIX .. id
+	name.Text, name.TextColor3 = met and a.name:upper() or "?????", met and ink(a.color) or C.ink
+	under.Text = met and a.role .. (pct >= 100 and " · " .. a.title or "") or "NOT DISCOVERED"
+	pctL.Text = pct .. "%"
+	fill.BackgroundColor3 = pct >= 100 and C.gold or C.sylladex
+	S.tween(fill, 0.4, { Size = UDim2.fromScale(pct / 100, 1) })
+	opens.Text = pct >= 100 and "HEIRLOOM: " .. a.heirloom.name:upper() or told and "FOLLOW THIS FILE AND YOUR NEXT SESSION GOES THERE" or ""
+	follow.Visible, follow.Text = told and pct < 100, p.Track == key and "STOP FOLLOWING" or "FOLLOW THIS FILE"
+	wear.Visible, wear.Text = pct >= 100, p.Title == key and "TAKE TITLE OFF" or "WEAR THEIR TITLE"
+	carry.Visible, carry.Text = pct >= 100, p.Heirloom == id and "PUT HEIRLOOM AWAY" or "CARRY HEIRLOOM"
+	for i, r in rowList do
+		local d = An.pieces[i]
+		r.f.Visible = d ~= nil and (met or i == 1)
+		if not r.f.Visible then continue end
+		local has = An.has(p, id, d.id)
+		fillRow(r, d, has, has and An.known(p, id, d.id) or d.id == "found" and not told and "Nobody has told you anything about this one. Somebody in the archive might, once you know them better." or An.hint(p, id, d.id, Content.floors))
+	end
+	whisper.Visible, whisperT.Text, whispered.Text = met, "HEIRLOOM: " .. a.heirloom.name:upper(), a.heirloom.text .. (pct >= 100 and " Yours from the start of every session while you carry it." or " For finishing this file.")
+	pays.Text = pct < 50 and "AT 50%: " .. An.STEPS[1].grist .. " GRIST" or pct < 100 and "AT 100%: " .. An.STEPS[2].grist .. " GRIST, A TITLE AND THE HEIRLOOM" or ""
+	talk.Visible, viewLost.Visible = false, not met
+	viewName.Text = met and "" or "NOT DISCOVERED"
+	view.ImageColor3 = An.has(p, id, "won") and C.white or P.void
+	if thing and (thing.id ~= "anc_" .. id or not met) then thing.m:Destroy() thing = nil end
+end
 local function paint()
 	local p = UI.profile
 	if not p or not p.Files then return end
-	grid.Visible, gridF.Visible = page == "cast", page == "foes"
+	grid.Visible, gridF.Visible, gridA.Visible = page == "cast", page == "foes", page == "anc"
+	carry.Visible = false
+	visit.Visible = page == "anc" and not me:GetAttribute("Run") and not me:GetAttribute("Match") and not me:GetAttribute("Archive") and not behind.Visible
+	local a = page == "anc" and An.has(p, sel, "won") and An.list[sel]
+	viewBack.BackgroundColor3 = a and hex(a.color):Lerp(hex(a.glow), 0.35) or P.dream:Lerp(P.dusk, 0.45) -- their picture, once it is earned
 	for k, b in tabs do
 		b.BackgroundColor3, b.TextColor3 = k == page and C.ink or C.paper, k == page and C.paper or C.ink
 		b:SetAttribute("Base", b.BackgroundColor3:ToHex())
 	end
-	if page == "foes" then return paintFoe(p) end
+	if page == "foes" then return paintFoe(p) elseif page == "anc" then return paintAnc(p) end
 	view.ImageColor3 = C.white
 	eye.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -6.2), Vector3.zero)
 	for id, t in tiles do
@@ -278,29 +344,30 @@ show = function(id)
 end
 function Files.open(id)
 	local p = UI.profile
-	local foe = not id and p and F.of(p.Track)
-	page = foe and "foes" or "cast"
-	show(foe or id or p and (p.Track or p.Selected) or "john")
+	local foe, anc = not id and p and F.of(p.Track), An.of(id) or not id and p and An.of(p.Track)
+	page = anc and "anc" or foe and "foes" or "cast"
 	UI.present(window)
+	show(anc or foe or id or p and (p.Track or p.Selected) or "john")
 	Audio.play("select", 0.7)
 end
 function Files.isOpen() return window.Visible end
 UI.openFile = Files.open
 RunService.RenderStepped:Connect(function()
 	if not window.Visible then return end
-	if page == "foes" then
-		local p, body_ = UI.profile, thing and thing.m
-		if p and not thing and F.has(p, sel, "met") and Creatures.built(sel, 1) then
+	if page ~= "cast" then
+		local p, body_, L = UI.profile, thing and thing.m, page == "anc" and An or F
+		local met = p and L.has(p, sel, page == "anc" and "found" or "met")
+		if met and not thing and Creatures.built(sel, 1) then
 			body_ = U.new(sel, 1)
 			body_:PivotTo(CFrame.new())
 			body_.Parent = ring
-			local x = Exhibits.byId[sel]
+			local x = page == "anc" and An.size[sel] or Exhibits.byId[sel]
 			local r = math.max(x.h, x.w * 0.7)
-			thing = { id = "foe_" .. sel, m = body_ }
+			thing = { id = (page == "anc" and "anc_" or "foe_") .. sel, m = body_ }
 			eye.CFrame = CFrame.lookAt(Vector3.new(0, x.h * 0.56, -r * 2.5), Vector3.new(0, x.h * 0.44, 0))
 		end
 		if body_ then body_:PivotTo(CFrame.Angles(0, math.sin(os.clock() * 0.6) * 0.8, 0)) end
-		if p and F.has(p, sel, "met") then viewName.Text = not body_ and "LOADING" or F.has(p, sel, "beaten") and "" or "MET, NOT BEATEN" end
+		if met then viewName.Text = not body_ and "LOADING" or L.has(p, sel, page == "anc" and "won" or "beaten") and "" or page == "anc" and "THEIR PAGE IS STILL OPEN" or "MET, NOT BEATEN" end
 		return
 	end
 	if thing then thing.m:PivotTo(CFrame.Angles(0.12, math.sin(os.clock() * 0.7) * 0.9, 0)) end
@@ -357,9 +424,10 @@ for _, m in CollectionService:GetTagged("FileEcho") do task.spawn(echo, m) end
 ------------------------------------------------------------------ a finished file
 Net.FX.OnClientEvent:Connect(function(kind, d)
 	if kind ~= "fileDone" then return end
-	local c, foe = Characters.list[d.id], F.of(d.id)
+	local c, foe, anc = Characters.list[d.id], F.of(d.id), An.of(d.id)
 	Audio.play("impact", 0.7)
-	if foe then UI.title("FILE COMPLETE: " .. F.name(foe):upper(), F.files[foe].title, "E7C94B", 4)
+	if anc then UI.title("ARCHIVE COMPLETE: " .. An.list[anc].short, An.list[anc].title, "E7C94B", 4)
+	elseif foe then UI.title("FILE COMPLETE: " .. F.name(foe):upper(), F.files[foe].title, "E7C94B", 4)
 	else UI.title(c.name:upper() .. "'S FILE IS COMPLETE", R.files[d.id].title, c.color, 4) end
 end)
 

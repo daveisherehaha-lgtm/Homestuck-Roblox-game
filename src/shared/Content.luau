@@ -19,6 +19,9 @@ C.CREW = Vector3.new(-9000, 0, 0) -- server/Story: the Midnight Crew's back room
 C.FELT = Vector3.new(-9000, 0, 3000) -- server/Story: Snowman's table (one per fight, side by side along X)
 C.TRAINING = Vector3.new(0, 0, -9000) -- server/Training: Dave and Bro's rooftop
 C.GALLERY = Vector3.new(9000, 0, -9000) -- server/Gallery: the Trophy Hall
+C.ARCHIVE = Vector3.new(9000, 0, -12000) -- server/Archive: the Ancestor Archive, inside the book in the reading room
+C.COURT = Vector3.new(48, 0, -50) -- server/Exiles: the Aimless Renegade's, in the lobby
+C.PAGES = Vector3.new(-9000, 0, -12000) -- and the ancestors' own pages (one per fight, side by side along X)
 
 function C.rung(xp)
 	return math.min(50, math.floor(math.sqrt((xp or 0) / 40)) + 1)
@@ -165,6 +168,26 @@ C.enemies = {
 	condesce = { name = "The Condesce", hp = 4200, dmg = 24, speed = 17, range = 11, windup = 0.65, cd = 1.8,
 		hurl = { every = 10, n = 4, wait = 1.5, gap = 0.45, fly = 0.9, radius = 7, dmg = 1.1 },
 		grist = 700, boss = true, title = "THE CONDESCE", sub = "Empress of Alternia. Earth was next.", hip = 0 },
+	-- The ancestors, on their pages in the archive (server/Archive) and nowhere else. `acts`: what each does besides an ordinary blow, and the sources
+	-- for it: server/AncestorFights. every: seconds between (late: a longer wait for the first); warn: seconds of warning; dmg: times their damage.
+	mindfang = { name = "Mindfang", hp = 2300, dmg = 19, speed = 23, range = 9, windup = 0.45, cd = 1.4, blink = 9,
+		acts = { { id = "dice", every = 9, warn = 1.5, dmg = 1 }, { id = "gaze", every = 15, late = 4, warn = 1.9, reach = 70, dmg = 1.2 } },
+		grist = 0, boss = true, title = "MARQUISE SPINNERET MINDFANG", sub = "Commander of the Alternian seas, for as long as her luck held.", hip = 0 },
+	dualscar = { name = "Dualscar", hp = 2300, dmg = 20, speed = 17, range = 9, windup = 0.55, cd = 1.6,
+		acts = { { id = "aim", every = 7.5, n = 3, follow = 0.8, warn = 0.45, gap = 0.3, reach = 84, dmg = 1.2 }, { id = "storm", every = 16, late = 3, rows = 5, warn = 1.2, gap = 0.45, dmg = 0.9 } },
+		grist = 0, boss = true, title = "ORPHANER DUALSCAR", sub = "Terror of the seas. Unlucky in love, and in comedy.", hip = 0 },
+	redglare = { name = "Redglare", hp = 2200, dmg = 18, speed = 25, range = 8, windup = 0.4, cd = 1.2,
+		acts = { { id = "lunge", every = 8, n = 3, warn = 0.55, gap = 0.25, dmg = 0.9 }, { id = "dragon", every = 14, late = 2, n = 3, warn = 1.6, gap = 0.9, dmg = 1.3 } },
+		grist = 0, boss = true, title = "NEOPHYTE REDGLARE", sub = "Law on this side, and a dragon on the other.", hip = 0 },
+	darkleer = { name = "Darkleer", hp = 2900, dmg = 24, speed = 14, range = 10, windup = 0.7, cd = 1.8,
+		acts = { { id = "volley", every = 7, n = 5, sets = 2, fan = 0.24, warn = 0.85, gap = 0.35, reach = 74, dmg = 1 }, { id = "roof", every = 15, late = 3, waves = 4, warn = 1.1, gap = 0.6, dmg = 0.9 } },
+		grist = 0, boss = true, title = "THE E%ECUTOR DARKLEER", sub = "He had one order left to carry out, and he couldn't.", hip = 0 },
+	highblood = { name = "The Grand Highblood", hp = 3600, dmg = 28, speed = 13, range = 14, aoe = 13, windup = 0.95, cd = 2.2,
+		acts = { { id = "honk", every = 9, n = 3, warn = 1, gap = 0.75, speed = 27, reach = 60, dmg = 0.7 }, { id = "terror", every = 17, warn = 3.4, near = 9, dmg = 1.2, rest = 1.6 } },
+		grist = 0, boss = true, title = "THE GRAND HIGHBLOOD", sub = "Tell him a joke. Go on.", hip = 0 },
+	summoner = { name = "The Summoner", hp = 3000, dmg = 22, speed = 24, range = 11, windup = 0.5, cd = 1.4,
+		acts = { { id = "dive", every = 8, n = 2, warn = 1, gap = 0.5, radius = 8, dmg = 1.1 }, { id = "herd", every = 14, late = 2, n = 2, lanes = 7, warn = 1.7, gap = 0.9, dmg = 1.2 } },
+		grist = 0, boss = true, title = "THE SUMMONER", sub = "Every beast on the planet came when he called.", hip = 0 },
 	-- cuts: flash steps, with Lil Cal left where he was (2736, 2970). He goes through where you are from all sides, adjusts his shades, and only then does it hurt
 	-- (seconds before the first, how many, between them, from the last to the hurt, how wide, how far each side of you, times his damage, how long he stands there after).
 	bro = { name = "Bro", hp = 1400, dmg = 22, speed = 30, range = 8, windup = 0.35, cd = 1.0, blink = 3,

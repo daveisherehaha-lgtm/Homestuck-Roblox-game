@@ -5,6 +5,7 @@ Nothing here is sold for Robux, and boon rolls are free. ]]
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Characters = require(Shared.Characters)
 local Research = require(Shared.Research)
+local Ancestors = require(Shared.Ancestors)
 
 local P = {}
 
@@ -50,6 +51,9 @@ P.boons = {
 	dawn = { name = "Second Dawn", rarity = "Epic", mods = { dawn = 1 }, max = 1, text = "Once per floor, survive a fatal hit at 40% health." },
 	glass = { name = "Glass Crown", rarity = "Epic", mods = { dmg = 0.5, hp = -30 }, max = 1, text = "+50% damage, but 30 less max health." },
 }
+for id, a in Ancestors.list do -- the heirlooms (shared/Ancestors): never rolled, carried in from the start
+	P.boons[Ancestors.PREFIX .. id] = { name = a.heirloom.name, rarity = "Epic", mods = a.heirloom.mods, max = 1, text = a.heirloom.text }
+end
 -- Three different boons, weighted by rarity. `have` = { [id] = count }, so one-time boons are not offered twice.
 function P.rollBoons(rng, have)
 	local pool = {}
@@ -194,7 +198,7 @@ do -- self-check: prices climb, rolls are distinct and respect one-time boons, g
 		assert(#r == 3 and r[1] ~= r[2] and r[2] ~= r[3] and r[1] ~= r[3], "three different boons")
 		for _, id in r do assert(id ~= "glass" and id ~= "dawn", "one-time boon offered twice") end
 	end
-	assert(#P.boonOrder == count(P.boons) and #P.upgradeOrder == count(P.upgrades), "an entry is missing from its order list")
+	assert(#P.boonOrder + #Ancestors.order == count(P.boons) and #P.upgradeOrder == count(P.upgrades), "an entry is missing from its order list")
 	for _, m in P.milestones do assert(#m.steps == #m.rewards, "milestone rewards: " .. m.id) end
 	local p = { Kills = 49, FloorsCleared = 0, Clears = {}, Owned = {}, Comps = {}, Depth = 1, Stats = {}, Miles = {}, Daily = { day = -1, prog = {}, claimed = {} } }
 	local function kills() for _, g in P.goals(p) do if g.id == "kills" then return g end end end

@@ -18,7 +18,8 @@ local function now() return os.clock() end
 local WALK, IDLE = "rbxassetid://507777826", "rbxassetid://507766388"
 
 local RADIUS = { imp = 1.5, ogre = 4, basilisk = 2, lich = 1.5, blackking = 6, jacknoir = 2, bro = 2, snowman = 2.4,
-	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8, matchsticks = 2.6, quarters = 3.6, condesce = 2.4 }
+	spades = 2, clubs = 1.6, hearts = 3, diamonds = 2, lilcal = 1.5, squarewave = 1.8, sawtooth = 3, itchy = 1.6, cans = 4, eggs = 2.4, biscuits = 3, crowbar = 2.4, sawbuck = 4.5, clover = 1.6, die = 2.1, fin = 2.4, trace = 2, doze = 2.2, stitch = 2.4, effigy = 1.8, matchsticks = 2.6, quarters = 3.6, condesce = 2.4,
+	mindfang = 2.2, dualscar = 2.4, redglare = 2, darkleer = 2.8, highblood = 4, summoner = 2.6 }
 
 local function newRig(rootSize, hip)
 	local m = Instance.new("Model")
@@ -129,6 +130,13 @@ local BOSS = {
 	matchsticks = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.75 },
 	quarters = { skin = "2ED73A", torso = "2ED73A", legs = "2ED73A", scale = 1.7 },
 	condesce = { skin = "1A1A1A", torso = "1A1A1A", legs = "1A1A1A", scale = 1.8 }, -- under client/Condesce
+	-- the ancestors, on their pages in the archive (server/Archive), under client/Ancestors*
+	mindfang = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 1.6 },
+	dualscar = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 1.75 },
+	redglare = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 1.55 },
+	darkleer = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 1.8 },
+	highblood = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 2.5 },
+	summoner = { skin = "0B0B0D", torso = "0B0B0D", legs = "0B0B0D", scale = 1.75 },
 }
 local function buildBoss(id)
 	local b = BOSS[id]
@@ -205,6 +213,7 @@ end
 function Enemies.spawn(id, cf, runId, opts)
 	opts = opts or {}
 	local def = Content.enemies[id]
+	if opts.over then def = setmetatable(opts.over, { __index = def }) end -- the same person somewhere else (server/Archive)
 	local grist = opts.grist or Content.grist[1]
 	local color = B.hex(grist[2])
 	local model = def.boss and buildBoss(id) or builders[id](color)
@@ -1441,9 +1450,28 @@ local function rack(e, target)
 	end)
 end
 
+local acts = require(script.Parent.AncestorFights)({ held = held, party = party, faceTo = faceTo, footing = footing })
+local function act(e, Q) -- one of theirs (AncestorFights), from start to finish
+	e.busy = true
+	halt(e)
+	task.spawn(function()
+		local ok, err = pcall(acts[Q.id], e, Q)
+		if not ok then warn("[Enemies]", Q.id, err) end
+		if not e.root.Parent then return end
+		e.busy, e.lastAct, e.nextAttack = false, now(), now() + 0.6
+		e.acted[Q.id] = now()
+	end)
+end
+
 local function bossThink(e, target)
 	local def, t = e.def, now()
 	if e.copyOf then return end
+	if def.acts and target and not e.attacking and t - (e.lastAct or e.born) > 2.2 then
+		e.acted = e.acted or {}
+		for _, Q in def.acts do
+			if t - (e.acted[Q.id] or e.born + (Q.late or 0)) > Q.every and (not Q.phase or e.phase) then act(e, Q) return end
+		end
+	end
 	local hpFrac = e.hum.Health / e.hum.MaxHealth
 	if def.phase and not e.phase and not e.attacking and hpFrac < def.phase.at then turn(e) return end
 	if def.board and e.floor and target and not e.attacking and t - (e.lastBoard or e.born) > def.board.every then board(e, target) return end

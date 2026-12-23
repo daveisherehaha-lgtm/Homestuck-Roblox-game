@@ -2439,6 +2439,11 @@ function H.bossintro(d)
 	if not ok then measured() end
 end
 
+do -- the ancestors' own moves, on their pages in the archive
+	local pages = require(script.Parent.AncestorFX)({ fxPart = fxPart, tween = tween, lane = lane, disc = disc, prop = prop, shout = shout, rootOf = rootOf, feet = feet, boom = boom, pulse = pulse, shake = shake, flash = flash, sound = FX.sound, zone = H.zone, FX = FX })
+	for kind, f in pages do H[kind] = f end
+end
+
 function H.emote(d) -- an earned emote (server/Main checks it), seen by everyone nearby
 	if d.char and FX.poses.has(d.pose) then FX.poses.play(d.char, d.pose, d.dur) end
 end

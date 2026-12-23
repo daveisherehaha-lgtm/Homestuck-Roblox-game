@@ -15,6 +15,7 @@ local Progress = require(Shared.Progress)
 local Prefs = require(Shared.Prefs)
 local Research = require(Shared.Research)
 local FoeFiles = require(Shared.FoeFiles)
+local Ancestors = require(Shared.Ancestors)
 
 local Data = {}
 local profiles = {}
@@ -38,7 +39,7 @@ local function default()
 		Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false,
 		Owned = { john_O = true, rose_O = true, dave_O = true, jade_O = true },
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
-		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Foes = {},
+		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Foes = {}, Anc = {},
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end
@@ -108,8 +109,10 @@ function Data.load(player)
 			end
 			for id in table.clone(p.Files) do if not Research.files[id] then p.Files[id] = nil end end
 			for id in table.clone(p.Foes) do if not FoeFiles.files[id] then p.Foes[id] = nil end end
-			if not (Research.files[p.Track or ""] or FoeFiles.of(p.Track)) then p.Track = nil end
-			if not (Research.files[p.Title or ""] or FoeFiles.of(p.Title)) then p.Title = nil end
+			if not (Research.files[p.Track or ""] or FoeFiles.of(p.Track) or Ancestors.of(p.Track)) then p.Track = nil end
+			if not (Research.files[p.Title or ""] or FoeFiles.of(p.Title) or Ancestors.of(p.Title)) then p.Title = nil end
+			for id in table.clone(p.Anc) do if not Ancestors.list[id] then p.Anc[id] = nil end end
+			if p.Heirloom and not Ancestors.list[p.Heirloom] then p.Heirloom = nil end
 			if not p.Owned[p.Selected .. "_" .. p.Form] then p.Selected, p.Form = "john", "O" end
 			if not player.Parent then letGo(player, id) end
 		else -- never overwrite a save we failed to read
