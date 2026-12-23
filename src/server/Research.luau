@@ -32,6 +32,7 @@ local function tell(name, ...) -- the first answer counts, if an answer is wante
 	return out
 end
 Research.shared = R
+Research.tell = tell -- for the tests
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local PAPER, CYAN = "EDEBF0", "40DDE2"
 local rng = Random.new()
@@ -263,7 +264,7 @@ function Research.killed(run, e, pl) -- a foe went down; pl beat it, if anyone d
 end
 
 ------------------------------------------------------------------ what stands on a floor
-local function clearing(run, taken) -- somewhere to put something: on the ground, with nothing in the way
+local function clearing(run, taken, wide) -- somewhere to put something: on the ground, with nothing in the way. wide: how much room it takes, 7 studs if not said
 	local overlap = OverlapParams.new()
 	overlap.FilterType, overlap.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { run.floor.model }
 	local params = RaycastParams.new()
@@ -277,7 +278,7 @@ local function clearing(run, taken) -- somewhere to put something: on the ground
 		if not ok then continue end
 		local hit = workspace:Raycast(at + V(0, 60, 0), V(0, -70, 0), params) -- from the sky, so never indoors or under a roof
 		if not hit or math.abs(hit.Position.Y - run.origin.Y) > 1.2 or hit.Normal.Y < 0.95 then continue end
-		if #workspace:GetPartBoundsInBox(CF(hit.Position + V(0, 5.2, 0)), V(7, 9, 7), overlap) > 0 then continue end
+		if #workspace:GetPartBoundsInBox(CF(hit.Position + V(0, 5.2, 0)), V(wide or 7, 9, wide or 7), overlap) > 0 then continue end
 		table.insert(taken, at)
 		return hit.Position
 	end

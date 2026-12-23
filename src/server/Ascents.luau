@@ -69,7 +69,7 @@ Research.listen("furnish", function(run, here, taken)
 			local p = pl.Parent and Data.get(pl)
 			if p and As.wanting(p, id) then wanted = true end
 		end
-		local at = wanted and Research.put.clearing(run, taken)
+		local at = wanted and (Research.put.clearing(run, taken, 14) or Research.put.clearing(run, taken))
 		if not at then continue end
 		local model = Instance.new("Model")
 		model.Name = "Bed_" .. id
@@ -452,9 +452,9 @@ local function out(pl, stay) -- back to the lobby
 	pl:SetAttribute("Zone", nil)
 	pl:SetAttribute("Safe", nil)
 	g:tell("out")
-	if not stay and pl.Character then
-		pl.Character:PivotTo(CFrame.lookAt(V(40, 5, 22), V(40, 5, 36))) -- by the Quest Bed
-		if not g.won then Avatar.apply(pl) end
+	if not stay and pl.Character then pl.Character:PivotTo(CFrame.lookAt(V(40, 5, 22), V(40, 5, 36))) end -- by the Quest Bed
+	if Combat.rootOf(pl) then -- however they left: what they were trying on comes off, unless they have earned it
+		if not g.won then pl.Character:SetAttribute("Form", "O") Avatar.apply(pl) end
 		Data.refreshBody(pl, true)
 	end
 	Combat.reset(pl)
