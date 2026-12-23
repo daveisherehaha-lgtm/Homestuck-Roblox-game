@@ -33,8 +33,9 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 2 D: lobby and social | Done. `server/Hangout`, `client/Hangout`, `shared/Hangout` |
 | Phase 3: research and unlocks | Done. Files on the 36 characters (`shared/Research`) and the 30 others (`shared/FoeFiles`), run by `server/Research`, shown by `client/Files`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phase 4: Ancestor Archive | Done. `shared/Ancestors`, `server/Archive`, `server/AncestorFights`, `client/Forebears*`, `client/AncestorFX`; the last section of `HANDOFF.md` says what was and wasn't checked |
-| Phase 5: God Tier | Next. On the night of 23 December the owner said to keep going while they sleep |
-| Phases 6 to 10 | Not started |
+| Phase 5: God Tier | Done. Risen to, not bought: `shared/Ascents`, `server/Ascents`, `client/Ascents`, `server/GodTier`, `client/GodTiers`. No modelled costume pieces: the owner turned them down twice |
+| Phase 6: trinkets and collections | Next. On the night of 23 December the owner said to keep going while they sleep |
+| Phases 7 to 10 | Not started |
 
 **Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.
 

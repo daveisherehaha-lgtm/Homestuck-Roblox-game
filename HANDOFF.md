@@ -1954,9 +1954,9 @@ an encounter in a place of its own (you step into the page from the archive, and
 
 **Next:** Phase 5, God Tier progression.
 
-## 24 December 2026: God Tier progression, Phase 5 (IN PROGRESS)
+## 24 December 2026: God Tier progression, Phase 5 (DONE)
 
-Design, so that whoever picks this up can carry on. Backup from before it: `backups/src-2026-12-24-before-godtier`. The owner is asleep and said to keep going.
+The design first; what was built, and what was and wasn't checked, is at the end of this section. Backup from before it: `backups/src-2026-12-24-before-godtier`. The owner is asleep and said to keep going.
 
 **Kept:** the ten who rise in the comic and nobody else; outfits, not models (the owner's rule: God Tier is an outfit swap and the avatar system isn't to be changed); their three God Tier abilities and the numbers; whoever already owns a God Tier keeps it.
 
@@ -1965,8 +1965,26 @@ file at 75% (as before) · the rung (as before) · a deed of their aspect, done 
 - *Where they rise* is the comic's: John on his quest bed in the Land of Wind and Shade (4980), Vriska in the Land of Maps and Treasure, Rose, Dave, Aradia, Roxy and Dirk in the crypt of Derse's moon (5465, 9403, 7517), Jade, Jane and Jake in the crypt of Prospit's. It stands on that floor once the first three steps are done, and following them (FILES) leads there.
 - *The trial* is started on the lobby's Quest Bed. You wake up in a place of your own, in God Tier, and have to earn it. Losing costs nothing.
 
-**2. Ten trials, all different** (`server/Trials`, drawn by `client/Trials`):
+**2. Ten trials, all different** (`server/Ascents`, drawn by `client/Ascents`, their numbers in `shared/Ascents`):
 John: fly the storm's rings. Rose: see the one path that will be safe, then take it. Dave: three gears held at once by you and your own past selves. Jade: shrink the planets and carry them home. Jane: keep the garden alive. Roxy: steal what isn't there, unseen by the searchlights. Dirk: cut the one splinter with a heart in it. Jake: stand your ground and believe. Aradia: keep Jack Noir frozen, on the beat. Vriska: stop eight dice on the 8.
 
 **3. Different in a fight:** a God Tier who falls gets up again once per session, because the death was neither heroic nor just (5530, 5751); and each of the ten has a trait of their own in God Tier. Not between players.
 **4. Seen:** an ascension, a way of flying and a victory pose each. **5. Told:** a God Tier entry in their file.
+
+**Where it is in the code**
+- `shared/Ascents`: the five steps, each one's deed, place, trial, trait and entry, and the numbers both sides work a trial out from.
+- `server/Ascents`: counts the deeds, puts the bed on its floor (only for somebody who has done the first three steps), runs the ten trials. A trial is judged on the server.
+- `client/Ascents`: draws the trials and the slip across the top.
+- `server/GodTier`: the ten traits and getting up once per session. `Combat` calls `gift`, `beaten`, `dodged` and `rise`; nothing happens outside a session or in a strife.
+- `client/GodTiers`: each one's awakening, way of flying, victory pose, and the effects of the traits.
+- `profile.Ascent[id] = { deed, bed, tries }`. Rising itself is still `Owned[id .. "_GT"]`, so whoever had a God Tier keeps it. Nothing is reset.
+- Test: `Request "dev" "asc" { id, piece = "file|rung|deed|bed|all|forget" }`; `TestHook "asc"` tells the state of a trial and `TestHook "trait"` measures every trait (in a session, after `grantEverything`).
+
+**Jane, Dirk and Jake keep plain colours in God Tier.** The catalog has no outfit for them, and the owner has turned down modelled hoods, capes and signs twice (see 20 December). So `PLAN.md`'s "separate God Tier models" is met by outfits, flight, poses and effects, not by new models.
+
+**Checked in Studio (muted)**
+- Alone: each of the five steps refused in turn with the right words; buying a God Tier refused; all ten trials won by a script playing them (never yet by a person); Jake's and Aradia's seen lost; John's bed found on his floor and remembered; all twelve trait checks; getting up once and not twice; the ascent in a file; the ten awakenings, flights and victory poses looked at; the damage check of all 36, unchanged.
+- Two players, part 7 (new): two trials at once in separate places, one rises and the other doesn't, the bed is only for who needs it, deeds count for whoever did them, Jane mends her partner, a strife has no traits.
+- A bug that test found, now fixed: leaving a trial by the session gate kept the God Tier body without having earned it.
+
+**Not checked:** a person playing the trials (they may be too hard or too easy), Jade's awakening since its extra cubes were taken out, the victory poses on the real results screen, phones, controllers, sound by ear, saving in the published place.
