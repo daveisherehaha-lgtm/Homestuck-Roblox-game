@@ -1,6 +1,6 @@
 --[[ Dresses a player's own avatar as their selected Homestuck character: the player keeps their body,
 face, hair and accessories, and wears the character's catalog shirt and pants (Characters.outfit).
-A character with no catalog clothing falls back to its canon colours on the torso and legs. ]]
+A character with no catalog clothing falls back to its canon colours on the torso and legs. A skin (shared/Skins) takes the place of the outfit, in either form. ]]
 
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -11,6 +11,7 @@ local Net = require(Shared.Net)
 local Research = require(Shared.Research)
 local FoeFiles = require(Shared.FoeFiles)
 local Ancestors = require(Shared.Ancestors)
+local Skins = require(Shared.Skins)
 local Data = require(script.Parent.Data)
 
 local Avatar = {}
@@ -29,13 +30,15 @@ for _, c in Characters.list do
 end
 
 local own = setmetatable({}, { __mode = "k" }) -- player -> their own avatar, fetched once
+local came = setmetatable({}, { __mode = "k" }) -- player -> what they had on before anybody dressed them, for when it can't be fetched
 local function ownLook(player, hum)
+	came[player] = came[player] or hum:GetAppliedDescription()
 	if not own[player] and player.UserId > 0 then
 		local ok, d = pcall(Players.GetHumanoidDescriptionFromUserId, Players, player.UserId)
-		if ok then own[player] = d else warn("[Avatar] couldn't load " .. player.Name .. "'s avatar, keeping their current look:", d) end
+		if ok then own[player] = d else warn("[Avatar] couldn't load " .. player.Name .. "'s avatar, keeping the look they came in with:", d) end
 	end
-	-- if the lookup failed (it retries next time), start from what they wear now so hair and face survive
-	return own[player] and own[player]:Clone() or hum:GetAppliedDescription()
+	-- if the lookup failed (it retries next time), start from what they came in with: from what they wear now, pieces of the last outfit would stay on
+	return (own[player] or came[player]):Clone()
 end
 
 local function keepAccessory(a) -- hair always stays; layered 3D clothing would hide the costume
@@ -45,21 +48,29 @@ assert(keepAccessory({ AccessoryType = Enum.AccessoryType.Hair, IsLayered = true
 assert(not keepAccessory({ AccessoryType = Enum.AccessoryType.Jacket, IsLayered = true, AssetId = 1 }), "jackets go")
 assert(keepAccessory({ AccessoryType = Enum.AccessoryType.Hat, IsLayered = false, AssetId = 1 }), "hats stay")
 
-local function dress(player, hum, c, form) -- the player's own look wearing character c's outfit
+local LIMBS = { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" }
+local function dress(player, hum, c, form, skin) -- the player's own look wearing character c's outfit, or one of their skins (shared/Skins)
 	local look = form == "GT" and c.gtLook or c.look
 	local desc = ownLook(player, hum)
 	local keep = {}
 	for _, a in desc:GetAccessories(true) do
-		if keepAccessory(a) then table.insert(keep, a) end
+		if keepAccessory(a) and not (skin and skin.bare and a.AccessoryType ~= Enum.AccessoryType.Hair) then table.insert(keep, a) end
 	end
 	if c.horns then -- troll horns join the player's own hats, lifted and enlarged a little so big hair can't bury them
 		table.insert(keep, { AssetId = tonumber(c.horns), AccessoryType = Enum.AccessoryType.Hat, IsLayered = false,
 			Position = Vector3.new(0, 0.3, 0), Scale = Vector3.one * 1.15 })
 	end
+	for i, w in skin and skin.wear or {} do
+		local o = w[3] or {}
+		table.insert(keep, { AssetId = w[2], AccessoryType = Enum.AccessoryType[w[1]], IsLayered = o.layer ~= nil, Order = o.layer and o.layer * 10 + i or nil,
+			Position = o.pos, Rotation = o.turn, Scale = o.size and Vector3.one * o.size or nil })
+	end
 	desc:SetAccessories(keep, true)
 	desc.GraphicTShirt = 0
 	for k, v in c.outfit or {} do desc[k] = v end
-	if form == "GT" then -- God Tier clothes and hood replace the everyday outfit
+	if skin then
+		desc.Shirt, desc.Pants = skin.shirt or 0, skin.pants or 0
+	elseif form == "GT" then -- God Tier clothes and hood replace the everyday outfit
 		for k, v in c.gtOutfit or {} do desc[k] = v end
 	end
 	if desc.Pants == 0 then
@@ -70,17 +81,22 @@ local function dress(player, hum, c, form) -- the player's own look wearing char
 		local torso, arms = Builders.hex(look.torso), Builders.hex(look.arms)
 		desc.TorsoColor, desc.LeftArmColor, desc.RightArmColor = torso, arms, arms
 	end
+	if skin and skin.body then -- somebody who isn't flesh any more
+		for _, k in LIMBS do desc[k] = Builders.hex(skin.body) end
+	end
 	return desc
 end
 
 -- try-on model for the Characters menu; parented to PlayerGui so only this player receives it
-function Avatar.preview(player, id, form)
+function Avatar.preview(player, id, form, skinId) -- a skin can be tried on before it is theirs
 	local c = Characters.list[id]
 	if not c or not (form == "O" or (form == "GT" and c.forms.GT)) then return false end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local pg = player:FindFirstChildOfClass("PlayerGui")
 	if not hum or not pg then return false end
-	local ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, dress(player, hum, c, form), hum.RigType)
+	local skin = type(skinId) == "string" and Skins.list[skinId] or nil
+	if skin and skin.who ~= id then return false end
+	local ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, dress(player, hum, c, form, skin), hum.RigType)
 	if not ok then warn("[Avatar] preview failed for " .. c.name .. ":", model) return false end
 	local old = pg:FindFirstChild("HSPreview")
 	if old then old:Destroy() end
@@ -109,9 +125,17 @@ function Avatar.apply(player)
 	if not hum or not p then return end
 	local c = Characters.list[p.Selected] or Characters.list.john
 	local form = (c.forms.GT and (Avatar.trial[player] == p.Selected or p.Form == "GT" and p.Owned[p.Selected .. "_GT"])) and "GT" or "O"
-	local desc = dress(player, hum, c, form)
+	local skin = not Avatar.trial[player] and Skins.worn(p, p.Selected) or nil -- a trial is faced as who they are
+	local desc = dress(player, hum, c, form, skin)
 	local ok, err = pcall(hum.ApplyDescription, hum, desc)
-	if not ok then warn("[Avatar] ApplyDescription failed (check catalog IDs for " .. c.name .. "):", err) end
+	if not ok then
+		warn("[Avatar] ApplyDescription failed (check catalog IDs for " .. (skin and skin.id or c.name) .. "):", err)
+		if skin then -- something of it has gone from the catalog: the usual outfit instead
+			skin = nil
+			desc = dress(player, hum, c, form)
+			pcall(hum.ApplyDescription, hum, desc)
+		end
+	end
 	if not char.Parent then return end
 
 	for _, n in { "Weapon", "HSTag", "HSGear" } do
@@ -125,7 +149,7 @@ function Avatar.apply(player)
 
 	local color = Builders.hex(c.color)
 	local torsoPart = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
-	if c.sign and torsoPart and desc.Shirt == 0 then -- troll sign in their blood colour, unless a catalog shirt carries it
+	if c.sign and torsoPart and desc.Shirt == 0 and not skin then -- troll sign in their blood colour, unless a catalog shirt carries it
 		local sg = gui("SurfaceGui", { Name = "HSTag", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
 			PixelsPerStud = 50 }, torsoPart)
 		gui("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = c.sign, TextScaled = true,
@@ -136,9 +160,17 @@ function Avatar.apply(player)
 	if head then
 		local bb = gui("BillboardGui", { Name = "HSTag", Size = UDim2.fromOffset(220, 44), StudsOffset = Vector3.new(0, 2.6, 0),
 			MaxDistance = 80, AlwaysOnTop = false }, head)
-		gui("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), BackgroundTransparency = 1, Font = Enum.Font.Code,
-			Text = c.handle .. " [" .. c.initials .. "]", TextColor3 = color, TextStrokeTransparency = 0.4,
-			TextStrokeColor3 = Color3.new(1, 1, 1), TextScaled = true }, bb)
+		local plate = Skins.plated(p) -- for a whole collection of skins: a coloured plate round the name
+		if plate then
+			local back = Builders.hex(plate.color)
+			local dark = back.R * 0.299 + back.G * 0.587 + back.B * 0.114 < 0.55
+			gui("TextLabel", { Name = "Plate", Size = UDim2.new(1, 0, 0.6, 0), BackgroundColor3 = back, BorderColor3 = Color3.new(0, 0, 0), BorderSizePixel = 2, Font = Enum.Font.Code,
+				Text = plate.left .. " " .. c.handle .. " " .. plate.right, TextColor3 = dark and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), TextScaled = true }, bb)
+		else
+			gui("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), BackgroundTransparency = 1, Font = Enum.Font.Code,
+				Text = c.handle .. " [" .. c.initials .. "]", TextColor3 = color, TextStrokeTransparency = 0.4,
+				TextStrokeColor3 = Color3.new(1, 1, 1), TextScaled = true }, bb)
+		end
 		gui("TextLabel", { Name = "Under", Size = UDim2.new(1, 0, 0.4, 0), Position = UDim2.fromScale(0, 0.6), BackgroundTransparency = 1,
 			Font = Enum.Font.Code, Text = under(p, c, form),
 			TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, TextScaled = true }, bb)
@@ -155,6 +187,8 @@ function Avatar.apply(player)
 	char:SetAttribute("CharId", p.Selected)
 	char:SetAttribute("Form", form)
 	char:SetAttribute("Idle", c.idle)
+	char:SetAttribute("Skin", skin and skin.id or nil) -- client/SkinFX
+	char:SetAttribute("SkinIdle", skin and skin.idle or nil) -- client/Poses
 	player:SetAttribute("Handle", c.handle)
 	player:SetAttribute("Initials", c.initials)
 	player:SetAttribute("TextColor", c.color)

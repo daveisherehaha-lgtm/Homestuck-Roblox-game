@@ -330,6 +330,60 @@ function World.buildLobby()
 	out.prompts.companions = prompt(crux, "Manage companions", "CRUXTRUDER", 14)
 	label(crux, "CRUXTRUDER · COMPANIONS", "9FD8FF", V(0, 12.5, 0)) -- clear of the kernelsprite, which floats at 8
 
+	-- The Wardrobifier: Jade has one in her tower, and it picks what she wears. Ours is a tall cupboard with a machine's back to it: doors folded
+	-- open on a rail of everybody's shirts, a screen on top that can't make its mind up (client/Wardrobe), and a mirror on the inside of one door.
+	local wd = CFrame.lookAt(V(45, 0, 16), V(0, 0, 21))
+	local GREEN, OAK, GOLD = "2E8C46", "6B4A30", "D8B45A"
+	block(V(11.4, 0.8, 5), wd * CFrame.new(0, 0.4, 0), INK, m, "Metal")
+	local cupboard = block(V(10, 11, 0.6), wd * CFrame.new(0, 6.3, 1.9), GREEN, m)
+	block(V(9.2, 10.2, 0.1), wd * CFrame.new(0, 6.3, 1.56), "1C1626", m)
+	for _, sx in { -1, 1 } do
+		block(V(0.6, 11, 4.4), wd * CFrame.new(sx * 4.9, 6.3, 0), GREEN, m)
+		block(V(0.16, 10.2, 3.6), wd * CFrame.new(sx * 4.55, 6.3, 0), OAK, m, "Wood")
+		local door = wd * CFrame.new(sx * 5.1, 6.3, -2.2) * CFrame.Angles(0, sx * math.rad(42), 0) * CFrame.new(sx * 2.3, 0, 0)
+		block(V(4.6, 10.8, 0.4), door, GREEN, m)
+		for _, y in { -2.7, 2.7 } do
+			block(V(3.4, 4.4, 0.14), door * CFrame.new(0, y, 0.2), "257A3A", m) -- the panels on its outside
+			if sx < 0 then block(V(3.4, 4.4, 0.14), door * CFrame.new(0, y, -0.2), "257A3A", m) end
+		end
+		cyl(0.3, 0.7, door * CFrame.new(sx * 1.9, 0, 0.35) * CFrame.Angles(math.pi / 2, 0, 0), GOLD, m, "Metal")
+		if sx > 0 then
+			block(V(3.4, 9.4, 0.12), door * CFrame.new(0, 0, -0.24), GOLD, m, "Metal")
+			local glass = block(V(3, 9, 0.12), door * CFrame.new(0, 0, -0.28), "BFD4E4", m, "Glass")
+			glass.Reflectance, glass.CanCollide = 0.45, false
+			block(V(0.3, 7, 0.06), door * CFrame.new(-0.7, 0.4, -0.35) * CFrame.Angles(0, 0, -0.16), "F4FAFF", m).CanCollide = false -- the comic's two strokes for glass
+			block(V(0.14, 6, 0.06), door * CFrame.new(-0.2, 0.2, -0.35) * CFrame.Angles(0, 0, -0.16), "F4FAFF", m).CanCollide = false
+		end
+	end
+	block(V(10.4, 0.8, 5), wd * CFrame.new(0, 12.1, 0), GREEN, m)
+	block(V(11.2, 0.4, 5.6), wd * CFrame.new(0, 12.7, 0), INK, m, "Metal")
+	cyl(9, 0.24, wd * CFrame.new(0, 10.4, 0.1) * CFrame.Angles(0, 0, math.pi / 2), GOLD, m, "Metal") -- the rail
+	for i, col in { "F4F4F4", "1C1C1C", "C83232", "4AC925", "B536DA", "3FD2E8", "F2A400", "1C1C1C", "F0C83C" } do -- shirts, seen edge on, each on its hanger
+		local at = wd * CFrame.new(-4 + (i - 1) * 0.98, 0, 0.1) * CFrame.Angles(0, math.rad(28 + ((i * 7) % 5 - 2) * 6), 0)
+		block(V(0.1, 0.5, 0.1), at * CFrame.new(0, 10.05, 0), "B8BFCC", m, "Metal").CanCollide = false
+		for _, k in { -1, 1 } do block(V(0.12, 0.12, 1.25), at * CFrame.new(0, 9.62, k * 0.55) * CFrame.Angles(k * 0.38, 0, 0), OAK, m, "Wood").CanCollide = false end
+		block(V(0.55, 3.6, 2.1), at * CFrame.new(0, 7.7, 0), col, m).CanCollide = false
+		for _, k in { -1, 1 } do block(V(0.5, 1.7, 0.7), at * CFrame.new(0, 8.55, k * 1.3) * CFrame.Angles(k * -0.32, 0, 0), col, m).CanCollide = false end
+	end
+	block(V(9, 1.6, 3.4), wd * CFrame.new(0, 1.6, 0.1), OAK, m, "Wood") -- a drawer, and shoes nobody has put away
+	for _, x in { -2.2, 2.2 } do block(V(4, 1.1, 0.12), wd * CFrame.new(x, 1.6, -1.64), "7D5A3C", m, "Wood") cyl(0.2, 0.5, wd * CFrame.new(x, 1.6, -1.75) * CFrame.Angles(math.pi / 2, 0, 0), GOLD, m, "Metal") end
+	for i, col in { "BD2438", "BD2438", "2A6AE0", "2A6AE0" } do
+		local at = wd * CFrame.new(-2.9 + i * 0.75 + (i > 2 and 2 or 0), 2.4, -0.2) * CFrame.Angles(0, ((i * 3) % 4 - 1.5) * 0.12, 0)
+		block(V(0.6, 0.34, 1.5), at * CFrame.new(0, 0.17, 0), "F4F4F4", m)
+		block(V(0.56, 0.4, 1.1), at * CFrame.new(0, 0.5, 0.15), col, m)
+	end
+	block(V(5.6, 3.2, 0.9), wd * CFrame.new(0, 14.6, -0.6), INK, m, "Metal")
+	local dial = block(V(5, 2.6, 0.12), wd * CFrame.new(0, 14.6, -1.1), "0C120E", m)
+	dial.Name = "Wardrobifier"
+	for _, sx in { -3.5, 3.5 } do
+		cyl(1.8, 1, wd * CFrame.new(sx, 13.8, 0), "8090A8", m, "Metal")
+		neon(B.ball(0.9, "6BDB52", wd * CFrame.new(sx, 15, 0), m), sx > 0 and 12 or nil).Anchored = true
+	end
+	local bulb = neon(block(V(7, 0.12, 0.3), wd * CFrame.new(0, 11.6, -1.2), "FFE9B0", m), 11) -- a light inside, over the rail
+	bulb.CanCollide = false
+	out.prompts.wardrobe = prompt(cupboard, "Change clothes", "WARDROBIFIER", 13)
+	label(cupboard, "THE WARDROBIFIER · SKINS", "E7C94B", V(0, 12, 0))
+
 	-- Totem Lathe (goals) and Punch Designix (permanent upgrades)
 	local lathe = block(V(9, 3, 4), CFrame.new(-30, 1.5, -34), "7A8A9A", m, "Metal")
 	out.prompts.goals = prompt(lathe, "Check goals", "GOALS", 12)

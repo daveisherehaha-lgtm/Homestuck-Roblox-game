@@ -144,6 +144,7 @@ P.milestones = {
 	{ id = "bonds", stat = "bonds", text = "Find out what %d pairs of people are to each other", steps = { 5, 15, 35 }, rewards = { 300, 1000, 3000 } },
 	{ id = "secrets", stat = "secrets", text = "Solve %d secrets", steps = { 1, 5, 10, 17 }, rewards = { 200, 800, 2000, 6000 } },
 	{ id = "album", stat = "album", text = "Captchalogue %d cards", steps = { 20, 60, 120, 200 }, rewards = { 300, 1000, 3000, 8000 } },
+	{ id = "skins", stat = "skins", text = "Have %d skins in the wardrobe", steps = { 3, 10, 25, 50 }, rewards = { 300, 1000, 3000, 8000 } },
 	{ id = "cards", stat = "cards", text = "Find %d playing cards that aren't yours", steps = { 4 }, rewards = { 800 } },
 }
 

@@ -65,6 +65,17 @@ f.OnInvoke = function(cmd, a, b)
 		for i = 2, size do list[i].Character:Destroy() end
 		return table.concat(out, "\n")
 	end
+	if cmd == "skin" then -- a: what. "own": b is mine to buy or wear without earning it. "state": b
+		local K = require(game.ReplicatedStorage.Shared.Skins)
+		if a == "earn" then -- everything any skin asks for, all at once
+			for _, id in K.order do p.Skins[id] = K.list[id].cost and true or nil end
+			Data.push(pl)
+		elseif a == "grist" then p.Grist = b Data.push(pl)
+		end
+		local own = {}
+		for _, id in K.order do if K.has(p, id) then table.insert(own, id) end end
+		return ("grist=%d plate=%s skin=%s worn=%s own=%d"):format(p.Grist, tostring(p.Plate), tostring(pl.Character:GetAttribute("Skin")), tostring(p.Wear[p.Selected]), #own)
+	end
 	if cmd == "tour" then local W = require(S.World) if _G.T then _G.T:Destroy() end local o = W.buildFloor(a, Vector3.new(20000, 0, 0), Random.new(b or 5)) _G.T = o.model pl:SetAttribute("Safe", o.spawn.Position) pl:SetAttribute("Floor", a) pl.Character:PivotTo(o.spawn) return "at " .. a end
 	if cmd == "asc" then -- a: what. b: to what. The trial I am in: where things are, so a script can play it
 		local g = require(S.Ascents).peek(pl)

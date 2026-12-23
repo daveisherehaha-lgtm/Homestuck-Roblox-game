@@ -269,8 +269,23 @@ local IDLE = {
 	gentle = function(t) return { Waist = A(0, 0, math.sin(t * 0.8) * 0.05) * CFrame.new(0, math.sin(t * 1.6) * 0.04, 0) } end,
 	sniff = function(t) return { Neck = A(0.05, math.sin(t * 1.5) * 0.35, 0) } end,
 	smug = function() return { Neck = A(-0.12, 0.15, 0) } end,
+	-- for skins (shared/Skins)
+	trick = function(t) -- cannot stand still and would like to know why anybody does
+		local b = math.abs(math.sin(t * 4))
+		return { Root = CFrame.new(0, b * 0.45, 0) * A(0, math.sin(t * 2) * 0.35, 0), Neck = A(0.12, 0, math.sin(t * 4) * 0.28), Waist = A(0.06, 0, math.sin(t * 4 + 0.6) * -0.1), RightShoulder = A(1.1 + math.sin(t * 8) * 0.5, 0, 0.55),
+			LeftShoulder = A(1.1 - math.sin(t * 8) * 0.5, 0, -0.55), RightElbow = A(1.2, 0, 0), LeftElbow = A(1.2, 0, 0), RightKnee = A(-b * 0.9, 0, 0), LeftKnee = A(-b * 0.7, 0, 0) }
+	end,
+	adrift = function(t) -- asleep, dead, or a sprite: off the floor and not bothered
+		return { Root = CFrame.new(0, 0.55 + math.sin(t * 1.1) * 0.18, 0) * A(math.sin(t * 0.7) * 0.05, 0, math.sin(t * 0.9) * 0.07), Neck = A(-0.08, math.sin(t * 0.5) * 0.12, math.sin(t * 0.8) * 0.1), RightShoulder = A(0.12, 0, 0.3 + math.sin(t * 1.1) * 0.06),
+			LeftShoulder = A(0.12, 0, -0.3 - math.sin(t * 1.1) * 0.06), RightElbow = A(0.3, 0, 0), LeftElbow = A(0.3, 0, 0), RightKnee = A(-0.35, 0, 0), LeftKnee = A(-0.15, 0, 0), RightAnkle = A(-0.6, 0, 0), LeftAnkle = A(-0.6, 0, 0) }
+	end,
+	grim = function(t) -- held up by the back of the neck, by something that isn't there
+		return { Root = CFrame.new(0, 0.9 + math.sin(t * 0.8) * 0.12, 0), Neck = A(-0.28, 0, 0.16 + math.sin(t * 0.6) * 0.05), Waist = A(-0.08, 0, 0), RightShoulder = A(-0.15, 0, 0.7 + math.sin(t * 0.9) * 0.05), LeftShoulder = A(-0.15, 0, -0.7 - math.sin(t * 0.9) * 0.05),
+			RightElbow = A(0.55, 0, 0), LeftElbow = A(0.55, 0, 0), RightKnee = A(-0.2, 0, 0), LeftKnee = A(-0.45, 0, 0), RightAnkle = A(-0.8, 0, 0), LeftAnkle = A(-0.8, 0, 0) }
+	end,
 	-- looping stances for the menus
 	ready = function(t)
+
 		return squat({ Waist = A(-0.12 + math.sin(t * 2.4) * 0.03, 0.25, 0), Neck = A(0.1, -0.2, 0), RightShoulder = A(0.7, 0, 0.15),
 			LeftShoulder = A(0.5, 0, -0.2), RightElbow = A(1.0, 0, 0), LeftElbow = A(1.1, 0, 0) }, 0.22 + math.sin(t * 2.4) * 0.04, 0.12)
 	end,
@@ -427,7 +442,7 @@ local function animate(char, root, t, dt, seed, fighting)
 	local flying = char:GetAttribute("Flying")
 	-- standing: the character's own idle, or a fighting stance while there is trouble; one eases out before the next eases in
 	local id = char:GetAttribute("CharId") or ""
-	local idleFn = speed < 2 and not flying and (fighting and (IDLE[id .. "_ready"] or IDLE.ready) or IDLE[id] or IDLE[char:GetAttribute("Idle") or ""]) or nil
+	local idleFn = speed < 2 and not flying and (fighting and (IDLE[id .. "_ready"] or IDLE.ready) or IDLE[char:GetAttribute("SkinIdle") or ""] or IDLE[id] or IDLE[char:GetAttribute("Idle") or ""]) or nil
 	s.idleW = approach(s.idleW or 0, (idleFn and idleFn == s.idleFn) and 1 or 0, 10, dt)
 	if idleFn ~= s.idleFn and s.idleW < 0.08 then s.idleFn = idleFn end
 	local idle = s.idleFn and s.idleFn(t + seed) or {}

@@ -4,13 +4,13 @@ The rest of them get three abilities in their original form instead of an invent
 Guardians and Beforus trolls have no chumhandle in the comic, so their plain names are used. The comic rarely names a Beforus troll's strife
 specibus either, so theirs follow what they carry or what their Alternian ancestor fought with.
 God Tier is an outfit swap and nothing is modelled (the owner's rule). Where the catalog has no God Tier for a class
-(Vriska's Thief of Light, Jane's Maid of Life, Dirk's Prince of Heart, Jake's Page of Hope; searched 2026-12-20),
+(Vriska's Thief of Light, which has the trousers only, and Jane's Maid of Life; searched again 2026-12-23),
 gtOutfit stays 0 and the body takes the God Tier colours in gtLook.
 
 outfit / gtOutfit: classic Shirt/Pants (REAL catalog IDs) put on the player's OWN avatar; gtOutfit is
 layered on top in GT. Every ID was looked up in the catalog and its thumbnail checked on 2026-12-18.
 Trolls: Quick Dive. John and all God Tier suits: SKAIA NET. Jade: Soup's Madhouse. Dave: Sigma Rizzlers Ohio
-Clothing shirt + SKAIA NET pants. Rose: Sillycon Valley shirt (no pants exist). God Tier hoods: Hivebent.
+Clothing shirt + SKAIA NET pants. Rose: Sillycon Valley shirt (no pants exist). God Tier hoods: Hivebent. Dirk and Jake's God Tier: 4LT3RN14. Aradia and Vriska's wings: Bad Pasta Studios.
 Roxy, Dirk, Jake, Mituna: SKAIA NET. Jane: NYCTO'S CESSPOOL shirt (no pants exist). Bro: AlumxX shirt + SKAIA NET pants.
 Pants = 0 means "bare canon-coloured legs"; `group` picks the roster heading (beta kids and trolls need none).
 need = { stat, n, text }: a Progress.stat goal that must be met before the character can be bought at all. Guardians are meant to be very hard to get.
@@ -144,7 +144,7 @@ C.list = {
 		bio = "Archaeologist who hears the voices of the dead, and who came back from death cheerful. The Maid of Time.",
 		price = 900, idle = "gentle", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "B91C1C", arms = "B91C1C", legs = "B91C1C" }), gtRung = 10,
-		outfit = { Shirt = 14547156673, Pants = 14547146778 }, gtOutfit = { Shirt = 7705255459, Pants = 7705260866 }, horns = "118273734839935",
+		outfit = { Shirt = 14547156673, Pants = 14547146778 }, gtOutfit = { Shirt = 7705255459, Pants = 7705260866, BackAccessory = "112759438930470" }, horns = "118273734839935",
 		forms = {
 			O = { abilities = {
 				{ name = "Whip Lash", kind = "aoe", cd = 4, dmg = 22, radius = 15, front = true,
@@ -170,7 +170,7 @@ C.list = {
 		bio = "Roleplayer, schemer and gambler armed with the Fluorite Octet. The Thief of Light steals luck for herself.",
 		price = 1200, idle = "smug", troll = true, look = TROLL,
 		gtLook = look(TROLL, { torso = "F59E0B", arms = "F59E0B", legs = "F59E0B" }), gtRung = 10,
-		outfit = { Shirt = 14686412891, Pants = 14686422494 }, gtOutfit = { Shirt = 0, Pants = 9104459431 }, horns = "82804809704359",
+		outfit = { Shirt = 14686412891, Pants = 14686422494 }, gtOutfit = { Shirt = 0, Pants = 9104459431, BackAccessory = "105065337668541" }, horns = "82804809704359",
 		forms = {
 			O = { abilities = {
 				{ name = "Fluorite Octet", kind = "projectile", cd = 5, dmg = 6, dice = true, speed = 130, range = 80,
@@ -393,7 +393,7 @@ C.list = {
 		bio = "Roboticist and swordsman who runs on several versions of himself at once. The Prince of Heart.",
 		price = 1000, idle = "cool", look = look(KID, { legs = "2A2A2A" }),
 		gtLook = look(KID, { torso = "7A1A33", arms = "7A1A33", legs = "7A1A33" }), gtRung = 10,
-		outfit = { Shirt = 7816657320, Pants = 7816660390 }, gtOutfit = { Shirt = 0, Pants = 0 }, -- no catalog God Tier exists for this class: body colours only (gtLook)
+		outfit = { Shirt = 7816657320, Pants = 7816660390 }, gtOutfit = { Shirt = 12271229975, Pants = 12271239170 }, -- Prince of Heart, by 4LT3RN14
 		forms = {
 			O = { abilities = {
 				{ name = "Unbreakable Katana", kind = "dash", cd = 4, dist = 36, dmg = 24, width = 6,
@@ -417,7 +417,7 @@ C.list = {
 		bio = "Adventurer, film buff and gentleman of fisticuffs raised on an island that wanted him dead. The Page of Hope.",
 		price = 900, idle = "bouncy", look = KID,
 		gtLook = look(KID, { torso = "FFC928", arms = "FFC928", legs = "FFC928" }), gtRung = 10,
-		outfit = { Shirt = 10026807241, Pants = 10026796453 }, gtOutfit = { Shirt = 0, Pants = 0 }, -- no catalog God Tier exists for this class: body colours only (gtLook)
+		outfit = { Shirt = 10026807241, Pants = 10026796453 }, gtOutfit = { Shirt = 12254325482, Pants = 12254327181 }, -- Page of Hope, by 4LT3RN14
 		forms = {
 			O = { abilities = {
 				{ name = "Twin Pistols", kind = "projectile", cd = 3, dmg = 15, speed = 210, range = 120, count = 2, spread = 4, radius = 2.2, color = "8BE36A",

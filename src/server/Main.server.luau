@@ -29,6 +29,7 @@ local Hangout = require(script.Parent.Hangout)
 local Research = require(script.Parent.Research)
 local Ascents = require(script.Parent.Ascents)
 local Cards = require(script.Parent.Cards)
+local Skins = require(script.Parent.Skins)
 require(script.Parent.GodTier) -- what they do differently in a session, hooked onto Combat
 
 World.setupLighting()
@@ -86,6 +87,7 @@ lobby.prompts.companions.Triggered:Connect(openMenu("companions"))
 lobby.prompts.upgrades.Triggered:Connect(openMenu("upgrades"))
 lobby.prompts.goals.Triggered:Connect(openMenu("goals"))
 lobby.prompts.album.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "openalbum", {}) end)
+lobby.prompts.wardrobe.Triggered:Connect(function(pl) Net.FX:FireClient(pl, "openwardrobe", {}) end)
 lobby.prompts.watch.Triggered:Connect(Pvp.watch)
 
 -- The lobby gates (server/Pvp) start every mode; these are the ones that live outside Pvp.
@@ -227,7 +229,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 	elseif cmd == "buy" then
 		return Data.buy(pl, a, b)
 	elseif cmd == "preview" then
-		return Avatar.preview(pl, a, b)
+		return Avatar.preview(pl, a, b, c)
 	elseif cmd == "select" then
 		return select(pl, a, b, c == true) -- c: the player's "short cinematics" setting
 	elseif cmd == "prefs" then
@@ -283,6 +285,12 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c)
 		return Cards.wield(pl, a)
 	elseif cmd == "page" then
 		return Cards.claim(pl, a)
+	elseif cmd == "skin" then
+		return Skins.buy(pl, a)
+	elseif cmd == "dress" then
+		return Skins.dress(pl, a, b)
+	elseif cmd == "plate" then
+		return Skins.plate(pl, a)
 	elseif cmd == "archive" then
 		return Archive.enter(pl)
 	elseif cmd == "ascend" then

@@ -41,6 +41,7 @@ local function default()
 		Comps = { nannasprite = true }, Equipped = { "nannasprite" }, Follow = "Close",
 		Selected = "john", Form = "O", Clears = {}, Lore = {}, Secrets = {}, Memories = {}, Adventure = {}, Bonds = {}, White = {}, Ghosts = {}, BondPay = 0, Crew = {}, Exiles = {}, Training = {}, Bots = { best = 0 }, Discoveries = {}, Files = {}, Ascent = {}, Foes = {}, Anc = {},
 		Cards = {}, Trinkets = {}, Looks = {}, CardPay = {}, -- shared/Cards
+		Skins = {}, Wear = {}, SkinPay = {}, -- shared/Skins
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end

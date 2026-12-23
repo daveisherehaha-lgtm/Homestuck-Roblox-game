@@ -10,6 +10,7 @@ local B = require(Shared.Builders)
 local Net = require(Shared.Net)
 local Characters = require(Shared.Characters)
 local Cards = require(Shared.Cards)
+local Skins = require(Shared.Skins)
 local Companions = require(Shared.Companions)
 local CompanionSprites = require(Shared.CompanionSprites)
 local Content = require(Shared.Content)
@@ -312,6 +313,8 @@ local stageNote = text({ Text = "", Size = UDim2.new(1, -16, 0, 14), Position = 
 	TextColor3 = C.white, ZIndex = 3, Parent = stage })
 local fileBtn = button({ Name = "FileBtn", Text = "FILE", Size = UDim2.fromOffset(112, 28), Position = UDim2.new(1, -120, 0, 8), ZIndex = 4 }, function() UI.openFile(selId) end)
 fileBtn.Parent = stage
+local wardBtn = button({ Name = "WardrobeBtn", Text = "WARDROBE", Size = UDim2.fromOffset(112, 28), Position = UDim2.new(1, -120, 0, 42), ZIndex = 4 }, function() UI.openWardrobe(selId) end)
+wardBtn.Parent = stage
 local stageClass = text({ Text = "", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 8), FontFace = S.BOLD, TextSize = SZ.caption,
 	ZIndex = 3, Parent = stage })
 
@@ -330,15 +333,16 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = nil end
 end)
 
+local function wornId(id) local d = UI.profile and UI.profile.Skins and Skins.worn(UI.profile, id) return d and d.id or nil end
 local function stageModel(id, form)
 	tryToken += 1
 	local token = tryToken
 	stageNote.Text = "CAPTCHALOGUING YOUR LOOK..."
 	task.spawn(function()
-		local ok, m = request("preview", id, form)
+		local ok, m = request("preview", id, form, wornId(id))
 		if not ok and token == tryToken then -- quick clicks can hit the server's request limit: retry once
 			task.wait(0.25)
-			ok, m = request("preview", id, form)
+			ok, m = request("preview", id, form, wornId(id))
 		end
 		if token ~= tryToken then return end
 		if model then model:Destroy() end
@@ -407,14 +411,16 @@ end
 local POSE = { bouncy = "show_bouncy", cool = "show_cool", prim = "show_prim", slouch = "show_slouch", smug = "show_smug", sway = "show_sway",
 	crouch = "show_crouch", rigid = "show_rigid", gentle = "show_gentle", sniff = "show_sniff" }
 
+local stageSkin -- the skin the model on the stage has on
 showChar = function(id, form)
 	if not Characters.list[id].forms[form] then form = "O" end -- e.g. a GT tab asked for a character with no God Tier
-	local changed = id ~= selId or form ~= selForm or not model
+	local changed = id ~= selId or form ~= selForm or not model or wornId(id) ~= stageSkin
 	selId, selForm = id, form
 	local c = Characters.list[id]
 	local f = c.forms[form]
 	local col = hex(c.color)
 	if changed then
+		stageSkin = wornId(id)
 		stageModel(id, form)
 		info.GroupTransparency, info.Position = 1, UDim2.fromOffset(736, 12)
 		tween(info, 0.3, { GroupTransparency = 0, Position = UDim2.fromOffset(720, 12) })
@@ -430,6 +436,8 @@ showChar = function(id, form)
 	stageClass.Text = (form == "GT" and "GOD TIER · " or "") .. c.classpect:upper()
 	stageClass.TextColor3 = S.onColor(stage.BackgroundColor3)
 	fileBtn.Text = UI.profile and "FILE · " .. require(Shared.Research).percent(UI.profile, id) .. "%" or "FILE"
+	wardBtn.Visible = #Skins.of(id) > 0
+	wardBtn.Text = "WARDROBE · " .. (UI.profile and UI.profile.Skins and Skins.count(UI.profile, Skins.of(id)) or 0) .. "/" .. #Skins.of(id)
 	iName.Text = c.name:upper()
 	iHandle.Text, iHandle.TextColor3 = string.format("%s [%s]", c.handle, c.initials), ink(col)
 	iClass.Text = c.classpect:upper() .. " · " .. c.specibus:upper()
@@ -716,7 +724,7 @@ local function avatarView(props, win)
 	function v.set(char, stance, color)
 		v.stance = stance == "victory" and GodTiers.victory(char) or stance
 		if color then f.BackgroundColor3 = hex(color):Lerp(C.ink, 0.5) end
-		local look = char and (char:GetAttribute("CharId") or "") .. (char:GetAttribute("Form") or "") -- a new outfit needs a new copy
+		local look = char and (char:GetAttribute("CharId") or "") .. (char:GetAttribute("Form") or "") .. (char:GetAttribute("Skin") or "") -- a new outfit needs a new copy
 		if char == v.char and look == v.look and v.model then return end
 		if v.model then v.model:Destroy() end
 		v.char, v.look, v.model = char, look, nil
@@ -1198,6 +1206,7 @@ function UI.onCharacter(char)
 	task.spawn(Hud.bindHealth, char)
 	char:GetAttributeChangedSignal("CharId"):Connect(UI.refreshAbilities)
 	char:GetAttributeChangedSignal("Form"):Connect(UI.refreshAbilities)
+	char:GetAttributeChangedSignal("Skin"):Connect(UI.refreshAbilities) -- the portrait
 	UI.refreshAbilities()
 	UI.setAspect(0)
 end
