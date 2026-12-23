@@ -1,4 +1,4 @@
--- Fights a whole session by itself: walks, swings, uses abilities, picks boons, takes the gates, meets the boss; _G.L is what happened. Paste into execute_luau (Client), out of the main menu.
+-- Fights a whole session by itself: walks, swings, uses abilities, picks boons, takes the gates, meets the boss; _G.L is what happened. In a tools/solo.ps1 copy: require(game.ReplicatedStorage.Shared.SessionBot)() on the Client, out of the main menu.
 -- Server first, for a certain route: TestHook:Invoke("force", "none", "jane"). Then Client: _G.play("jane") (their id). Then Server, once the attribute Run is set and 3 s later: TestHook:Invoke("brief", true).
 -- Then Client: return _G.till(55), again until it says done. Next one: _G.gen += 1, Request "leave", 3.5 s, _G.lives = nil table.clear(_G.L).
 local RS, H = game.ReplicatedStorage, game:GetService("HttpService")

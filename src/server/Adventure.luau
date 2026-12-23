@@ -18,6 +18,8 @@ local Enemies = require(script.Parent.Enemies)
 local Folk = require(script.Parent.Folk)
 local Grounds = require(script.Parent.Grounds)
 local Bonds = require(script.Parent.Bonds)
+local Characters = require(Shared.Characters)
+local Research = require(Shared.Research)
 
 local Adventure = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -157,6 +159,7 @@ local CONSORTS = {
 local LAMPS = { O + V(-70, 0, -62), O + V(78, 0, -40), O + V(-60, 0, 66) }
 
 ------------------------------------------------------------------ build
+Adventure.PEOPLE = {} -- by id, for server/Life
 function Adventure.build()
 	local rng = Random.new(413)
 	solid(V(230, 4, 230), CF(O + V(0, -2, 0)), hex("2A3D70"), "Slate")
@@ -207,6 +210,7 @@ function Adventure.build()
 	end
 
 	for _, c in CONSORTS do
+		Adventure.PEOPLE[c.id] = c
 		local at = O + c.at
 		local model = Folk.new("salamander", "Consort_" .. c.id, CFrame.lookAt(at, V(O.X, at.Y, O.Z + 30)), c.scale)
 		model.Parent = m
@@ -234,9 +238,34 @@ local function near(pl, c)
 	return char and (char:GetPivot().Position - c.model:GetPivot().Position).Magnitude <= TALK_RANGE
 end
 
+local met = setmetatable({}, { __mode = "k" }) -- player -> { [c] = who they were when it last said so }
 function Adventure.talk(pl, c)
 	local p = Data.get(pl)
-	if p and near(pl, c) then show(pl, c, c.start(p)) end
+	if not p or not near(pl, c) then return end
+	local who = pl.Character:GetAttribute("CharId")
+	local line = c.knows and (c.knows[who] or Characters.list[who] and Characters.list[who].sign and c.knows.troll) -- it knows them by sight (server/Life, server/Drift)
+	met[pl] = met[pl] or {}
+	if line and met[pl][c] ~= who then
+		met[pl][c] = who
+		c.nodes._knows = { text = line, choices = { { "...", to = c.start } } }
+		return show(pl, c, "_knows")
+	end
+	show(pl, c, c.start(p))
+end
+function Adventure.with(c) -- somebody who is talking to them now, and hasn't walked off
+	for pl, t in talking do if t.c == c and pl.Parent and near(pl, c) then return pl end end
+	return nil
+end
+function Adventure.person(key, id, g) -- one of the cast, out of { node = { text, { choice, node }... , tells = } }, typed the way they type
+	local bare = Research.quirk(id, ".") == "" -- they type no full stops: a line for each sentence instead
+	local c = { id = key, title = Characters.list[id].name:upper(), color = Characters.list[id].color, start = function() return "hello" end, nodes = {} }
+	for name, n in g do
+		local choices = {}
+		for i = 2, #n do table.insert(choices, { n[i][1], to = n[i][2] }) assert(g[n[i][2]], "Adventure: " .. key .. "." .. name .. " leads nowhere") end
+		table.insert(choices, { "See you around." })
+		c.nodes[name] = { text = Research.quirk(id, bare and n[1]:gsub("([%.%?!]) ", "%1\n") or n[1]), choices = choices, tells = n.tells }
+	end
+	return c
 end
 Adventure.show = show -- server/Story starts conversations of its own (the Crew, Snowman) with the same window
 
@@ -258,7 +287,8 @@ function Adventure.choose(pl, i) -- the client's pick; 0 or anything invalid jus
 		ch.act(pl, p)
 		Data.push(pl)
 	end
-	if ch.to then show(pl, t.c, ch.to) else Net.FX:FireClient(pl, "talk", { close = true }) end
+	local to = type(ch.to) == "function" and ch.to(p) or ch.to
+	if to then show(pl, t.c, to) else Net.FX:FireClient(pl, "talk", { close = true }) end
 	return true
 end
 
@@ -283,7 +313,7 @@ local function out(pl) return Adventure.places[pl:GetAttribute("Floor") or ""] ~
 function Adventure.go(pl, id) -- from the lobby, or from one Land to the next
 	local place = Adventure.places[id]
 	if not place or pl:GetAttribute("Run") or pl:GetAttribute("Match") or not pl.Character or pl:GetAttribute("Safe") and not out(pl) then return end
-	talking[pl] = nil
+	Adventure.hush(pl)
 	pl:SetAttribute("Floor", id)
 	pl:SetAttribute("Safe", place.spawn) -- where falling off or respawning puts you (Main, client/Main)
 	pl:SetAttribute("Zone", "adv_" .. id)
@@ -294,7 +324,7 @@ function Adventure.enter(pl) Adventure.go(pl, "lowas") end
 
 function Adventure.leave(pl, stay) -- stay: something else is about to move them (the gate button)
 	if not out(pl) then return end
-	talking[pl] = nil
+	Adventure.hush(pl)
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
 	pl:SetAttribute("Zone", nil)

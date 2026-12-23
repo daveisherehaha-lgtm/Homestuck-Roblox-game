@@ -13,6 +13,7 @@ local Data = require(script.Parent.Data)
 local Place = require(script.Parent.Place)
 local World = require(script.Parent.World)
 local Research = require(script.Parent.Research)
+local Adventure = require(script.Parent.Adventure)
 
 local Dreams = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -220,6 +221,7 @@ function Dreams.inside(pl) return pl:GetAttribute("Floor") == "dreams" end
 
 function Dreams.enter(pl)
 	if pl:GetAttribute("Run") or pl:GetAttribute("Match") or pl:GetAttribute("Safe") or not pl.Character then return end
+	Adventure.hush(pl)
 	pl:SetAttribute("Floor", "dreams")
 	pl:SetAttribute("Safe", SPAWN.Position) -- where falling off or respawning puts you (Main, client/Main)
 	Place(pl.Character, SPAWN)
@@ -228,6 +230,7 @@ end
 
 function Dreams.wake(pl, stay) -- stay: something else is about to move them (the gate button)
 	if not Dreams.inside(pl) then return end
+	Adventure.hush(pl)
 	pl:SetAttribute("Floor", nil)
 	pl:SetAttribute("Safe", nil)
 	if not stay and pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end

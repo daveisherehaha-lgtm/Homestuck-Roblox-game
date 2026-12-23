@@ -1,7 +1,15 @@
 local S = game.ServerScriptService:WaitForChild("Server")
 local Data, Combat, Enemies, Runs, Story = require(S.Data), require(S.Combat), require(S.Enemies), require(S.Runs), require(S.Story)
 local f = Instance.new("BindableFunction") f.Name = "TestHook" f.Parent = game.ServerStorage
-f.OnInvoke = function(cmd, a, b)
+f.OnInvoke = function(cmd, a, b, ...)
+	if cmd == "call" then return require(S[a])[b](...) -- a: a module, b: a function of it. (require from the command bar would make a second copy of the module)
+	elseif cmd == "get" then return require(S[a])[b] -- a table of it
+	elseif cmd == "talk" then require(S.Adventure).talk(game.Players:GetPlayers()[1], require(S.Lands).PEOPLE[a][b]) return -- a: a Land; b: who. ("get" and "call" hand over copies: a person has to be looked up in here)
+	elseif cmd == "room" then -- a: a Land; b: what to do in its hidden room
+		local R = require(S.Rooms).list[a]
+		if b == "is" then return { done = R.done, open = R.m.Panel.CanCollide == false, answer = R.answer(), inside = next(R.inside) ~= nil } end
+		return R[b](...)
+	end
 	local pl = game.Players:GetPlayers()[1]
 	local p = Data.get(pl)
 	if cmd == "mastery" then return require(S.Mastery).dev(pl, a, b) -- a: who; b: points, 1 to 5 for a challenge, or "all"

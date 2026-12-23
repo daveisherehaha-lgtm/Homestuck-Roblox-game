@@ -54,6 +54,7 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
+function Comps.busy() return false end -- client/Main: the main menu is up
 local function say(e, text) -- companions talk in the Pesterchum window, only to their owner
 	if e.owner ~= Players.LocalPlayer then return end
 	Comps.talk(e.model, math.clamp(#text * 0.06, 0.8, 3))
@@ -119,7 +120,7 @@ do -- arriving somewhere new: the first companion you have out says something ab
 	local function place()
 		local zone = me:GetAttribute("Zone")
 		return me:GetAttribute("Hideout") and "crew" or (zone and zone:sub(1, 5) == "felt_" and "felt")
-			or ((me:GetAttribute("Floor") == "dreams" or me:GetAttribute("Floor") == "lowas") and me:GetAttribute("Floor")) or nil
+			or (not me:GetAttribute("Run") and ({ dreams = true, lowas = true, lolar = true, lohac = true, lofaf = true })[me:GetAttribute("Floor") or ""] and me:GetAttribute("Floor")) or nil
 	end
 	local function arrive()
 		local now = place()
@@ -135,6 +136,31 @@ do -- arriving somewhere new: the first companion you have out says something ab
 		end)
 	end
 	for _, a in { "Floor", "Zone", "Hideout" } do me:GetAttributeChangedSignal(a):Connect(arrive) end
+
+	-- somebody big turns up, or you are somebody they know: whichever of them has a word for it says it
+	local function remark(field, key)
+		for id in (me:GetAttribute("Companions") or ""):gmatch("[^,]+") do
+			local e = entryFor(me, id)
+			local line = e and e.def[field] and e.def[field][key]
+			if line then say(e, line) e.cheer = os.clock() return true end
+		end
+		return false
+	end
+	Net.FX.OnClientEvent:Connect(function(kind, d)
+		if kind ~= "bossintro" or not d.model or (me:GetAttribute("Run") or me:GetAttribute("Zone")) ~= d.run then return end
+		local who = d.model:GetAttribute("Kind")
+		task.delay(4.4, function() if d.model.Parent and not remark("bosses", who) then remark("bosses", "any") end end) -- after the entrance
+	end)
+	local greeted = {} -- once a visit for each pair of them
+	local function meet()
+		local who = me.Character and me.Character:GetAttribute("CharId")
+		if not who or me:GetAttribute("Run") or me:GetAttribute("Match") then return end
+		local key = who .. ":" .. (me:GetAttribute("Companions") or "")
+		if greeted[key] then return end
+		greeted[key] = true
+		remark("friends", who)
+	end
+	task.spawn(function() while true do task.wait(6) if not FX.inCinematic() and not Comps.busy() then meet() end end end)
 end
 
 function Comps.react(d)
@@ -224,6 +250,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 		local cf = CFrame.lookAt(e.pos, e.pos + look.Unit)
 		if pers == "bob" and idle then cf *= CFrame.Angles(0, t * 1.5, 0) end
+		if e.cheer and t - e.cheer < 1.2 then cf *= CFrame.new(0, math.abs(math.sin((t - e.cheer) * 7.85)) * 1.1, 0) end -- pleased, or alarmed
 		if justHit and not dashing then cf *= CFrame.Angles(math.sin(t * 40) * 0.08, 0, 0) end
 		e.core.CFrame = cf
 		if e.spriteGlow then e.spriteGlow.ImageTransparency = 0.52 + math.sin(t * 3 + e.slot) * 0.08 end

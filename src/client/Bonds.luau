@@ -118,12 +118,12 @@ for _, k in { "heart", "diamond", "spade", "club", "family", "friend", "foe", "l
 end
 
 ------------------------------------------------------------------ the secrets
-local list = new("Frame", { Name = "Secrets", Size = O(W - 28, 504), Position = O(14, 48), BackgroundTransparency = 1, Visible = false, Parent = body })
-local rows, SW = {}, (W - 28 - 12) / 2
-local PER = math.ceil(#L.secretOrder / 2)
-local ROW = 504 // PER
+local ROW, PER = 46, math.ceil(#L.secretOrder / 2)
+local list = new("ScrollingFrame", { Name = "Secrets", Size = O(W - 20, 504), Position = O(14, 48), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = C.ink,
+	ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = O(0, PER * ROW + 2), Visible = false, Parent = body })
+local rows, SW = {}, (W - 32 - 12) / 2
 for i, key in L.secretOrder do
-	local f = new("Frame", { Name = key, Size = O(SW, math.min(50, ROW - 4)), Position = O((i - 1) // PER * (SW + 12), (i - 1) % PER * ROW), BorderSizePixel = 0, Parent = list }, { S.border(C.ink, 2) })
+	local f = new("Frame", { Name = key, Size = O(SW, math.min(50, ROW - 4)), Position = O(2 + (i - 1) // PER * (SW + 12), 2 + (i - 1) % PER * ROW), BorderSizePixel = 0, Parent = list }, { S.border(C.ink, 2) })
 	rows[key] = { f = f, n = text({ Text = "", Size = O(SW - 20, 18), Position = O(10, 0), FontFace = S.COMIC, TextSize = 16, Parent = f }),
 		t = text({ Text = "", Size = O(SW - 20, 26), Position = O(10, 16), TextSize = SZ.caption, TextWrapped = true, TextYAlignment = TOP, Parent = f }) }
 end
@@ -225,7 +225,7 @@ local function bring(mark) -- the two of a scene, facing each other with their s
 		mine.dolls[one] = d
 		local floor = mark.CFrame * CFrame.new(0, -0.5, 0)
 		Dolls.put(d, #cast == 1 and floor or floor * CFrame.new(i == 1 and 2.7 or -2.7, 0, 0) * CFrame.Angles(0, (i == 1 and 1 or -1) * math.pi * 0.36, 0), workspace)
-		if #cast == 1 then
+		if #cast == 1 and not mark:GetAttribute("Living") then
 			d.hl.FillTransparency = 0.82
 			Dolls.silhouette(d, true, P.paper, Color3.fromRGB(210, 255, 226))
 		end
@@ -261,7 +261,7 @@ task.spawn(function()
 		task.wait(0.5)
 		local root = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
 		local best, far = nil, NEAR
-		if root and me:GetAttribute("Floor") == "dreams" then
+		if root and me:GetAttribute("Floor") then -- the Dream Bubbles, and the Lands' visitors (server/Life)
 			for _, mark in CollectionService:GetTagged("DreamScene") do
 				if not mark:IsDescendantOf(workspace) then continue end
 				local d = (mark.Position - root.Position).Magnitude

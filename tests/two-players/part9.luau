@@ -51,6 +51,7 @@ local function run()
 	check("a frog isn't anybody's before there is a quest", press(a, frog) == 1 and not (pa.Adventure.lofaf or {}).quest and next(pa.Adventure.lofaf.got) == nil)
 	local keeper = prompt(F, "Talk", "THE FROG KEEPER")
 	check("A talks to the keeper", press(a, keeper) == 1)
+	req(a, "talk", 1) -- the first time it says it knows John (server/Life)
 	check("and takes it on; B hasn't", req(a, "talk", 1) and pa.Adventure.lofaf.quest == "started" and not (pb.Adventure.lofaf or {}).quest)
 	req(a, "talk", 0)
 	check("A picks one up", press(a, frog) == 1 and pa.Adventure.lofaf.got.f1 == true)
@@ -140,6 +141,34 @@ local function run()
 	Research.tell("cleared", r, r.here)
 	check("John and Dave clear a floor side by side", L.list.john_dave.way ~= "side" or L.has(pa, "john_dave") and L.has(pb, "john_dave"))
 	req(a, "leave") req(b, "leave") task.wait(2)
+
+	------------------------------------------------------------------ the hidden rooms, and who lives there
+	local Life, Rooms = require(S.Life), require(S.Rooms)
+	Adventure.go(a, "lowas") Adventure.go(b, "lowas") task.wait(2)
+	local loft = Rooms.list.lowas
+	Rooms.enter(a, "lowas") Rooms.enter(b, "lowas") task.wait(1)
+	check("both in the organ loft", loft.inside[a] ~= nil and loft.inside[b] ~= nil and a:GetAttribute("Room") == "lowas" and b:GetAttribute("Room") == "lowas")
+	local ans = loft.answer()
+	for i, v in ans do if i < #ans then loft.do_(v) end end
+	check("not solved with one valve to go", not loft.done)
+	Rooms.leave(a) task.wait(0.4)
+	check("A goes back up, B is still there and nothing has reset", loft.inside[a] == nil and loft.inside[b] ~= nil and #loft.answer() == 1, #loft.answer())
+	Rooms.enter(a, "lowas") task.wait(0.5) loft.do_(loft.answer()[1]) task.wait(0.5)
+	check("B's last valve solves it for both", loft.done and pa.Secrets.organ == true and pb.Secrets.organ == true)
+	Rooms.leave(a) Rooms.leave(b) task.wait(1)
+	local worried = Lands.PEOPLE.lowas.worried
+	local at_ = worried.model.PrimaryPart
+	a.Character:PivotTo(CFrame.new(at_.Position + Vector3.new(4, 2, 3))) b.Character:PivotTo(CFrame.new(at_.Position + Vector3.new(-4, 2, 3))) task.wait(0.3)
+	Adventure.talk(a, worried) Adventure.talk(b, worried) task.wait(1)
+	local stood = at_.Position
+	Adventure.choose(a, 0) task.wait(2.5)
+	check("they wait while B is still talking", (at_.Position - stood).Magnitude < 0.05)
+	Adventure.choose(b, 0)
+	check("and walk on when nobody is", until_(14, function() return (at_.Position - stood).Magnitude > 1 end))
+	Life.dev("john") Life.met(a, "john") task.wait(0.3)
+	check("a visitor is met by whoever talks to him", pa.Adventure.met.john and not (pb.Adventure.met or {}).john)
+	Life.dev(nil)
+	Adventure.leave(a) Adventure.leave(b) task.wait(1)
 
 	------------------------------------------------------------------ what it adds up to
 	g = pb.Grist

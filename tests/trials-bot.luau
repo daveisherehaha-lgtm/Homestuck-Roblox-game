@@ -1,4 +1,4 @@
--- Plays any of the ten God Tier trials to its end, honestly: it stands where a player would and presses when they would. Paste into execute_luau (Client), out of the main menu.
+-- Plays any of the ten God Tier trials to its end, honestly: it stands where a player would and presses when they would. In a tools/solo.ps1 copy: require(game.ReplicatedStorage.Shared.TrialsBot)() on the Client, out of the main menu.
 -- Then: _G.go("dave") return _G.wait_(60)   -- john rose dave jade jane roxy dirk jake aradia vriska. Rose and Jane take longer than a minute: call _G.wait_ again.
 _G.errs = {} game:GetService("LogService").MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError then table.insert(_G.errs, m) end end)
 local RS, RunS = game.ReplicatedStorage, game:GetService("RunService")

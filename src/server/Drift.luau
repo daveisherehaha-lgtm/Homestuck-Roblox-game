@@ -218,7 +218,6 @@ local function letGo(b) -- it drifts off, with whoever is in it
 end
 
 ------------------------------------------------------------------ the ghosts: who might be at the meeting place, and what they say
-local BYE = { "See you around." }
 local GHOSTS = {
 	aranea = { hello = { "Oh, wonderful, somebody with time. Do you know, nobody ever asks me anything? I have it all prepared.", { "Tell me a story.", "story" }, { "How's Meenah?", "meenah" } },
 		story = { "There was a pirate, and a girl who read about her until the book fell apart. The pirate is who I'd have been. The girl was Vriska. I tried to tell her all this once, and she stole my hat.", { "And Meenah?", "meenah" }, tells = "vriska_aranea" },
@@ -260,17 +259,57 @@ local GHOSTS = {
 		wave = { "Hello hello! You have a friendly wave! Some people wave as if they were putting out a fire!", { "(Point at a heart.)", "heart" } },
 		heart = { "Yes! I know who likes everybody! I can see it from across the room! No, I'm not telling you who likes you! Look BEHIND you more!" } },
 }
+do -- more of them (PLAN2 Stage 5)
+	local more = {
+		aradia = { hello = { "oh hi. i was watching the edges. everything out there is falling apart, and it's doing it so well.", { "Doesn't that worry you?", "worry" }, { "You look cheerful.", "cheer" } },
+			worry = { "it used to not. nothing did. now everything does a little, and i like that much better.", { "You look cheerful.", "cheer" } },
+			cheer = { "i was dead for ages and it was very dull. i'd recommend being something else afterwards.", { "Doesn't it worry you, out there?", "worry" } } },
+		sollux = { hello = { "great. company. i'm only half here, so you can only be half annoying.", { "Which half?", "half" }, { "What are you working on?", "work" } },
+			half = { "the half with the headache. the other one's on a ship somewhere, having a worse one.", { "What are you working on?", "work" } },
+			work = { "a program that tells you if you're dead. it says yes twice and then crashes. so it works.", { "Which half of you is this?", "half" } } },
+		porrim = { hello = { "Hello there. Sit down, you look as if somebody has been explaining things to you.", { "Kankri.", "kankri" }, { "I like the tattoos.", "ink" } },
+			kankri = { "Ah. I've known him since he was small. He was exactly like that when he was small. I let him finish, and then I ask if he's eaten.", { "I like the tattoos.", "ink" } },
+			ink = { "Thank you. Every one of them is something somebody told me not to do.", { "Who was explaining things?", "kankri" } } },
+		mituna = { hello = { "HEY. HEY. WATCH THIS. NO WAIT. I FELL OVER ALREADY. DID YOU SEE IT?", { "It was amazing.", "yes" }, { "Are you hurt?", "hurt" } },
+			yes = { "I KNOW. I'M THE BEST AT IT. LATULA SAYS SO. SHE CLAPS EVERY TIME.", { "Are you hurt?", "hurt" } },
+			hurt = { "NO. HELMET. I DON'T REMEMBER WHY I ALWAYS WEAR IT. SOMEBODY SAID I SAVED EVERYBODY. THAT SOUNDS LIKE A LOT.", { "It does.", "yes" } } },
+		kurloz = { hello = { "(He looks at you. He doesn't say anything. He points at the empty space next to him, politely.)", { "(Stand there.)", "stand" }, { "Can you talk?", "talk" } },
+			stand = { "(You both look at the sky for a while. He nods, as if you had made a very good point.)", { "Can you talk?", "talk" } },
+			talk = { "(He shakes his head. He holds up one finger, and then puts it to where his mouth is sewn shut. You feel that you've been trusted with something, and that you'd rather not have been.)", { "(Stand next to him.)", "stand" } } },
+		horuss = { hello = { "Good day! I am feeling splendid. I decided to at breakfast, and have not looked at it since.", { "Is Rufioh around?", "rufioh" }, { "What's in the box?", "box" } },
+			rufioh = { "He was here a moment ago! He is always here a moment ago. We are very close.", { "What's in the box?", "box" }, tells = "rufioh_horuss" },
+			box = { "A machine for being content. It has a handle. If you stop turning the handle, nothing happens, and that is the frightening part.", { "Is Rufioh around?", "rufioh" } } },
+	}
+	for id, g in more do assert(not GHOSTS[id], "Drift: two of " .. id) GHOSTS[id] = g end
+end
+local KNOWS = { -- what they say to somebody they know, once a visit, before anything else
+	aranea = { vriska = "Vriska! Sit, sit. I've got as far as chapter nine, and you're in it. You come out of it quite well. Mostly.", meenah = "You came back! You never come back. Is somebody chasing you?" },
+	vriska = { terezi = "Oh. It's you. ...You look tired. That's not me being nice, I'm insulting you. Go to bed.", john = "Hey, dork! Still got both your arms? See, I worry. Nobody ever says so.", tavros = "Well, well. Look who's standing up.", kanaya = "Don't look at me like that. I'm eating fine. I'm dead. It's not even a thing." },
+	nepeta = { equius = "You came! You're late! I have been hiding behind that for an HOUR. Pretend you didn't see. Go out and come in again!", karkat = "Oh! Hi! I wasn't talking about you. Who said I was? The wall is private!", meulin = "You have my coat! No, I have yours! We are both so good at coats!" },
+	feferi = { sollux = "You came! And you've got both your halves on! Stay as long as you like. I had this one made with fewer stairs.", eridan = "Oh. Hello. You can sit over there. No, further. It's nice over there, I promise.", meenah = "Is that a crown under your hood? You keep it. I only ever wanted the fish." },
+	rufioh = { horuss = "Oh. Hey. Uh. You found me. Great. I was just, uh, about to be somewhere else.", tavros = "Hey, little man. Nice horns. No, really. They get in the way of everything, don't they?", damara = "Whoa. Okay. Hi. I'm sorry. I'm going to keep saying it until one of us believes me." },
+	tavros = { vriska = "Oh. Um. I practised something to say to you, and it was very good, and it's gone.", gamzee = "Hey, it's you. Do you want to, like, sit here and not say anything, like we used to.", rufioh = "Wow. You're, uh. You're who I'd have been if I'd been cool. No pressure on me, I guess." },
+	eridan = { feferi = "Fef. I wasn't waitin. I was just standin where you'd see me if you came.", kanaya = "Oh, good. The one who won. I'm not bringin it up. I'm just sayin that I noticed.", sollux = "You. Of all the people to be half dead at me.", karkat = "Kar! Finally. Do you have a minute? Do you have about nine hundred?" },
+	equius = { nepeta = "What is that behind the bench. I have no idea. I am completely unprepared for it.", aradia = "You are well. I am glad. I have a towel. I will be over here, with the towel.", gamzee = "Hail. I mean hello. I mean, please tell me what to do. I mean, do not.", dave = "Your music was improper. I have listened to it nine times in order to be certain." },
+	meenah = { aranea = "aw no. ok. ok. you can do ONE story. a short one. with a fight in it.", feferi = "nice tiara. looks better on me. it's literally the same one.", vriska = "ayy it's my captain. or i'm yours. we never did settle that.", karkat = "it's shouty! hey shouty. you're my favourite one of these." },
+	latula = { mituna = "THERE he is! Get over here! Mind the edge! Mind the OTHER edge!", terezi = "No way. It's me, but scary! That is so rad. Do the laugh.", dave = "Nice shades. Are you being cool on purpose? It's okay. So am I." },
+	kankri = { karkat = "Ah. You again. I've prepared a list of the assumptions in your last remark. Your last remark was \"what\".", porrim = "Yes, I have eaten. Yes. An apple. I don't see how that is relevant, and I'd like it noted that I resent the question.", dave = "I see you've chosen to wear red. I shan't say anything. I'll only observe that I've chosen not to." },
+	meulin = { nepeta = "IT'S YOU! You're so small! You're EXACTLY the right size! Show me your wall! I'll show you mine!", kurloz = "(She stops talking. She waves, very small. He waves back. You feel as if you should be somewhere else.)", karkat = "I know who you like! I know who you like! It's all over your face! It's all over EVERYBODY'S face!" },
+	aradia = { sollux = "there you are. both of you. i kept you a seat. i kept you two.", equius = "you built me a very good body once. i blew it up. i thought you should know it was my favourite one.", dave = "time player! what's it like, still being in it?", tavros = "you're walking! do it again! all the way round this time!" },
+	sollux = { feferi = "hey. i'm fine. i know you're going to ask. ...yeah, ok, i'll sit down.", karkat = "oh good, it's the noise. i missed it. don't tell anybody.", aradia = "hey, AA. how's the end of everything going.", eridan = "no. nope. i was here first. i was here twice." },
+	porrim = { kankri = "There you are. Have you eaten? Properly?", kanaya = "Look at you. You did your own hem. It's perfect. Don't let anybody tell you that you fuss.", rose = "So you're the one she keeps not mentioning. Loudly." },
+	mituna = { latula = "TULIP. TULIP. I DID THE THING. NOBODY SAW IT. I'LL DO IT AGAIN.", sollux = "YOU'VE GOT MY FACE. YOU CAN KEEP IT. IT'S A GOOD ONE.", kurloz = "HEY MAN. YOU'RE STILL MY BEST FRIEND. I FORGET WHY YOU LOOK SAD." },
+	kurloz = { meulin = "(He puts his hand on his chest. She does the same. Neither of them needs any help from you.)", gamzee = "(He looks at you for a long time. Then he bows. It's not a good feeling.)", mituna = "(He straightens your helmet. He does it very carefully, and he doesn't meet your eye.)" },
+	horuss = { rufioh = "There he is! You were just leaving? What luck, so was I! We can leave together!", equius = "What an upsettingly strong young man. I am so very happy for you.", meulin = "Hello! I AM FACING YOU SO THAT YOU CAN SEE MY FACE. IT IS HAPPY." },
+}
 Drift.GHOSTS = {}
 for id in GHOSTS do table.insert(Drift.GHOSTS, id) end
 table.sort(Drift.GHOSTS)
 for id, g in GHOSTS do -- into server/Adventure's shape, typed the way they type
-	local c = { id = "ghost_" .. id, title = Characters.list[id].name:upper(), color = Characters.list[id].color, start = function() return "hello" end, nodes = {} }
-	for key, n in g do
-		local choices = {}
-		for i = 2, #n do table.insert(choices, { n[i][1], to = n[i][2] }) assert(g[n[i][2]], "Drift: " .. id .. "." .. key .. " leads nowhere") end
-		table.insert(choices, BYE)
-		c.nodes[key] = { text = R.quirk(id, n[1]), choices = choices, tells = n.tells }
-	end
+	local c = Adventure.person("ghost_" .. id, id, g)
+	c.knows = {}
+	for who, line in KNOWS[id] or {} do c.knows[who] = R.quirk(id, line) end
+	c.knows[id] = c.knows[id] or "(you look at each other for a while. one of you is slightly see-through. you both check which.)"
 	GHOSTS[id] = c
 end
 function Drift.ghostAt(n) -- who, if anybody

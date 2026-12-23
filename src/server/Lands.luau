@@ -21,7 +21,7 @@ local Bonds = require(script.Parent.Bonds)
 local Cards = require(script.Parent.Cards)
 local Folk = require(script.Parent.Folk)
 
-local Lands = {}
+local Lands = { PEOPLE = { lowas = Adventure.PEOPLE, lolar = {}, lohac = {}, lofaf = {} } } -- PEOPLE: by id, for server/Life
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
 local PAPER, INK, GOLD = K.PAPER, K.INK, K.GOLD
 local PAY, XP = 150, 120
@@ -97,6 +97,7 @@ local function kit(id)
 			local face = c.face and O + c.face or O
 			c.model = Folk.new(c.kind or kind, "Consort_" .. c.id, CFrame.lookAt(at, V(face.X, at.Y, face.Z)), c.scale, c.look)
 			c.model.Parent = m
+			Lands.PEOPLE[id][c.id] = c
 			World.prompt(c.model.PrimaryPart, "Talk", c.title, 9).Triggered:Connect(function(pl)
 				Net.FX:FireAllClients("gesture", { model = c.model, move = "hello" })
 				Adventure.talk(pl, c)
@@ -246,6 +247,7 @@ local function lolar()
 	local lamp = K.ball(4, T.at(-62, 29.4, -44), hex("F8E040"), "Neon", m, K.NEON)
 	K.light(lamp, hex("FFE8A8"), 46, 0.8)
 	T.look(T.at(-62, 3, -38.6), "A DOOR IN THE LIGHTHOUSE", "It's locked from the outside. Somebody has scratched a line on the stone for every day the light has been on. The scratches are older than the building.")
+	Lands.WOOL = T.at(-44, 0.6, 22.6) -- where the thread goes under (server/Rooms)
 	T.look(T.at(8, 3, 12), "A STONE TABLET", "Fish, hundreds of them, cut very small and very well. Under them, in newer scratches: THERE USED TO BE THIS MANY. Then a sum, and the sum comes to none.")
 	solid(V(3, 3.6, 0.8), T.at(8, 1.6, 12) * A(-0.15, 0.4, 0), STONE, "Marble")
 	T.look(T.at(-14, 2, 22), "A BALL OF WOOL", "Purple. It has been rained on for years. It leads out into the sea, and it's still tied to something, and you decide not to pull it.")

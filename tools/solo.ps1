@@ -22,10 +22,11 @@ if (-not $t.Contains($anchor)) { throw 'ServerScriptService was not found in the
 $hook = Item 'Script' 'TestHook' ([IO.File]::ReadAllText("$PSScriptRoot\TestHook.luau"))
 $damage = Item 'ModuleScript' 'PvpDamage' ("return function()`n" + [IO.File]::ReadAllText("$PSScriptRoot\..\tests\pvp-damage.luau") + "`nend")
 $blank = Item 'ModuleScript' 'StickersTest' ([IO.File]::ReadAllText("$PSScriptRoot\StickersTest.luau")) # blank cards: shared/Stickers reads them in Studio only
+$bots = -join (@{ SessionBot = "session-bot"; TrialsBot = "trials-bot" }.GetEnumerator() | ForEach-Object { Item "ModuleScript" $_.Key ("return function()`n" + [IO.File]::ReadAllText("$PSScriptRoot\..\tests\$($_.Value).luau") + "`nend") }) # Client: require(game.ReplicatedStorage.Shared.SessionBot)()
 $shared = '<string name="Name">Shared</string></Properties>'
 if (-not $t.Contains($shared)) { throw 'Shared was not found in the build' }
 $mute = '<Item class="ReplicatedFirst" referent="TRF"><Properties><string name="Name">ReplicatedFirst</string></Properties>' + (Item 'LocalScript' 'TestMute' ([IO.File]::ReadAllText("$PSScriptRoot\TestMute.luau"))) + '</Item>'
-$t = $t.Replace($anchor, $anchor + $hook + $damage).Replace($shared, $shared + $blank).Replace('</roblox>', $mute + '</roblox>')
+$t = $t.Replace($anchor, $anchor + $hook + $damage).Replace($shared, $shared + $blank + $bots).Replace('</roblox>', $mute + '</roblox>')
 [xml]$check = $t # fails here rather than in Studio
 [IO.File]::WriteAllText($out, $t, (New-Object System.Text.UTF8Encoding($false)))
 $before = @(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | ForEach-Object Id)

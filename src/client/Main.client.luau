@@ -66,6 +66,7 @@ function FX.impulse(dir, speed, dur)
 end
 
 ------------------------------------------------------------------ combat input
+function Comps.busy() return UI.menuOpen or player:GetAttribute("Transforming") ~= nil end
 local function blocked() return UI.menuOpen or FX.inCinematic() or player:GetAttribute("Transforming") end
 local function act(kind, extra)
 	if blocked() then return end
@@ -305,6 +306,7 @@ end
 player:GetAttributeChangedSignal("Floor"):Connect(ambience)
 player:GetAttributeChangedSignal("Twist"):Connect(ambience)
 RunService.RenderStepped:Connect(function()
+	if skyPart then skyPart.ParticleEmitter.Enabled = player:GetAttribute("Room") == nil end -- indoors (server/Rooms)
 	if skyPart then skyPart.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position + skyPart:GetAttribute("Offset")) end
 end)
 

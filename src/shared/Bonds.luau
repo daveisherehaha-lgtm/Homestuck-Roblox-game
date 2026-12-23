@@ -183,6 +183,13 @@ secret("choice", "BOTH ANSWERS COST", "Four Lands have something asleep under th
 secret("frogsong", "RIBBIT", "In the Land of Frost and Frogs one frog sings a different note.", "It wasn't lost. It was waiting to see if anyone could tell.")
 secret("clockwork", "RIGHT ON TIME", "In the Land of Heat and Clockwork one clock is wrong. Somebody should tell it.", "It was four minutes and thirteen seconds slow, and very embarrassed.")
 secret("whiteink", "WRITTEN IN WHITE", "There are five white marbles where nobody would put a marble. Each one is a page.", "He wrote it in white, on white, so that only somebody rude enough to look would read it.")
+-- PLAN2 Stage 5: a room in each Land (server/Rooms), and the people and things that come and go (server/Life)
+secret("organ", "RETURN TO SENDER", "By an old pipe in Wind and Shade, it isn't only the imps that hum.", "Five pipes, all blowing at once. The wind found the door, and it was full of post.")
+secret("underlight", "WHAT THE LAMP WAS LOOKING AT", "In Light and Rain there's a thread you decided not to pull. Follow it into the water, and change your mind.", "The light had been shining down there the whole time, on the one dry thing in the land.")
+secret("ticks", "PLAYED IT BY EAR", "The biggest board in Heat and Clockwork has a back to it. Somebody never screwed it down.", "Three notes, four notes, five. He'd have said it was okay. He'd have meant it was good.")
+secret("nursery", "NOT YET", "One frog in a choir will teach you a note. There's a doorway waiting to hear it.", "Colours mix and spots add up, and one of them has stars in it and isn't ready.")
+secret("strangers", "FANCY MEETING YOU HERE", "People turn up in the Lands who don't live there. Have a word with four of them.", "They all said they were just passing. Not one of them was going anywhere.")
+secret("thoughts", "SOMEBODY ELSE'S TRAIN OF THOUGHT", "Asleep, you weigh hardly anything. Jump for what's drifting by, a dozen times.", "Twelve loose thoughts, none of them yours. One was about a shoe.")
 
 -- five entries in white ink: each belongs to a cue ball that somebody left lying about (server/Bonds)
 B.WHITE = {
