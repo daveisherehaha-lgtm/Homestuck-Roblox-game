@@ -35,7 +35,7 @@ The owner wrote this handover with Claude. Last brought up to date on 2026-12-23
 | Phase 4: Ancestor Archive | Done. `shared/Ancestors`, `server/Archive`, `server/AncestorFights`, `client/Forebears*`, `client/AncestorFX`; the last section of `HANDOFF.md` says what was and wasn't checked |
 | Phase 5: God Tier | Done. Risen to, not bought: `shared/Ascents`, `server/Ascents`, `client/Ascents`, `server/GodTier`, `client/GodTiers`. No modelled costume pieces: the owner turned them down twice |
 | Phase 6: trinkets and collections | Done. `shared/Cards`, `shared/Things`, `server/Cards`, `client/Album`; the last section of `HANDOFF.md` says what was and wasn't checked |
-| Phase 7: Dream Bubbles, planets, relationships, secrets | Next. On the night of 23 December the owner said to keep going while they sleep |
+| Phase 7: Dream Bubbles, planets, relationships, secrets | Done. `shared/Bonds`, `server/Lands`, `server/Drift`, `server/Bonds`, `client/Bonds`, `client/Consorts`; the last sections of `HANDOFF.md` say what was and wasn't checked |
 | Phases 8 to 10 | Not started |
 
 **Asked for on 23 December, for after ALL the phases are done:** redo the old, outdated models: maps, props and anything else that looks worse than the newer work. Not before Phase 10 is finished.

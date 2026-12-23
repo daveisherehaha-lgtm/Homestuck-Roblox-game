@@ -525,7 +525,7 @@ local function lofaf()
 		f:SetAttribute("Beat", i)
 		f.Parent = m
 		CollectionService:AddTag(f, "HS_Singer")
-		World.prompt(mid, "Listen", "A FROG IN THE CHOIR", 5).Triggered:Connect(function(pl)
+		World.prompt(mid, "Listen", "A FROG IN THE CHOIR", 7).Triggered:Connect(function(pl)
 			if i ~= 4 then Data.toast(pl, "RIBBIT. PERFECTLY IN TUNE.", "8AE06A", true) return end
 			Net.FX:FireClient(pl, "lore", { title = "THE FIFTH FROG", text = "It stops. It looks at you for some time. Then it sings one very small, very clear note that isn't in the song at all, and goes back to doing it wrong on purpose." })
 			Bonds.secret(pl, "frogsong")

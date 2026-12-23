@@ -2026,9 +2026,9 @@ The design first; what was built, and what was and wasn't checked, is at the end
 
 **Not checked:** the trinkets' strength over a whole session by a person, the hologram since it stopped glowing, phones, controllers, sound by ear, saving in the published place.
 
-## 24 December 2026: exploration and discovery, Phase 7 (IN PROGRESS)
+## 24 December 2026: exploration and discovery, Phase 7 (DONE)
 
-The design, so that whoever picks this up can carry on. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-exploration`.
+The design first; what was built and checked is at the end. The owner is asleep and said to keep going. Backup from before it: `backups/src-2026-12-24-before-exploration`.
 
 **Kept:** the Dream Bubbles (six memories and the hidden one), the salamander village in the Land of Wind and Shade, the character files, the lobby's own secrets. Phase 7 adds to them.
 
@@ -2036,3 +2036,25 @@ The design, so that whoever picks this up can carry on. The owner is asleep and 
 2. **Dream Bubbles that drift** (`server/Drift`): beyond the six fixed ones, three more that change every few minutes for everybody at once: a strange place each, with a scene of two people in it, and sometimes a ghost at the meeting place who will talk. Some come rarely.
 3. **Lands to walk in** (`server/Lands`): Light and Rain, Heat and Clockwork, Frost and Frogs, next to Wind and Shade, joined by their gates in the comic's order (John's leads to Rose's, hers to Dave's, his to Jade's, hers to John's). Each has its own consorts, a quest, things to look at that tell its story, a secret and something rare.
 4. **Secrets** (in `shared/Bonds` too): a page of riddles that fill in as they are solved, the old ones included, and a few entries in white ink.
+
+**Where it is in the code**
+- `shared/Bonds`: the 48 connections (`B.list`, each with its `way`: scene, doc, told or side), the scenes, the documents, the 17 secrets and the five white marbles. It checks itself when it loads.
+- `server/Bonds`: finding and paying (`Bonds.find`, `Bonds.secret`), documents on session floors, a few words when a session starts with two who know each other.
+- `server/Lands`: LOLAR, LOHAC and LOFAF at `Content.LANDS`, on the kit in the same file. `Lands.paint` corrects every scenery colour once (`shared/Paint`), so write colours as they should look.
+- `server/Drift`: three landings past the six memories, ten places (seven with scenes, three with nobody in them), twelve ghosts. What is where comes from the server's clock, so every server shows the same. `Drift.STAY` is 240 seconds.
+- `server/Folk` and `client/Consorts`: the sculpted salamanders, turtles, crocodiles and iguanas (they replaced the flat ones in the village too).
+- `client/Bonds`: the wall of string and the secrets page (FILES, then THE WALL), the slip for a new connection, and the people and ghosts in the bubbles, which are `Dolls` (one of each for the whole client, so only the nearest place has its people out).
+- A save keeps `Bonds`, `White`, `Ghosts`, `BondPay`, and `Adventure.lolar`, `.lohac`, `.lofaf`, `.small`. Old saves get them empty.
+- Two new goals: connections and secrets. The quest goal has a third step and counts the new Lands.
+- Test: `TestHook "bond"` (a connection, a secret or `"all"`), `"bonds"` (what is known), `"land"` (go to one), `"drift"` (1 to 3, what it holds, or `"go"`; `"ghost"`, who), `"touch"` (stand at the nearest prompt that says so).
+
+**Checked in Studio (muted)**
+- Alone: the three Lands, the ten bubble places, a scene listened to and learnt, a ghost talked to, the wall and the secrets page. No errors in the console.
+- Two players, part 9 (new): quests that are each player's own in one place, a frog gone for one and there for the other, the tune, a clock stopped early and at twelve, a scene heard only by who is there and paid once, what was left behind, a bubble letting go with somebody in it, a ghost, a document read by both, the steps paid once, junk refused.
+- Two players again after these changes: parts 4 (lobby), 5 (character files) and 6 (Ancestor Archive) pass.
+
+**Not checked**
+- How rare the rare bubbles feel over hours, the stray cards and small consorts in normal play, and a document found without the test tools.
+- Phones, controllers, and the sounds by ear.
+- The marbles in the lobby and the study are placed but not looked at.
+- Saving, which needs a published place.

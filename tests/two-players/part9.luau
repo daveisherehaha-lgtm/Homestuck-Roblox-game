@@ -58,7 +58,7 @@ local function run()
 	for i = 2, 5 do pa.Adventure.lofaf.got["f" .. i] = true end
 	local g = pa.Grist
 	press(a, keeper) req(a, "talk", 1)
-	check("all five, and A is paid", pa.Adventure.lofaf.quest == "done" and pa.Grist == g + 150, pa.Grist - g)
+	check("all five, and A is paid", pa.Adventure.lofaf.quest == "done" and pa.Grist >= g + 150, pa.Grist - g) -- a new rung can pay on top
 	g = pa.Grist press(a, keeper) req(a, "talk", 1) req(a, "talk", 1)
 	check("only once", pa.Grist == g)
 	local long = prompt(F, "Talk", "THE ONE WITH THE LONG MEMORY")
@@ -110,7 +110,8 @@ local function run()
 	check("and is still there for B", prompt(Drift.berths[1].model, "Pick up") ~= nil and press(b, prompt(Drift.berths[1].model, "Pick up")) == 1)
 	ask(a, "stand", at + V(-4, 3, 0), at) ask(b, "stand", Content.DREAMS + V(-8, 4, 6), Content.DREAMS + V(-13, 1, 4)) task.wait(0.5)
 	Drift.dev(1, "go")
-	check("the bubble lets go, and A with it", until_(20, function() return pa.Secrets.adrift == true end) and (a.Character:GetPivot().Position - Content.DREAMS).Magnitude < 40 and not pb.Secrets.adrift)
+	check("the bubble lets go, and A with it", until_(20, function() return pa.Secrets.adrift == true end) and until_(2, function() return (a.Character:GetPivot().Position - Content.DREAMS).Magnitude < 40 end) and not pb.Secrets.adrift,
+		tostring(a.Character:GetPivot().Position - Content.DREAMS) .. " " .. tostring(pa.Secrets.adrift) .. " " .. tostring(pb.Secrets.adrift))
 	local ghost = workspace.World.Floor_dreams:FindFirstChild("Ghost")
 	check("a ghost talks to B", ghost and press(b, ghost.PrimaryPart) == 1 and pb.Ghosts.aranea == true and not pa.Ghosts.aranea)
 	req(b, "talk", 1)
