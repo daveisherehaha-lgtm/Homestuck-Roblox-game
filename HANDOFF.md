@@ -2490,7 +2490,8 @@ The owner asked for it: update the experience, save it, turn on what it needs, k
 - A real purchase, a donation's or a pass's box, the boards across servers, phones.
 
 **Know this**
-- A Studio playtest of the real place now writes to the real saves. A *test* purchase confirmed there costs nothing but would add real grist and count for TOP SPENDERS (`Data.paid` was written for a Studio that doesn't save). Not fixed yet.
+- A Studio playtest of the real place now writes to the real saves. A *test* purchase confirmed there costs nothing but would add real grist and count for TOP SPENDERS (`Data.paid` was written for a Studio that doesn't save). **Fixed the same day:** `Data.pretend` says when a playtest has real saves, and then `server/Shop` gives nothing, counts nothing (passes too) and answers "not yet", so a real receipt is never lost. `TestHook "receipts"` has two checks for it: 20 of 20. The private game was updated with it (`9d0a92e`; opened again, all 178 scripts match). Nobody pressed Buy on a test purchase in the real place.
+- One of our 39 pictures, sounds and animations doesn't load there: animation 107379796892986, the dashboard's "Comic victory" pose (`OwnerActs`), which belongs to an owner's own account and not to the group. An animation has to be uploaded again under the group. Until then Studio asks about asset permissions at every publish, and the pose does nothing.
 - The place allows 60 players on a server; that was so before. Nobody has tried the lobby with more than three.
 - To release it publicly Roblox still wants game details and the content questionnaire. Both are the owner's to do.
 - Renaming in Experience Settings answered "New universe name is too long" and yet saved everything. The starting place had to be renamed by itself on the Creator Hub (Places).
