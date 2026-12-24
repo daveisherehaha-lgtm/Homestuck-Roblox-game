@@ -200,7 +200,8 @@ RunService.RenderStepped:Connect(function(dt)
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if not root or not hum then continue end
 		local side = e.slot == 1 and -1 or 1
-		local far = e.owner:GetAttribute("Follow") == "Loose" and 7 or 4
+		local loose = e.owner:GetAttribute("Follow") == "Loose"
+		local far = loose and 6 or 1 -- beside you, not behind: behind you is where the camera is, and it filled the screen from there
 		local moving = hum.MoveDirection.Magnitude > 0.1
 		if moving then e.still = t end
 		local idle = t - e.still > 3
@@ -219,7 +220,7 @@ RunService.RenderStepped:Connect(function(dt)
 		elseif idle and pers == "curl" then
 			target = (root.CFrame * CFrame.new(side * 2.5, -1.8, 0.5)).Position
 		else
-			target = (root.CFrame * CFrame.new(side * 2.5, 0, justHit and 1.5 or far)).Position
+			target = (root.CFrame * CFrame.new(side * (loose and 6 or 4), 0, justHit and 1.5 or far)).Position
 		end
 		if float then
 			local lift = (pers == "hover" and 3 or 1.6) + math.sin(t * 2 + e.slot) * (idle and pers == "curl" and 0.1 or 0.35)

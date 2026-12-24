@@ -224,6 +224,7 @@ return function(UI, gui, overlay)
 			s.icon, s.tint = Kit.pixels(a.kind, 6, onVoid(a.color or c.color), s.art)
 			for _, d in s.icon:GetChildren() do d.ZIndex = 3 end
 			s.name.Text, s.ult = a.name:upper(), a.ult
+			s.name.TextSize, s.name.TextWrapped, s.name.LineHeight = #a.name > 14 and 12 or #a.name > 11 and 13 or 15, #a.name > 14, 0.85 -- a long name on two small lines, not cut off (CALEDFWLCH...)
 			s.line.Color = a.ult and P.gold or P.paper
 		end
 		nameL.Text = c and c.name:match("^(%S+)"):upper() or ""

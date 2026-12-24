@@ -4,6 +4,7 @@ flinches and death tumbles. Purely visual; hitboxes follow the server's root par
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local U = require(script.Parent.Underlings)
 local Creatures = {}
 local A, N = CFrame.Angles, CFrame.new
@@ -31,7 +32,12 @@ local function keyOf(model)
 	return kind .. ":" .. v, kind, v
 end
 
+local FIRST = { "imp", "ogre", "basilisk", "lich" } -- every first floor has these, so they are built before anybody who may never turn up
+for _, kind in FIRST do
+	for v = 1, #LOOKS[kind] do table.insert(wanted, kind .. ":" .. v) end
+end
 for kind, looks in LOOKS do
+	if table.find(FIRST, kind) then continue end
 	for v = 1, #looks do table.insert(wanted, kind .. ":" .. v) end
 end
 for kind, looks in U.FOREBEARS do LOOKS[kind] = looks end -- after the queue: only when one is asked for
@@ -73,10 +79,61 @@ local function attach(model)
 	return b
 end
 
+-- A body standing between the camera and you goes thin, so a big foe behind you can't hide the whole fight. (The floors are open, so the
+-- camera never has a wall to push it in; it's always a body.)
+local THIN = 0.88
+local function thin(b, s, at, cam, head, dt)
+	local want = 0
+	if head then
+		local r = math.max(b.body.PrimaryPart.Size.X, b.h * 0.34) * s * 0.75 + 0.8
+		local line = head - cam
+		local t = math.clamp((at + Vector3.new(0, b.h * s * 0.5, 0) - cam):Dot(line) / math.max(line:Dot(line), 0.01), 0, 1)
+		local p = cam + line * t
+		local flat = (p - at) * Vector3.new(1, 0, 1)
+		if t < 0.86 and flat.Magnitude < r and p.Y > at.Y - 1 and p.Y < at.Y + b.h * s + 1 then want = THIN end
+	end
+	local was = b.thin or 0
+	local now = was + math.clamp(want - was, -dt * 5, dt * 5)
+	if now == was then return end
+	b.thin = now
+	for _, p in b.body:GetDescendants() do
+		if p:IsA("BasePart") or p:IsA("Decal") then p.LocalTransparencyModifier = now end
+	end
+end
+
+-- Somebody as tall as the Black King was a skirt and two boots from where the camera follows you. Near anybody that size it stands further back, and it
+-- goes back to where you had it afterwards.
+local TALL, REACH = 9, 48 -- studs: how tall counts, and from how near
+local mine -- where the player had the camera
+local function standBack(cam, tall, dt)
+	local pl = Players.LocalPlayer
+	local want = tall > TALL and math.clamp(tall * 1.75, 16, 34) or 0
+	if want == 0 and not mine then return end
+	if cam.CameraType == Enum.CameraType.Scriptable then return end
+	local d = (cam.CFrame.Position - cam.Focus.Position).Magnitude
+	if want > 0 then
+		mine = mine or d
+		local now = pl.CameraMinZoomDistance
+		if now < want then pl.CameraMinZoomDistance = math.min(want, math.max(now, math.min(d, want)) + dt * 16) end
+	else
+		pl.CameraMinZoomDistance = 0.5
+		if d > mine + 0.5 and mine > 2 then -- walked in, not jumped
+			pl.CameraMaxZoomDistance = math.max(mine, d - dt * 16)
+		else
+			pl.CameraMaxZoomDistance, mine = game:GetService("StarterPlayer").CameraMaxZoomDistance, nil
+		end
+	end
+end
+
 local shoved
-RunService.PreRender:Connect(function()
+RunService.PreRender:Connect(function(dt)
 	local folder = workspace:FindFirstChild("Enemies")
 	if not folder then return end
+	local cam = workspace.CurrentCamera
+	local me = Players.LocalPlayer.Character
+	local head = cam.CameraType ~= Enum.CameraType.Scriptable and me and me:FindFirstChild("HumanoidRootPart") -- the middle of you: an imp hides no more than that
+	head = head and head.Position
+	local tall = 0
 	local all = folder:GetChildren()
 	for _, model in CollectionService:GetTagged("HS_Sculpted") do table.insert(all, model) end -- story characters (server/Story), who are nobody's enemy
 	for _, model in all do
@@ -92,7 +149,10 @@ RunService.PreRender:Connect(function()
 		local push = shoved(b, s)
 		b.body.PrimaryPart.CFrame = CFrame.new(at) * push * CFrame.lookAlong(Vector3.zero, look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
 		if b.bar then b.bar.StudsOffsetWorldSpace = Vector3.new(0, b.h * s - down + 0.6, 0) end
+		thin(b, s, at, cam.CFrame.Position, head, dt)
+		if head and not b.hid and b.h * s > tall and ((at - head) * Vector3.new(1, 0, 1)).Magnitude < REACH and b.hum.Health > 0 and model.Parent == folder then tall = b.h * s end
 	end
+	standBack(cam, tall, dt)
 	for model in bodies do
 		if not model.Parent then bodies[model] = nil end
 	end

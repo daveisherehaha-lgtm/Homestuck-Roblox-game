@@ -25,6 +25,11 @@ require(script.Parent.Profile) -- the profile: what somebody shows of themselves
 local Stickers = require(script.Parent.Stickers) -- the collection, the four to hand and the ones that pop up
 require(script.Parent.Mastery) -- everybody's mastery: the window, a new level, and the end of it
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- it lay over the grist, the goals and the boons, and took the clicks meant for a window's right-hand buttons. The Esc menu still lists everybody
+task.spawn(function() -- Roblox's own green health bar came up over the grist whenever you were hurt; ours is at the bottom left. Its backpack would answer the number keys
+	for _, kind in { Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack } do
+		while not pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(kind, false) end) do task.wait(0.5) end
+	end
+end)
 local Poses = require(script.Parent.Poses)
 local Aim = require(script.Parent.Aim) -- who a blow goes for, taps on the screen, and the locked camera
 local Audio = require(script.Parent.Audio)

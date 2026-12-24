@@ -211,13 +211,15 @@ end
 
 -- The slips that come in at the side: out(w) is where one w wide waits, home(w, h, y) where it stops, y down the screen. On a phone that is where Dodge
 -- and Block are, so there they come up from below, between the stick and the abilities, and take turns: turn(slip) waits for the last one, over(slip) lets the next one in.
+-- In a fight the boons are dealt halfway down that side, so on a bigger screen they all use the corner under them, in turns as well.
 local lane
-function Kit.out(w, y, off) return Kit.short() and UDim2.new(0, 196, 1, 40) or UDim2.new(1, w + 20, y, off or 0) end
+local function fight() local me = game:GetService("Players").LocalPlayer return me:GetAttribute("Run") ~= nil or me:GetAttribute("Match") ~= nil end
+function Kit.out(w, y, off) return Kit.short() and UDim2.new(0, 196, 1, 40) or fight() and UDim2.new(1, w + 20, 1, -100) or UDim2.new(1, w + 20, y, off or 0) end
 function Kit.home(w, h, y, off) -- with a controller on a phone your health is down there, as on a PC: above it then, beside the menu
 	local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
-	return Kit.short() and UDim2.new(0, touch and 196 or 256, 1, -h - (touch and 14 or 168)) or UDim2.new(1, -w - 16, y, off or 0)
+	return Kit.short() and UDim2.new(0, touch and 196 or 256, 1, -h - (touch and 14 or 168)) or fight() and UDim2.new(1, -w - 16, 1, -h - 28) or UDim2.new(1, -w - 16, y, off or 0)
 end
-function Kit.turn(slip) while lane and lane ~= slip and Kit.short() do task.wait(0.1) end lane = slip end
+function Kit.turn(slip) while lane and lane ~= slip and (Kit.short() or fight()) do task.wait(0.1) end lane = slip end
 function Kit.over(slip) if lane == slip then lane = nil end end
 
 -- A piece of the HUD that is k times its size on a phone, where the HUD as a whole is half size.

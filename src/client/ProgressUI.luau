@@ -339,7 +339,8 @@ return function(UI, kit)
 	end
 
 	------------------------------------------------------------------ hit counter
-	local comboL = text({ Text = "", Size = UDim2.fromOffset(260, 80), Position = UDim2.new(0.5, 190, 0.36, 0), FontFace = S.COMIC, TextSize = 66,
+	local comboL = text({ Text = "", Size = UDim2.fromOffset(260, 80), Position = UDim2.new(0.5, -430, 0.36, 0), FontFace = S.COMIC, TextSize = 66, -- on the left: the boons are dealt on the right
+		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = C.white, TextStrokeTransparency = 1, Rotation = -7, Parent = gui })
 	local comboPop, hits, hitT = new("UIScale", { Parent = comboL }), 0, 0
 	function UI.comboHit(crit)

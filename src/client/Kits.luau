@@ -273,12 +273,19 @@ local function page(d, dur, hit)
 	return function() conn:Disconnect() gui:Destroy() end
 end
 
+local filmed -- the floor the last whole cutscene was on
 local function film(root, dur, step)
 	local hidden = {}
 	local d = casting
 	local kit = d and PAGE[d.char:GetAttribute("CharId") or ""]
 	local hit = kit and kit.hit
 	local done = kit and page(d, dur + HOLD, hit)
+	local here = kit and d.char:GetAttribute("CharId") .. tostring(player:GetAttribute("Run")) .. tostring(player:GetAttribute("Floor"))
+	if kit and filmed == here and player:GetAttribute("Run") then -- the camera goes along once a floor. After that you keep it, and the page is drawn round the fight
+		task.delay(dur + HOLD, done)
+		return
+	end
+	filmed = here
 	api.cinematic(dur + (hit and HOLD or 0), function(k)
 		if hit then -- the held frame: time on the lens stops at the hit for HOLD seconds
 			local t = k * (dur + HOLD)

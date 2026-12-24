@@ -322,7 +322,7 @@ function H.hit(d)
 	local big = math.clamp(w, 1, 2.6)
 	Strife.play(aspect, d.pos, B.hex(color), d.crit and 5 or 2.6 * (0.6 + big * 0.4), d.crit and 0.8 or 0.45, d.crit and 1 or 0.5)
 	if d.by == player then Strife.voice(aspect, "hit", d.crit and 0.4 or 0.2) end
-	highlight(d.model, "FFFFFF", 0.05 + 0.03 * big, 0.3)
+	highlight(d.model, "FFFFFF", 0.05 + 0.03 * big, d.model and d.model:GetExtentsSize().Y > 9 and 0.72 or 0.45) -- something big going all white with every blow is a strobe
 	if not (drawn(d.model) and Ink.hit(d.pos, d.crit and 2.6 or 1.1 + 0.4 * big)) then
 		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or math.floor(9 * big), d.crit and 45 or 28)
 	end
@@ -2386,7 +2386,11 @@ function H.ultimate(d)
 		Debris:AddItem(pillar, 0.75)
 		Strife.sound("thunder", mine and 0.6 or 0.25, 1.1)
 	end)
-	if mine then
+	local here = tostring(player:GetAttribute("Run")) .. tostring(player:GetAttribute("Floor"))
+	local again = mine and FX.closeup == here and player:GetAttribute("Run") -- the close-up once a floor (client/Kits film does the same): after that you keep the camera
+	if again then task.delay(0.95, shake, 0.5, 0.35) end
+	if mine and not again then
+		FX.closeup = here
 		local look = root.CFrame.LookVector
 		for _, e in workspace.Enemies:GetDescendants() do -- nobody walks in front of the close-up
 			if e:IsA("BasePart") and (e.Position - root.Position).Magnitude < 18 then

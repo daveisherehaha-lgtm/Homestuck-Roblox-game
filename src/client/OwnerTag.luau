@@ -126,7 +126,7 @@ local function plate(pl)
 		if bb.Enabled ~= show then bb.Enabled = show end
 		if not show then return end
 		if on ~= head then on, came, bb.Adornee = head, t, head end -- a new body: it is stamped down again
-		local s = (busy and 0.6 or 1) * (Kit.short() and 0.72 or math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 1, 1.5)) * math.clamp(1 - (d - 35) / 150, 0.45, 1)
+		local s = (busy and 0.6 or pl == me and 0.55 or 1) * (Kit.short() and 0.72 or math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 1, 1.5)) * math.clamp(1 - (d - 35) / 150, 0.45, 1) -- your own is a reminder, not a wall between you and the gates
 		local k = math.min((t - came) / 0.32, 1)
 		local now = s * (1 + 0.45 * (1 - k) ^ 2)
 		if math.abs(now - was) > 0.004 then

@@ -62,6 +62,17 @@ function Combat.devFill(player) -- Studio only (Main's dev "ult"): a full Aspect
 	pushAspect(player, st)
 end
 
+-- What a hit puts in the vial. It went by the damage alone, so somebody strong (damage grows with every rung, boon and upgrade) had their ultimate back
+-- three seconds after the last one, and the fight was mostly cutscenes. Now it runs in at a pace: a good start for hitting many at once, then so much a
+-- second. rate: 1, and more with the boons and upgrades that fill it faster.
+local FLOW, POOL = 5.5, 16 -- a second, and at once: from empty, about 15 s of hitting without a pause
+local function gain(st, n, rate)
+	local t = now()
+	local pool = math.min(POOL, (st.pool or POOL) + (t - (st.poolT or t)) * FLOW)
+	local got = math.min(n, pool)
+	st.pool, st.poolT = pool - got, t
+	st.aspect = math.min(100, st.aspect + got * rate)
+end
 function Combat.fill(player, n) -- some of an Aspect Vial
 	local st = Combat.state(player)
 	if (st.ultLock or 0) > now() then return end
@@ -192,7 +203,7 @@ local function pvpHit(e, amount, attacker, opts)
 	Data.tally(attacker, "dmg", real)
 	local st = Combat.state(attacker)
 	if (st.ultLock or 0) < t then
-		st.aspect = math.min(100, st.aspect + real * 0.35)
+		gain(st, real * 0.35, 1)
 		pushAspect(attacker, st)
 	end
 	markCombat(attacker)
@@ -286,7 +297,7 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 	if opts.stun then e.stunUntil = math.max(e.stunUntil, t + opts.stun * (e.def.boss and 0.35 or 1)) end
 	if st then
 		if (st.ultLock or 0) < t then
-			st.aspect = math.min(100, st.aspect + dmg * 0.35 * (1 + mod("aspect")))
+			gain(st, dmg * 0.35, 1 + mod("aspect"))
 			pushAspect(attacker, st)
 		end
 		markCombat(attacker)

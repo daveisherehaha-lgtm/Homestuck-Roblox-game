@@ -49,7 +49,7 @@ function SHOW.ownerjoin(d)
 		local fl = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.paper, BorderSizePixel = 0, ZIndex = 9, Parent = band })
 		tween(fl, 0.45, { BackgroundTransparency = 1 })
 	end
-	task.wait(5)
+	task.wait((player:GetAttribute("Run") or player:GetAttribute("Match")) and 1.8 or 4) -- not in front of a fight
 	tween(band, 0.22, { Size = U2(1, 0, 0, 0) }, nil, Enum.EasingDirection.In)
 	task.wait(0.25)
 	band:Destroy()
