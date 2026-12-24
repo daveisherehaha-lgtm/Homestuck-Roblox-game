@@ -154,7 +154,7 @@ function K.spirograph(cf, r, off, n, width, color, alpha, parent, paint) -- pain
 			local b = Instance.new("Beam")
 			b.Attachment0, b.Attachment1 = at[q], at[(q + 1) % 4]
 			b.CurveSize0, b.CurveSize1, b.Segments = r * 0.5523, r * 0.5523, 12
-			b.Width0, b.Width1, b.FaceCamera = width, width, true
+			b.Width0, b.Width1, b.FaceCamera = width, width, not paint
 			b.Color, b.Transparency, b.LightEmission, b.LightInfluence = ColorSequence.new(color), NumberSequence.new(alpha or 0.15), paint and 0 or 1, 0
 			b.Parent = core
 		end
@@ -336,7 +336,7 @@ end
 
 --[[ A building on Prospit or Derse ("spire" or "front"), h tall on a w by d foot, its front to -Z. This is only the plain solid stone, which
 is what fights touch; each player's own client/Moons gives it the comic's look (and leaves it as it is where meshes aren't allowed). ]]
-local STONE = { prospit = { B.hex("F0AA14"), B.hex("FFD23C") }, derse = { B.hex("7A1EC8"), B.hex("A83CEC") } }
+local STONE = { prospit = { B.hex("F0AA14"), B.hex("FFD23C") }, derse = { B.hex("7A1EC8"), B.hex("A83CEC") }, derse_low = { B.hex("5C1C98"), B.hex("7A2CB4") } }
 function K.moon(realm, piece, cf, w, h, d, parent, solid)
 	local m, c, props = Instance.new("Model"), STONE[realm], { CanCollide = solid == true, CastShadow = false }
 	m.Name = "MoonPiece"

@@ -302,6 +302,8 @@ local function film(root, dur, step)
 	local d = casting
 	local kit = d and PAGE[d.char:GetAttribute("CharId") or ""]
 	local hit = kit and kit.hit
+	if kit and os.clock() < (Kits.hush or 0) then return end -- a boss is having his page (FX H.phase): one at a time, and his first
+	Kits.paging = kit and os.clock() + dur + HOLD or Kits.paging
 	local done = kit and page(d, dur + HOLD, hit)
 	local here = kit and d.char:GetAttribute("CharId") .. tostring(player:GetAttribute("Run")) .. tostring(player:GetAttribute("Floor"))
 	if kit and filmed == here and player:GetAttribute("Run") then -- the camera goes along once a floor. After that you keep it, and the page is drawn round the fight
@@ -315,6 +317,12 @@ local function film(root, dur, step)
 			k = (t < hit and t or math.max(hit, t - HOLD)) / dur
 		end
 		local cf, fov, focus = step(k)
+		if cf and root.Parent and (cf.Position - root.Position).Magnitude < 60 then -- whoever it is about stays in the picture, also when somebody knocks them out of it
+			local v = cf:PointToObjectSpace(root.Position + V(0, 1, 0)).Unit
+			local off, most = math.acos(math.clamp(-v.Z, -1, 1)), math.rad((fov or 70) / 2) * 0.7
+			local axis = V(0, 0, -1):Cross(v)
+			if off > most and axis.Magnitude > 0.001 then cf *= CFrame.fromAxisAngle(axis.Unit, off - most) end
+		end
 		local enemies = workspace:FindFirstChild("Enemies")
 		if cf and enemies and root.Parent then
 			local a, ab = cf.Position, root.Position + V(0, 1, 0) - cf.Position
@@ -339,8 +347,10 @@ local function film(root, dur, step)
 			for _ = 1, 4 do
 				local hitR = workspace:Spherecast(cf.Position, 1.2, to - cf.Position, rp)
 				if not hitR or (hitR.Position - to).Magnitude < 3 then break end
-				hidden[hitR.Instance] = true
-				hitR.Instance.LocalTransparencyModifier = 1
+				local all = { hitR.Instance }
+				local m = hitR.Instance.Transparency >= 1 and hitR.Instance:FindFirstAncestorOfClass("Model")
+				if m and #m:GetChildren() < 16 then all = m:GetDescendants() end -- a building is a stone nobody sees with its picture beside it (client/Moons): both go
+				for _, p in all do if p:IsA("BasePart") then hidden[p] = true p.LocalTransparencyModifier = 1 end end
 				rp:AddToFilter(hitR.Instance)
 			end
 		end

@@ -203,7 +203,7 @@ local function common(rock, ground, opts)
 			end
 		end
 	end
-	SP(CF(0, 0.5, 0) * A(math.pi / 2, 0, 0), 13, 9, 9, 0.3, GREEN:Lerp(Color3.new(), 0.3), 0.5, 0.06, true)
+	SP(CF(0, 0.2, 0) * A(math.pi / 2, 0, 0), 13, 9, 9, 0.3, GREEN:Lerp(Color3.new(), 0.3), 0.5, 0.06, true)
 	SP(CF(0, opts.gate or 118, -150) * A(0.25, 0, 0), 24, 16, 9, 1, GREEN, 0.15, 0.1)
 	SP(CF(0, (opts.gate or 118) + 4, -156) * A(0.25, 0, 0), 14, 10, 7, 0.6, PAPER, 0.4, -0.2)
 	GL(CF(0, opts.gate or 118, -190), 130, GREEN, 0.86)

@@ -90,7 +90,7 @@ local function thin(b, s, at, cam, head, dt)
 		local t = math.clamp((at + Vector3.new(0, b.h * s * 0.5, 0) - cam):Dot(line) / math.max(line:Dot(line), 0.01), 0, 1)
 		local p = cam + line * t
 		local flat = (p - at) * Vector3.new(1, 0, 1)
-		if t < 0.86 and flat.Magnitude < r and p.Y > at.Y - 1 and p.Y < at.Y + b.h * s + 1 then want = THIN end
+		if t < 0.86 and flat.Magnitude < r and p.Y > at.Y - 1 and p.Y < at.Y + b.h * s + 1 then want = b.h * s > 9 and 0.7 or THIN end -- a boss stays somebody
 	end
 	local was = b.thin or 0
 	local now = was + math.clamp(want - was, -dt * 5, dt * 5)

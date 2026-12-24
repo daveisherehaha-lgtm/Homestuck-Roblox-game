@@ -1900,6 +1900,9 @@ function H.rackoff(d) if rolling[d.model] then rolling[d.model]() end end
 function H.phase(d) -- the fight turns
 	if (player:GetAttribute("Run") or player:GetAttribute("Zone")) ~= d.run then return end
 	Creatures.windup(d.model, 1.2)
+	local wait_ = math.clamp((Kits.paging or 0) - os.clock(), 0, 3) -- not on top of somebody's ultimate
+	Kits.hush = os.clock() + wait_ + 2.2
+	if wait_ > 0 then task.wait(wait_) end
 	Strife.page({ big = d.big, small = d.small, color = B.hex("BD2438"), hold = 1.7 })
 	Strife.sound("thunder", 0.6, 0.7)
 	FX.sound("slam", 0.8)
@@ -2267,7 +2270,14 @@ function H.talk(d)
 	if d.model and Creatures.play(d.model, "talk") then return end -- a consort's jaw (client/Consorts)
 	if d.model and FX.comps then FX.comps.talk(d.model, math.clamp(#d.text * 0.035, 1, 5)) end
 end -- a consort's line (server/Adventure)
-function H.toast(d) FX.ui.toast(d.text, d.color, d.small) end
+function H.toast(d)
+	local root = d.text == "DODGED" and rootOf(player.Character) -- said where it happened, not in a box
+	if root then
+		if os.clock() - (FX.dodged or 0) > 0.5 then FX.dodged = os.clock() shout(root, 3.4, "DODGED", d.color, 1.3, 0.55) end
+		return
+	end
+	FX.ui.toast(d.text, d.color, d.small)
+end
 function H.order(d) -- server/Events: somebody at a terminal, or somebody much older
 	FX.ui.title(d.voice and d.text or "==> " .. d.text, not d.voice and string.format("COMMAND %d OF 3 · %d SECONDS", d.n, d.secs) or nil, d.voice and "E8E8F0" or "4AC92B", d.voice and d.secs or 3)
 	FX.sound("slam", 0.2)

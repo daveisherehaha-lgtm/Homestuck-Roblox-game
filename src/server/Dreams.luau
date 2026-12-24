@@ -105,14 +105,14 @@ local MEMORIES = {
 	{ id = "lohac", title = "HEAT AND CLOCKWORK", color = "FFD8C0", rise = 9, at = V(0, 2, -8), floor = { "3A2A2C", "DiamondPlate" },
 		text = "A land that is one huge machine standing in lava. Everything ticks. Someone up here was trying very hard to look like none of it bothered him.",
 		build = function(c)
-			K.gear(c * CF(-5, 8, 8), 15, hex("B07A3C"), INK, m, 2, true)
-			K.gear(c * CF(7, 5, 6) * A(0, 0.3, 0.4), 9, hex("96705C"), INK, m, 1.6, true)
+			K.gear(c * CF(-6, 9, 16), 15, hex("B07A3C"), INK, m, 2, true)
+			K.gear(c * CF(9, 5, 16) * A(0, 0.3, 0.4), 9, hex("96705C"), INK, m, 1.6, true)
 			for s = -1, 1, 2 do -- lava in channels, with a lip to them
 				deco(V(3, 0.3, 26), c * CF(s * 14, 0.05, 0), hex("FF6A1F"), "CrackedLava")
 				for e = -1, 1, 2 do deco(V(0.5, 0.7, 26), c * CF(s * 14 + e * 1.75, 0.2, 0), hex("5A3A34"), "Metal") end
 			end
 			K.gear(c * CF(-8, 0.3, -9) * A(math.pi / 2, 0, 0), 7, hex("8A5A3C"), INK, m, 0.8) K.gear(c * CF(-3.6, 0.25, -14.4) * A(math.pi / 2, 0, 0.3), 5.4, hex("B07A3C"), INK, m, 0.7)
-			K.gear(c * CF(-17.5, 7, 5) * A(0, 0.9, 0), 11, hex("7A5040"), INK, m, 1.6, true) K.gear(c * CF(17, 11, 7) * A(0, -0.8, 0), 13, hex("A8703A"), INK, m, 1.8, true)
+			K.gear(c * CF(-18.5, 7, 8) * A(0, 0.9, 0), 11, hex("7A5040"), INK, m, 1.6, true) K.gear(c * CF(18, 11, 10) * A(0, -0.8, 0), 13, hex("A8703A"), INK, m, 1.8, true)
 			for i, q in { { 3, 14, 15 }, { -1.5, 16, 19 }, { 14, 12, 12 } } do -- chimneys, still going
 				K.cyl(q[3], 2.6, c * CF(q[1], q[3] / 2, q[2]), hex("4A3234"), "Metal", m, { CanCollide = true }) K.cyl(1, 3.4, c * CF(q[1], q[3], q[2]), hex("6A4640"), "Metal", m)
 				K.emitter(K.part(V(1, 1, 1), c * CF(q[1], q[3] + 1, q[2]), INK, nil, m, { Transparency = 1 }), hex("6A5A5E"), 3, 4, 4, 3.4, 12, { LightEmission = 0 })
@@ -127,11 +127,11 @@ local MEMORIES = {
 	{ id = "derse", title = "THE PURPLE MOON", color = "E0CCFF", rise = 2, at = V(-8, 2, -6), floor = { "5C3C98", "Cobblestone" },
 		text = "Derse. The dreamers here sleep in tall purple towers, and the walls are thin enough to hear what is singing on the other side of the sky.",
 		build = function(c)
-			K.moon("derse", "dream", c * CF(4, 0, 8), 9, 36, 9, m, true)
-			K.moon("derse", "spire", c * CF(-9, 0, 9), 3.4, 17, 3.4, m, true)
+			K.moon("derse_low", "dream", c * CF(4, 0, 8), 9, 36, 9, m, true)
+			K.moon("derse_low", "spire", c * CF(-9, 0, 9), 3.4, 17, 3.4, m, true)
 			solid(V(7, 1.4, 3.6), c * CF(-2, 0.7, -2), hex("5A3A94"), "Slate")
 			deco(V(2.4, 0.6, 3), c * CF(-4.4, 1.7, -2), hex("D0A8FF"), "Fabric")
-			for i, q in { { 14, 5, 2.6, 14 }, { -16, 2, 2.2, 10 }, { 15.5, -4, 1.8, 8 }, { -2.5, 15, 2.8, 22 }, { 11, 13.5, 2.4, 19 } } do K.moon("derse", "spire", c * CF(q[1], 0, q[2]), q[3], q[4], q[3], m, true) end
+			for i, q in { { 14, 5, 2.6, 14 }, { -16, 2, 2.2, 10 }, { 15.5, -4, 1.8, 8 }, { -2.5, 15, 2.8, 22 }, { 11, 13.5, 2.4, 19 } } do K.moon("derse_low", "spire", c * CF(q[1], 0, q[2]), q[3], q[4], q[3], m, true) end
 			for i, q in { { 7, -12 }, { -6, -15 }, { -14, -8 } } do -- the lamps they keep lit, in case
 				local at = c * CF(q[1], 0, q[2])
 				K.cyl(4.6, 0.4, at * CF(0, 2.3, 0), INK, nil, m) deco(V(1.1, 1.3, 1.1), at * CF(0, 5, 0), hex("D0A8FF"), "Neon", K.NEON) K.spike(at * CF(0, 5.6, 0), 1.6, 1.1, INK, nil, m)

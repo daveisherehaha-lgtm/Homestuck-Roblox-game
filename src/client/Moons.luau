@@ -29,6 +29,7 @@ local R90, R180 = math.pi / 2, math.pi
 local TONE = {
 	prospit = { light = hex("FFD21E"), mid = hex("F7AE0A"), shade = hex("F08E08"), deep = hex("B85806"), collar = hex("F27C0C") },
 	derse = { light = hex("BE3CF6"), mid = hex("8E1EDC"), shade = hex("6414C8"), deep = hex("260A78"), collar = hex("4A1CE0") },
+	derse_low = { light = hex("7A2CB4"), mid = hex("5C1C98"), shade = hex("42128C"), deep = hex("1C0858"), collar = hex("34149C") }, -- in a Dream Bubble, which has more light in it than Derse
 }
 Moons.TONE = TONE
 
@@ -422,7 +423,7 @@ local function template(realm, piece)
 		ready[key] = "busy"
 		local ok, err = pcall(function()
 			local k = kit(TONE[realm])
-			local size = MAKE[piece](k, realm)
+			local size = MAKE[piece](k, realm == "derse_low" and "derse" or realm)
 			local bright = #k.s.T == 0 -- nothing to it but light: a flame, falling water
 			if bright then k.s, k.lit = k.lit, k.s end
 			local built = require(script.Parent.Carve)({ { k.s, { ink = 0 } } })

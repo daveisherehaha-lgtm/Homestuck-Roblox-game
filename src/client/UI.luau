@@ -98,6 +98,11 @@ local objState = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = U
 local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim2.new(0.5, -260, 0, 164), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 
+UI.bossBar:GetPropertyChangedSignal("Visible"):Connect(function() -- up there is where a boss has his face: while one is on, they come up over the abilities
+	local on = UI.bossBar.Visible
+	toasts.Position = on and UDim2.new(0.5, -260, 1, Kit.short() and -470 or -490) or UDim2.new(0.5, -260, 0, 164)
+	toasts.UIListLayout.VerticalAlignment = on and Enum.VerticalAlignment.Bottom or Enum.VerticalAlignment.Top
+end)
 function UI.toast(msg, color, small) -- (no new locals out here: this file is at Luau's limit of 200)
 	local me = game:GetService("Players").LocalPlayer
 	if me:GetAttribute("Run") or me:GetAttribute("Match") then -- two at a time in a fight: whatever is oldest makes room
@@ -152,7 +157,9 @@ local titleToken = 0
 function UI.title(main, sub, color, dur)
 	titleToken += 1
 	local my = titleToken
-	titleL.Text, subL.Text = main or "", (sub or ""):upper()
+	titleL.TextSize, titleL.Text, subL.Text = 60, main or "", (sub or ""):upper()
+	local room = overlay.AbsoluteSize.X * 0.88 - 80 -- a long command is written smaller rather than off the screen
+	if titleL.TextBounds.X > room then titleL.TextSize = math.max(24, math.floor(60 * room / titleL.TextBounds.X)) end
 	titleBar.BackgroundColor3 = hex(color or "000000")
 	titleG.Visible = true
 	titleG.Position = UDim2.new(0.06, -40, 0.62, 0)
