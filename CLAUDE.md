@@ -55,6 +55,7 @@ Read these before you change anything:
   - `Archive` is the Ancestor Archive: how each ancestor is found, the room in the book, and the pages people step into (scenes, talk, winning). `AncestorFights` decides their moves. It listens to `Research.hook`, so that `Runs` never requires it.
   - `Cards` is the captchalogue: objects on the floors, the alchemiter, trinkets, made weapons and what a page of the album pays.
   - `Ascents` is how a God Tier is reached: the deeds, the bed on its floor and the ten trials. `GodTier` is what sets each apart in a session, and getting up once. `Combat` calls it.
+  - `Reverie` is the six short games in the Dream Bubbles (`shared/Reveries` has the list and the pay, `client/Reverie` draws them). A save keeps `Reverie`.
   - `Adventure` is John's Land and every conversation in the world; `Lands` builds the other three Lands, `Folk` puts consorts down in them. `Drift` runs the Dream Bubbles that come and go, and the ghosts. `Bonds` is finding out who is what to whom, and the secrets.
   - `Boons` is what the boons do, on hooks in `Combat` (`worth`, `struck`, `casted`, `dodged`, `evaded`, `soften`, `stung`). `Events` is what happens on a floor and its twist; `Runs` calls it. `Events.force` is for tests.
   - `BossFights` is what is said in a boss fight and what the ground does in its second half; `Enemies.turn` starts that half with the numbers of `shared/Bosses`. `Audience` is three verses in front of a Denizen.
@@ -69,6 +70,7 @@ Read these before you change anything:
   - `Guide` counts a new player's first steps and keeps the pinned goal.
 - **Client:**
   - `Main.client` binds input and abilities.
+  - `Aim` is taps on a phone, the camera lock and who a blow is meant for.
   - `UI` is the lobby side menu and its windows.
   - `Hud` is the in-fight HUD.
   - `Menu`, `MenuWorld`, `Intro` and `Database` are the main menu.
@@ -134,7 +136,7 @@ Read these before you change anything:
 - **Tools:** `tools/solo.ps1` opens a muted test copy, `tools/two.ps1` runs the two-player tests, `tools/comic` searches the comic and downloads panels. `NEXT_CLAUDE.md` has the whole routine.
 - **Testing with the Roblox Studio MCP:**
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
-  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife, 15 for the owners' dashboard against an ordinary player): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
+  - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife, 15 for the owners' dashboard against an ordinary player, 16 for the games in the Dream Bubbles): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
 - **Saving:** works in the Roblox place since 24 December 2026 (API access is on), **also in a Studio playtest of it: that writes to the real saves.** So never use dev keys or the dashboard there (a test purchase gives nothing, by design); test in a copy (`tools/solo.ps1`), where the HUD says it isn't saving, which is expected.
 

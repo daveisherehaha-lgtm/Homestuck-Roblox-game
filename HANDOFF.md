@@ -2467,7 +2467,7 @@ All of it at the owner's word. Backup from before: `backups/src-2026-12-23-befor
 **Not checked:** Roblox's own purchase box, a real purchase, saving, and the board across servers. All four need the published place.
 - In a test copy the box doesn't come up, for a pass or for a product, and nothing is said about it. Most likely because the copy is a loose file (place 0): since 30 May 2026 a product only sells inside the game it belongs to. So it only works in CHECKERFALL, and **the first thing to try after publishing is one press on GIVE 10.** (Tried on 24 December, next section: the box does come up. The picture tool of the Studio connection can't see Roblox's own boxes, so it may have been there all along.)
 
-## 24 December 2026: the game is on Roblox as "[BETA] SUPABURB", privately (newest)
+## 24 December 2026: the game is on Roblox as "[BETA] SUPABURB", privately
 
 The owner asked for it: update the experience, save it, turn on what it needs, keep it in playtesting, and call it [BETA] SUPABURB.
 
@@ -2501,3 +2501,39 @@ The owner asked for it: update the experience, save it, turn on what it needs, k
   - What is in it: the terminal's warning, the four silhouettes, the board falling into place, a crane shot over each of the four Lands, Prospit and Derse, six bosses with their cards, Typheus and Yaldabaoth, four awakenings, sixteen seconds of fighting, the title's own letters landing one on each note of the theme, and Lord English's plinth. All of it was filmed in a Studio test copy (bosses and floors called up with the test commands, invincible, HUD hidden). Lord English is only an exhibit in the Trophy Hall, not a fight.
   - `cover/trailer/cut.sh` holds the shots, `cover/trailer/music.py` makes the score, our own, from the theme's eight notes, with no samples; both lie on the same timeline. The takes are in `backups/trailer-takes-2026-12-24` (989 MB, `raw` and `raw2`).
   - Checked: -14 LUFS, no unmeant black or frozen frames, and no strobing (`cover/trailer/flashes.py`; an earlier cut did strobe, so run it after every change). Nobody has listened to the music yet: it was only measured.
+
+## 24 December 2026, night: phones can fight, the Dream Bubbles rebuilt, a harsh fan's list worked through (newest)
+
+The owner asked for: hitting on a phone without a button, shift lock, a night of playtesting and fixing, then one subagent as a sixteen-year-old Homestuck fan who thinks most games are slop, and improvements from what it says, "especially the dream bubbles area and also fighting and vfx". Allowed for the night: update the private game, push this branch, change whatever the fighting needs.
+
+**Phones and the camera** (`client/Aim`, `shared/Prefs`)
+- A tap attacks who is tapped, or the nearest; holding is a heavy. Nothing has to be pressed.
+- Lock camera: Shift, a controller's right stick, or a button on a phone. **Dodge moved from Shift to C**; a save that had it on Shift follows.
+
+**What the fan said** (out of 10, before → after a first round; its last list was worked through too, but not scored again)
+Dream Bubbles 3 → 7, fighting feel 5 → 6, effects 5 → 6, bosses 6 → 7, combat UI 4 → 4.
+
+**The Dream Bubbles**
+- The Furthest Ring round them (`Arena`, "dreams"): dark, with the arms of something very big. A ghost in each of the six bubbles (`Drift` HOMES), torn-out pages instead of glowing blocks, each memory dressed as its place.
+- **Six short games**, one in each memory (`shared/Reveries` has the list and the numbers, `server/Reverie` runs them, `client/Reverie` draws them): CAKE WEATHER, THE RIGHT FROG, DON'T TOUCH THE FLOOR, DREAMSELF (you fly where you look), CLOUD READING, MOVE LIKE A KNIGHT. Together or alone. Grist once a day for each (40 and 6 a point, 160 at most), 600 once for doing well in all six. A save keeps `Reverie`. No stickers and nothing for Robux in it.
+
+**The fighting: every change to a number**
+- The Aspect Vial fills at a pace (`Combat` gain: 5.5 a second, 16 at once; boons and upgrades still multiply). It was 0.35 of the damage without a limit, so a strong player cast an ultimate every few seconds. Now about every 14 seconds.
+- The first floor's underlings wait until the first boons are picked, 10 seconds at most.
+- Ultimate: the whole film once a floor, after that only its page round the fight.
+- Damage, cooldowns, hitboxes and boss health: not changed.
+
+**How it reads**
+- Danger is one thing everywhere: ink edge, white line, dark red that fills up. Only heavy blows and criticals flash white; a hit holds both for a moment; ordinary underlings burst into grist; swings are inked crescents.
+- The camera steps back from anybody taller than 9 studs, and bodies between it and you go thin. An arrow points to a boss who is off the screen. While a boss is on, messages come up over the abilities instead of over his face; "DODGED" is said over your head. A boss's page and an ultimate's take turns.
+- Whoever casts stays in the picture during an ultimate (`Kits` film).
+- Less glow: bloom 0.55 → 0.4, spirographs on the ground are painted, the Veil is darker.
+
+**Checked in Studio (muted)**
+- Two players: parts 1, 2, 3, 9 and the new 16 (57 checks: both in all six games, stopping, pay, waking up in the middle of one).
+- Alone: all six games played by a script; whole sessions by the session bot on this and earlier builds of the night: karkat, rose, john, terezi, bro, vriska, gamzee, kanaya, roxy, dirk, aradia, dad, porrim, mom won; **jade lost twice and was losing a third time; dave lost once, at depth 7**. The bot fights everybody up close, so that says little about a person playing Jade, but watch her.
+- A simulated iPhone 11: tapping, holding, the lock, the lobby, a dream game, a session.
+
+**Not checked:** a real phone, a controller, the Roblox app, more than three players, sound by ear.
+
+**Left from the fan's list:** boon cards stay up in the middle of a fight; thirteen buttons in the lobby are a lot; props that change one by one while a drifting bubble changes.
