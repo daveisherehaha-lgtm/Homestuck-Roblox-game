@@ -2537,3 +2537,5 @@ Dream Bubbles 3 → 7, fighting feel 5 → 6, effects 5 → 6, bosses 6 → 7, c
 **Not checked:** a real phone, a controller, the Roblox app, more than three players, sound by ear.
 
 **Left from the fan's list:** boon cards stay up in the middle of a fight; thirteen buttons in the lobby are a lot; props that change one by one while a drifting bubble changes.
+
+**On Roblox:** the build of `e737177` went into the private [BETA] SUPABURB on the morning of 24 December, on the owner's word ("update it but keep it private"). Opened again from Roblox: place version 13, all 182 scripts have the same fingerprint as `src/`, and Open Cloud says visibility PRIVATE. Version 11, which was there before, matched `9d0a92e` and is kept in `backups/supaburb-place-v11-2026-12-24` (this PC) and in Roblox's version history. The new version was not played in the real place, only in copies. To the owner "publish" sounds like making the game public: say "update the private game" instead. Studio's File menu can't be clicked in the background, so publishing needs full-screen control for a minute.
