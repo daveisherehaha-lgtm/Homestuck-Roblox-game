@@ -8,5 +8,5 @@ backups/
 claude-backup.ps1
 references/
 
-# the preview video itself (85 MB): cover/trailer/cut.sh makes it from the takes in backups/
+# the preview video itself (89 MB): cover/trailer/cut.sh makes it from the takes in backups/
 cover/trailer/*.mp4
