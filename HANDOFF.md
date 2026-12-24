@@ -2662,11 +2662,11 @@ Until now a controller could fight and use the main menu, and that was all: no w
 - The dashboard's TESTING and EVENTS pages broke for an owner alone on a server (`controls` in `client/OwnerPages`: the first person offered was nobody). It was in the owner's own Roblox log.
 - The turning figure in the windows could break for every character until you left: two stands asking for the same character at once kept it twice (`client/Stand`).
 
-**Checked in Studio (muted):** all 36 characters in the mastery and wardrobe windows, the TESTING page; every part of the owner bot (floors 45 of 45, self 29 of 29, session 14, gods 18, foes 22, bosses 16; reward 25 of 26, the one was the test's own order: the rung was already 50). No script errors. **Not checked:** the two fixes with two players.
+**Checked in Studio (muted):** all 36 characters in the mastery and wardrobe windows, the TESTING page; every part of the owner bot (floors 45 of 45, self 29 of 29, session 14, gods 18, foes 22, bosses 16; reward 25 of 26, the one was the test's own order: the rung was already 50). Two players, part 15 (the dashboard): all 56 passed on the second run; on the first, two lines about leaving the menu failed while a video was being rendered on the same PC. No script errors. **Not checked:** the turning figure with two players.
 
 **The videos** (`cover/promo`, the mp4s are not in git)
 - `tiktok-1-who-are-you-picking`, `tiktok-2-lock-in`, `tiktok-3-every-door`: upright, 17 to 23 s, they say "soon on roblox".
-- `release-coming-soon` and `release-out-now`: 84 s, wide, the same but for the last line. The second is for the day the game is public.
+- `release-coming-soon` and `release-out-now`: 84 s, wide, the same but for the last line. Files ending in `-phone` are smaller copies. The second is for the day the game is public.
 - Four real avatars in them (the owner, DOWNRIGHTCH33KY and the two early testers), and extras on Roblox's plain body. No user names are shown. **Ask those three before posting.** Nothing has been posted anywhere.
 - Everything is recorded in the game. The music is ours, from the game's theme (`score.py`); nobody has judged it by ear yet, only its loudness was measured.
 - Remake: `solo.ps1 film -Film` opens a copy with co-stars and a camera (`tools/film`, both files say how at the top), takes go to `backups/film-2026-12-24/takes`, `score.py` makes the music, `cut.py` cuts what `edits.py` lists, `../trailer/flashes.py` checks for strobing.
