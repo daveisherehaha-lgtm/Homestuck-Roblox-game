@@ -223,6 +223,12 @@ local function checkers(parent, n, y, color) -- a running strip of squares along
 	end
 end
 
+local function aside(by) -- how many pages and cards are up: client/Pester steps aside for them
+	local me = Players.LocalPlayer
+	local n = (me:GetAttribute("Paged") or 0) + by
+	me:SetAttribute("Paged", n > 0 and n or nil)
+end
+
 -- Two slabs slam in above and below, leaving a slit for whatever the camera is doing. o: { big, small, color, hold }.
 -- Returns a function that clears the page early (skipped cinematics).
 function Strife.page(o)
@@ -246,9 +252,11 @@ function Strife.page(o)
 		Text = o.small:upper(), TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.45), FontFace = S.COMIC, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left }, gui)
 	tween(pop, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
 	local done = false
+	aside(1)
 	local function finish() -- one pale frame, then the page is gone
 		if done then return end
 		done = true
+		aside(-1)
 		if Settings.values.flashes then
 			local w = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color:Lerp(Color3.new(1, 1, 1), 0.7), BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 5 }, gui)
 			tween(w, 0.25, { BackgroundTransparency = 1 })
@@ -280,6 +288,8 @@ function Strife.panel(d, mine, who)
 		tween(f, 0.25, { Position = UDim2.new(1, -286, 0, 150) }, Enum.EasingStyle.Back)
 		task.delay(1.6, tween, f, 0.25, { Position = UDim2.new(1, 20, 0, 150) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		Debris:AddItem(f, 2)
+		aside(1)
+		task.delay(1.9, aside, -1)
 		return
 	end
 	Strife.page({ big = d.name, small = (who and who.name or "") .. "  //  " .. (who and who.classpect or ""), color = color, hold = 0.95 }) -- the blow lands as it clears

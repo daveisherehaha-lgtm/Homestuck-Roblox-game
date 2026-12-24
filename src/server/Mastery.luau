@@ -89,11 +89,11 @@ local function reach(pl, p, id, m, n, value, add) -- challenge n is at `value` n
 	if to <= was then return end
 	m.c[key] = to
 	if to >= need then
-		Data.toast(pl, first(id) .. "'S CHALLENGE DONE · " .. K.list[id].five[n].text, K.color(id))
+		Data.news(pl, first(id) .. "'S CHALLENGE DONE · " .. K.list[id].five[n].text, K.color(id))
 		award(pl, K.CHALLENGE)
 		levels(pl, p, id, m) -- the fifth can be what the tenth level was waiting for
 	elseif add and to // (need / 2) > was // (need / 2) then
-		Data.toast(pl, string.format("%s · %s · %d OF %d", first(id), K.list[id].five[n].text, to, need), K.color(id), true)
+		Data.news(pl, string.format("%s · %s · %d OF %d", first(id), K.list[id].five[n].text, to, need), K.color(id), true)
 	end
 	Data.pushSoon(pl)
 end
@@ -181,7 +181,7 @@ Research.listen("cleared", function(run)
 		end
 		if won then award(pl, K.AWARD.win) end
 		local _, id = as(pl)
-		if id and s.got > 0 then Data.toast(pl, string.format("%s · MASTERY +%d", first(id), s.got), K.color(id), true) s.got = 0 end
+		if id and s.got > 0 then Data.news(pl, string.format("%s · MASTERY +%d", first(id), s.got), K.color(id), true) s.got = 0 end
 		if s.whole and run.obj ~= "boss" then whole(pl, s.whole) end -- after a boss there are results to read, and then the lobby
 		s.whole = nil
 		if not won then Mastery.show(pl) end

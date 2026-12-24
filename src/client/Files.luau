@@ -421,8 +421,9 @@ Kit.bigger(slip, 1.25)
 Kit.sized(function() slip.Position = U2(0.5, 0, 0, Kit.short() and 112 or 96) end)
 local function note()
 	local s = me:GetAttribute("FileNote")
-	slip.Visible, slipT.Text = s ~= nil and not UI.bossBar.Visible, s or "" -- a boss's name hangs in the same place
+	slip.Visible, slipT.Text = s ~= nil and not UI.bossBar.Visible and not Kit.brawl(), s or "" -- a boss's name hangs in the same place, and nobody reads it while blows fall
 end
+Kit.onBrawl(note)
 UI.bossBar:GetPropertyChangedSignal("Visible"):Connect(note)
 me:GetAttributeChangedSignal("FileNote"):Connect(note)
 note()

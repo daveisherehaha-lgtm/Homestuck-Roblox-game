@@ -248,6 +248,9 @@ local function toast(player, text, color, small)
 	Net.FX:FireClient(player, "toast", { text = text, color = color, small = small })
 end
 Data.toast = toast
+function Data.news(player, text, color, small) -- nothing to do with the fight they are in: it waits until the floor is done (client/Kit held)
+	Net.FX:FireClient(player, "toast", { text = text, color = color, small = small, later = true })
+end
 
 ------------------------------------------------------------------ bonuses: permanent upgrades plus this session's boons
 local boons = setmetatable({}, { __mode = "k" }) -- player -> { [boonId] = count }
@@ -293,7 +296,7 @@ function Data.bump(player, stat, n)
 	local was = d.prog[stat] or 0
 	d.prog[stat] = was + n
 	for _, q in Progress.daily(d.day) do
-		if q.stat == stat and was < q.n and was + n >= q.n then toast(player, "GOAL COMPLETE: " .. q.text .. ". Claim it in GOALS.", "3DA53D") end
+		if q.stat == stat and was < q.n and was + n >= q.n then Data.news(player, "GOAL COMPLETE: " .. q.text .. ". Claim it in GOALS.", "3DA53D") end
 	end
 end
 
@@ -352,7 +355,7 @@ function Data.addXP(player, n)
 		end
 		p.Grist += grist
 		Data.tally(player, "grist", grist)
-		toast(player, "ECHELADDER: climbed to rung " .. after .. "! +" .. grist .. " GRIST", "FFC94D")
+		Data.news(player, "ECHELADDER: climbed to rung " .. after .. "! +" .. grist .. " GRIST", "FFC94D")
 		player:SetAttribute("Rung", after)
 		Data.checkUnlocks(player)
 		Data.refreshBody(player, true)
@@ -378,7 +381,7 @@ function Data.checkUnlocks(player, silent)
 			if ok then
 				p.Comps[id] = true
 				if not silent then
-					toast(player, "COMPANION UNLOCKED: " .. Companions.list[id].name, Companions.rarityColor[Companions.list[id].rarity])
+					Data.news(player, "COMPANION UNLOCKED: " .. Companions.list[id].name, Companions.rarityColor[Companions.list[id].rarity])
 					Net.FX:FireClient(player, "companionUnlock", {
 						id = id,
 						name = Companions.list[id].name,

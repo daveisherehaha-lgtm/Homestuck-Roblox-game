@@ -219,7 +219,32 @@ function Kit.home(w, h, y, off) -- with a controller on a phone your health is d
 	local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
 	return Kit.short() and UDim2.new(0, touch and 196 or 256, 1, -h - (touch and 14 or 168)) or fight() and UDim2.new(1, -w - 16, 1, -h - 28) or UDim2.new(1, -w - 16, y, off or 0)
 end
-function Kit.turn(slip) while lane and lane ~= slip and (Kit.short() or fight()) do task.wait(0.1) end lane = slip end
+-- What may come up in a fight and what waits. brawl(): blows are falling, given or taken in the last three seconds. held(): news (a card, a badge, a goal, a
+-- file) waits until the floor is done, or until nothing has happened for a good while. onBrawl(fn): called when either changes.
+local function since() -- the last blow, in seconds
+	local me = game:GetService("Players").LocalPlayer
+	return workspace:GetServerTimeNow() - math.max(me:GetAttribute("CombatT") or 0, me:GetAttribute("HitT") or 0)
+end
+Kit.floorDone, Kit.bossOn, Kit.bossFloor = false, false, false -- client/UI keeps them: the gate is open; a boss is up; he is what the floor is about
+function Kit.brawl() return fight() and since() < 3 end
+function Kit.held() return fight() and (Kit.bossOn or since() < (Kit.floorDone and 3 or 9)) end -- an open gate doesn't stop whoever is still hitting you
+local told = {}
+function Kit.onBrawl(fn) table.insert(told, fn) task.defer(fn) end
+task.spawn(function()
+	local was, wasHeld = false, false
+	while true do
+		task.wait(0.15)
+		local b, h = Kit.brawl(), Kit.held()
+		if b == was and h == wasHeld then continue end
+		if b and not was then Kit.brawlT = os.clock() end
+		was, wasHeld = b, h
+		for _, fn in told do task.spawn(fn) end
+	end
+end)
+function Kit.turn(slip, now) -- now: somebody is waiting for an answer to this one
+	while lane and lane ~= slip and (Kit.short() or fight()) or not now and Kit.held() do task.wait(0.1) end
+	lane = slip
+end
 function Kit.over(slip) if lane == slip then lane = nil end end
 
 -- A piece of the HUD that is k times its size on a phone, where the HUD as a whole is half size.

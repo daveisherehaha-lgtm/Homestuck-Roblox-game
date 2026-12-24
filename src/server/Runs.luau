@@ -59,7 +59,7 @@ local function hud(run)
 	end
 	for _, pl in members(run) do
 		Net.State:FireClient(pl, "hud", { floor = f.name, objective = text, idx = run.bots and run.bots.room or run.floorIdx, total = not run.bots and #run.floors or nil,
-			lives = run.lives, depth = not run.bots and run.depth or nil, on = on, markers = markers })
+			done = run.gateOpen, boss = run.obj == "boss", lives = run.lives, depth = not run.bots and run.depth or nil, on = on, markers = markers })
 	end
 end
 
@@ -278,7 +278,7 @@ local function openGate(run)
 	run.gateFrom = now() + (run.boss and 3 or 0) -- time to pick up what a boss dropped, for whoever beat him standing here
 	if run.bots then clearRoom(run) end
 	run.gatePos = run.origin + V(0, 0, 0)
-	World.spirograph(run.gatePos + V(0, 3, 0), { 3, 5, 7 }, run.floor.model, "FFFFFF")
+	World.spirograph(run.gatePos + V(0, 8, 0), { 3, 5, 7 }, run.floor.model, "9FE8FF", true)
 	for _, pl in members(run) do Data.toast(pl, "OBJECTIVE COMPLETE · RETURN GATE OPEN", "6BDB52") offerBoon(pl) end
 	hud(run)
 end
@@ -297,7 +297,7 @@ end
 local function record(list, e, field) -- the Trophy Hall (shared/Exhibits) keeps everyone these players have met and beaten, wherever it was
 	if not Exhibits.byId[e.id] or e.invasion or e.copyOf or e.dummy then return end
 	for _, pl in list do
-		if discover(pl, e, field) and field == "beaten" then Data.toast(pl, "NEW IN THE TROPHY HALL · " .. e.def.name:upper(), "E7C94B") end
+		if discover(pl, e, field) and field == "beaten" then Data.news(pl, "NEW IN THE TROPHY HALL · " .. e.def.name:upper(), "E7C94B") end
 	end
 end
 
@@ -483,7 +483,7 @@ local function loadFloor(run, idx)
 	end
 	Research.furnish(run)
 	for _, pl in members(run) do
-		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = run.bots and run.bots.room or idx, total = not run.bots and #run.floors or nil, rest = obj == "rest", objective = run.objText,
+		Net.FX:FireClient(pl, "floorcard", { name = f.name, idx = run.bots and run.bots.room or idx, total = not run.bots and #run.floors or nil, rest = obj == "rest", foe = boss or nil, objective = run.objText,
 			on = Events.card(run), origin = run.origin, spawn = run.floor.spawn })
 	end
 	hud(run)

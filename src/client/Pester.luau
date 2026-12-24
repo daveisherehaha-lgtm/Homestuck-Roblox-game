@@ -15,23 +15,24 @@ local MAX, HOLD = 4, 7
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 local hs = pg:WaitForChild("HS") -- the HUD; it switches off for the title screen and cinematics, and so does this
 local gui = new("ScreenGui", { Name = "HSPester", ResetOnSpawn = false, DisplayOrder = 2, Enabled = hs.Enabled, Parent = pg })
-local boon, steps -- the boon cards share the right edge with this window; it steps aside while they are up, and on a phone for the first steps too (client/ProgressUI)
+local boon, waiting, steps -- the boon cards share the right edge with this window; it steps aside while they are up, and on a phone for the first steps too (client/ProgressUI)
 local me = Players.LocalPlayer
 local function trial() return Kit.short() and (me:GetAttribute("Zone") or ""):find("^ascent_") ~= nil end -- on a phone it would cover half of one
-local function sync() gui.Enabled = hs.Enabled and not (boon and boon.Visible) and not (steps and steps.Visible and Kit.short()) and not trial() end
+local function sync() gui.Enabled = hs.Enabled and not (boon and boon.Visible) and not (waiting and waiting.Visible and Kit.short()) and not (steps and steps.Visible and Kit.short()) and not trial() and not me:GetAttribute("Paged") end
 me:GetAttributeChangedSignal("Zone"):Connect(sync)
+me:GetAttributeChangedSignal("Paged"):Connect(sync) -- a whole page is up (client/Strife)
 local function watch(d)
-	if d.Name == "BoonOffer" then boon = d elseif d.Name == "FirstSteps" then steps = d else return end
+	if d.Name == "BoonOffer" then boon = d elseif d.Name == "BoonWaiting" then waiting = d elseif d.Name == "FirstSteps" then steps = d else return end
 	d:GetPropertyChangedSignal("Visible"):Connect(sync)
 	sync()
 end
 hs:GetPropertyChangedSignal("Enabled"):Connect(sync)
 pg.DescendantAdded:Connect(watch)
-for _, name in { "BoonOffer", "FirstSteps" } do
+for _, name in { "BoonOffer", "BoonWaiting", "FirstSteps" } do
 	local found = pg:FindFirstChild(name, true)
 	if found then watch(found) end
 end
-local function place(x) return Kit.short() and UDim2.new(1, x, 0, 64) or UDim2.new(1, x, 0.3, 0) end -- on a phone: above Dodge and Block
+local function place(x) return (Kit.short() or me:GetAttribute("Run") or me:GetAttribute("Match")) and UDim2.new(1, x, 0, Kit.short() and 64 or 104) or UDim2.new(1, x, 0.3, 0) end -- on a phone: above Dodge and Block. In a fight: up under the grist, out of the picture
 local win = new("CanvasGroup", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	Position = place(360), BackgroundColor3 = C.paper, BorderSizePixel = 0, GroupTransparency = 1, Parent = gui },
 	{ S.border(C.ink, 4), new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -68,7 +69,7 @@ local function addLine(l)
 	local kids = {}
 	for _, k in list:GetChildren() do if k:IsA("TextLabel") then table.insert(kids, k) end end
 	table.sort(kids, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
-	for i = 1, #kids - MAX do kids[i]:Destroy() end
+	for i = 1, #kids - ((me:GetAttribute("Run") or me:GetAttribute("Match")) and 2 or MAX) do kids[i]:Destroy() end -- a fight has room for two
 	local n = utf8.len(label.ContentText) or #label.ContentText
 	S.tween(label, math.clamp(n * 0.025, 0.25, 1.2), { MaxVisibleGraphemes = n }, Enum.EasingStyle.Linear) -- typed out
 end

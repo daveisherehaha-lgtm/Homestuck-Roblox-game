@@ -491,7 +491,7 @@ local function nextSlip()
 	if now or #queue == 0 then return end
 	now = table.remove(queue, 1)
 	local mine = now
-	Kit.turn(slip)
+	Kit.turn(slip, mine.yes)
 	slipT.Text, slipS.Text, slipBar.BackgroundColor3 = mine.title, mine.line, hex(mine.color)
 	slip.Yes.Visible, slip.No.Visible = mine.yes ~= nil, mine.yes ~= nil
 	if mine.yes then slip.Yes.Text = mine.yes end

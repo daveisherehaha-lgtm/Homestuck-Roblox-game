@@ -82,7 +82,8 @@ return function(UI, gui, overlay)
 		local size = gui:FindFirstChildOfClass("UIScale")
 		local function go()
 			if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch then
-				home, side.Position = UDim2.new(0, 22, 1, -138), UDim2.new(0, 22, 0.5, -285)
+				local fight = me:GetAttribute("Run") or me:GetAttribute("Match") -- one button then (client/UI dress)
+				home, side.Position = UDim2.new(0, 22, 1, -138), fight and UDim2.fromOffset(22, math.max(GuiService.TopbarInset.Height, 36) / size.Scale + 12) or UDim2.new(0, 22, 0.5, -180)
 			else
 				local top, k = GuiService.TopbarInset, size.Scale
 				local under = math.max(top.Height, 36) / k + 8
@@ -340,8 +341,10 @@ return function(UI, gui, overlay)
 		task.spawn(function() pointAt(hums[1].Parent, my) bossAt.Visible = false end)
 		bossName.Text, bossF.Visible = title:upper(), true
 		bossFill.Size, bossLag.Size = UDim2.fromScale(0, 1), UDim2.fromScale(0, 1)
-		bossF.Position = UDim2.new(0.5, -320, 0, -80)
-		tween(bossF, 0.5, { Position = UDim2.new(0.5, -320, 0, Kit.short() and 114 or 100) }, Enum.EasingStyle.Back)
+		bossF.Size = UDim2.fromOffset(Kit.bossFloor and not Kit.short() and 580 or 640, 54) -- up there it has the vial's button beside it
+		local x = -bossF.Size.X.Offset / 2
+		bossF.Position = UDim2.new(0.5, x, 0, -80)
+		tween(bossF, 0.5, { Position = UDim2.new(0.5, x, 0, Kit.short() and 114 or Kit.bossFloor and 10 or 100) }, Enum.EasingStyle.Back) -- on his own floor nothing else hangs up there
 		local function upd()
 			if my ~= bossToken then return end
 			local left = 0
@@ -358,7 +361,7 @@ return function(UI, gui, overlay)
 			out[hum] = true
 			for _, o in hums do if not out[o] then upd() return end end
 			bossToken += 1
-			tween(bossF, 0.4, { Position = UDim2.new(0.5, -320, 0, -90) })
+			tween(bossF, 0.4, { Position = UDim2.new(0.5, x, 0, -90) })
 			task.delay(0.4, function() if bossToken == my + 1 then bossF.Visible = false end end)
 		end
 		for _, hum in hums do

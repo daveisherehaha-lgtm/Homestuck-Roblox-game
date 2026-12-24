@@ -2276,7 +2276,8 @@ function H.toast(d)
 		if os.clock() - (FX.dodged or 0) > 0.5 then FX.dodged = os.clock() shout(root, 3.4, "DODGED", d.color, 1.3, 0.55) end
 		return
 	end
-	FX.ui.toast(d.text, d.color, d.small)
+	if d.warn then FX.ui.warn(d.text, d.color) return end
+	FX.ui.toast(d.text, d.color, d.small, d.later)
 end
 function H.order(d) -- server/Events: somebody at a terminal, or somebody much older
 	FX.ui.title(d.voice and d.text or "==> " .. d.text, not d.voice and string.format("COMMAND %d OF 3 · %d SECONDS", d.n, d.secs) or nil, d.voice and "E8E8F0" or "4AC92B", d.voice and d.secs or 3)
@@ -2337,6 +2338,7 @@ end
 function H.floorcard(d)
 	local o, spawn, landed = d.origin, d.spawn.Position, false
 	local first, short = d.idx == 1, FX.ui.settings.cinematics == "Short"
+	if d.foe then Creatures.built(d.foe, 1) elseif d.idx == 2 then Creatures.built("blackking", 1) end -- whoever is waiting at the end is made before you get there, or he comes in as a block
 	if not cine and not Transform.active() then
 		TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.55, Enum.EasingStyle.Quart, Enum.EasingDirection.In), { FieldOfView = 112 }):Play()
 	end
@@ -2388,6 +2390,10 @@ function H.results(d)
 		end
 		if not cheered then
 			cheered = true
+			local off = d.at and (root.Position - d.at) * V(1, 0, 1)
+			if off and off.Magnitude < 40 then -- with your back to whoever fell: the camera stands in front of you, and that was inside him
+				root.CFrame = CFrame.lookAt(root.Position, root.Position + (off.Magnitude > 0.5 and off.Unit or -root.CFrame.LookVector))
+			end
 			clear = Strife.page({ big = d.pvp and "Strife won" or "Session complete", small = d.pvp and d.mode or ((d.boss or "") .. " defeated"), color = B.hex("E7C94B"), hold = 2.6 })
 			Strife.sound("thunder", 0.5, 1.3)
 			local p = FX.ui.profile

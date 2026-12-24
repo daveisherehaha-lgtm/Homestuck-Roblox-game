@@ -9,6 +9,7 @@ local B = require(Shared.Builders)
 local Content = require(Shared.Content)
 local Companions = require(Shared.Companions)
 local K = require(Shared.Sets)
+local Paint = require(Shared.Paint)
 local DirkRoom = require(script.Parent.DirkRoom)
 local Mesa = require(script.Parent.Mesa)
 local Rooftop = require(script.Parent.Rooftop)
@@ -60,14 +61,17 @@ local function label(part, text, color, offset)
 	return bb
 end
 -- A Sburb spirograph: rings of short glowing segments.
-local function spirograph(center, radii, parent, color)
+local function spirograph(center, radii, parent, color, fine) -- fine: where people fight round it: thin, over their heads and see-through, so it never hides them
+	local tint = fine and Paint.glowing(B.hex(color or "9FD8FF"))
 	for ri, r in radii do
 		local n = math.floor(r * 3)
 		for i = 1, n do
 			local a = i / n * math.pi * 2
 			local cf = CFrame.new(center + V(math.cos(a) * r, (ri - 1) * 1.2, math.sin(a) * r)) * CFrame.Angles(0, -a, 0)
-			neon(B.part({ Size = V(0.4, 0.4, r * 2 * math.pi / n + 0.1), CFrame = cf, Color = color or "9FD8FF",
-				CanCollide = false, Parent = parent }))
+			local bit = B.part({ Size = V(fine and 0.24 or 0.4, fine and 0.14 or 0.4, r * 2 * math.pi / n + 0.1), CFrame = cf, Color = color or "9FD8FF",
+				CanCollide = false, Parent = parent })
+			neon(bit)
+			if fine then bit.Color, bit.Transparency = tint, 0.3 end
 		end
 	end
 end
@@ -1046,7 +1050,7 @@ function World.pylon(pos, parent, color)
 		K.cyl(0.5, 0.7, CFrame.new(pos) * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(0, 0.6, -3.3), B.hex(color), "Neon", parent, K.NEON)
 		K.part(V(0.14, 0.06, 4), CFrame.new(pos + V(0, 1.13, 0)) * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(1.15, 0, 0), B.hex(color), "Neon", parent, K.NEON)
 	end
-	spirograph(pos + V(0, 5, 0), { 2.5, 3.5 }, parent, color)
+	spirograph(pos + V(0, 8, 0), { 2.5, 3.5 }, parent, color, true)
 	return base
 end
 

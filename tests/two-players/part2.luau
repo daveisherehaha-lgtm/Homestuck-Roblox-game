@@ -41,7 +41,7 @@ local function run() say("part two")
 	toGate() req(a, "pvpmode", "duel") task.wait(0.3) req(a, "ready") req(b, "ready")
 	until_(16, function() return a:GetAttribute("Match") and a:GetAttribute("Match") == b:GetAttribute("Match") end)
 	local m = Pvp.matches[a:GetAttribute("Match") or ""]
-	if check("a strife starts straight from training", m ~= nil) then
+	if check("a strife starts straight from training", m ~= nil, ("match %s/%s run %s/%s floor %s/%s"):format(tostring(a:GetAttribute("Match")), tostring(b:GetAttribute("Match")), tostring(a:GetAttribute("Run")), tostring(b:GetAttribute("Run")), tostring(a:GetAttribute("Floor")), tostring(b:GetAttribute("Floor")))) then
 		check("training is over for both", not a:GetAttribute("Safe") and not b:GetAttribute("Safe"))
 		until_(6, function() return m.entries[a] and m.entries[b] end) task.wait(4.5)
 		local rg = require(RS.Shared.Progress).rungGrist

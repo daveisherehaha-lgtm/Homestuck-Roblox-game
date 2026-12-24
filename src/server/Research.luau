@@ -118,19 +118,19 @@ local function milestones(pl, p, id) -- pays for how far the file has come; each
 		f.paid = step.at
 		Data.addGrist(pl, step.grist)
 		if step.at == 100 then
-			Data.toast(pl, first(id) .. "'S FILE IS COMPLETE · +" .. step.grist .. " GRIST", "E7C94B")
-			Data.toast(pl, "TITLE: " .. R.files[id].title .. ". Wear it from their file.", "E7C94B")
+			Data.news(pl, first(id) .. "'S FILE IS COMPLETE · +" .. step.grist .. " GRIST", "E7C94B")
+			Data.news(pl, "TITLE: " .. R.files[id].title .. ". Wear it from their file.", "E7C94B")
 			Net.FX:FireClient(pl, "fileDone", { id = id })
 			if p.Track == id then p.Track = nil end
 		else
-			Data.toast(pl, string.format("%s'S FILE: %d%% REPAIRED · +%d GRIST", first(id), step.at, step.grist), "40DDE2")
+			Data.news(pl, string.format("%s'S FILE: %d%% REPAIRED · +%d GRIST", first(id), step.at, step.grist), "40DDE2")
 			if step.at == 75 then task.delay(3, say, pl, { line(id, R.files[id].secret) }) end
 		end
 	end
 	if new then task.spawn(Data.save, pl) end
 	if not R.lock(p, id, "O") and not f.told and R.NEED[R.group(id)] and not p.Owned[id .. "_O"] then
 		f.told = true
-		Data.toast(pl, first(id) .. " CAN BE ALCHEMIZED NOW", "A6FF45")
+		Data.news(pl, first(id) .. " CAN BE ALCHEMIZED NOW", "A6FF45")
 	end
 end
 local function foePays(pl, p, id) -- the same for a foe's file: halfway, and all of it
@@ -142,11 +142,11 @@ local function foePays(pl, p, id) -- the same for a foe's file: halfway, and all
 		Data.addGrist(pl, step.grist)
 		local name = F.name(id):upper()
 		if step.at == 100 then
-			Data.toast(pl, name .. ": FILE COMPLETE · +" .. step.grist .. " GRIST", "E7C94B")
-			Data.toast(pl, "TITLE: " .. F.files[id].title .. ". Wear it from the file.", "E7C94B")
+			Data.news(pl, name .. ": FILE COMPLETE · +" .. step.grist .. " GRIST", "E7C94B")
+			Data.news(pl, "TITLE: " .. F.files[id].title .. ". Wear it from the file.", "E7C94B")
 			Net.FX:FireClient(pl, "fileDone", { id = F.PREFIX .. id })
 			if hunting(p) == id then p.Track = nil end
-		else Data.toast(pl, name .. string.format(": FILE %d%% REPAIRED · +%d GRIST", step.at, step.grist), "40DDE2") end
+		else Data.news(pl, name .. string.format(": FILE %d%% REPAIRED · +%d GRIST", step.at, step.grist), "40DDE2") end
 	end
 	if new then task.spawn(Data.save, pl) end
 end
@@ -180,7 +180,7 @@ function Research.foe(list, e) -- somebody in the Trophy Hall went down, and the
 			elseif f.stat == "air" then ok = aloft(pl, root, hum) end
 			if ok then done("feat") end
 		end
-		if sum > 0 then Data.toast(pl, string.format("%s: %s · +%d%%", F.name(e.id):upper(), table.concat(new, " AND "), sum), "40DDE2") end
+		if sum > 0 then Data.news(pl, string.format("%s: %s · +%d%%", F.name(e.id):upper(), table.concat(new, " AND "), sum), "40DDE2") end
 		local visit = F.visit(e.id)
 		for _, id in visit and visit.with and { visit.enemy, visit.with } or { e.id } do foePays(pl, p, id) end
 		if sum > 0 or visit then slip(pl) Data.push(pl) end
@@ -201,7 +201,7 @@ function Research.find(pl, id, piece) -- true the first time
 	if not p or R.has(p, id, piece) then return false end
 	file(p, id)[piece] = true
 	for _, d in R.pieces do
-		if d.id == piece then Data.toast(pl, string.format("%s'S FILE · %s · +%d%%", first(id), d.name, d.worth), "40DDE2") end
+		if d.id == piece then Data.news(pl, string.format("%s'S FILE · %s · +%d%%", first(id), d.name, d.worth), "40DDE2") end
 	end
 	milestones(pl, p, id)
 	Data.push(pl)
@@ -427,7 +427,7 @@ function Research.cleared(run) -- the floor's gate is open: a clean floor, and a
 			local f = file(p, as)
 			f.play = (f.play or 0) + 1
 			if f.play >= R.PLAY then
-				Data.toast(pl, first(as) .. "'S FILE · IN THEIR SHOES · +10%", "40DDE2")
+				Data.news(pl, first(as) .. "'S FILE · IN THEIR SHOES · +10%", "40DDE2")
 				milestones(pl, p, as)
 			end
 		end

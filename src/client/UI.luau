@@ -98,18 +98,47 @@ local objState = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = U
 local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim2.new(0.5, -260, 0, 164), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 
-UI.bossBar:GetPropertyChangedSignal("Visible"):Connect(function() -- up there is where a boss has his face: while one is on, they come up over the abilities
+function UI.room() -- where a boss has his face nothing is written: while one is on, messages come up over the abilities. While blows fall the objective is two lines
 	local on = UI.bossBar.Visible
-	toasts.Position = on and UDim2.new(0.5, -260, 1, Kit.short() and -470 or -490) or UDim2.new(0.5, -260, 0, 164)
+	Kit.bossOn = on
+	local brawl = Kit.brawl()
+	obj.Size, objMeta.Visible, objState.Visible = UDim2.fromOffset(540, brawl and 54 or 74), not brawl, not brawl
+	obj.Visible = UI.objOn == true and not (on and Kit.bossFloor and not Kit.short()) -- his name says it already, and his bar hangs there (client/Hud)
+	toasts.Position = on and UDim2.new(0.5, -260, 1, Kit.short() and -470 or -526) or UDim2.new(0.5, -260, 0, brawl and (Kit.short() and 92 or 78) or 164)
 	toasts.UIListLayout.VerticalAlignment = on and Enum.VerticalAlignment.Bottom or Enum.VerticalAlignment.Top
-end)
-function UI.toast(msg, color, small) -- (no new locals out here: this file is at Luau's limit of 200)
+	if UI.news and not Kit.held() then -- what waited for the floor to end: the newest four, or five
+		local list = UI.news
+		UI.news = nil
+		local from = #list > 5 and #list - 3 or 1
+		if from > 1 then UI.toast(from - 1 .. " MORE THINGS DONE · THEY ARE ALL IN GOALS AND FILES", "A6FF45") end
+		for i = from, #list do task.delay((i - from) * 1.7 + (from > 1 and 1.7 or 0.3), UI.toast, list[i][1], list[i][2], list[i][3], true) end -- (a fight that has begun by then keeps the rest)
+	end
+end
+function UI.warn(msg, color) -- what saves you is as big as a shout: over the abilities, for as long as it takes to read
+	if UI.warned then UI.warned:Destroy() end
+	local l = text({ Text = msg:upper(), Size = UDim2.fromOffset(900, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -200), FontFace = S.COMIC, TextSize = Kit.short() and 52 or 44,
+		TextColor3 = hex(color), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6, Parent = gui })
+	new("UIStroke", { Color = S.P.void, Thickness = 5, Parent = l })
+	local pop = new("UIScale", { Scale = 1.5, Parent = l })
+	tween(pop, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
+	UI.warned = l
+	task.delay(2.6, l.Destroy, l)
+end
+UI.bossBar:GetPropertyChangedSignal("Visible"):Connect(UI.room)
+Kit.onBrawl(UI.room)
+function UI.toast(msg, color, small, later) -- later: news that waits for the end of the floor. (no new locals out here: this file is at Luau's limit of 200)
 	local me = game:GetService("Players").LocalPlayer
+	if later and Kit.held() then
+		if small then return end -- a count on its way up: the next one says it again
+		UI.news = UI.news or {}
+		table.insert(UI.news, { msg, color, false })
+		return
+	end
 	if me:GetAttribute("Run") or me:GetAttribute("Match") then -- two at a time in a fight: whatever is oldest makes room
 		local up = {}
 		for _, g in toasts:GetChildren() do if g:IsA("CanvasGroup") then table.insert(up, g) end end
 		table.sort(up, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
-		for i = 1, #up - 1 do up[i]:Destroy() end
+		for i = 1, #up - (Kit.brawl() and 0 or 1) do up[i]:Destroy() end
 	end
 	UI.toasted = (UI.toasted or 0) + 1
 	local edge = S.border(S.P.paper, 2) -- a group doesn't take its own outline along when it fades
@@ -208,6 +237,7 @@ end
 
 local showLobby, lobbyVisible -- the session lobby screen, below
 function UI.setHud(d)
+	Kit.floorDone, Kit.bossFloor, UI.objOn = d.done == true, d.boss == true, not d.clear and not d.lobby
 	if d.clear then
 		lobbyVisible(false)
 		obj.Visible = false
@@ -220,7 +250,7 @@ function UI.setHud(d)
 		return
 	end
 	lobbyVisible(false)
-	obj.Visible = true
+	UI.room()
 	objFloor.Text = "==> " .. d.floor:upper()
 	local on = d.on or {}
 	objText.Text, objText.TextColor3 = on.order and "==> " .. on.order or d.objective, on.order and S.P.green or S.P.paper -- somebody's command goes first
@@ -1023,7 +1053,7 @@ lobbyVisible = function(on)
 		tween(lobbyW, 0.45, { Position = UDim2.new(0.5, 0, 0, Kit.short() and 116 or 12) })
 	end
 	lobbyW.Visible = on
-	toasts.Position = UDim2.new(0.5, -260, 0, on and (Kit.short() and 10 or lobbyW.Size.Y.Offset + 26) or 164)
+	if on then toasts.Position = UDim2.new(0.5, -260, 0, Kit.short() and 10 or lobbyW.Size.Y.Offset + 26) else UI.room() end
 end
 Kit.bigger(lobbyW, 1.25)
 local lobbyTitle
@@ -1138,7 +1168,7 @@ function UI.results(d)
 			FontFace = S.BOLD, ZIndex = 2, Parent = r })
 		task.delay(0.8 + i * 0.12, tween, fill, 0.7, { Size = UDim2.fromScale(top > 0 and e.dmg / top or 0, 1) })
 	end
-	obj.Visible = false
+	obj.Visible, UI.objOn = false, false
 	resW.Visible, UI.menuOpen = true, true
 	chatAside(resW)
 	stamp.Text, stamp.TextColor3, stamp.Visible = d.grade, hex(GRADE[d.grade]), false
@@ -1203,7 +1233,7 @@ function UI.open(name, tab)
 	end
 end
 
--- Main menu: the lobby's command list
+-- Main menu: the lobby's command list. What is used all the time stands in it, the rest is behind MORE; in a fight all of it is one button.
 local side = new("Frame", { Size = UDim2.fromOffset(210, 506), Position = UDim2.new(0, 22, 0.5, -285), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
 local function sideBtn(label, order, fn, kind)
@@ -1215,6 +1245,7 @@ local function sideBtn(label, order, fn, kind)
 	return b
 end
 local placeSide = Hud.place(side)
+UI.moreBtn = sideBtn("MORE", 11, function() UI.open("phone") end)
 sideBtn("CHARACTERS", 1, function() UI.open("characters") end)
 sideBtn("FILES", 2, function() UI.openFile() end)
 sideBtn("ALBUM", 3, function() UI.openAlbum() end)
@@ -1232,39 +1263,42 @@ sideBtn("MAIN MENU", 0, function()
 end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
 local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or player:GetAttribute("Dreaming") or inPage() end -- a session, a Strife match (server/Pvp) or a page
-if require(Shared.Shop).selling() or RunService:IsStudio() and workspace:GetAttribute("TestShop") then -- shared/Shop. Thirteen in the room of twelve
-	UI.extras = sideBtn("EXTRAS", 12, function() UI.openShop() end)
-	side.UIListLayout.Padding = UDim.new(0, 3)
-	for _, b in side:GetChildren() do if b:IsA("TextButton") then b.Size -= UDim2.fromOffset(0, 1) end end
-end
+if require(Shared.Shop).selling() or RunService:IsStudio() and workspace:GetAttribute("TestShop") then UI.extras = sideBtn("EXTRAS", 12, function() UI.openShop() end) end -- shared/Shop
 local sessionBtn = sideBtn("SBURB GATE", 13, function()
 	if menus.phone.Visible then UI.close() end
 	request(busy() and "leave" or "enter")
 end, "command")
--- A phone has no room for the list: its lower half is where the thumb steers. There it is one button, and the list a window of its own, as big as fingers.
+-- What isn't in the list is in a window of its own, as big as fingers. A phone has no room for the list at all: its lower half is where the thumb steers.
 local phoneW, phoneBody = window(660, 282, "WHAT WILL YOU DO?", C.sburb)
 menus.phone = phoneW
-local menuBtn = button({ Name = "Menu", Text = "MENU", Size = UDim2.fromOffset(190, 72), TextSize = 34, Visible = false }, function() UI.open("phone") end, "command")
+local menuBtn = button({ Name = "Menu", Text = "MENU", Size = UDim2.fromOffset(190, 72), TextSize = 34, Visible = false }, function() UI.open("phone") end)
 menuBtn.Parent = gui
-local sideList = side:FindFirstChildOfClass("UIListLayout")
+local rest = new("Frame", { Size = UDim2.new(1, -20, 1, -16), Position = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, Parent = phoneBody }, { new("UIGridLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
 local function dress()
-	local folded = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	for _, x in side:GetChildren() do if x:IsA("UIGridLayout") then x:Destroy() end end
-	sideList.Parent = not folded and side or nil
-	if folded then new("UIGridLayout", { CellSize = UDim2.fromOffset(206, UI.extras and 41 or 52), CellPadding = UDim2.fromOffset(9, UI.extras and 7 or 9), SortOrder = Enum.SortOrder.LayoutOrder, Parent = side }) end
-	side.Size = folded and UDim2.new(1, -20, 1, -16) or UDim2.fromOffset(210, 506)
-	side.Parent = folded and phoneBody or gui
-	phoneW.Size = UDim2.fromOffset(660, busy() and 99 or 282) -- a fight only has the way out and the settings
-	menuBtn.Visible = folded
+	local small = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local fight = player:GetAttribute("Run") or player:GetAttribute("Match")
+	local folded, listed, n = small or fight ~= nil, { [1] = true, [4] = true, [5] = true, [6] = true, [11] = true, [13] = true }, 0
+	for _, from in { side, rest } do
+		for _, b in from:GetChildren() do
+			if not b:IsA("TextButton") then continue end
+			local o = b.LayoutOrder
+			b.Visible = not (o == 11 and folded) and (not busy() or o == 10 or o == 13) -- a fight only needs the way out and the settings
+			b.Parent = not folded and (busy() or listed[o]) and side or rest
+			if b.Visible and b.Parent == rest then n += 1 end
+		end
+	end
+	local rows = math.ceil(n / 3)
+	rest.UIGridLayout.CellSize, rest.UIGridLayout.CellPadding = UDim2.fromOffset(206, rows > 4 and 41 or 52), UDim2.fromOffset(9, rows > 4 and 7 or 9)
+	phoneW.Size = UDim2.fromOffset(660, 38 + rows * (rows > 4 and 48 or 61))
+	menuBtn.Visible, menuBtn.Size, menuBtn.TextSize = folded, small and UDim2.fromOffset(190, 72) or UDim2.fromOffset(104, 38), small and 34 or 20
 	placeSide()
-	if folded then menuBtn.Position, side.Position = side.Position, UDim2.fromOffset(10, 10) end
+	menuBtn.Position = side.Position
+	side.Visible = not folded
 	if UI.profile then UI.refreshProgress(UI.profile, goalBtn, upBtn) end
 end
 local function onBusy()
 	S.setCommand(sessionBtn, player:GetAttribute("Dreaming") and "STOP DREAMING" or player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
-	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
-		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 10 and b ~= UI.extras end
-	end
+	if menus.phone.Visible then UI.close() end -- other buttons are in it now
 	dress()
 	if busy() then
 		UI.close()

@@ -144,7 +144,7 @@ Data.onBump = function(pl, stat, n)
 		local was = to.prog[stat] or 0
 		to.prog[stat] = was + n
 		for _, g in list do
-			if g.stat == stat and was < g.n and was + n >= g.n then Data.toast(pl, what .. ": " .. g.text:upper() .. ". COLLECT IT IN TROLLIAN.", "3DA53D") end
+			if g.stat == stat and was < g.n and was + n >= g.n then Data.news(pl, what .. ": " .. g.text:upper() .. ". COLLECT IT IN TROLLIAN.", "3DA53D") end
 		end
 	end
 	add(p.Week, K.weekly(p.Week.n), "THIS WEEK'S GOAL")

@@ -256,13 +256,13 @@ return function(UI, kit)
 			upBtn.Text = "==> UPGRADES" .. (afford > 0 and string.format(" · %d READY", afford) or "")
 		end
 		local top, pinned = Objectives.next(p)
-		track.Visible = not steps.Visible and not (Kit.short() and player:GetAttribute("Run")) -- on a phone the boons need its place
+		track.Visible = not steps.Visible and not player:GetAttribute("Run") and not player:GetAttribute("Match") -- a fight has its own objective
 		trackT.Text = (top.done and "DONE" or pinned and "PINNED" or top.group) .. " · " .. top.text .. (top.done and " · " .. top.pays or top.need > 1 and string.format(" · %d/%d", top.have, top.need) or "")
 		trackFill.BackgroundColor3 = top.done and C.health or C.sburb
 		tween(trackFill, 0.3, { Size = UDim2.fromScale(top.have / top.need, 1) })
 	end
 
-	------------------------------------------------------------------ BOONS (pick one of three, without stopping the fight)
+	------------------------------------------------------------------ BOONS (pick one of three, without stopping the fight: while blows fall they wait, folded into one strip)
 	local boonF = new("Frame", { Name = "BoonOffer", Size = UDim2.fromOffset(290, 322), Position = UDim2.new(1, -306, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui })
 	local boonHead = center({ Text = "", Size = UDim2.new(1, 0, 0, 24), FontFace = S.HEAVY, TextSize = SZ.heading, TextColor3 = C.white,
 		BackgroundTransparency = 0, BackgroundColor3 = C.ink, Parent = boonF })
@@ -283,6 +283,8 @@ return function(UI, kit)
 	end
 	local rerollB = button({ Text = "", Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 292), TextSize = SZ.caption }, function() UI.pickBoon(4) end)
 	rerollB.Parent = boonF
+	local waitB = button({ Name = "BoonWaiting", Text = "", Size = UDim2.fromOffset(290, 40), TextSize = SZ.heading, Visible = false }, function() UI.pickBoon(1) end, "command")
+	waitB.Parent = gui
 	local touch
 	local function placeBoons() -- touch: the cards go up and the reroll beside them, clear of the fight buttons
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -291,6 +293,8 @@ return function(UI, kit)
 		for i, c in cards do c.b.Position = UDim2.fromOffset(0, 32 + (i - 1) * STEP) end
 		rerollB.Position = touch and UDim2.fromOffset(-136, 118) or UDim2.fromOffset(0, 292)
 		rerollB.Size = touch and UDim2.fromOffset(122, 78) or UDim2.new(1, 0, 0, 28)
+		waitB.Size = touch and UDim2.fromOffset(230, 52) or UDim2.fromOffset(290, 40)
+		waitB.Position = touch and UDim2.new(1, -246, 0, Kit.short() and 80 or 142) or UDim2.new(1, -306, 1, -68)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeBoons)
 	Kit.sized(placeBoons)
@@ -298,10 +302,32 @@ return function(UI, kit)
 		{ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	UI.boonChips = chips -- client/Hud puts them beside MENU on a phone
 
-	function UI.pickBoon(i)
-		if boonF.Visible and gui.Enabled then task.spawn(request, i == 4 and "reroll" or "boon", i) end
+	local offer, shown, opened = nil, nil, -99
+	local function deal() -- the cards come in from the edge, one after another
+		for i, c in cards do
+			local home = UDim2.fromOffset(0, 32 + (i - 1) * STEP)
+			c.b.Position = home + UDim2.fromOffset(340, 0)
+			task.delay((i - 1) * 0.09, tween, c.b, 0.4, { Position = home }, Enum.EasingStyle.Back)
+		end
 	end
-	local shown
+	local function foldBoons()
+		local busy = Kit.brawl() and os.clock() - opened > 8 and not (boonF.Visible and os.clock() - (Kit.brawlT or 0) < 1.5) -- not out from under a finger
+		local up = offer ~= nil and not busy
+		if up and not boonF.Visible then deal() end
+		if offer and not up and not waitB.Visible then Audio.play("select", 0.5) end
+		boonF.Visible, waitB.Visible = up, offer ~= nil and not up
+		waitB.Text = "==> " .. (offer and offer.more > 0 and offer.more + 1 .. " BOONS" or "A BOON") .. (touch and " · TAP" or " WAITING · [1] LOOK")
+	end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(foldBoons)
+	Kit.onBrawl(function() foldBoons() if offer and Kit.brawl() then task.delay(1.6, foldBoons) end end)
+
+	function UI.pickBoon(i)
+		if not gui.Enabled or not offer then return end
+		if boonF.Visible then task.spawn(request, i == 4 and "reroll" or "boon", i) return end
+		opened = os.clock() -- folded: the first press only shows them
+		foldBoons()
+		task.delay(8.1, foldBoons)
+	end
 	function UI.setBoons(d)
 		for _, ch in chips:GetChildren() do if ch:IsA("GuiObject") then ch:Destroy() end end
 		for i, id in Progress.boonOrder do -- what you hold, as small cards above your health
@@ -312,7 +338,9 @@ return function(UI, kit)
 			S.border().Parent = center({ Text = b.name:sub(1, 1) .. (n > 1 and n or ""), Size = UDim2.fromOffset(28, 28), BackgroundTransparency = 0, BackgroundColor3 = col,
 				TextColor3 = S.onColor(col), FontFace = S.HEAVY, TextSize = SZ.heading, LayoutOrder = i, Parent = chips })
 		end
-		boonF.Visible, UI.offering = d.offer ~= nil, d.offer ~= nil
+		offer, UI.offering = d.offer and d, d.offer ~= nil
+		local wasUp = boonF.Visible
+		foldBoons()
 		if UI.profile then UI.refreshProgress(UI.profile) end -- the first steps make room for them
 		if not d.offer then shown = nil return end
 		boonHead.Text = "CHOOSE A BOON" .. (d.more > 0 and string.format(" · %d MORE", d.more) or "")
@@ -329,20 +357,19 @@ return function(UI, kit)
 			c.band.BackgroundColor3, c.key.TextColor3 = col, S.onColor(col)
 			c.name.Text, c.text.Text = b.name:upper(), say
 			c.rarity.Text, c.rarity.TextColor3 = b.rarity:upper(), ink(col)
-			if sig ~= shown then -- deal the cards in from the edge, one after another
-				local home = UDim2.fromOffset(0, 32 + (i - 1) * STEP)
-				c.b.Position = home + UDim2.fromOffset(340, 0)
-				task.delay((i - 1) * 0.09, tween, c.b, 0.4, { Position = home }, Enum.EasingStyle.Back)
-			end
 		end
+		if sig ~= shown and wasUp then deal() end
 		shown = sig
 	end
 
 	------------------------------------------------------------------ hit counter
-	local comboL = text({ Text = "", Size = UDim2.fromOffset(260, 80), Position = UDim2.new(0.5, -430, 0.36, 0), FontFace = S.COMIC, TextSize = 66, -- on the left: the boons are dealt on the right
-		TextXAlignment = Enum.TextXAlignment.Right,
+	local comboL = text({ Text = "", Size = UDim2.fromOffset(260, 80), FontFace = S.COMIC, TextSize = 54, -- at the left edge: the boons are dealt on the right, and the middle is for whoever you're hitting
 		TextColor3 = C.white, TextStrokeTransparency = 1, Rotation = -7, Parent = gui })
 	local comboPop, hits, hitT = new("UIScale", { Parent = comboL }), 0, 0
+	Kit.sized(function() -- a phone has MENU and the thumb there
+		comboL.Position = Kit.short() and UDim2.new(0.5, -430, 0.36, 0) or UDim2.new(0, 24, 0.33, 0)
+		comboL.TextXAlignment = Kit.short() and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+	end)
 	function UI.comboHit(crit)
 		local t = os.clock()
 		hits = t - hitT < 2.5 and hits + 1 or 1

@@ -32,7 +32,7 @@ local function keyOf(model)
 	return kind .. ":" .. v, kind, v
 end
 
-local FIRST = { "imp", "ogre", "basilisk", "lich" } -- every first floor has these, so they are built before anybody who may never turn up
+local FIRST = { "imp", "ogre", "basilisk", "lich", "blackking", "jacknoir", "bro" } -- every first floor has the four, and who ends a session or drops in on it comes next: before anybody who may never turn up
 for _, kind in FIRST do
 	for v = 1, #LOOKS[kind] do table.insert(wanted, kind .. ":" .. v) end
 end

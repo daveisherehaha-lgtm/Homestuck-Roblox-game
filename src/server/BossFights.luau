@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local List = require(Shared.Bosses)
+local Net = require(Shared.Net)
 local Combat = require(script.Parent.Combat)
 local Data = require(script.Parent.Data)
 local Enemies = require(script.Parent.Enemies)
@@ -28,7 +29,10 @@ local function say(e, key)
 	local b = List.list[e.id]
 	local text = b.lines[key]
 	if not text then return end
-	for pl in party(e) do Data.toast(pl, b.lines.aside and "(" .. text .. ")" or e.def.name:upper() .. ": " .. text, b.color) end
+	for pl in party(e) do
+		if key == "rim" then Net.FX:FireClient(pl, "toast", { text = text, color = "FF5A5A", warn = true }) continue end -- this one isn't talk
+		Data.toast(pl, b.lines.aside and "(" .. text .. ")" or e.def.name:upper() .. ": " .. text, b.color)
+	end
 end
 local function late(pl) return SEEN + math.clamp(pl:GetNetworkPing(), 0, 0.25) end
 

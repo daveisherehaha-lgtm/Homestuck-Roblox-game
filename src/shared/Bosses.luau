@@ -20,7 +20,7 @@ B.TIDE = { every = 12, warn = 1.6, speed = 36, half = 90, wide = 2.2, high = 4, 
 local function boss(id, color, turn, lines) B.list[id] = { color = color, turn = turn, lines = lines } end
 
 boss("blackking", "E8E4F0", { at = 0.5, big = "The Reckoning", small = "Lead his own meteors onto him", ground = "rim" }, { aside = true,
-	open = "He has been on this square since the beginning. He looks down, eventually.", turn = "He raises the sceptre, and the sky starts coming down.", rim = "The edge of the board is giving way. Stay in the middle.",
+	open = "He has been on this square since the beginning. He looks down, eventually.", turn = "He raises the sceptre, and the sky starts coming down.", rim = "The edge is giving way! Stay in the middle!",
 	fell = "He doesn't notice.", last = "His crown has slipped. Nobody is going to tell him.", gone = "The Black King is down. The board is yours." })
 boss("jacknoir", "FF5A5A", { at = 0.6, big = "The Red Miles", small = "Jump them, or be somewhere else" }, { aside = true,
 	open = "He was going to do paperwork today. He looks delighted.", turn = "He holds up the ring. It gets very quiet.", fell = "He wipes the sword on something. It might be your hat.",

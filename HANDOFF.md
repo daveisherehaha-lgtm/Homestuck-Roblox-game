@@ -2502,7 +2502,7 @@ The owner asked for it: update the experience, save it, turn on what it needs, k
   - `cover/trailer/cut.sh` holds the shots, `cover/trailer/music.py` makes the score, our own, from the theme's eight notes, with no samples; both lie on the same timeline. The takes are in `backups/trailer-takes-2026-12-24` (989 MB, `raw` and `raw2`).
   - Checked: -14 LUFS, no unmeant black or frozen frames, and no strobing (`cover/trailer/flashes.py`; an earlier cut did strobe, so run it after every change). Nobody has listened to the music yet: it was only measured.
 
-## 24 December 2026, night: phones can fight, the Dream Bubbles rebuilt, a harsh fan's list worked through (newest)
+## 24 December 2026, night: phones can fight, the Dream Bubbles rebuilt, a harsh fan's list worked through
 
 The owner asked for: hitting on a phone without a button, shift lock, a night of playtesting and fixing, then one subagent as a sixteen-year-old Homestuck fan who thinks most games are slop, and improvements from what it says, "especially the dream bubbles area and also fighting and vfx". Allowed for the night: update the private game, push this branch, change whatever the fighting needs.
 
@@ -2539,3 +2539,31 @@ Dream Bubbles 3 → 7, fighting feel 5 → 6, effects 5 → 6, bosses 6 → 7, c
 **Left from the fan's list:** boon cards stay up in the middle of a fight; thirteen buttons in the lobby are a lot; props that change one by one while a drifting bubble changes.
 
 **On Roblox:** the build of `e737177` went into the private [BETA] SUPABURB on the morning of 24 December, on the owner's word ("update it but keep it private"). Opened again from Roblox: place version 13, all 182 scripts have the same fingerprint as `src/`, and Open Cloud says visibility PRIVATE. Version 11, which was there before, matched `9d0a92e` and is kept in `backups/supaburb-place-v11-2026-12-24` (this PC) and in Roblox's version history. The new version was not played in the real place, only in copies. To the owner "publish" sounds like making the game public: say "update the private game" instead. Studio's File menu can't be clicked in the background, so publishing needs full-screen control for a minute.
+
+## 24 December 2026, day: a fight screen you can see through (newest)
+
+The harsh fan gave the fight's screen 4 out of 10. The owner said yes to: no boon cards in the middle of a fight, card and badge pop-ups held until the floor ends, fewer buttons in the lobby. The same fan then said 6, and after a second round 7.
+
+**In a fight**
+- `Kit.brawl()`: blows are falling (one in the last 3 s). `Kit.held()`: a boss is up, or a blow in the last 9 s (3 s once the gate is open). What pops up asks these two, so anything new should as well (`Kit.turn` for slips, `Data.news` for messages from the server).
+- **Boons** fold into a strip, "A BOON WAITING · [1] LOOK" (a tap on a phone), while blows fall, and open when it is calm. The first press only opens them, for 8 seconds; the second one picks.
+- **Cards, badges, mastery, skins, bonds, and news** (goals, files, titles, challenges) wait. Afterwards the newest come one by one, and "N MORE THINGS DONE" for the rest. Nothing is lost: it is all in GOALS and FILES.
+- **The objective** is two lines while blows fall. On a boss's own floor it goes, and his bar hangs in its place, so nothing covers his crown (not on a phone: the status card is there).
+- **One message at a time.** What saves you is written big (`UI.warn`; so far "The edge is giving way! Stay in the middle!", `BossFights`).
+- **Ultimates:** the film and its page once a floor. After that only the move and its card at the side (it used to draw the whole page every time).
+- Pesterchum: two lines at most, up under the grist, gone while a page or a card is up. The hit counter is at the left edge.
+- One small **MENU** button (SETTINGS, LEAVE SESSION) instead of the list.
+
+**In the lobby:** CHARACTERS, COMPANIONS, UPGRADES, GOALS, MORE, SBURB GATE. Behind **MORE**: MAIN MENU, FILES, ALBUM, PROFILE, TROLLIAN, EMOTES, SETTINGS, EXTRAS. So the passes are one click further away; the "+" by the grist still opens the grist shop.
+
+**Found on the way, and fixed**
+- The rings over pylons and gates hid whoever stood in them: thin, see-through and overhead now (`World.spirograph`, `fine`).
+- A boss met early in a visit came in as his blocky stand-in, because his body was still in the queue. The Black King, Jack and Bro are built right after the underlings, and a floor's card asks for its own boss (`foe`).
+- The victory shot was taken from inside a big boss: you turn your back to him now.
+- The gate window's code moved the messages into the middle of the screen in the middle of a fight.
+
+No damage, cooldown, hitbox or health was changed.
+
+**Checked in Studio (muted):** alone on a PC: boons folding, opening with 1 and by themselves, news waiting and coming out, both menus, a dream's buttons, a whole session by the bot with karkat (won, on an earlier build of the day), pieces of others with karkat, dave, terezi and rose (skipping to the boss), the Black King and Jack Noir, the victory. On a simulated iPhone 11: the strip and tapping it, MENU, the King and the big warning. Two players: part 1 (45 checks), part 2 (26) and part 13 (24, on a build just before the fan's second list). Parts 1 and 2 each failed once and passed the next time without a change in between: once the party had lost two dream selves instead of one, once a strife and PvBots didn't start after training. Why was not found out; if part 2 does it again, the line now says where both players were.
+
+**Not checked:** a real phone, a controller, the Roblox app, more than two players on this version.

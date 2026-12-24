@@ -303,14 +303,11 @@ local function film(root, dur, step)
 	local kit = d and PAGE[d.char:GetAttribute("CharId") or ""]
 	local hit = kit and kit.hit
 	if kit and os.clock() < (Kits.hush or 0) then return end -- a boss is having his page (FX H.phase): one at a time, and his first
+	local here = kit and d.char:GetAttribute("CharId") .. tostring(player:GetAttribute("Run")) .. tostring(player:GetAttribute("Floor"))
+	if kit and filmed == here and player:GetAttribute("Run") then return end -- the page and the camera go along once a floor. After that the move itself and its card at the side say it (Strife.panel)
+	filmed = here
 	Kits.paging = kit and os.clock() + dur + HOLD or Kits.paging
 	local done = kit and page(d, dur + HOLD, hit)
-	local here = kit and d.char:GetAttribute("CharId") .. tostring(player:GetAttribute("Run")) .. tostring(player:GetAttribute("Floor"))
-	if kit and filmed == here and player:GetAttribute("Run") then -- the camera goes along once a floor. After that you keep it, and the page is drawn round the fight
-		task.delay(dur + HOLD, done)
-		return
-	end
-	filmed = here
 	api.cinematic(dur + (hit and HOLD or 0), function(k)
 		if hit then -- the held frame: time on the lens stops at the hit for HOLD seconds
 			local t = k * (dur + HOLD)
