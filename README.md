@@ -2,7 +2,7 @@
 
 **Open:** run `build.ps1`, then open `Homestuck.rbxlx` in Roblox Studio and press Play. (If you use Rojo, `rojo serve` with `default.project.json` works too.)
 **Testing in Studio:** press `]` for 20,000 grist and Echeladder rung 12, and `[` (inside a session) to skip to the Battlefield boss (press `[` again there to drop the boss to 5% health). These keys only work in Studio; live servers refuse them.
-**Saving:** publish the place and turn on *Game Settings → Security → Enable Studio Access to API Services*. Until then the HUD says progress isn't saving.
+**Saving:** on in the Roblox place, "[BETA] SUPABURB". A copy opened from a file doesn't save, and the HUD says so. A new place needs *Experience Settings → Security → Enable Studio Access to API Services* and *Allow Mesh / Image APIs*.
 
 ## What's in it
 - **Lobby** – a checkerboard platform floating in the Medium, with Skaia below and Prospit and Derse on the horizon. It has the Alchemiter (the one place to change character), the Cruxtruder (companions), the Quest Bed (lie on it for the trial that makes whoever you are playing a God Tier), Dave's turntables, grist piled by the machines, the Pesterchum lounge (seats and a live chumroll), the four Sburb Gates in the middle (step on one and the first player on picks the mode: Sburb Session, PvBots, Adventure, Dream Bubbles, Rooftop Training, 1 v 1, 2 v 2, or free-for-all for 3 or 4; signs show the mode and the count; a spectate post under the spirograph and the seven gates stacked in the sky above). Rooftop Training is Dave and Bro's roof under the spiral sun of [S] Dave: Strife: crows, a radio mast, smuppets, practice imps and strife drills that pay Echeladder XP, 3 captchalogue lore cards and one secret.

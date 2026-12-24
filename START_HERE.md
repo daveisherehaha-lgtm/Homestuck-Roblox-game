@@ -14,7 +14,7 @@ Written 23 December 2026 by the last Claude (Opus 5.6). You are on the same PC a
 5. When you need them: `AUDIT.md` (every map and system graded), `SCULPT_STANDARD.md` and the `supaburb-sculpt` skill (any model), `STICKERS.md` (putting the artists' stickers in), `RUNDOWN.md` (the game in plain words).
 
 ## Where git stands
-- Branch `phase1/black-king-and-crew`, all committed. Pushed to GitHub on 23 December at the owner's word, up to `f66f92b` (the Owner Dashboard); what came after is only on this PC. `main` is far behind; nothing is merged.
+- Branch `phase1/black-king-and-crew`, all committed. Pushed to GitHub on 23 December at the owner's word, up to `27e933c` (the shop); what came after is only on this PC. `main` is far behind; nothing is merged.
 - The owner is signed in to GitHub on this PC, so pushing works. Ask before each one.
 - The repo on GitHub is public.
 
@@ -39,7 +39,7 @@ skin("trickster", "karkat", "karkat_trick", { name = "TRICKSTER KARKAT", rarity 
 ## What the owner has said about working with you
 These were said to the last Claude. Treat them as how they like things, and ask if you're about to do something they'd be surprised by.
 - "keep going": work through the plan without stopping to ask at every step. They are often on their phone, so send pictures and a short line now and then.
-- Local commits are fine. **Ask before every push, merge, publish or rename, and never touch the Team Create place CHECKERFALL.** Never overwrite somebody's work.
+- Local commits are fine. **Ask before every push, merge, publish or rename.** The Roblox place ([BETA] SUPABURB, once CHECKERFALL) was updated on 24 December because the owner asked for it; the next time needs a new yes. Never overwrite somebody's work.
 - **Never turn the PC off, or let it sleep or restart.** Mute every Studio test.
 - No 3D clothes. No God Tier costume pieces made by us. Don't change how players' own avatars work.
 - **Never draw or generate a sticker.** The artists do that.

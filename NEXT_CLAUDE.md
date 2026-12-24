@@ -59,8 +59,8 @@ Waiting on the owner, so don't start or ask again unless they bring it up:
 - **Speech:** they write casually with typos. Answer plainly and briefly.
 - **Mute every Studio test.** They watch videos while you work.
 - **Standing permissions they gave:** download comic panels and anything from official sources, commit finished pieces to the working branch, upload images to Roblox. Pushing and merging need a yes each time.
-  - Publishing or renaming the Roblox experience stays theirs.
-  - Never overwrite the Team Create place.
+  - Publish to or rename the Roblox experience only when they ask for it, each time. They did on 24 December 2026: it is "[BETA] SUPABURB" now, private.
+  - Never overwrite what is in the Team Create place without looking at it and keeping a copy first.
 - **Model quality is what they care about most.** They rejected models that:
   - were generic capsules with painted details;
   - shared one template across characters;

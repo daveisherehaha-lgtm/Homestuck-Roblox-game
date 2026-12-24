@@ -136,12 +136,12 @@ Read these before you change anything:
   - Studio-MCP scripts get a fresh copy of each module, so module state (profiles, runs) is empty there. Drive the game through the remotes above instead.
   - For two players, run `tests/two-players/run.ps1 -Part 1` (then 2, 3 for strifes, 4 for the lobby, 5 for the character files, 6 for the Ancestor Archive, 7 for God Tier, 8 for cards and alchemy, 9 for the Lands, the bubbles and connections, 10 for skins and outfits, 11 for Trollian, 12 with three players for a whole session and a watched strife, 15 for the owners' dashboard against an ordinary player): it plays both through the game and prints what passed. By hand, set the Test tab to "Server & Clients".
 - **Sound:** mute every test (the Studio Mute toggle, or set each Sound's Volume to 0). The owner watches videos while you work.
-- **Saving:** it only works once the place is published with API access on. In Studio the HUD says it isn't saving, which is expected.
+- **Saving:** works in the Roblox place since 24 December 2026 (API access is on), **also in a Studio playtest of it: that writes to the real saves.** So never use dev keys, the dashboard or a test purchase there; test in a copy (`tools/solo.ps1`), where the HUD says it isn't saving, which is expected.
 
 ## Working together
-- **Roblox home:** "CHECKERFALL", owned by the group Supa Dupa Games (980596196): universe 10790974756, place 103553484968448, Team Create on, private and unpublished. Roles: Supa (helladave, owner) and Dopa (DOWNRIGHTCH33KY). The older "Homestuck Codex Private" (universe 10790701639, user-owned) is Codex's copy; don't develop there.
-- **Name:** in game the title is now SUPABURB (`Content.TITLE`), but the Roblox experience is still listed as "CHECKERFALL". Only the owner renames or publishes it.
-- **Team Create and src/:** `src/` stays the source of truth. After building, copy the changed scripts into the Team Create place (or open the build and use Save to Roblox → Update existing experience). Scripts edited only in Team Create are lost at the next copy from src.
+- **Roblox home:** "[BETA] SUPABURB" ("CHECKERFALL" until 24 December 2026), owned by the group Supa Dupa Games (980596196): universe 10790974756, place 103553484968448, Team Create on. Published privately: only the owners and collaborators can play. Never make it public without the owner's word. Roles: Supa (helladave, owner) and Dopa (DOWNRIGHTCH33KY). The older "Homestuck Codex Private" (universe 10790701639, user-owned) is Codex's copy; don't develop there.
+- **Name:** in game the title is SUPABURB (`Content.TITLE`); on Roblox it is "[BETA] SUPABURB". Rename or publish only when the owner asks, each time.
+- **Team Create and src/:** `src/` stays the source of truth. To put a version in: look at what is in the place first and keep a copy, then open the build in Studio and use File → Publish As → Supa Dupa Games → [BETA] SUPABURB → Overwrite. Scripts edited only in Team Create are lost at the next copy from src.
 - **Git:** this folder is a git repo on `main`.
   - Built places (`*.rbxlx`) and `backups/` are not tracked. After you pull, run `build.ps1`.
   - Pull before you start. Make small commits. Say in each commit message what you checked in Studio.

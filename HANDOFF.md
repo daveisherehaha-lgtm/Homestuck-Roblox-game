@@ -2441,7 +2441,7 @@ The owner decided to sell, and says they have permission for Homestuck. That ove
 **Checked in Studio (muted, no errors):** the title screen, the credits, the lobby's list and the shop on a PC and a simulated phone; each pass gives what it says; no EXTRAS without a pass, nor in a session. Studio with `workspace.TestShop` shows the shop; `TestHook "own"` gives a pass.
 **Not checked:** a real purchase, a real price. Both need real passes and a published place.
 
-## 23 December 2026, evening: four passes on sale, a grist shop, donations and a board of spenders (newest)
+## 23 December 2026, evening: four passes on sale, a grist shop, donations and a board of spenders
 
 All of it at the owner's word. Backup from before: `backups/src-2026-12-23-before-grist-shop`.
 
@@ -2465,4 +2465,32 @@ All of it at the owner's word. Backup from before: `backups/src-2026-12-23-befor
 - Two players: part 11 with six new checks (B donates, both are thanked, A reads it on the board) and part 15, all passing.
 
 **Not checked:** Roblox's own purchase box, a real purchase, saving, and the board across servers. All four need the published place.
-- In a test copy the box doesn't come up, for a pass or for a product, and nothing is said about it. Most likely because the copy is a loose file (place 0): since 30 May 2026 a product only sells inside the game it belongs to. So it only works in CHECKERFALL, and **the first thing to try after publishing is one press on GIVE 10.**
+- In a test copy the box doesn't come up, for a pass or for a product, and nothing is said about it. Most likely because the copy is a loose file (place 0): since 30 May 2026 a product only sells inside the game it belongs to. So it only works in CHECKERFALL, and **the first thing to try after publishing is one press on GIVE 10.** (Tried on 24 December, next section: the box does come up. The picture tool of the Studio connection can't see Roblox's own boxes, so it may have been there all along.)
+
+## 24 December 2026: the game is on Roblox as "[BETA] SUPABURB", privately (newest)
+
+The owner asked for it: update the experience, save it, turn on what it needs, keep it in playtesting, and call it [BETA] SUPABURB.
+
+**What was in the place before:** version 5, our own code from 19 December (commit `7bc146b`): all 43 scripts were found in git, so nobody's work was replaced. A copy is in `backups/checkerfall-place-v5-2026-12-23`, and Roblox keeps version 5 in the version history.
+
+**What was done**
+- The build of `27e933c` went in with File → Publish As → Overwrite. Opened again from Roblox, all 178 scripts have the same fingerprint as `src/`.
+- Studio asked to let the experience use assets of ours that it had no permission for. That was allowed; without it they would be missing.
+- Experience and starting place are both named "[BETA] SUPABURB". In game the title stays SUPABURB.
+- On: Studio Access to API Services, Allow Mesh / Image APIs. Left off, because the game uses none of them: HTTP requests, third party sales, third party teleports, loading third party assets.
+- Still private. The Creator Hub says "ready to test, only available to you and your collaborators".
+
+**Seen working in the real place, in a Studio playtest (muted, no script errors)**
+- Saving. An older save of the owner's from 19 December loaded, was written to, and was let go of at the end, with its grist, rung and character as they were.
+- 785 sculpted pieces stood in the lobby.
+- The grist window with its real prices, and **Roblox's own purchase box** for 1,000 grist at 49 Robux. It was closed, nothing was bought. EXTRAS says YOURS on all four passes for the owner.
+
+**Not checked**
+- The game in the Roblox app itself: everything above was in Studio. The first look should be at the sculpted bodies, which need the Mesh / Image switch there.
+- A real purchase, a donation's or a pass's box, the boards across servers, phones.
+
+**Know this**
+- A Studio playtest of the real place now writes to the real saves. A *test* purchase confirmed there costs nothing but would add real grist and count for TOP SPENDERS (`Data.paid` was written for a Studio that doesn't save). Not fixed yet.
+- The place allows 60 players on a server; that was so before. Nobody has tried the lobby with more than three.
+- To release it publicly Roblox still wants game details and the content questionnaire. Both are the owner's to do.
+- Renaming in Experience Settings answered "New universe name is too long" and yet saved everything. The starting place had to be renamed by itself on the Creator Hub (Places).
