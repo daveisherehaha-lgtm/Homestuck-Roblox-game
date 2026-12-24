@@ -2653,3 +2653,5 @@ Until now a controller could fight and use the main menu, and that was all: no w
 **Not checked:** a real controller, a PlayStation one (the letters are Xbox's), an Xbox; an invitation answered with the D-pad; the reroll with D-pad up; files, album, emotes, extras, shop, wardrobe, piano and talk with this version; the fourth session, where the help has run out; the Roblox app.
 
 **Early testers:** `r0ckzinluv` and, since tonight, `dahliazz4uu` (both in the group; Creator Hub, Permissions, Early testers, at most 10).
+
+**On Roblox:** with the owner's word the private game was updated from commit `a3f092e` (place version 22; all 183 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (commit `a8c8b21`) is in `backups/supaburb-place-v19-2026-12-24` and in the place's own version history. Roblox says playtesters under 16 have no access.
