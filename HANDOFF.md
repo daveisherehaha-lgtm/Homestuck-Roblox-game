@@ -2633,4 +2633,4 @@ The gentler rules used to stop with somebody's first win. The same clumsy bot, s
 
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version; Lil Cal's reveal followed by the slip; how a third session feels to a person.
 
-**On Roblox:** the private game doesn't have this yet. It has commit `8c0dc48`.
+**On Roblox:** with the owner's word the private game was updated from commit `a8c8b21` (place version 19; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 17, commit `8c0dc48`) is in `backups/supaburb-place-v17-2026-12-24` and in the place's own version history.
