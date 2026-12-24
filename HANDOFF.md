@@ -2495,3 +2495,5 @@ The owner asked for it: update the experience, save it, turn on what it needs, k
 - The place allows 60 players on a server; that was so before. Nobody has tried the lobby with more than three.
 - To release it publicly Roblox still wants game details and the content questionnaire. Both are the owner's to do.
 - Renaming in Experience Settings answered "New universe name is too long" and yet saved everything. The starting place had to be renamed by itself on the Creator Hub (Places).
+- **The icon** is the owner's own picture: `cover/icon.png` (1024 x 1024), put on the game's page on 24 December. Roblox was still reviewing it. The wide thumbnail is empty.
+- The Creator Hub's Game details page has Mesh / Image APIs ticked but greyed out: "You must be 13+ ID verified to access this API". If the sculpted bodies are missing in the Roblox app, look there first.
