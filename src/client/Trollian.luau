@@ -494,7 +494,8 @@ local function nextSlip()
 	Kit.turn(slip, mine.yes)
 	slipT.Text, slipS.Text, slipBar.BackgroundColor3 = mine.title, mine.line, hex(mine.color)
 	slip.Yes.Visible, slip.No.Visible = mine.yes ~= nil, mine.yes ~= nil
-	if mine.yes then slip.Yes.Text = mine.yes end
+	local pad = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Gamepad
+	if mine.yes then slip.Yes.Text, slip.No.Text = (pad and "[>] " or "") .. mine.yes, (pad and "[<] " or "") .. "NOT NOW" end
 	slip.Size = O(300, mine.yes and 92 or 64)
 	if slipArt then slipArt:Destroy() slipArt = nil end
 	if mine.badge then slipArt = token(slip, mine.badge, 50, O(242, 7), 8) elseif mine.art then slipArt = mine.art(slip, O(242, 7), 50, 8) end
@@ -511,12 +512,13 @@ function Trollian.shut()
 	local was = now
 	task.delay(0.3, function() if now == was then now = nil slip.Visible = false Kit.over(slip) nextSlip() end end)
 end
-S.button({ Name = "Yes", Text = "", Size = O(132, 30), Position = O(18, 52), TextSize = 13, ZIndex = 8 }, function()
+function Trollian.answer(yes) -- to whoever is asking; a controller does it with the D-pad (client/Pad)
 	local mine = now
 	if not mine or not mine.go then return end
-	mine.go()
+	if yes then mine.go() end
 	Trollian.shut()
-end, "command").Parent = slip
+end
+S.button({ Name = "Yes", Text = "", Size = O(132, 30), Position = O(18, 52), TextSize = 13, ZIndex = 8 }, function() Trollian.answer(true) end, "command").Parent = slip
 S.button({ Name = "No", Text = "NOT NOW", Size = O(116, 30), Position = O(166, 52), TextSize = 13, ZIndex = 8 }, function() if now then Trollian.shut() end end).Parent = slip
 local function drop(kind) for i = #queue, 1, -1 do if queue[i].kind == kind then table.remove(queue, i) end end if now and now.kind == kind then Trollian.shut() end end
 me:GetAttributeChangedSignal("Party"):Connect(function() drop("ask") if not me:GetAttribute("Party") then drop("gate") end end) -- answered already

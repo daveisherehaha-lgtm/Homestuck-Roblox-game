@@ -15,6 +15,7 @@ local Audio = require(script.Parent.Audio)
 
 local C, new, text, button, tween, hex, SZ = S.C, S.new, S.text, S.button, S.tween, S.hex, S.SIZE
 local player = Players.LocalPlayer
+local function onPad() return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad end
 
 return function(UI, kit)
 	local gui, menus, window, card, center, ink, request = kit.gui, kit.menus, kit.window, kit.card, kit.center, kit.ink, kit.request
@@ -178,11 +179,13 @@ return function(UI, kit)
 			t = text({ Text = "", Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(26, 0), FontFace = S.BOLD, Parent = f }),
 			key = center({ Text = "", Size = UDim2.fromOffset(78, 20), Position = UDim2.new(1, -80, 0, 2), BackgroundTransparency = 0, BackgroundColor3 = C.ink, TextColor3 = S.P.green, FontFace = S.BOLD, TextSize = 12, Parent = f }) }
 	end
-	local stepB = button({ Name = "StepGo", Text = "", Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 5, TextSize = 18 }, function()
+	local function goStep()
 		local at = UI.profile and Objectives.step(UI.profile)
 		if not at then request("guide", "collect") elseif at.open == "gate" then request("enter") elseif at.open == "album" then UI.openAlbum("make") elseif at.open then UI.open(at.open) end
-	end, "command")
+	end
+	local stepB = button({ Name = "StepGo", Text = "", Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 5, TextSize = 18 }, goStep, "command")
 	stepB.Parent = inner
+	function UI.stepGo() if steps.Visible and stepB.Visible then goStep() end end -- client/Pad
 	local function fitSteps() steps.Size = UDim2.fromOffset(286, shut and SHUT or SHUT + 16 + inner.AbsoluteSize.Y / math.max(head.AbsoluteSize.X / 286, 0.01)) inner.Visible = not shut end
 	inner:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSteps)
 	Kit.sized(function() -- a thumb needs more to put it away with
@@ -219,7 +222,7 @@ return function(UI, kit)
 			r.key.Visible, r.key.Text = key ~= nil and key ~= false, key or ""
 		end
 		stepB.Visible = not at or at.open ~= nil and not run
-		S.setCommand(stepB, not at and (p.Guide.paid and "DONE" or "COLLECT " .. Objectives.PAY .. " GRIST") or at.button or "")
+		S.setCommand(stepB, (onPad() and "[^] " or "") .. (not at and (p.Guide.paid and "DONE" or "COLLECT " .. Objectives.PAY .. " GRIST") or at.button or ""))
 		local id = at and at.title or ""
 		if atStep and atStep ~= id then
 			Audio.play("select", 0.7)
@@ -266,8 +269,7 @@ return function(UI, kit)
 	local boonF = new("Frame", { Name = "BoonOffer", Size = UDim2.fromOffset(290, 322), Position = UDim2.new(1, -306, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui })
 	local boonHead = center({ Text = "", Size = UDim2.new(1, 0, 0, 24), FontFace = S.HEAVY, TextSize = SZ.heading, TextColor3 = C.white,
 		BackgroundTransparency = 0, BackgroundColor3 = C.ink, Parent = boonF })
-	local pad = UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled
-	local keys = pad and { "<", "v", ">" } or { "1", "2", "3" } -- D-pad on a controller
+	local function key(i) return onPad() and ({ "<", "v", ">", "^" })[i] or tostring(i) end -- the D-pad on a controller
 	local cards = {}
 	local STEP = 86
 	for i = 1, 3 do
@@ -275,7 +277,7 @@ return function(UI, kit)
 		b.Parent = boonF
 		local band = new("Frame", { Size = UDim2.new(0, 44, 1, 0), BorderSizePixel = 0, Parent = b })
 		cards[i] = { b = b, band = band,
-			key = center({ Text = keys[i], Size = UDim2.fromScale(1, 1), FontFace = S.HEAVY, TextSize = 26, Parent = band }),
+			key = center({ Text = key(i), Size = UDim2.fromScale(1, 1), FontFace = S.HEAVY, TextSize = 26, Parent = band }),
 			pair = center({ Text = "PAIR", Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), FontFace = S.BOLD, TextSize = 11, BackgroundTransparency = 0, BackgroundColor3 = C.ink, TextColor3 = S.P.green, Visible = false, Parent = band }),
 			name = text({ Text = "", Size = UDim2.new(1, -110, 0, 20), Position = UDim2.fromOffset(54, 8), FontFace = S.HEAVY, TextSize = SZ.heading, Parent = b }),
 			rarity = text({ Text = "", Size = UDim2.fromOffset(60, 20), Position = UDim2.new(1, -68, 0, 8), TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.BOLD, TextSize = 10, Parent = b }),
@@ -285,8 +287,10 @@ return function(UI, kit)
 	rerollB.Parent = boonF
 	local waitB = button({ Name = "BoonWaiting", Text = "", Size = UDim2.fromOffset(290, 40), TextSize = SZ.heading, Visible = false }, function() UI.pickBoon(1) end, "command")
 	waitB.Parent = gui
-	local touch
+	local touch, offer
+	local function sayReroll() rerollB.Text = string.format(touch and "REROLL\n%d LEFT" or "[" .. key(4) .. "] REROLL · %d LEFT", offer and offer.rerolls or 0) end
 	local function placeBoons() -- touch: the cards go up and the reroll beside them, clear of the fight buttons
+		for i, c in cards do c.key.Text = key(i) end
 		touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		boonF.Position = touch and UDim2.new(1, -306, 0, Kit.short() and 80 or 142) or UDim2.new(1, -306, 0.5, -160)
 		STEP = touch and Kit.short() and 81 or 86 -- a phone's Dodge is right under the third
@@ -295,6 +299,7 @@ return function(UI, kit)
 		rerollB.Size = touch and UDim2.fromOffset(122, 78) or UDim2.new(1, 0, 0, 28)
 		waitB.Size = touch and UDim2.fromOffset(230, 52) or UDim2.fromOffset(290, 40)
 		waitB.Position = touch and UDim2.new(1, -246, 0, Kit.short() and 80 or 142) or UDim2.new(1, -306, 1, -68)
+		sayReroll()
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeBoons)
 	Kit.sized(placeBoons)
@@ -302,7 +307,8 @@ return function(UI, kit)
 		{ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	UI.boonChips = chips -- client/Hud puts them beside MENU on a phone
 
-	local offer, shown, opened = nil, nil, -99
+	local shown, opened = nil, -99
+	function UI.dealt() return boonF.Visible end
 	local function deal() -- the cards come in from the edge, one after another
 		for i, c in cards do
 			local home = UDim2.fromOffset(0, 32 + (i - 1) * STEP)
@@ -316,7 +322,7 @@ return function(UI, kit)
 		if up and not boonF.Visible then deal() end
 		if offer and not up and not waitB.Visible then Audio.play("select", 0.5) end
 		boonF.Visible, waitB.Visible = up, offer ~= nil and not up
-		waitB.Text = "==> " .. (offer and offer.more > 0 and offer.more + 1 .. " BOONS" or "A BOON") .. (touch and " · TAP" or " WAITING · [1] LOOK")
+		waitB.Text = "==> " .. (offer and offer.more > 0 and offer.more + 1 .. " BOONS" or "A BOON") .. (touch and " · TAP" or " WAITING · [" .. key(1) .. "] LOOK")
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(foldBoons)
 	Kit.onBrawl(function() foldBoons() if offer and Kit.brawl() then task.delay(1.6, foldBoons) end end)
@@ -344,7 +350,8 @@ return function(UI, kit)
 		if UI.profile then UI.refreshProgress(UI.profile) end -- the first steps make room for them
 		if not d.offer then shown = nil return end
 		boonHead.Text = "CHOOSE A BOON" .. (d.more > 0 and string.format(" · %d MORE", d.more) or "")
-		rerollB.Visible, rerollB.Text = d.rerolls > 0, string.format(touch and "REROLL\n%d LEFT" or "[4] REROLL · %d LEFT", d.rerolls)
+		rerollB.Visible = d.rerolls > 0
+		sayReroll()
 		local sig = table.concat(d.offer, ",") .. d.more
 		for i, c in cards do
 			local b = Progress.boons[d.offer[i] or ""]

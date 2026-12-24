@@ -2607,7 +2607,7 @@ A bot that plays like a clumsy new player (`SessionBot("fresh")`: an empty save,
 
 **On Roblox:** with the owner's word the private game was updated from commit `8c0dc48` (place version 16; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 14, commit `e737177`) is in `backups/supaburb-place-v14-2026-12-24` and in the place's own version history.
 
-## 24 December 2026, late: the second and third session, and two things that covered the screen (newest)
+## 24 December 2026, late: the second and third session, and two things that covered the screen
 
 The gentler rules used to stop with somebody's first win. The same clumsy bot, started as somebody who had just won once (rung 6, no grist spent, no upgrades), then won 1 of 5. Now the rules fade out by the number of won sessions (`Progress.EASE`, `Progress.ease`; the party goes by whoever has won most; depth 1 only).
 
@@ -2634,3 +2634,22 @@ The gentler rules used to stop with somebody's first win. The same clumsy bot, s
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version; Lil Cal's reveal followed by the slip; how a third session feels to a person.
 
 **On Roblox:** with the owner's word the private game was updated from commit `a8c8b21` (place version 19; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 17, commit `8c0dc48`) is in `backups/supaburb-place-v17-2026-12-24` and in the place's own version history.
+
+## 24 December 2026, night: the whole game with a controller (newest)
+
+Until now a controller could fight and use the main menu, and that was all: no window in the lobby could be opened or used, and after the opening the main menu sometimes let go of its ring, so A did nothing at all.
+
+**What changed**
+- New `client/Pad`. **VIEW** opens the menu and shuts any window, **B** shuts it too, and the X in the corner says B. The gold ring starts at the top left of every window and comes back when the window draws itself again. The owners' dashboard and the main menu keep their own handling.
+- With a controller the list at the side is folded into one button, `[VIEW] MENU`, which has every command in it.
+- **Boons:** the D-pad picks (left, down, right), up is the reroll, and the cards and the strip say so. They follow whatever is in your hands; before, it was decided once at the start.
+- **In the lobby:** D-pad up does what the first steps ask for; right and left answer a party's invitation.
+- The main menu puts its ring back when Roblox drops it (`padFocus` in `client/Menu`).
+- The owners' star no longer lies on the grist on a big screen.
+- No number of the fighting changed.
+
+**Checked in Studio (muted), with Studio's own Controller Emulator on a 1920x1080 "xbox":** opening, main menu, lobby; characters, companions, upgrades, goals, profile, Trollian, settings and the gate opened, used and shut; a session started and fought in with the controller only (attack, ability, a boon looked at and picked); the first steps with D-pad up. Keyboard: lobby, a session, a boon with 1. A simulated iPhone 11: lobby, touch layout. Three players (part 12): everything passed except one line of the test itself, which still counted dream selves as before the newcomers' extra one; the line is right now and hasn't been run again. No script errors.
+
+**Not checked:** a real controller, a PlayStation one (the letters are Xbox's), an Xbox; an invitation answered with the D-pad; the reroll with D-pad up; files, album, emotes, extras, shop, wardrobe, piano and talk with this version; the fourth session, where the help has run out; the Roblox app.
+
+**Early testers:** `r0ckzinluv` and, since tonight, `dahliazz4uu` (both in the group; Creator Hub, Permissions, Early testers, at most 10).

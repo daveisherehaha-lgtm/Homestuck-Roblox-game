@@ -56,7 +56,7 @@ function Settings.resetKeys()
 end
 
 local PRETTY = { MouseButton1 = "CLICK", LeftShift = "SHIFT", RightShift = "R-SHIFT", LeftAlt = "ALT", CapsLock = "CAPS", Backquote = "`" }
-local PAD = { ButtonL3 = "L-STICK", ButtonR3 = "R-STICK", ButtonR2 = "RT", ButtonR1 = "RB", ButtonL2 = "LT", ButtonL1 = "LB", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", DPadUp = "D-PAD UP" }
+local PAD = { ButtonL3 = "L-STICK", ButtonR3 = "R-STICK", ButtonR2 = "RT", ButtonR1 = "RB", ButtonL2 = "LT", ButtonL1 = "LB", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", DPadUp = "D-PAD UP", ButtonSelect = "VIEW" }
 function Settings.keyName(name) return PRETTY[name] or name:upper() end
 function Settings.padName(name) return PAD[name] or name end
 function Settings.label(action) -- what to press for an action on the device in use

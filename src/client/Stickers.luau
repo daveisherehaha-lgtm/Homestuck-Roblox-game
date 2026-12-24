@@ -190,6 +190,7 @@ function use(i)
 	local ok, m = UI.request("sticker", "use", id)
 	if not ok and type(m) == "string" then UI.toast(m:upper(), "8D7CEB", true) end
 end
+function Stickers.up() return tray.Visible end
 function Stickers.toggle() -- the key, the left stick or the button on a touch screen
 	if tray.Visible then return close() end
 	local p = UI.profile

@@ -409,7 +409,7 @@ function Owner.corner() -- where they are, and whether
 	local here = mine and not holder.Visible and UI.gui.Enabled and not player:GetAttribute("Window")
 	star.Visible = here and (Owner.prefs.corner or UserInputService.PreferredInput == Enum.PreferredInput.Touch)
 	strip.Visible = here and player:GetAttribute("Testing") == true
-	star.Position = UDim2.new(1, small and -150 or -188, 0, small and 6 or 14)
+	star.Position = UDim2.new(1, -212 * UI.gui:FindFirstChildOfClass("UIScale").Scale - 8, 0, small and 6 or 14) -- left of the grist (client/Hud), however large that is
 	strip.Position = O(math.clamp(GuiService.TopbarInset.Min.X + 8, 16, 220), small and 8 or 14) -- beside Roblox's own buttons: the one corner no part of the game uses
 end
 for _, k in { "Owner", "Testing", "Window" } do player:GetAttributeChangedSignal(k):Connect(Owner.corner) end

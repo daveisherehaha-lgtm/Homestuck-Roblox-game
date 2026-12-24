@@ -42,6 +42,7 @@ local Arena = require(script.Parent.Arena)
 local AdventureClient = require(script.Parent.Adventure)
 require(script.Parent.Owner) -- the owners' dashboard. Nobody else ever sees any of it
 require(script.Parent.OwnerNews) -- what they say to everybody, and that one has come
+require(script.Parent.Pad) -- a controller in the windows
 local Spectate = require(script.Parent.Spectate) -- watching a strife (server/Pvp)
 require(script.Parent.Duel) -- and being in one
 task.spawn(require, script.Parent.Hangout) -- the lobby's records, piano, horns and Echeladder; it waits for the server to build them
@@ -173,7 +174,7 @@ for i = 1, 3 do
 	end)
 end
 
-for i, key in { { Enum.KeyCode.One, Enum.KeyCode.DPadLeft }, { Enum.KeyCode.Two, Enum.KeyCode.DPadDown }, { Enum.KeyCode.Three, Enum.KeyCode.DPadRight }, { Enum.KeyCode.Four } } do
+for i, key in { { Enum.KeyCode.One, Enum.KeyCode.DPadLeft }, { Enum.KeyCode.Two, Enum.KeyCode.DPadDown }, { Enum.KeyCode.Three, Enum.KeyCode.DPadRight }, { Enum.KeyCode.Four, Enum.KeyCode.DPadUp } } do
 	ContextActionService:BindAction("HS_Boon" .. i, function(_, state) -- touch players tap the cards
 		if state == Begin and not blocked() then UI.pickBoon(i) end
 		return P
@@ -212,7 +213,8 @@ local function setFly(on)
 	flyLV.MaxForce = 1e6
 	flyLV.Parent = root
 end
-bind("fly", "HS_Fly", "Fly", function(_, state)
+bind("fly", "HS_Fly", "Fly", function(_, state, input)
+	if input.KeyCode == Enum.KeyCode.DPadUp and (UI.dealt() or not canFly()) then return P end -- it is also the reroll, and the first steps
 	if state == Begin and canFly() and not blocked() then setFly(flyLV == nil) end
 	return S
 end)

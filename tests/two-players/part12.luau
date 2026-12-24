@@ -36,7 +36,7 @@ local function run()
 	for _, pl in all do req(pl, "ready") end
 	if not check("one session holds them all", until_(40, function() return a:GetAttribute("Run") and each(function(pl) return pl:GetAttribute("Run") == a:GetAttribute("Run") end) end)) then return end
 	local r = Runs.get(a)
-	check("a dream self more than there are players", r.lives == N + 1, r.lives)
+	check("a dream self more than there are players, and one more in a first session", r.lives == N + 2 and r.ease ~= nil, r.lives)
 	check("everybody lands on the floor", until_(15, function() return r.floor and each(function(pl) return near(pl, r.origin, 250) end) end))
 	for _, pl in all do Combat.state(pl).iframe = os.clock() + 600 end
 	local apart = math.huge

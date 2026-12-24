@@ -97,6 +97,7 @@ Read these before you change anything:
   - `Carve` is `Sculpt.build` with patience: always build meshes through it. A client can hold about seven unfinished ones, and without it the eighth goes missing for the whole visit.
   - `ProgressUI` is GOALS, the upgrades, the boons, the first steps and the pinned goal.
   - `Kit` has what every window shares. `Kit.page` puts a window on any screen (on a phone: full width, dragged, an X that stays), `Kit.legible` makes a phone's letters readable, `Kit.sized` is for anything that depends on the screen's size. `Kit.brawl` (blows are falling) and `Kit.held` (the floor isn't over) say when to stay out of a fight's way: anything new that pops up goes through `Kit.turn`, and news from the server through `Data.news`, which wait for it.
+  - `Pad` is a controller in the windows: the gold ring, B and VIEW, and the D-pad for what stands at the side in the lobby. `Menu` and `Owner` look after their own.
   - `Far` leaves out, on this screen only, the places too far away to see.
   - `Underlings` owns every sculpted body. What comes in crowds has a far version with a fifth of the triangles (`CROWDS`, `swap`).
   - `Grist` cuts the grist, on the floor and in the lobby's piles.

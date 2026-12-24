@@ -261,6 +261,7 @@ end
 
 ------------------------------------------------------------------ menus
 local menus = {}
+UI.menus = menus -- client/Pad
 local function window(w, h, title, color)
 	local m, body = S.window({ Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 5, Parent = gui },
 		title, color, function() UI.close() end)
@@ -1275,9 +1276,9 @@ local menuBtn = button({ Name = "Menu", Text = "MENU", Size = UDim2.fromOffset(1
 menuBtn.Parent = gui
 local rest = new("Frame", { Size = UDim2.new(1, -20, 1, -16), Position = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, Parent = phoneBody }, { new("UIGridLayout", { SortOrder = Enum.SortOrder.LayoutOrder }) })
 local function dress()
-	local small = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local small, pad = Kit.short() and UserInputService.PreferredInput == Enum.PreferredInput.Touch, UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local fight = player:GetAttribute("Run") or player:GetAttribute("Match")
-	local folded, listed, n = small or fight ~= nil, { [1] = true, [4] = true, [5] = true, [6] = true, [11] = true, [13] = true }, 0
+	local folded, listed, n = small or pad or fight ~= nil, { [1] = true, [4] = true, [5] = true, [6] = true, [11] = true, [13] = true }, 0
 	for _, from in { side, rest } do
 		for _, b in from:GetChildren() do
 			if not b:IsA("TextButton") then continue end
@@ -1290,7 +1291,8 @@ local function dress()
 	local rows = math.ceil(n / 3)
 	rest.UIGridLayout.CellSize, rest.UIGridLayout.CellPadding = UDim2.fromOffset(206, rows > 4 and 41 or 52), UDim2.fromOffset(9, rows > 4 and 7 or 9)
 	phoneW.Size = UDim2.fromOffset(660, 38 + rows * (rows > 4 and 48 or 61))
-	menuBtn.Visible, menuBtn.Size, menuBtn.TextSize = folded, small and UDim2.fromOffset(190, 72) or UDim2.fromOffset(104, 38), small and 34 or 20
+	menuBtn.Visible, menuBtn.Size, menuBtn.TextSize = folded, small and UDim2.fromOffset(190, 72) or UDim2.fromOffset(pad and 164 or 104, 38), small and 34 or 20
+	menuBtn.Text = pad and "[" .. Settings.padName("ButtonSelect") .. "] MENU" or "MENU"
 	placeSide()
 	menuBtn.Position = side.Position
 	side.Visible = not folded

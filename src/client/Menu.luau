@@ -157,7 +157,17 @@ end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(placePanels)
 fitScale:GetPropertyChangedSignal("Scale"):Connect(placePanels)
 placePanels()
-local function padFocus(inst) GuiService.SelectedObject = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and inst or nil end
+local wanted -- where a controller's ring belongs
+local function padFocus(inst)
+	wanted = inst
+	GuiService.SelectedObject = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and inst or nil
+end
+task.spawn(function() -- Roblox drops it when it comes before the thing itself is on screen, as after the opening: then A did nothing
+	while true do
+		task.wait(0.2)
+		if wanted and not GuiService.SelectedObject and not UI.reading() and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = wanted end
+	end
+end)
 local function slide(on)
 	S.tween(column, on and 0.55 or 0.3, { Position = UDim2.new(0, on and 34 or -900, 0.5, -10) }, on and Enum.EasingStyle.Back or Enum.EasingStyle.Quad)
 	S.tween(strip, 0.35, { Position = UDim2.new(0, 0, 1, on ~= nil and -strip.Size.Y.Offset or 30) })
@@ -216,7 +226,7 @@ leave = function() -- through the portal, out above the lobby, down to the playe
 	S.tween(column, 0.3, { Position = UDim2.new(0, -900, 0.5, -10) }, Enum.EasingStyle.Quad)
 	readout.Visible, back.Visible, by.Visible = false, false, false
 	World.allowEvents(false)
-	GuiService.SelectedObject = nil
+	padFocus(nil)
 	Audio.play("portal")
 	Audio.play("windup", 0.8, 0.8)
 	Audio.mood("off", 2.2)
