@@ -96,9 +96,9 @@ def honk(t, v=1.0, s=5): # a clown's horn
     x = T(.42); f = hz(s) * (1 + .10 * np.exp(-x / .03) - .16 * np.clip((x - .26) / .16, 0, 1)); p = np.cumsum(f) / SR
     y = np.tanh(3 * (2 * (p % 1) - 1)) + .5 * np.sign(np.sin(2 * np.pi * p * 2)); y = filt(y, 350, 2600, 3) + .4 * filt(y, 1100, 1700, 6)
     put(t, y * swell(len(x), .012, .10), .34 * v, 0, .08)
-def finish(out, parts, holes=(), low=.45, drive=1.15):
-    n = int(2.2 * SR); x = np.arange(n) / SR; size = 1 << (N + n).bit_length(); hall = np.zeros_like(WET)
-    for c in (0, 1): ir = filt(rng.standard_normal(n), 180, 6500, 2) * np.exp(-x / .5) * np.minimum(x / .012, 1); ir /= np.sqrt((ir ** 2).sum()); hall[:, c] = np.fft.irfft(np.fft.rfft(WET[:, c], size) * np.fft.rfft(ir, size), size)[:N]
+def finish(out, parts, holes=(), low=.45, drive=1.15, room=.5): # room: how long the hall rings, in seconds
+    n = int(4.4 * room * SR); x = np.arange(n) / SR; size = 1 << (N + n).bit_length(); hall = np.zeros_like(WET)
+    for c in (0, 1): ir = filt(rng.standard_normal(n), 180, 6500, 2) * np.exp(-x / room) * np.minimum(x / .012, 1); ir /= np.sqrt((ir ** 2).sum()); hall[:, c] = np.fft.irfft(np.fft.rfft(WET[:, c], size) * np.fft.rfft(ir, size), size)[:N]
     mix = DRY + hall * .7
     for t0, t1, k in holes: # near silence: what still rings is cut
         i, j, f = int(t0 * SR), int(t1 * SR), int(.012 * SR); g = np.full(j - i, k); g[:f] = np.linspace(1, k, f); mix[i:j] *= g[:, None]

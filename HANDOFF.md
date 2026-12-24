@@ -2656,7 +2656,7 @@ Until now a controller could fight and use the main menu, and that was all: no w
 
 **On Roblox:** with the owner's word the private game was updated from commit `a3f092e` (place version 22; all 183 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (commit `a8c8b21`) is in `backups/supaburb-place-v19-2026-12-24` and in the place's own version history. Roblox says playtesters under 16 have no access.
 
-## 24 December 2026, late night: two bugs, and the promo videos (newest)
+## 24 December 2026, late night: two bugs
 
 **Bugs fixed**
 - The dashboard's TESTING and EVENTS pages broke for an owner alone on a server (`controls` in `client/OwnerPages`: the first person offered was nobody). It was in the owner's own Roblox log.
@@ -2664,11 +2664,34 @@ Until now a controller could fight and use the main menu, and that was all: no w
 
 **Checked in Studio (muted):** all 36 characters in the mastery and wardrobe windows, the TESTING page; every part of the owner bot (floors 45 of 45, self 29 of 29, session 14, gods 18, foes 22, bosses 16; reward 25 of 26, the one was the test's own order: the rung was already 50). Two players, part 15 (the dashboard): all 56 passed on the second run; on the first, two lines about leaving the menu failed while a video was being rendered on the same PC. No script errors. **Not checked:** the turning figure with two players.
 
-**The videos** (`cover/promo`, the mp4s are not in git)
-- `tiktok-1-who-are-you-picking`, `tiktok-2-lock-in`, `tiktok-3-every-door`: upright, 17 to 23 s, they say "soon on roblox".
-- `release-coming-soon` and `release-out-now`: 84 s, wide, the same but for the last line. Files ending in `-phone` are smaller copies. The second is for the day the game is public.
-- Four real avatars in them (the owner, DOWNRIGHTCH33KY and the two early testers), and extras on Roblox's plain body. No user names are shown. **Ask those three before posting.** Nothing has been posted anywhere.
-- Everything is recorded in the game. The music is ours, from the game's theme (`score.py`); nobody has judged it by ear yet, only its loudness was measured.
-- Remake: `solo.ps1 film -Film` opens a copy with co-stars and a camera (`tools/film`, both files say how at the top), takes go to `backups/film-2026-12-24/takes`, `score.py` makes the music, `cut.py` cuts what `edits.py` lists, `../trailer/flashes.py` checks for strobing.
+**The first promo videos** (three TikToks and a release video, with friends' avatars, jokes and captions) were thrown out by the owner the same night: see the next section.
 
 **On Roblox:** the two fixes are NOT in the private game yet (it is still commit `a3f092e`, private).
+
+## 24 December 2026, night: the films (newest)
+
+The owner's words about the first set: no random characters, "jsut have it miine", no TikTok text, "professional and cinematic". So everything was filmed again.
+
+**In `cover/promo`** (the mp4s are not in git; files ending in `-phone` are smaller copies)
+- `supaburb-trailer-coming-soon` and `supaburb-trailer-out-now`: the release trailer, 1:43, wide, cinema shape. The same but for the last line. The second is for the day the game is public.
+- `supaburb-teaser-worlds`, `supaburb-teaser-king`, `supaburb-teaser-god-tier`: upright, 25 to 28 s, filmed upright (not cropped out of the wide one).
+
+**The rules they follow** (keep them for the next one)
+- Only the owner's own avatar, and the enemies of the game. No other players, no extras, no user names.
+- Nothing is written over a picture. The trailer has two short cards on black and the title; the teasers have the title only. No jokes, no captions, no picture of the game's cover.
+- 24 pictures a second, one print for all of it (`look` in `cut.py`), a little grain, lamps and a lens with a focus (`F.look` in `tools/film/camera.client.luau`).
+- The music is ours, from the game's theme, for an orchestra (`score.py`, `synth.py`). It reads the marks of `edits.py`, so a hit in the music is the cut in the picture. **Only measured, not heard by anybody yet.**
+- Nothing has been posted anywhere.
+
+**Learned while filming**
+- Never cut film while a copy is open for filming: with the memory full the King's head and torso never finish building, and stay away for that whole visit.
+- The King is black against a black sky. He needs lamps of his own (`_G.kl` in `scenes.luau`).
+- Companions leave green sparks in the picture; hide them (`scenes.luau`).
+- `cut.py`: `**BLEND` for a shot with small lights drifting by (made-up pictures between tear them), `soft=4` for a burst of light that flickers.
+- Set the big picture size after the copy has started to play. Set before, the world stayed grey once.
+
+**Checked:** all five films went through `flashes.py` (none over the limit; worst share of the picture 0.19, in the trailer at 76 s) and a loudness measurement (-12.9 to -14.4 LUFS, peaks at or under -1.1 dBFS). Looked at as a sheet of one picture a second, with the King's reveal and the last title at full size. No other players, no captions beyond three title cards and the ending. The older videos are in `backups/film-2026-12-24/old-videos` on this PC.
+
+**Not checked:** how the music sounds to a person; the films on a real phone.
+
+**Remake:** `solo.ps1 film -Film` opens the copy; `tools/film/scenes.luau` has the helpers and every take as it was staged; takes and `offsets.txt` are in `backups/film-2026-12-24/cine`; `score.py <film> x.wav`, then `cut.py <film> <takes> x.wav out.mp4 ["OUT NOW ON ROBLOX"]`; `../trailer/flashes.py` checks for strobing (24 as the last word).

@@ -73,5 +73,57 @@ RunS.RenderStepped:Connect(function() -- names over heads, prompts and the owner
 	for _, g in pl.PlayerGui:GetChildren() do if g:IsA("BillboardGui") and g.Name == "OwnerPlate" then g.Enabled = false end end
 end)
 _G.noTags = true
+-- ---- the look: focus, light, air. Everything here is made for the shot and taken away by F.look()
+local Lighting = game:GetService("Lighting")
+local L = { on = false }
+local function make(c, n, parent) local i = Instance.new(c) i.Name = n i.Parent = parent return i end
+--[[ o: focus (name or point; nothing: no blur), blur (0..1 behind), near (0..1 in front), depth (studs that stay sharp),
+  key, rim, fill = { colour, brightness, range, offset from the hero } , haze (density), hazeColor, glare, contrast, sat, tint, bright, bloom, rays ]]
+function F.look(o)
+	for _, k in { "dof", "cc", "bloom", "rays", "rig" } do if L[k] then L[k]:Destroy() L[k] = nil end end
+	L.on = false
+	if L.atm then L.atm.Parent = nil L.atm = nil for a in L.was or {} do a.Parent = Lighting end L.was = nil end
+	if not o then return "plain" end
+	L.o, L.on = o, true
+	if o.focus then L.dof = make("DepthOfFieldEffect", "FilmDof", Lighting) L.dof.FarIntensity, L.dof.NearIntensity, L.dof.InFocusRadius = o.blur or 0.5, o.near or 0.4, o.depth or 8 end
+	L.cc = make("ColorCorrectionEffect", "FilmGrade", Lighting) L.cc.Contrast, L.cc.Saturation, L.cc.Brightness, L.cc.TintColor = o.contrast or 0.08, o.sat or -0.08, o.bright or 0, o.tint or Color3.new(1, 1, 1)
+	L.bloom = make("BloomEffect", "FilmBloom", Lighting) L.bloom.Intensity, L.bloom.Size, L.bloom.Threshold = o.bloom or 0.35, 40, 1.6
+	if o.rays then L.rays = make("SunRaysEffect", "FilmRays", Lighting) L.rays.Intensity, L.rays.Spread = o.rays, 0.8 end
+	if o.haze then
+		L.was = {} for _, a in Lighting:GetChildren() do if a:IsA("Atmosphere") then L.was[a] = true a.Parent = nil end end
+		L.atm = make("Atmosphere", "FilmAir", Lighting) L.atm.Density, L.atm.Color, L.atm.Decay, L.atm.Glare, L.atm.Haze, L.atm.Offset = o.haze, o.hazeColor or Color3.new(1, 1, 1), o.decay or o.hazeColor or Color3.new(1, 1, 1), o.glare or 0, o.thick or 1.5, o.off or 0
+	end
+	L.rig = make("Folder", "FilmRig", workspace) L.lamps = {}
+	for _, k in { "key", "rim", "fill", "rim2" } do
+		local s = o[k] if s then
+			local b = make("Part", k, L.rig) b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.Transparency, b.Size = true, false, false, false, 1, V(0.2, 0.2, 0.2)
+			local l = make("SpotLight", "Lamp", b) l.Face, l.Angle, l.Color, l.Brightness, l.Range, l.Shadows = Enum.NormalId.Front, s[5] or 60, s[1], s[2], s[3], k ~= "fill"
+			table.insert(L.lamps, { b, s[4] })
+		end
+	end
+	return "look"
+end
+function F.set(k, props, sec) local i = L[k] or Lighting:FindFirstChild(k) if not i then return "no " .. k end if sec then game:GetService("TweenService"):Create(i, TweenInfo.new(sec, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), props):Play() else for a, v in props do i[a] = v end end return "set" end
+RunS:BindToRenderStep("FilmLook", 3100, function(dt)
+	if not L.on then return end local o = L.o
+	if L.dof then local q = at(o.focus) if q then local d = (q + V(0, o.focusUp or 1, 0) - cam.CFrame.Position).Magnitude L.d = L.d and L.d + (d - L.d) * (1 - math.exp(-dt * (o.pull or 12))) or d L.dof.FocusDistance = L.d end end
+	local h = at(o.on or "me") if h then
+		local flat = cam.CFrame.LookVector * V(1, 0, 1) flat = flat.Magnitude > 0.05 and flat.Unit or V(0, 0, -1) local side = V(-flat.Z, 0, flat.X) -- the lamps stand round the hero as seen from the camera
+		for _, s in L.lamps do local w = s[2] local p = h + side * w.X + V(0, w.Y, 0) + flat * w.Z s[1].CFrame = CFrame.lookAt(p, h + V(0, 1, 0)) end
+	end
+end)
+function F.focus(n) if L.o then L.o.focus = n end return "focus" end
+-- nothing on the glass, ever: no HUD, no names, no words over heads
+local clean = false
+function F.clean(on) clean = on return on end
+RunS.RenderStepped:Connect(function() if not clean then return end for _, g in pl.PlayerGui:GetChildren() do if g:IsA("LayerCollector") and g.Enabled then g.Enabled = false end end end)
+workspace.DescendantAdded:Connect(function(d) if clean and d:IsA("BillboardGui") and not d:GetAttribute("Scenery") then d.Enabled = false d:GetPropertyChangedSignal("Enabled"):Connect(function() if clean and d.Enabled then d.Enabled = false end end) end end)
+function F.signs(on) for _, d in workspace:GetDescendants() do if d:IsA("BillboardGui") and not d:GetAttribute("Scenery") then d.Enabled = on end end return on end
+-- the hero walks: a line, a speed, and a stop
+function F.walk(dir, dist, speed) local c = pl.Character local h = c.Humanoid h.Sit = false local s = h.WalkSpeed h.WalkSpeed = speed local tok = {} L.w = tok task.spawn(function() local t = os.clock() while L.w == tok and os.clock() - t < dist / speed do h:Move(dir, false) h.WalkSpeed = speed RunS.Heartbeat:Wait() end if L.w == tok then h:Move(V(0, 0, 0)) h.WalkSpeed = s end end) return "walk" end
+function F.halt() L.w = {} pl.Character.Humanoid:Move(V(0, 0, 0)) return "halt" end
+function F.stand(p, face) local c = pl.Character c.Humanoid.Sit = false c:PivotTo(CFrame.lookAt(p, p + face)) c.HumanoidRootPart.AssemblyLinearVelocity = V(0, 0, 0) return "stand" end
+function F.weapon(on) for _, w in pl.Character:GetDescendants() do if w.Name == "Weapon" then for _, p in w:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier = on and 0 or 1 end end if w:IsA("BasePart") then w.LocalTransparencyModifier = on and 0 or 1 end end end return on end
+function F.parts() local t = {} for _, d in pl.Character:GetChildren() do table.insert(t, d.Name .. ":" .. d.ClassName) end return t end
 local f = Instance.new("BindableFunction") f.Name = "Film" f.Parent = RS
 f.OnInvoke = function(cmd, ...) return F[cmd](...) end
