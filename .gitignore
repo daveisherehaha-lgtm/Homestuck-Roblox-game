@@ -7,3 +7,6 @@ backups/
 # Personal launcher, not part of the game
 claude-backup.ps1
 references/
+
+# the preview video itself (85 MB): cover/trailer/cut.sh makes it from the takes in backups/
+cover/trailer/*.mp4

@@ -2495,5 +2495,9 @@ The owner asked for it: update the experience, save it, turn on what it needs, k
 - The place allows 60 players on a server; that was so before. Nobody has tried the lobby with more than three.
 - To release it publicly Roblox still wants game details and the content questionnaire. Both are the owner's to do.
 - Renaming in Experience Settings answered "New universe name is too long" and yet saved everything. The starting place had to be renamed by itself on the Creator Hub (Places).
-- **The icon** is the owner's own picture: `cover/icon.png` (1024 x 1024), put on the game's page on 24 December. Roblox was still reviewing it. The wide thumbnail is empty.
+- **The icon** is the owner's own picture: `cover/icon.png` (1024 x 1024), put on the game's page on 24 December; it passed Roblox's review. The wide thumbnail is empty.
 - The Creator Hub's Game details page has Mesh / Image APIs ticked but greyed out: "You must be 13+ ID verified to access this API". If the sculpted bodies are missing in the Roblox app, look there first.
+- **The preview video** (53 s, 1920 x 1080): `cover/trailer/supaburb-preview.mp4`, on this PC only (85 MB, not in git). It is not on Roblox yet: the page takes up to 100 MB, Claude's browser can hand over 10 MB at most, so an owner uploads it (Creator Hub, Game details, "No video uploaded", Continue). Roblox allows 3 uploads a month and a refused one counts.
+  - Everything in it is the game itself, recorded in a muted test copy with the player in the test shield and the foes put in front of them. Some shots leave the HUD out. It ends on the owner's cover. No text, voice or claims were added, as Roblox's video rules ask.
+  - `cover/trailer/cut.sh` holds the shots and cuts it; `cover/trailer/music.py` makes the music, our own, from the theme's eight notes, with no samples. The takes are in `backups/trailer-takes-2026-12-24` (467 MB).
+  - Checked: size, length, loudness (-14 LUFS), no black or frozen frames, and stills from the whole of it. Nobody has listened to the music yet.
