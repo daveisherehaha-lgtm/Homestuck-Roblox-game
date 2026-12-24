@@ -2604,3 +2604,5 @@ A bot that plays like a clumsy new player (`SessionBot("fresh")`: an empty save,
 **Seen, not changed:** the card with an INCOMING COMMANDS order lies over the lower third of the screen for a few seconds, in the middle of a fight.
 
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version, sound by ear. `screen_capture` and `video_capture` leave out a BillboardGui with `AlwaysOnTop` (the damage numbers); they do draw in the window. To film them, turn it off as they appear: `workspace.DescendantAdded`.
+
+**On Roblox:** with the owner's word the private game was updated from commit `8c0dc48` (place version 16; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 14, commit `e737177`) is in `backups/supaburb-place-v14-2026-12-24` and in the place's own version history.
