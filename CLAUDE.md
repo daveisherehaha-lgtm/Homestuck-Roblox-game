@@ -119,6 +119,8 @@ Read these before you change anything:
   - `Shop` lists the passes, the packs of grist and the donations, and the rules to read before adding one. What has no number yet isn't on sale. A save keeps `Paid`, `Spent`, `PassPaid`.
   - `Ascents` has the five steps to a God Tier and the numbers of the trials. A save keeps `Ascent[id]`.
   - `Paint` corrects a written colour for Roblox's lighting (`lit`, `glowing`).
+  - `Progress.first` says whether a session is somebody's first, `Progress.FIRST` how much gentler that one is (`Runs`, `Events`).
+  - `Sets.part` lets thick solid parts stop the camera and shots (`CanQuery`); state it yourself to say otherwise.
   - `Strikes` holds each character's own light and heavy attacks as data (all 36); `Combat.styled` runs them.
   - `Characters` (all 36), `Companions`, `CompanionSprites`, `Content` (lands, gate, title), `Progress` (economy numbers) and `Net` (remotes).
 

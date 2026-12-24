@@ -49,7 +49,7 @@ Waiting on the owner, so don't start or ask again unless they bring it up:
 - pushing or merging the branch, publishing, renaming;
 - a look at the robots and the Felt in play.
 
-**Bots that play the game for you:** `tests/session-bot.luau` fights a whole session, `tests/trials-bot.luau` plays any God Tier trial. How to use them is at the top of each. `RUNDOWN.md` is a plain summary of the game for other people.
+**Bots that play the game for you:** `tests/session-bot.luau` fights a whole session (`SessionBot("fresh")` is a clumsy new player: call `TestHook:Invoke("newbies")` on the Server first, then `_G.many({"john", "dave"}, {})` on the Client; results in `_G.M`, the log in `_G.L`, about 4.5 minutes for each session), `tests/trials-bot.luau` plays any God Tier trial. How to use them is at the top of each. `RUNDOWN.md` is a plain summary of the game for other people.
 
 ## How the owner likes to work
 

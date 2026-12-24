@@ -269,7 +269,8 @@ function Enemies.spawn(id, cf, runId, opts)
 			model:Destroy()
 			return
 		end
-		Combat.fx("death", { pos = root.Position, color = e.color, boss = def.boss, model = model })
+		local blow = e.blow or {}
+		Combat.fx("death", { pos = root.Position, color = e.color, boss = def.boss, model = model, by = blow.by, dir = blow.dir, w = blow.w, crit = blow.crit })
 		Enemies.onKilled(e)
 		if e.onDeath then e.onDeath(e) end
 		task.delay(def.boss and 1.6 or 0.5, function() model:Destroy() end) -- leaves time for the death animation
@@ -365,11 +366,11 @@ local function attack(e, targetPos, foe)
 			local dir = targetPos - origin
 			if dir.Magnitude < 0.1 then return end
 			Combat.projectile({ from = origin + V(0, 1, 0), dir = dir.Unit, speed = 70, range = def.range + 10, radius = 1.5,
-				color = def.look and B.hex("0044FF") or e.color, enemy = true, dmg = def.dmg * mult, look = def.looks and def.looks[math.random(#def.looks)] or def.look })
+				color = def.look and B.hex("0044FF") or e.color, enemy = true, solid = not def.boss, dmg = def.dmg * mult, look = def.looks and def.looks[math.random(#def.looks)] or def.look })
 		else
 			local center = def.aoe and origin or origin + e.root.CFrame.LookVector * def.range * 0.5
 			for _, pl in Combat.playersNear(center, (def.aoe or def.range) + 1.5) do
-				local landed = Combat.damagePlayer(pl, def.dmg * mult)
+				local landed = Combat.damagePlayer(pl, def.dmg * mult, origin)
 				local r = landed and def.punch and Combat.rootOf(pl)
 				if r then -- Cans: you go the way his fist went (half as far if you blocked)
 					local away = (r.Position - origin) * V(1, 0, 1)
@@ -1602,7 +1603,8 @@ task.spawn(function()
 				if e.walk and e.walk.IsPlaying then e.walk:Stop() end
 				local flat = V(targetPos.X, e.root.Position.Y, targetPos.Z)
 				if (flat - e.root.Position).Magnitude > 0.5 then e.root.CFrame = CFrame.lookAt(e.root.Position, flat) end
-				if t >= e.nextAttack and not e.attacking and not (e.tauntUntil and e.tauntUntil > t) then
+				local flung = not e.def.boss and math.abs(e.root.AssemblyLinearVelocity.Y) > 12 -- nobody winds up while they are being thrown through the air
+				if t >= e.nextAttack and not e.attacking and not flung and not (e.tauntUntil and e.tauntUntil > t) then
 					attack(e, targetPos, foe)
 				end
 			end

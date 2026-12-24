@@ -63,7 +63,7 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 	check("one session holds both", until_(28, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end), tostring(a:GetAttribute("Run")) .. "/" .. tostring(b:GetAttribute("Run")))
 	local r = Runs.get(a)
 	if not r then return end
-	check("three dream selves for a party of two", r.lives == 3, r.lives)
+	check("four dream selves for a party of two: three, and one more in a first session", r.lives == 4 and r.first == true, r.lives)
 	until_(12, function() return r.floor and Combat.rootOf(a) and Combat.rootOf(b) and (Combat.rootOf(a).Position - r.origin).Magnitude < 250 and (Combat.rootOf(b).Position - r.origin).Magnitude < 250 end)
 	check("both land on the floor", (Combat.rootOf(a).Position - r.origin).Magnitude < 250 and (Combat.rootOf(b).Position - r.origin).Magnitude < 250)
 	local function foe() for e in Combat.enemies do if e.runId == r.id and e.alive and not e.dummy then return e end end end
@@ -79,7 +79,7 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 	end
 	a.Character.Humanoid.Health = 0
 	until_(12, function() return a.Character and a.Character:FindFirstChildOfClass("Humanoid") and a.Character.Humanoid.Health > 0 and Combat.rootOf(a) and (Combat.rootOf(a).Position - r.origin).Magnitude < 250 end)
-	check("A falls, wakes on the same floor, B carries on", r.lives == 2 and a:GetAttribute("Run") == r.id and b:GetAttribute("Run") == r.id and (Combat.rootOf(a).Position - r.origin).Magnitude < 250, r.lives)
+	check("A falls, wakes on the same floor, B carries on", r.lives == 3 and a:GetAttribute("Run") == r.id and b:GetAttribute("Run") == r.id and (Combat.rootOf(a).Position - r.origin).Magnitude < 250, r.lives)
 	Runs.devNext(a) task.wait(5)
 	check("the next floor brings both", r.floorIdx == 2 and (Combat.rootOf(a).Position - r.origin).Magnitude < 250 and (Combat.rootOf(b).Position - r.origin).Magnitude < 250, r.floorIdx)
 	Runs.devInvade(a, "spades") task.wait(5)

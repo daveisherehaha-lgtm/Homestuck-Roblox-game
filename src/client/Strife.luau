@@ -162,7 +162,7 @@ end
 -- Black and white squares knocked out of the world where something died.
 function Strife.checks(pos, n, reach)
 	for i = 1, n do
-		local s = 0.7 + math.random()
+		local s = 0.35 + math.random() * 0.5
 		local a = i / n * 6.28
 		local p = K.part(V(s, 0.12, s), CF(pos), i % 2 == 0 and K.PAPER or K.INK, nil, folder, { CastShadow = false })
 		local to = pos + V(math.cos(a), 0.5 + math.random() * 0.9, math.sin(a)) * reach * (0.5 + math.random() * 0.5)
@@ -174,10 +174,36 @@ end
 
 ------------------------------------------------------------------ comic lettering
 -- Damage as it would be lettered on the page: big, tilted, popping out of a starburst when it matters.
-function Strife.number(anchor, n, crit, color)
+local said = {} -- the last few numbers: { t, where on the screen }, so that two at once stand one above the other
+local running = setmetatable({}, { __mode = "k" }) -- who was hit -> the number still standing over them
+function Strife.number(anchor, n, crit, color, w, who) -- w: how hard the blow was (1 to 2.6): heavier is bigger. who: quick blows to the same one add up in one number
+	local r = who and running[who]
+	if r and not crit and os.clock() - r.t < 0.32 and os.clock() - r.born < 0.5 and r.label.Parent then
+		r.n += n
+		r.t = os.clock()
+		r.label.Text, r.label.TextSize = tostring(r.n), math.min(r.label.TextSize + 3, 46)
+		r.label.TextTransparency, r.line.Transparency = 0, 0
+		r.pop.Scale = 1.35
+		tween(r.pop, 0.14, { Scale = 1 }, Enum.EasingStyle.Back)
+		r.fade()
+		return
+	end
 	local bb = Instance.new("BillboardGui")
 	bb.Size, bb.AlwaysOnTop, bb.MaxDistance = UDim2.fromOffset(170, 90), true, 120
 	local at = V(math.random() * 3 - 1.5, 2.6 + math.random(), 0)
+	if anchor:IsA("BasePart") then
+		local cam, t = workspace.CurrentCamera, os.clock()
+		for i = #said, 1, -1 do if t - said[i][1] > 0.4 then table.remove(said, i) end end
+		local spot = cam:WorldToViewportPoint(anchor.Position + at)
+		for _ = 1, 4 do
+			local near = false
+			for _, o in said do if math.abs(o[2].X - spot.X) < 56 and math.abs(o[2].Y - spot.Y) < 32 then near = true break end end
+			if not near then break end
+			at += V(0, 1.7, 0)
+			spot = cam:WorldToViewportPoint(anchor.Position + at)
+		end
+		table.insert(said, { t, spot })
+	end
 	bb.StudsOffsetWorldSpace = at
 	local tilt = math.random(-12, 12)
 	local fade = {}
@@ -191,7 +217,7 @@ function Strife.number(anchor, n, crit, color)
 	end
 	local t = Instance.new("TextLabel")
 	t.Size, t.BackgroundTransparency, t.Text, t.Rotation, t.ZIndex = UDim2.fromScale(1, 1), 1, crit and n .. "!" or tostring(n), tilt, 2
-	t.FontFace, t.TextSize, t.TextColor3 = S.COMIC, crit and 50 or 30, Color3.new(1, 1, 1)
+	t.FontFace, t.TextSize, t.TextColor3 = S.COMIC, crit and 50 or math.floor(24 + 9 * math.clamp(w or 1, 0.4, 2.2)), Color3.new(1, 1, 1)
 	local line = Instance.new("UIStroke")
 	line.Thickness, line.Color, line.Parent = crit and 4 or 3, Color3.fromRGB(9, 9, 16), t
 	local pop = Instance.new("UIScale")
@@ -199,11 +225,19 @@ function Strife.number(anchor, n, crit, color)
 	t.Parent, bb.Parent = bb, anchor
 	tween(pop, 0.16, { Scale = 1 }, Enum.EasingStyle.Back)
 	tween(bb, 0.75, { StudsOffsetWorldSpace = at + V(0, 2.2, 0) })
-	task.delay(0.35, function()
-		tween(t, 0.35, { TextTransparency = 1 })
-		tween(line, 0.35, { Transparency = 1 })
-		for _, f in fade do tween(f, 0.25, { BackgroundTransparency = 1 }) end
-	end)
+	local turn = 0
+	local function leave()
+		turn += 1
+		local mine = turn
+		task.delay(0.35, function()
+			if turn ~= mine then return end
+			tween(t, 0.35, { TextTransparency = 1 })
+			tween(line, 0.35, { Transparency = 1 })
+			for _, f in fade do tween(f, 0.25, { BackgroundTransparency = 1 }) end
+		end)
+	end
+	leave()
+	if who and not crit then running[who] = { n = n, t = os.clock(), born = os.clock(), label = t, line = line, pop = pop, fade = leave } end
 end
 
 ------------------------------------------------------------------ ultimates: the page tears into panels

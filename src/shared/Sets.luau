@@ -13,6 +13,8 @@ K.GREEN, K.PAPER, K.INK, K.GOLD, K.DUSK = B.hex("A6FF45"), B.hex("EDEBF0"), Colo
 function K.part(size, cf, color, mat, parent, props)
 	local p = { Size = size, CFrame = cf, Color = color, Material = mat or "SmoothPlastic", CanCollide = false, CanQuery = false, CanTouch = false, Parent = parent }
 	for k, v in props or {} do p[k] = v end
+	-- what is solid and wide enough to hide somebody also stops the camera and a shot; a thin pole would only make the camera jump
+	if p.CanCollide and not (props and props.CanQuery ~= nil) and size.X + size.Y + size.Z - math.max(size.X, size.Y, size.Z) >= 6 and math.min(size.X, size.Y, size.Z) >= 2.5 then p.CanQuery = true end
 	return B.part(p)
 end
 local part = K.part

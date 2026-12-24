@@ -2540,7 +2540,7 @@ Dream Bubbles 3 → 7, fighting feel 5 → 6, effects 5 → 6, bosses 6 → 7, c
 
 **On Roblox:** the build of `e737177` went into the private [BETA] SUPABURB on the morning of 24 December, on the owner's word ("update it but keep it private"). Opened again from Roblox: place version 13, all 182 scripts have the same fingerprint as `src/`, and Open Cloud says visibility PRIVATE. Version 11, which was there before, matched `9d0a92e` and is kept in `backups/supaburb-place-v11-2026-12-24` (this PC) and in Roblox's version history. The new version was not played in the real place, only in copies. To the owner "publish" sounds like making the game public: say "update the private game" instead. Studio's File menu can't be clicked in the background, so publishing needs full-screen control for a minute.
 
-## 24 December 2026, day: a fight screen you can see through (newest)
+## 24 December 2026, day: a fight screen you can see through
 
 The harsh fan gave the fight's screen 4 out of 10. The owner said yes to: no boon cards in the middle of a fight, card and badge pop-ups held until the floor ends, fewer buttons in the lobby. The same fan then said 6, and after a second round 7.
 
@@ -2567,3 +2567,40 @@ No damage, cooldown, hitbox or health was changed.
 **Checked in Studio (muted):** alone on a PC: boons folding, opening with 1 and by themselves, news waiting and coming out, both menus, a dream's buttons, a whole session by the bot with karkat (won, on an earlier build of the day), pieces of others with karkat, dave, terezi and rose (skipping to the boss), the Black King and Jack Noir, the victory. On a simulated iPhone 11: the strip and tapping it, MENU, the King and the big warning. Two players: part 1 (45 checks), part 2 (26) and part 13 (24, on a build just before the fan's second list). Parts 1 and 2 each failed once and passed the next time without a change in between: once the party had lost two dream selves instead of one, once a strife and PvBots didn't start after training. Why was not found out; if part 2 does it again, the line now says where both players were.
 
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version.
+
+## 24 December 2026, evening: a first session you can win, and hits drawn like a comic (newest)
+
+A bot that plays like a clumsy new player (`SessionBot("fresh")`: an empty save, about three clicks a second, late dodges, never a heavy) won 1 of 6 first sessions on the morning's build. With the new numbers the same bot won 7 of 10 (John, Rose and Jade; Dave lost both of his on floor 3). At four clicks a second, which is nearer to a real beginner and what the bot does now, Dave won 2 of 2. These ran while the drawing of hits was still changing; the numbers of a first session stayed as they are below.
+
+**Every number that changed**
+- **A first session** (depth 1, and nobody in it has beaten a session yet; `Progress.first`, `Progress.FIRST`): what underlings and the boss do is x0.75, and there is 1 more dream self (3 instead of 2). Its first floor has no event and no random Prime; later floors only get friendly events; no twists, no invasions (Lil Cal still comes if he was already on his way). Pay is the same. It lasts until the first win.
+- **After that first win** the depth no longer goes up by itself: DEPTH 2 is there to pick, the choice is theirs. Every later new depth is picked by itself, as before.
+- **Picking up grist:** from 10 studs instead of 7, and from 16 on a floor that asks for grist (whoever fights from afar left it lying about). The salamander's 20 stays.
+- **Underlings' shots stop at walls and thick trees.** Bosses' shots don't.
+- **An underling thrown into the air doesn't start a swing** until it is down again.
+- Nothing else: no damage, cooldown, hitbox or health of any character.
+
+**Bugs fixed**
+- Falling in the same instant as the boss sent "you won" and then "you lost". A won session can't be lost now, and nothing hurts you after it (attribute `Won`, cleared in the lobby).
+- The camera went through thick tree trunks, so bark filled the screen: `Sets.part` makes what is solid and thick (`CanQuery`) stop the camera and shots. Thin poles don't, or the camera would jump. Teleports don't land on treetops because of it.
+- A danger circle under somebody in the air hung there and filled the screen with red. It lies on the floor now (`H.telegraph`).
+
+**What a hit looks like**
+- Beaten underlings are thrown the way they were hit and burst where they land (`Creatures.die`, `fly`). A heavy blow pushes the camera with it. Numbers grow with the weight of the blow and stand above each other when two land at once; quick blows to the same enemy add up in one growing number for half a second (`Strife.number`, `who`).
+- A bent red brush stroke round the middle of the screen points at whoever hit you (`FX.from`).
+- `ring` and `flash` in `client/FX`, which many effects share, were a solid glowing disc and ball. They are brush strokes and spikes now, so the floor stays visible. Chips are flat, the squares of a kill half the size.
+- An ogre, basilisk, lich or imp that covers you becomes an outline in the colour of his grist, at once, with no half-way (`thin`, `b.crowd`), and is solid again as soon as he is out of the way. A boss goes thin as before.
+- John's light hits are one short stroke of air; the big swirl, now with his blue in it, is for his heavies.
+- A companion floats beside you as you see it, 5 studs off, so it never hangs over your face in a fight.
+- In a brawl: the level-up card is half the size, low at the side and soon gone, its light is a thin line; Pesterchum closes after 3 s; an echo's label shows only from close by.
+
+**Scores by the same harsh fan:** fighting feel 6, then 7; effects 6, 7, 8; the fight's screen 7, then 8. The last two complaints (ogres turning into outlines when they weren't in the way, a companion over your face) were fixed after that score.
+
+**Checked in Studio (muted):**
+- Two players, `tests/two-players`: part 1 (sessions, 1 v 1), part 13 (floor events) and part 3 (strifes) passed whole. Part 2 (PvBots, training, falling) missed two checks in one run and another one in the next, each of which passed in the other: it looks like the second window was slow to say where its player stood. The test waits for that now, and the third run passed whole.
+- Alone, on film: John, Rose and Dave; the outline with one ogre in front of the camera (outlined) and one beside (solid); a danger circle asked for 14 studs up lying on the floor; shots stopped by a wall; the camera in front of a trunk; the King beaten while falling. No script errors.
+- On a simulated iPhone 11, on a build from before the last round of changes (the growing numbers, John's strokes, the outline's colour, where a companion floats).
+
+**Seen, not changed:** the card with an INCOMING COMMANDS order lies over the lower third of the screen for a few seconds, in the middle of a fight.
+
+**Not checked:** a real phone, a controller, the Roblox app, more than two players on this version, sound by ear. `screen_capture` and `video_capture` leave out a BillboardGui with `AlwaysOnTop` (the damage numbers); they do draw in the window. To film them, turn it off as they appear: `workspace.DescendantAdded`.

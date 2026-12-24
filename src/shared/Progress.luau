@@ -43,6 +43,15 @@ function P.depth(d) -- enemy health, enemy damage, grist reward, chance that an 
 	return { hp = 1 + 0.35 * (d - 1), dmg = 1 + 0.18 * (d - 1), grist = 1 + 0.35 * (d - 1), prime = 0.05 + 0.02 * d }
 end
 
+-- Until somebody in the party has won a session (depth 1 only): blows are softer, there is a dream self to spare, nobody turns up uninvited, no twists,
+-- the first floor has nothing on it but what the objective says, and later ones only what is friendly (shared/Events `kind`). Pay is the same.
+P.FIRST = { dmg = 0.75, lives = 1 }
+function P.first(depth, profiles)
+	if depth ~= 1 then return false end
+	for _, p in profiles do if (p.Clears.battlefield or 0) > 0 then return false end end
+	return true
+end
+
 ------------------------------------------------------------------ goals
 local function count(t, suffix)
 	local n = 0

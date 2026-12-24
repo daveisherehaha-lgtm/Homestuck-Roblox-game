@@ -598,12 +598,13 @@ end
 
 ------------------------------------------------------------------ JOHN, Heir of Breath
 local BLUE, AIR, GUST, DUST = "0715CD", "D8ECFF", "8FC3FF", "B9AE98"
+local DEEP = "2F55FF" -- his own blue, as bright as light can be and still be it
 
 -- The Breath swirl: curls of air unrolling out from a point on the ground.
 local function swirl(center, reach, n, dur)
 	for i = 1, n do
 		local th0 = i / n * TAU
-		local a = arc(CF(center), 1, th0, th0 + 1.6, i % 2 == 0 and AIR or GUST, 0.35, 0.15)
+		local a = arc(CF(center), 1, th0, th0 + 1.6, i % 3 == 0 and AIR or i % 3 == 1 and DEEP or GUST, 0.35, 0.15)
 		every(dur, function(t)
 			local k = t / dur
 			local r = 0.6 + reach * 0.45 * ease(k)
@@ -613,11 +614,16 @@ local function swirl(center, reach, n, dur)
 	end
 end
 -- A hammer landing: dust off the ground, a ring of pushed air, the swirl.
-local function bonk(char, at, size)
+local function bonk(char, at, size, light) -- light: the first swing of three. One short stroke of air; the swirl is for what is heavy
 	smoke(at + V(0, 0.4, 0), DUST, math.floor(6 + size * 1.2), 1.5 + size * 0.25, 6 + size * 1.5, 0.8)
-	local ring = hoop(CF(at + V(0, 0.15, 0)), 0.5, AIR, 0.3 + size * 0.03, 0.1)
-	every(0.3, function(t) ring:set(CF(at + V(0, 0.15, 0)), 0.5 + ease(t / 0.3) * size) end, function() ring:fade(0.15) end)
-	swirl(at + V(0, 0.2, 0), size, math.clamp(math.floor(size * 0.7), 4, 10), 0.45)
+	if light then
+		local th = math.random() * TAU
+		for i = 0, 1 do arc(CF(at + V(0, 0.2, 0)), size * (0.75 - i * 0.2), th + i * 2.4, th + i * 2.4 + 1.5, i == 0 and AIR or DEEP, 0.35, 0.1):fade(0.22) end
+	else
+		local ring = hoop(CF(at + V(0, 0.15, 0)), 0.5, AIR, 0.3 + size * 0.03, 0.1)
+		every(0.3, function(t) ring:set(CF(at + V(0, 0.15, 0)), 0.5 + ease(t / 0.3) * size) end, function() ring:fade(0.15) end)
+		swirl(at + V(0, 0.2, 0), size, math.clamp(math.floor(size * 0.7), 4, 10), 0.45)
+	end
 	api.debris(at, DUST, math.clamp(math.floor(size), 4, 12), size)
 	snd(char, "collide", 0.3, 1.25 - size * 0.02)
 	snd(char, "kerplunk", 0.25, 1.1 - size * 0.02)
@@ -671,11 +677,11 @@ local function johnSwing(d)
 	if combo == 1 then
 		pose(char, "john1", 0.42)
 		snd(char, "whoosh", 0.2, 1.3)
-		task.delay(0.17, function() if root.Parent then bonk(char, (flat(root) * CF(0, FEET, -4.5)).Position, 5) end end)
+		task.delay(0.17, function() if root.Parent then bonk(char, (flat(root) * CF(0, FEET, -4.5)).Position, 5, true) end end)
 	elseif combo == 2 then
 		pose(char, "john2", 0.4)
 		snd(char, "whoosh", 0.22, 1.45)
-		task.delay(0.14, gusts, root, { -0.6, 0.3, 1.1 }, 4.2, 0.5, -math.pi - 0.4)
+		task.delay(0.14, gusts, root, { 0.3 }, 4.2, 0.5, -math.pi - 0.4)
 	else
 		pose(char, "john3", 0.5)
 		snd(char, "spring", 0.2, 1.3)

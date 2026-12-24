@@ -64,17 +64,33 @@ local function fxPart(props)
 	return p
 end
 
-local function ring(pos, radius, color, dur)
-	local p = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.3, 2, 2), Color = color or "FFFFFF", Material = "Neon",
-		CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2), Transparency = 0.2 })
-	tween(p, dur or 0.35, { Size = V(0.3, radius * 2, radius * 2), Transparency = 1 })
-	Debris:AddItem(p, (dur or 0.35) + 0.05)
+local function ring(pos, radius, color, dur) -- strokes thrown outwards, long and short by turns: you can see the floor through it, and who stands there
+	dur = dur or 0.35
+	local n = radius > 7 and 14 or 10
+	local long, turn = radius * 6.28 / n, math.random() * 6.28
+	for i = 1, n do
+		local at = CFrame.new(pos) * CFrame.Angles(0, turn + i / n * 6.28, 0)
+		local l, w = long * (i % 2 == 0 and 0.95 or 0.6), radius * (i % 2 == 0 and 0.11 or 0.07)
+		local p = fxPart({ Size = V(l * 0.25, 0.12, w * 1.6), Color = color or "FFFFFF", Material = "Neon", CFrame = at * CFrame.new(0, 0, -radius * 0.25), Transparency = 0.05 })
+		tween(p, dur, { Size = V(l, 0.12, 0.05), CFrame = at * CFrame.new(0, 0, -radius) }) -- as wide as it is far out, and thinned to nothing instead of fading
+		Debris:AddItem(p, dur + 0.02)
+	end
 end
 
-local function flash(pos, color, size)
-	local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1), Color = color or "FFFFFF", Material = "Neon", CFrame = CFrame.new(pos) })
-	tween(p, 0.3, { Size = V(size or 6, size or 6, size or 6), Transparency = 1 })
-	Debris:AddItem(p, 0.35)
+local function flash(pos, color, size) -- a burst as it is inked: a small bright middle and spikes out of it, uneven, flat to whoever looks
+	size = size or 6
+	local p = fxPart({ Shape = Enum.PartType.Ball, Size = V(1, 1, 1) * size * 0.5, Color = "FFFFFF", Material = "Neon", CFrame = CFrame.new(pos) })
+	tween(p, 0.14, { Size = V(0.05, 0.05, 0.05) })
+	Debris:AddItem(p, 0.16)
+	local face = CFrame.lookAt(pos, workspace.CurrentCamera.CFrame.Position)
+	if face ~= face then return end -- the camera stands in it
+	local n, turn = size > 4 and 7 or 5, math.random() * 6.28
+	for i = 1, n do
+		local at, long = face * CFrame.Angles(0, 0, turn + i / n * 6.28 + math.random() * 0.4), size * (i % 2 == 0 and 0.75 or 0.45)
+		local s = fxPart({ Size = V(size * 0.09, long * 0.3, 0.06), Color = color or "FFFFFF", Material = "Neon", CFrame = at * CFrame.new(0, long * 0.2, 0) })
+		tween(s, 0.24, { Size = V(0.04, long, 0.04), CFrame = at * CFrame.new(0, long * 0.75, 0) })
+		Debris:AddItem(s, 0.26)
+	end
 end
 
 local function highlight(model, color, dur, fill)
@@ -88,7 +104,7 @@ local function highlight(model, color, dur, fill)
 	return h
 end
 
-local function shake(mag, dur)
+local function shake(mag, dur, dir) -- dir: a push that way and back, instead of a rattle
 	if FX.ui and not FX.ui.settings.shake then return end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
@@ -101,7 +117,7 @@ local function shake(mag, dur)
 			conn:Disconnect()
 			return
 		end
-		hum.CameraOffset = V(math.random() - 0.5, math.random() - 0.5, 0) * mag * k
+		hum.CameraOffset = dir and hum.RootPart and hum.RootPart.CFrame:VectorToObjectSpace(dir) * mag * math.sin(k * math.pi) or V(math.random() - 0.5, math.random() - 0.5, 0) * mag * k
 	end)
 end
 
@@ -145,7 +161,7 @@ local function debris(pos, color, n, reach) -- chips thrown out of the ground th
 	for _ = 1, n do
 		local a, s = math.random() * math.pi * 2, 0.25 + math.random() * 0.5
 		local out = V(math.cos(a), 0, math.sin(a)) * reach * (0.3 + math.random() * 0.5)
-		local p = fxPart({ Size = V(s, s, s), Color = color, Material = "Neon", CFrame = CFrame.new(pos) })
+		local p = fxPart({ Size = V(s * 1.5, 0.07, s * 0.6), Color = color, Material = "Neon", CFrame = CFrame.new(pos) }) -- flat, like something torn off
 		local up = CFrame.new(pos + out * 0.6 + V(0, 2 + math.random() * 4, 0)) * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
 		tween(p, 0.22, { CFrame = up })
 		task.delay(0.22, function()
@@ -311,8 +327,8 @@ function H.hit(d)
 	local who = char and Characters.list[char:GetAttribute("CharId") or ""]
 	local aspect, color = Strife.aspect(char), who and who.color or "FFC94D"
 	local anchor = fxPart({ Size = V(0.1, 0.1, 0.1), Transparency = 1, CFrame = CFrame.new(d.pos) })
-	Strife.number(anchor, d.n, d.crit, B.hex(color))
-	Debris:AddItem(anchor, 0.8)
+	Strife.number(anchor, d.n, d.crit, B.hex(color), w, d.model)
+	Debris:AddItem(anchor, 1.3) -- more blows may add to its number for half a second
 	Creatures.flinch(d.model, d.crit and w + 0.4 or w, d.dir)
 	if w < 0.7 and not d.crit then -- an echo: the number, a flicker, nothing more
 		sparks(d.pos, color, 4, 18)
@@ -329,6 +345,7 @@ function H.hit(d)
 		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or math.floor(9 * big), d.crit and 45 or 28)
 	end
 	if d.crit then punch(3) end
+	if d.by == player and d.melee and w > 1.3 and typeof(d.dir) == "Vector3" and d.dir.Magnitude > 0.1 then shake(0.55 * math.min(big, 2), 0.18, d.dir.Unit) end -- the camera goes with a heavy one
 	if d.by == player then
 		FX.ui.comboHit(d.crit)
 		if d.melee then FX.poses.hitstop(player.Character, d.crit and 0.09 or 0.025 + 0.025 * big) end
@@ -729,9 +746,12 @@ local LADDER = 7 -- rungs on the card
 local function echeladder(d)
 	local top = math.max(d.rung, LADDER)
 	local gui = S.new("ScreenGui", { Name = "Echeladder", IgnoreGuiInset = true, DisplayOrder = 30, ResetOnSpawn = false, Parent = player.PlayerGui })
-	local small = workspace.CurrentCamera.ViewportSize.Y < 480 -- a phone: half the size, over the attack buttons, and what it paid beside it
+	local phone = workspace.CurrentCamera.ViewportSize.Y < 480 -- half the size, over the attack buttons, and what it paid beside it
+	local busy = require(script.Parent.Kit).brawl() -- in the middle of a fight it is half the size too, low at the side, and soon gone
+	local small = phone or busy
 	local away, home = UDim2.new(1, 260, 0.45, 0), UDim2.new(1, -16, 0.45, 0)
-	if small then away, home = UDim2.new(1, 140, 0, 124), UDim2.new(1, -16, 0, 124) end
+	if busy and not phone then away, home = UDim2.new(1, 140, 1, -120), UDim2.new(1, -16, 1, -120) end
+	if phone then away, home = UDim2.new(1, 140, 0, 124), UDim2.new(1, -16, 0, 124) end
 	local card = S.new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = away, Size = UDim2.fromOffset(232, 348),
 		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Rotation = 1.5, Parent = gui }, { S.border(S.C.ink, 4) })
 	S.new("UIScale", { Scale = small and 0.5 or 1, Parent = card })
@@ -750,7 +770,7 @@ local function echeladder(d)
 	end
 	for _, x in { 12, 212 } do S.new("Frame", { Position = UDim2.fromOffset(x, 32), Size = UDim2.fromOffset(8, 312), BackgroundColor3 = S.C.ink, BorderSizePixel = 0, Parent = card }) end
 	local paid = S.text({ Text = "+" .. (d.grist or 0) .. " GRIST" .. (#(d.opens or {}) > 0 and ("\nGOD TIER OPENS: " .. table.concat(d.opens, ", ")) or ""),
-		AnchorPoint = Vector2.new(1, 0), Position = small and UDim2.new(1, -142, 0, 60) or UDim2.new(1, -16, 0.45, 182), Size = UDim2.fromOffset(300, 40), TextWrapped = true,
+		AnchorPoint = Vector2.new(1, 0), Position = phone and UDim2.new(1, -142, 0, 60) or busy and UDim2.new(1, -142, 1, -72) or UDim2.new(1, -16, 0.45, 182), Size = UDim2.fromOffset(300, 40), TextWrapped = true,
 		FontFace = S.BOLD, TextSize = S.SIZE.heading, TextColor3 = S.P.gold, TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Top, TextTransparency = 1, TextStrokeTransparency = 1, Parent = gui })
 	S.tween(card, 0.35, { Position = home })
@@ -771,7 +791,7 @@ local function echeladder(d)
 		FX.sound("slam", 0.3)
 		S.tween(paid, 0.25, { TextTransparency = 0, TextStrokeTransparency = 0.2 })
 	end)
-	task.delay(landed + 2.4, function()
+	task.delay(landed + (busy and 1 or 2.4), function()
 		S.tween(card, 0.3, { Position = away })
 		S.tween(paid, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
 		task.delay(0.35, function() gui:Destroy() end)
@@ -783,11 +803,12 @@ function H.levelup(d)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	echeladder(d)
 	if not root then return end
-	local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(60, 7, 7), Color = "F2A400", Material = "Neon", Transparency = 0.4, CFrame = CFrame.new(root.Position + V(0, 27, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	local busy = require(script.Parent.Kit).brawl() -- not a wall of light between you and whoever is swinging at you
+	local pillar = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(60, busy and 1.6 or 7, busy and 1.6 or 7), Color = "F2A400", Material = "Neon", Transparency = busy and 0.6 or 0.4, CFrame = CFrame.new(root.Position + V(0, 27, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
 	tween(pillar, 0.9, { Size = V(60, 0.1, 0.1), Transparency = 1 })
 	Debris:AddItem(pillar, 1)
-	for i = 0, 2 do task.delay(i * 0.14, function() ring(root.Position + V(0, i * 1.6 - 2.5, 0), 8 - i * 1.5, "F2A400", 0.6) end) end
-	sparks(root.Position, "F2A400", 50, 50)
+	for i = 0, busy and 0 or 2 do task.delay(i * 0.14, function() ring(root.Position + V(0, i * 1.6 - 2.5, 0), 8 - i * 1.5, "F2A400", 0.6) end) end
+	sparks(root.Position, "F2A400", busy and 24 or 50, 50)
 	FX.sound("slam", 0.35)
 end
 function H.mark(d) highlight(d.model, d.color, d.dur, d.ally and 0.5 or 0.8) end
@@ -871,6 +892,8 @@ local function dangerLine(from, to, wide, dur)
 	for _, p in list do Debris:AddItem(p, dur) end
 end
 
+local under = RaycastParams.new()
+under.FilterType, under.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 function H.telegraph(d)
 	-- the attacker winds up in time with its warning
 	if d.model and not Creatures.windup(d.model, d.dur) and d.model:FindFirstChild("UpperTorso") then
@@ -888,6 +911,11 @@ function H.telegraph(d)
 	else
 		local tall = d.model and Creatures.body(d.model) -- a sculpted one: its root is at its feet (the server's is halfway up it)
 		local floor = tall and tall.PrimaryPart.Position.Y + 0.1 or d.pos.Y - 2.4
+		local skip = { workspace:FindFirstChild("Enemies"), folder }
+		for _, pl in Players:GetPlayers() do if pl.Character then table.insert(skip, pl.Character) end end
+		under.FilterDescendantsInstances = skip
+		local ground = workspace:Raycast(V(d.pos.X, floor + 1.5, d.pos.Z), V(0, -40, 0), under)
+		if ground and floor - ground.Position.Y > 1 then floor = ground.Position.Y + 0.1 end -- thrown up in the air as they swing: the warning stays on the floor
 		danger(V(d.pos.X, floor, d.pos.Z), d.radius, d.dur)
 	end
 end
@@ -2186,13 +2214,27 @@ end
 function H.death(d)
 	local body = drawn(d.model)
 	local pops = not body and not d.boss
-	if d.model then Creatures.die(d.model, pops) end
+	local at, dur
+	if d.model then at, dur = Creatures.die(d.model, pops, d) end
 	if pops then -- in the comic an underling that is beaten bursts into what it was made of
-		task.delay(0.8, function()
-			debris(d.pos - V(0, 1, 0), d.color, 9, 5)
-			Ink.hit(d.pos, 1.4)
+		local pos = at and at + V(0, 1.5, 0) or d.pos
+		task.delay(dur or 0.8, function()
+			debris(pos - V(0, 1, 0), d.color, at and 12 or 9, at and 7 or 5)
+			Ink.hit(pos, 1.4)
 			Strife.sound("snap", 0.2, 1.4)
+			if at then sparks(pos, d.color, 16, 34) Strife.checks(pos, 8, 7) end
 		end)
+		if at then -- thrown: the burst is where they come down, and the blow itself is what is heard now
+			if d.by == player then
+				FX.poses.hitstop(player.Character, 0.08)
+				Strife.sound("collide", 0.4, 0.85)
+				local t = os.clock()
+				FX.felled = t - (FX.felledT or 0) < 0.5 and (FX.felled or 0) + 1 or 1
+				FX.felledT = t
+				if FX.felled >= 3 then punch(4) FX.felled = 0 end -- several with one swing
+			end
+			return
+		end
 	end
 	if body then -- he goes down on a knee, and then he is gone
 		Ink.hit(d.pos, 3.4)
@@ -2262,6 +2304,37 @@ function H.phit(d)
 	if not d.blocked then FX.poses.play(player.Character, "hurt", 0.3) end
 	FX.ui.damageFlash(d.blocked)
 	FX.sound("hurt", d.blocked and 0.15 or 0.4)
+	if d.from and not d.blocked then FX.from(d.from, d.share or 0.1) end
+end
+-- Where it came from: a bent red stroke, a piece of a ring round the middle of the screen, thick in the middle and out to nothing. It turns as you do. The harder it hit, the longer.
+local sides
+function FX.from(pos, share)
+	sides = sides or S.new("ScreenGui", { Name = "HitFrom", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 3, Parent = player.PlayerGui })
+	if #sides:GetChildren() >= 4 then return end
+	local big = math.clamp(0.75 + share * 1.6, 0.85, 1.5) -- how much it took
+	local dial = S.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.66, 0.66), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1 })
+	local bits = {}
+	local function bit(on, w, h, color, z)
+		table.insert(bits, S.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(w, 0, h, 0), ZIndex = z, BackgroundColor3 = color, BorderSizePixel = 0, Parent = on }))
+	end
+	for i = -7, 7 do
+		local on = S.new("Frame", { Size = UDim2.fromScale(1, 1), Rotation = i * 4 * big, BackgroundTransparency = 1, Parent = dial })
+		local h, w = 0.044 * (1 - (i / 8) ^ 2), 0.038 * big
+		bit(on, w + 0.008, h + 0.016, S.C.ink, 1)
+		bit(on, w, h, S.C.danger, 2)
+	end
+	local t0, conn = os.clock(), nil
+	local function turn()
+		local k, root = (os.clock() - t0) / 0.8, rootOf(player.Character)
+		if k >= 1 or not root then conn:Disconnect() dial:Destroy() return end
+		local v = workspace.CurrentCamera.CFrame:VectorToObjectSpace(pos - root.Position)
+		dial.Rotation = math.deg(math.atan2(v.X, -v.Z))
+		local gone = math.clamp((k - 0.5) * 2, 0, 1)
+		for _, b in bits do b.BackgroundTransparency = gone end
+	end
+	conn = RunService.PreRender:Connect(turn)
+	turn()
+	if dial.Parent == nil and conn.Connected then dial.Parent = sides end
 end
 
 function H.compact(d) FX.comps.react(d) end

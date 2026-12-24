@@ -179,6 +179,37 @@ f.OnInvoke = function(cmd, a, b, ...)
 		end
 		if a then task.spawn(function() local miss = 0 while miss < 40 do local b = brief() workspace:SetAttribute("Brief", b) miss = b and 0 or miss + 1 task.wait(0.15) end end) end
 		return brief()
+	elseif cmd == "newbies" then -- every session from here on is somebody's first: the save is emptied before each one, the bot is told what it needs, and what hurt is counted ("hurts" reads it)
+		_G.hurts = {}
+		local plain = Combat.damagePlayer
+		function Combat.damagePlayer(who, n, ...)
+			local got = plain(who, n, ...)
+			if got then
+				local f, l = debug.info(2, "sl")
+				local near, nd = "?", 1e9 for e in Combat.enemies do local d = (e.root.Position - who.Character.HumanoidRootPart.Position).Magnitude if d < nd then near, nd = (e.prime and "prime " or "") .. e.id, d end end
+				local k = ("%s:%d %s"):format(tostring(f):match("[^%.]+$") or "?", l, near)
+				local h = _G.hurts[k] or { 0, 0, 0 } h[1] += 1 h[2] += got h[3] = math.max(h[3], got) _G.hurts[k] = h
+			end
+			return got
+		end
+		local new = { Grist = 0, XP = 0, Kills = 0, FloorsCleared = 0, KingDefeated = false, Depth = 1, PickDepth = 1 }
+		task.spawn(function()
+			local was = "?"
+			while true do
+				local r = pl:GetAttribute("Run")
+				if r ~= was then was = r
+					if r then task.wait(3) f:Invoke("brief", true)
+					else for k, v in new do p[k] = v end for _, k in { "Upgrades", "Clears", "Stats", "Files", "Ascent" } do p[k] = {} end Data.push(pl) Data.refreshBody(pl, true) end
+				end
+				task.wait(0.3)
+			end
+		end)
+		return "ok"
+	elseif cmd == "hurts" then
+		local l = {} for k, h in _G.hurts or {} do table.insert(l, { h[2], ("%6d  %3d times, most %d  %s"):format(h[2], h[1], h[3], k) }) end
+		table.sort(l, function(x, y) return x[1] > y[1] end)
+		for i, v in l do l[i] = v[2] end
+		return table.concat(l, "\n")
 	elseif cmd == "feats" then -- which feats have been noticed since this was last asked
 		local Q = require(S.Research)
 		if not _G.Feats then

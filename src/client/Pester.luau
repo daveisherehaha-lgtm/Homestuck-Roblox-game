@@ -84,7 +84,7 @@ function Pester.show(lines)
 			if l.delay then task.wait(l.delay) end
 			addLine(l)
 		end
-		task.wait(HOLD)
+		task.wait(Kit.brawl() and math.min(HOLD, 3) or HOLD) -- no longer than it takes to read, while somebody is swinging at you
 		if token == my then show(false) end
 	end)
 end

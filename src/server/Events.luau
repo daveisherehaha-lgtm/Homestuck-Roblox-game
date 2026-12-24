@@ -367,8 +367,9 @@ function Events.plan(run, special) -- special: an event somebody has already arr
 	local profiles = {}
 	for _, pl in api.members(run) do table.insert(profiles, Data.get(pl)) end
 	local force = run.force or Events.force -- run.force: an owner's test session (Runs.startTest)
-	run.event = force and force[1] or special or not force and run.rng:NextNumber() < List.CHANCE and List.pick(run.rng, run.fid, profiles) or nil
-	run.twist = force and force[2] or not force and run.rng:NextNumber() < List.twistChance(run.bots and math.ceil(run.bots.room / 4) or run.depth) and List.pickTwist(run.rng, run.fid) or nil
+	local bare = run.first and run.floorIdx == 1
+	run.event = force and force[1] or special or not force and not bare and run.rng:NextNumber() < List.CHANCE and List.pick(run.rng, run.fid, profiles, run.first) or nil
+	run.twist = force and force[2] or not force and not run.first and run.rng:NextNumber() < List.twistChance(run.bots and math.ceil(run.bots.room / 4) or run.depth) and List.pickTwist(run.rng, run.fid) or nil
 	run.ev = run.event and {} or nil
 	if run.event or run.twist then live[run.id] = run end
 	if run.twist == "dark" then run.mult *= 1.4 end

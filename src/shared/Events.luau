@@ -16,15 +16,15 @@ local function twist(id, d) d.id = id E.twists[id] = d table.insert(E.twistOrder
 
 ------------------------------------------------------------------ events
 event("reckoning", { name = "THE RECKONING", weight = 10, color = "FF7A1F", text = "Meteors are falling. Watch the red circles." })
-event("torrent", { name = "GRIST TORRENT", weight = 8, color = "F2A400", text = "Everything here drops twice the grist." })
+event("torrent", { name = "GRIST TORRENT", weight = 8, kind = true, color = "F2A400", text = "Everything here drops twice the grist." })
 event("guardian", { name = "GUARDIAN STRIFE", weight = 8, color = "F2740A", text = "Someone's guardian wants a word." })
 event("doomed", { name = "DOOMED TIMELINE", weight = 10, color = "C0141C", text = "Whatever you beat here gets up once more, faster. The second time it drops triple." })
 event("hoard", { name = "SOMEBODY'S HOARD", weight = 9, color = "F2A400", text = "A pile of grist and a Prime sitting on it. Stand by the pile to take it, before it sinks." })
-event("orders", { name = "INCOMING COMMANDS", weight = 9, color = "4AC92B", text = "Somebody has found a terminal and is telling you what to do. Three times. It pays to listen." })
-event("clock", { name = "AGAINST THE CLOCK", weight = 9, color = "47DFF9", text = "Open the gate before the time runs out, and everybody gets another boon." })
+event("orders", { name = "INCOMING COMMANDS", weight = 9, kind = true, color = "4AC92B", text = "Somebody has found a terminal and is telling you what to do. Three times. It pays to listen." })
+event("clock", { name = "AGAINST THE CLOCK", weight = 9, kind = true, color = "47DFF9", text = "Open the gate before the time runs out, and everybody gets another boon." })
 -- The four Lands the comic gives consorts to. kind: who keeps the stall there (server/Folk)
 E.CONSORTS = { lowas = "salamander", lolar = "turtle", lohac = "crocodile", lofaf = "iguana" }
-event("stall", { name = "A CONSORT WITH A STALL", weight = 22, color = "F0B020", floors = E.CONSORTS, text = "They will sell you anything, and they don't mind the fighting." })
+event("stall", { name = "A CONSORT WITH A STALL", weight = 22, kind = true, color = "F0B020", floors = E.CONSORTS, text = "They will sell you anything, and they don't mind the fighting." })
 -- Whose Land it is. Only heard, never seen: the comic draws Typheus and nobody else of these four (shared/Denizens)
 E.DENIZENS = { lowas = "TYPHEUS", lolar = "CETUS", lohac = "HEPHAESTUS", lofaf = "ECHIDNA" }
 event("choice", { name = "THE CHOICE", weight = 12, color = "E8E8F0", floors = E.DENIZENS, text = "Something under this Land has a question for you. Both answers cost something." })
@@ -98,8 +98,8 @@ local function pick(rng, order, list, ok)
 	end
 	return nil
 end
-function E.pick(rng, floor, profiles)
-	return pick(rng, E.order, E.list, function(d) return (not d.floors or d.floors[floor] ~= nil) and (not d.need or d.need(profiles)) end)
+function E.pick(rng, floor, profiles, kind) -- kind: only the friendly ones, for somebody's first sessions (Progress.first)
+	return pick(rng, E.order, E.list, function(d) return (d.kind or not kind) and (not d.floors or d.floors[floor] ~= nil) and (not d.need or d.need(profiles)) end)
 end
 function E.pickTwist(rng, floor)
 	local own = E.LOCAL[floor] and next(E.LOCAL[floor])
@@ -115,6 +115,8 @@ do -- self-check: every floor has something that can happen on it, and the speci
 		for i = 1, 40 do
 			local id = E.pick(rng, f, { { Discoveries = {} } })
 			assert(id and id ~= "crew", f)
+			local soft = E.pick(rng, f, {}, true)
+			assert(soft and E.list[soft].kind, f)
 			assert(E.pickTwist(rng, f), f)
 		end
 	end

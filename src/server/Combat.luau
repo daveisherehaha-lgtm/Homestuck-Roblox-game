@@ -280,6 +280,8 @@ function Combat.damageEnemy(e, amount, attacker, opts)
 		else e.ship = nil end
 	end
 	local up = e.hum.Health > 0
+	local r = attacker and rootOf(attacker)
+	e.blow = { by = attacker, dir = opts.dir or r and e.root.Position - r.Position or nil, w = not opts.echo and weightOf(opts) or nil, crit = crit } -- if it is the last one, it is what sends them flying (client/FX H.death)
 	e.hum:TakeDamage(dmg)
 	if st and Combat.landed then -- set by server/Mastery
 		Combat.landed(attacker, e, dmg, opts, st, { fell = up and e.hum.Health <= 0, lucky = lucky, stunned = stunned, mark = e.mark and e.mark.untilT > t and e.mark.by or nil })
@@ -350,9 +352,9 @@ function Combat.procs(e, dmg, attacker, mod)
 	if ember > 0 then ignite(e, attacker, ember) end
 end
 
-function Combat.damagePlayer(player, amount)
+function Combat.damagePlayer(player, amount, from) -- from: where it came from, if whoever is hurt should be shown (client/FX H.phit)
 	local root, hum = rootOf(player)
-	if not root or player:GetAttribute("Visit") then return end
+	if not root or player:GetAttribute("Visit") or player:GetAttribute("Won") then return end
 	local st = Combat.state(player)
 	local feat = Combat.onFeat -- set by Research
 	if st.iframe > now() then
@@ -388,7 +390,7 @@ function Combat.damagePlayer(player, amount)
 	bail(player, st)
 	st.aspect = math.min(100, st.aspect + amount * 0.2)
 	pushAspect(player, st)
-	Net.FX:FireClient(player, "phit", { n = amount, blocked = st.blocking })
+	Net.FX:FireClient(player, "phit", { n = amount, blocked = st.blocking, from = from, share = amount / hum.MaxHealth })
 	return amount -- nil if it didn't land
 end
 
@@ -403,6 +405,8 @@ local function parry(e, s, pos)
 		enemy = true, dmg = e.def.dmg * e.def.guard.dmg * e.dmgScale })
 end
 local projId = 0
+local walls = RaycastParams.new()
+walls.FilterType, walls.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 function Combat.projectile(s)
 	projId += 1
 	local id = projId
@@ -414,12 +418,19 @@ function Combat.projectile(s)
 			local dt = RunService.Heartbeat:Wait()
 			local step = math.min(s.speed * dt, s.range - traveled)
 			local nextPos = pos + s.dir * step
+			if s.solid then -- an underling's shot stops at a wall, so standing behind something helps
+				local skip = { workspace:FindFirstChild("Enemies") }
+				for _, pl in Players:GetPlayers() do if pl.Character then table.insert(skip, pl.Character) end end
+				walls.FilterDescendantsInstances = skip
+				local wall = workspace:Raycast(pos, nextPos - pos, walls)
+				if wall then nextPos, done = wall.Position, true end
+			end
 			if s.enemy then
 				for _, pl in Players:GetPlayers() do
 					local r = rootOf(pl)
 					if r and not hit[pl] and segDist(pos, nextPos, r.Position) <= s.radius + 1.5 then
 						hit[pl] = true
-						Combat.damagePlayer(pl, s.dmg)
+						Combat.damagePlayer(pl, s.dmg, r.Position - s.dir * 20)
 						done = not s.pierce
 					end
 				end
@@ -518,7 +529,7 @@ function K.teleport(ctx, a)
 	for _, d in { a.dist, a.dist * 0.6, a.dist * 0.3 } do
 		local p = ctx.root.Position + ctx.aim * d
 		local hit = workspace:Raycast(p + V(0, 30, 0), V(0, -80, 0), rayParams)
-		if hit then
+		if hit and hit.Position.Y - ctx.root.Position.Y < 12 then -- not onto the top of a tree
 			local target = hit.Position + V(0, 3, 0)
 			Combat.fx("blink", { pos = ctx.root.Position, color = ctx.color })
 			ctx.char:PivotTo(CFrame.lookAt(target, target + ctx.aim))

@@ -137,6 +137,7 @@ local function toLobby(pl)
 	endBoons(pl)
 	Combat.state(pl).hist = {} -- Rewind must not cross a teleport
 	pl:SetAttribute("Run", nil)
+	pl:SetAttribute("Won", nil)
 	pl:SetAttribute("Floor", nil)
 	Net.State:FireClient(pl, "hud", { clear = true })
 	if pl.Character then Place(pl.Character, CFrame.new(Content.LOBBY_SPAWN)) end
@@ -228,7 +229,7 @@ local function scale(run)
 	local n = count(run)
 	local d = level(run)
 	if run.bots then return (1 + 0.35 * (n - 1)) * d.hp, d.dmg end -- the room is already in it
-	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg
+	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg * (run.first and Progress.FIRST.dmg or 1)
 end
 
 local function spawnUnderling(run, id, forcePrime, at)
@@ -239,7 +240,7 @@ local function spawnUnderling(run, id, forcePrime, at)
 	hp *= soft
 	local g = gristByName[f.grist[run.rng:NextInteger(1, #f.grist)]] or Content.grist[1]
 	local prime = forcePrime
-	if prime == nil then prime = run.rng:NextNumber() < level(run).prime end
+	if prime == nil then prime = not (run.first and run.floorIdx == 1) and run.rng:NextNumber() < level(run).prime end
 	if prime then
 		for _, pl in members(run) do Data.toast(pl, "A PRIME HAS ARRIVED. Beat it for a boon.", "F2A400") end
 	end
@@ -327,7 +328,7 @@ local function invade(run, idx, inv)
 end
 
 local function rollInvasion(run, idx)
-	if run.invaded or Runs.quiet() then return end
+	if run.invaded or run.first and not run.calComes or Runs.quiet() then return end
 	for _, inv in Content.invasions do
 		if run.calComes and inv.id == "lilcal" then -- somebody fist bumped him, and now he is coming along
 			run.calComes, run.invaded = nil, true
@@ -431,7 +432,7 @@ local function loadFloor(run, idx)
 		task.delay(4.8, function() -- after the arrival flyover, so the boss gets its own entrance
 			if run.floorIdx ~= idx or not runs[run.id] then return end
 			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, run.floor.room and -14 or -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
-				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * own, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg, grist = Content.grist[16] })
+				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * own, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg * (run.first and Progress.FIRST.dmg or 1), grist = Content.grist[16] })
 			record(members(run), run.boss, "seen")
 			local i = 0
 			for pl in run.players do -- after the boss intro, one at a time
@@ -498,11 +499,18 @@ local function begin(list, extra) -- everything a session and a PvBots run have 
 	local run = { depth = 1, id = "run" .. nextId, slot = slot, origin = V(slot * 800, 0, 4000), players = {}, rng = Random.new(),
 		floors = {}, lives = #list + 1, livesMax = #list + 1, orbs = {}, orbN = 0, startT = now(), roster = {}, record = {} }
 	for k, v in extra do run[k] = v end
+	if not extra.bots and not extra.test then
+		local profiles = {}
+		for _, pl in list do table.insert(profiles, Data.get(pl)) end
+		run.first = Progress.first(run.depth, profiles)
+		if run.first then run.lives += Progress.FIRST.lives run.livesMax = run.lives end
+	end
 	for _, pl in list do
 		run.roster[pl] = true -- unlike players, keeps whoever falls along the way
 		Data.newTally(pl)
 		run.players[pl] = true
 		pl:SetAttribute("Run", run.id)
+		pl:SetAttribute("Won", nil)
 		Research.tell("arm", pl) -- the heirloom they carry (server/Archive) and the trinkets they wear (server/Cards)
 		Data.refreshBody(pl, true)
 		offers[pl] = { queue = {}, rerolls = Data.mod(pl, "reroll") }
@@ -591,7 +599,8 @@ end
 
 local function victory(run)
 	local king = run.boss and run.boss.id == "blackking"
-	run.opened = {}
+	run.opened, run.won = {}, true
+	for _, pl in members(run) do pl:SetAttribute("Won", true) end -- nothing more can hurt them (Combat.damagePlayer): somebody who fell in the same instant as the King was told they had lost
 	sweep(run)
 	Research.cleared(run)
 	for _, pl in members(run) do
@@ -602,7 +611,7 @@ local function victory(run)
 			Social.reached(p, run.depth, #run.floors, #run.floors, true)
 			if run.depth == p.Depth and p.Depth < Progress.MAX_DEPTH then
 				p.Depth += 1
-				p.PickDepth = p.Depth
+				if not run.first then p.PickDepth = p.Depth end -- after a gentle first one, going deeper is up to them
 				run.opened[pl] = p.Depth
 			end
 			Data.bump(pl, "wins")
@@ -708,7 +717,7 @@ end
 
 function Runs.onDeath(pl)
 	local run = Runs.get(pl)
-	if not run then return end
+	if not run or run.won then return end
 	Data.tally(pl, "falls", 1)
 	Research.count(pl, "falls", 1)
 	if run.lives > 0 then
@@ -812,7 +821,7 @@ task.spawn(function()
 			for id, orb in run.orbs do
 				for _, pl in list do
 					local r = Combat.rootOf(pl)
-					if r and (r.Position - orb.pos).Magnitude <= CS.pickupRadius(pl) then
+					if r and (r.Position - orb.pos).Magnitude <= math.max(CS.pickupRadius(pl), run.obj == "harvest" and 16 or 0) then -- somebody who fights from afar leaves it lying all over the place
 						run.orbs[id] = nil
 						Data.earn(pl, orb.amount)
 						Events.picked(run)

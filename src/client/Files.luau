@@ -439,6 +439,7 @@ local function echo(mark)
 	local tag = new("BillboardGui", { Name = "EchoTag", Size = O(230, 34), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90, LightInfluence = 0, ResetOnSpawn = false, Adornee = mark, Parent = me.PlayerGui },
 		{ text({ Name = "T", Text = "", Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, FontFace = S.COMIC, TextSize = 20, TextColor3 = P.cyan }) })
 	new("UIStroke", { Color = P.void, Thickness = 2.5, Parent = tag.T })
+	Kit.onBrawl(function() tag.MaxDistance = Kit.brawl() and 26 or 90 end) -- in a fight only beside it, where beating somebody counts
 	local function count() tag.T.Text = mark:GetAttribute("Settled") and Characters.list[id].name:upper() or string.format("%s'S ECHO %d/%d", firstName(id), mark:GetAttribute("Near") or 0, R.ECHO_KILLS) end
 	count()
 	local combo = 0

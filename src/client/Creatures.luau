@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local U = require(script.Parent.Underlings)
+local Content = require(game:GetService("ReplicatedStorage").Shared.Content)
 local Creatures = {}
 local A, N = CFrame.Angles, CFrame.new
 local rigs = {}
@@ -74,6 +75,7 @@ local function attach(model)
 	-- a boss is built to its size (Enemies BOSS.scale); the sculpted one already is, so only later scaling counts
 	local b = { body = body, root = root, hum = hum, h = body.PrimaryPart.Size.Y, base = model:FindFirstChild("UpperTorso") and model:GetScale() or 1,
 		bar = root:FindFirstChildOfClass("BillboardGui") }
+	b.crowd = kind == "imp" or kind == "ogre" or kind == "basilisk" or kind == "lich"
 	bodies[model] = b
 	body.Parent = model
 	return b
@@ -81,23 +83,50 @@ end
 
 -- A body standing between the camera and you goes thin, so a big foe behind you can't hide the whole fight. (The floors are open, so the
 -- camera never has a wall to push it in; it's always a body.)
-local THIN = 0.88
+local THIN = 0.97 -- all but gone, or every part would show through every other; what is left of it is one flat shape with an ink line round it
 local function thin(b, s, at, cam, head, dt)
 	local want = 0
 	if head then
-		local r = math.max(b.body.PrimaryPart.Size.X, b.h * 0.34) * s * 0.75 + 0.8
+		local wide = b.body.PrimaryPart.Size.X * s * 0.5
+		local big = b.h * s > 8
+		local r = big and math.max(b.body.PrimaryPart.Size.X, b.h * 0.34) * s * 0.5 + 1 or wide * 0.8 -- somebody small only when he is right in front of you
 		local line = head - cam
 		local t = math.clamp((at + Vector3.new(0, b.h * s * 0.5, 0) - cam):Dot(line) / math.max(line:Dot(line), 0.01), 0, 1)
 		local p = cam + line * t
 		local flat = (p - at) * Vector3.new(1, 0, 1)
-		if t < 0.86 and flat.Magnitude < r and p.Y > at.Y - 1 and p.Y < at.Y + b.h * s + 1 then want = b.h * s > 9 and 0.7 or THIN end -- a boss stays somebody
+		if big and b.crowd and ((head - at) * Vector3.new(1, 0, 1)).Magnitude < wide + 0.5 then want = THIN -- you are standing in him
+		elseif t < (big and b.crowd and 0.95 or 0.86) and flat.Magnitude < r and p.Y > at.Y - 1 and p.Y < at.Y + b.h * s + 1 then want = b.crowd and THIN or 0.7 end -- a boss stays somebody
 	end
 	local was = b.thin or 0
 	local now = was + math.clamp(want - was, -dt * 5, dt * 5)
+	if b.crowd then -- drawn or an outline, nothing between; and an outline for a moment at least, so that he doesn't flicker
+		local t = os.clock()
+		if want > 0 then b.thinT = t end
+		now = t - (b.thinT or -1) < 0.3 and THIN or 0
+	end
 	if now == was then return end
 	b.thin = now
 	for _, p in b.body:GetDescendants() do
 		if p:IsA("BasePart") or p:IsA("Decal") then p.LocalTransparencyModifier = now end
+	end
+	local flat = now > 0.8
+	if flat and not b.hue then -- the line in the colour of the grist he is made of, light enough to see on any floor
+		b.hue = Color3.fromRGB(19, 18, 28)
+		for _, g in Content.grist do
+			if b.body.Parent and b.body.Parent.Name:find(g[1], 1, true) then
+				local h, sat, val = Color3.fromHex(g[2]):ToHSV()
+				b.hue = Color3.fromHSV(h, sat, math.max(val, 0.75))
+			end
+		end
+	end
+	if flat and not b.flat then
+		local h = Instance.new("Highlight")
+		h.FillColor, h.FillTransparency, h.OutlineColor, h.OutlineTransparency = Color3.fromRGB(237, 235, 240), 0.95, b.hue, 0
+		h.DepthMode, h.Parent = Enum.HighlightDepthMode.Occluded, b.body
+		b.flat = h
+	elseif not flat and b.flat then
+		b.flat:Destroy()
+		b.flat = nil
 	end
 end
 
@@ -224,13 +253,38 @@ function shoved(b, s) -- where the shove has the body now, as a move in world sp
 	local h = (k < 0.15 and k / 0.15 or (1 - (k - 0.15) / 0.85) ^ 2) * v.w * math.clamp(6 / (b.h * s), 0.25, 1)
 	return CFrame.new(v.dir * 0.55 * h) * CFrame.fromAxisAngle(Vector3.yAxis:Cross(v.dir), 0.13 * h)
 end
-function Creatures.die(model, quick) -- quick: down, and then it is grist (client/FX H.death)
+local FLY = 0.46 -- seconds in the air
+local function fly(b, blow) -- the last blow takes them off their feet: up, over and down, stopping short of a wall
+	local part, h = b.body.PrimaryPart, b.h * b.body:GetScale()
+	local from, dir = part.CFrame, (blow.dir * Vector3.new(1, 0, 1)).Unit
+	local light = math.clamp(6 / h, 0.3, 1)
+	local far, up = (4 + 6 * blow.w) * light, (1.4 + 1.5 * blow.w) * light
+	local ps = RaycastParams.new()
+	ps.FilterType, ps.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace:FindFirstChild("Enemies"), b.body, Players.LocalPlayer.Character }
+	local wall = workspace:Raycast(from.Position + Vector3.new(0, h / 2, 0), dir * (far + 2), ps)
+	if wall then far = math.max(wall.Distance - 2, 0) end
+	local t0, axis, conn = os.clock() + 0.05, Vector3.yAxis:Cross(dir), nil
+	conn = RunService.PreRender:Connect(function()
+		local k = math.clamp((os.clock() - t0) / FLY, 0, 1)
+		if not part.Parent then conn:Disconnect() return end
+		local mid = Vector3.new(0, h / 2, 0)
+		part.CFrame = CFrame.new(from.Position + dir * far * (1 - (1 - k) ^ 1.7) + Vector3.new(0, up * 4 * k * (1 - k), 0) + mid) * CFrame.fromAxisAngle(axis, 0.9 * k * math.min(blow.w, 2)) * CFrame.new(-mid) * from.Rotation
+		if k >= 1 then conn:Disconnect() end
+	end)
+	return from.Position + dir * far
+end
+-- quick: down, and then it is grist (client/FX H.death). blow: { dir, w } of what did it. Returns where they come down and how long that takes, if it threw them.
+function Creatures.die(model, quick, blow)
 	local b = bodies[model]
 	if b then -- the server deletes its model 0.5 s after death (bosses 1.6 s), before the death move ends
 		bodies[model] = nil
 		b.body.Parent = workspace
 		if b.hid then b.body.PrimaryPart.CFrame -= b.hid end
 		U.die(b.body)
+		if quick and blow and blow.dir and blow.w and (blow.dir * Vector3.new(1, 0, 1)).Magnitude > 0.05 then
+			Debris:AddItem(b.body, FLY + 0.1)
+			return fly(b, blow), FLY + 0.06
+		end
 		Debris:AddItem(b.body, quick and 0.85 or 4)
 		return
 	end

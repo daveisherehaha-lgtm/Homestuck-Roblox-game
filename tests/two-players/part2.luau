@@ -21,12 +21,13 @@ local function run() say("part two")
 	local pa, pb = Data.get(a), Data.get(b)
 	until_(25, function() return a.Character and b.Character and a.Character:GetAttribute("CharId") and b.Character:GetAttribute("CharId") end)
 	task.wait(3)
-	local function toGate() req(a, "enter") task.wait(1.6) req(b, "enter") task.wait(1.4) end
+	local function toGate() req(a, "enter") task.wait(1.6) req(b, "enter") until_(6, function() return Pvp.gateOf(a) and Pvp.gateOf(b) end) task.wait(1.4) end
 	local function pos(pl) local r = Combat.rootOf(pl) return r and r.Position end
 	-- one Exile, two visitors
 	local who = {} for _, c in Exiles.PEOPLE do who[c.id] = c end
 	local wv = who.vagabond
 	for i, pl in both do go(pl, (wv.model:GetPivot() * CFrame.new(i * 3 - 4.5, 0, -5)).Position) R:InvokeClient(pl, "clear") end
+	until_(5, function() for _, pl in both do if (pos(pl) - wv.model:GetPivot().Position).Magnitude > 9 then return false end end return true end) -- a slow window tells the server late where its player is
 	Adventure.talk(a, wv) Adventure.talk(b, wv) task.wait(0.4)
 	req(a, "talk", 1) req(b, "talk", 0) task.wait(0.4)
 	check("two people can talk to one Exile", #R:InvokeClient(a, "talks") == 2 and #R:InvokeClient(b, "talks") == 1, #R:InvokeClient(a, "talks") .. "/" .. #R:InvokeClient(b, "talks"))
@@ -55,10 +56,15 @@ local function run() say("part two")
 		check("both home, nobody stuck watching", pos(a).Z > -1000 and pos(b).Z > -1000 and not a:GetAttribute("Watch") and not b:GetAttribute("Watch"), tostring(a:GetAttribute("Watch")) .. "/" .. tostring(b:GetAttribute("Watch")))
 	end
 	-- PvBots: the rap-off, a room, a boss, the rest in Dirk's room, and one of them logging off
-	task.wait(1) toGate() req(a, "pvpmode", "pvbots") task.wait(0.3) req(a, "ready") req(b, "ready")
+	local function where() -- for a check that fails: who is where, and what they are in
+		local s = {}
+		for _, pl in both do table.insert(s, ("%s at %s run %s floor %s match %s gate %s hp %s"):format(pl.Name, tostring(pos(pl)), tostring(pl:GetAttribute("Run")), tostring(pl:GetAttribute("Floor")), tostring(pl:GetAttribute("Match")), tostring(pl:GetAttribute("Gate")), tostring(pl.Character and pl.Character:FindFirstChild("Humanoid") and pl.Character.Humanoid.Health))) end
+		return table.concat(s, " / ")
+	end
+	task.wait(1) toGate() say("     at the gate: " .. where()) req(a, "pvpmode", "pvbots") task.wait(0.3) req(a, "ready") req(b, "ready")
 	until_(20, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end)
 	local pv = Runs.get(a)
-	if check("PvBots starts for both in Dirk's room", pv ~= nil and pv.bots ~= nil and a:GetAttribute("Floor") == "dirkroom" and b:GetAttribute("Floor") == "dirkroom") then
+	if check("PvBots starts for both in Dirk's room", pv ~= nil and pv.bots ~= nil and a:GetAttribute("Floor") == "dirkroom" and b:GetAttribute("Floor") == "dirkroom", where()) then
 		local function beat() until_(8, function() return pv.boss end) task.wait(0.3) for _, pl in both do Combat.state(pl).iframe = os.clock() + 60 end
 			pv.boss.hum.Health = 1 Combat.damageEnemy(pv.boss, 10, a) task.wait(0.4) end
 		until_(8, function() return pv.boss end)
@@ -90,7 +96,7 @@ local function run() say("part two")
 		until_(12, function() return r.floor and pos(a) and pos(b) and (pos(a) - r.origin).Magnitude < 250 and (pos(b) - r.origin).Magnitude < 250 end)
 		task.wait(1.5) r.lives = 0
 		b.Character.Humanoid.Health = 0 task.wait(1)
-		check("with no dream selves left B is out and A plays on", not b:GetAttribute("Run") and a:GetAttribute("Run") == r.id and r.floor ~= nil)
+		check("with no dream selves left B is out and A plays on", not b:GetAttribute("Run") and a:GetAttribute("Run") == r.id and r.floor ~= nil, where())
 		a.Character.Humanoid.Health = 0 task.wait(1)
 		check("when A falls too the session closes", not a:GetAttribute("Run") and r.floor == nil)
 		check("both wake in the lobby", until_(12, function() return pos(a) and pos(b) and a.Character.Humanoid.Health > 0 and b.Character.Humanoid.Health > 0 and pos(a).Magnitude < 400 and pos(b).Magnitude < 400 end))

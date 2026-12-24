@@ -214,7 +214,8 @@ RunService.RenderStepped:Connect(function(dt)
 
 		local target
 		if inCombat then
-			target = (root.CFrame * CFrame.new(side * 4, 0, -1.5)).Position
+			local right = cam.CFrame.RightVector * V(1, 0, 1) -- beside them as you see them, whichever way they swing: never over somebody's face
+			target = root.Position + (right.Magnitude > 0.1 and right.Unit or root.CFrame.RightVector) * side * 5
 		elseif idle and pers == "sit" then
 			target = (root.CFrame * CFrame.new(side * 1.8, -1.2, -1.5)).Position
 		elseif idle and pers == "curl" then

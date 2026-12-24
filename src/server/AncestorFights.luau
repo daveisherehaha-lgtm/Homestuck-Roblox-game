@@ -36,7 +36,7 @@ return function(T) -- T: held, party, faceTo, footing, halt from server/Enemies
 		return (ap - ab * math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)).Magnitude < s.w / 2 + 0.6
 	end
 	local function hurt(e, pl, what, mult)
-		if not Combat.damagePlayer(pl, e.def.dmg * mult * e.dmgScale) then return end
+		if not Combat.damagePlayer(pl, e.def.dmg * mult * e.dmgScale, e.root.Position) then return end
 		if e.struck then e.struck(pl, what) end
 	end
 	-- Draws the shapes, waits, and lands them. True if it wasn't stopped before the first landed.

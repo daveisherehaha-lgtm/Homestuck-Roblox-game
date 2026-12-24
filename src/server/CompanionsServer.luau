@@ -21,7 +21,7 @@ local function act(player, comp, kind, pos)
 end
 
 function CS.pickupRadius(player)
-	return equipped(player, "salamander") and 20 or 7
+	return equipped(player, "salamander") and 20 or 10
 end
 
 -- Turtle: flat reduction. Becsprite: intercept big hits.
