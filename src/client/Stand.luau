@@ -67,11 +67,13 @@ function Stand.new(o)
 					if token ~= wanted then return end
 				end
 				if not ok or not m then note.Text = "IT WON'T COME OUT OF THE WARDROBE." mine.failed = true return end
-				kept[key] = m:Clone()
-				local hand, c = kept[key]:FindFirstChild("RightHand"), Characters.list[who]
-				if hand then B.weapon(c.weapon, S.hex(c.weaponColor), hand, (uid and look or not uid and UI.profile and Cards.look(UI.profile, who)) or c.model) end
-				table.insert(order, key)
-				if #order > KEEP then drop(order[1]) end
+				if not kept[key] then -- another stand may have asked for the same one meanwhile
+					kept[key] = m:Clone()
+					local hand, c = kept[key]:FindFirstChild("RightHand"), Characters.list[who]
+					if hand then B.weapon(c.weapon, S.hex(c.weaponColor), hand, (uid and look or not uid and UI.profile and Cards.look(UI.profile, who)) or c.model) end
+					table.insert(order, key)
+					if #order > KEEP then drop(order[1]) end
+				end
 			end
 			if shown ~= mine then return end
 			local m = kept[key]

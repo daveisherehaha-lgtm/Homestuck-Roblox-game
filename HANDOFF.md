@@ -2635,7 +2635,7 @@ The gentler rules used to stop with somebody's first win. The same clumsy bot, s
 
 **On Roblox:** with the owner's word the private game was updated from commit `a8c8b21` (place version 19; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 17, commit `8c0dc48`) is in `backups/supaburb-place-v17-2026-12-24` and in the place's own version history.
 
-## 24 December 2026, night: the whole game with a controller (newest)
+## 24 December 2026, night: the whole game with a controller
 
 Until now a controller could fight and use the main menu, and that was all: no window in the lobby could be opened or used, and after the opening the main menu sometimes let go of its ring, so A did nothing at all.
 
@@ -2655,3 +2655,20 @@ Until now a controller could fight and use the main menu, and that was all: no w
 **Early testers:** `r0ckzinluv` and, since tonight, `dahliazz4uu` (both in the group; Creator Hub, Permissions, Early testers, at most 10).
 
 **On Roblox:** with the owner's word the private game was updated from commit `a3f092e` (place version 22; all 183 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (commit `a8c8b21`) is in `backups/supaburb-place-v19-2026-12-24` and in the place's own version history. Roblox says playtesters under 16 have no access.
+
+## 24 December 2026, late night: two bugs, and the promo videos (newest)
+
+**Bugs fixed**
+- The dashboard's TESTING and EVENTS pages broke for an owner alone on a server (`controls` in `client/OwnerPages`: the first person offered was nobody). It was in the owner's own Roblox log.
+- The turning figure in the windows could break for every character until you left: two stands asking for the same character at once kept it twice (`client/Stand`).
+
+**Checked in Studio (muted):** all 36 characters in the mastery and wardrobe windows, the TESTING page; every part of the owner bot (floors 45 of 45, self 29 of 29, session 14, gods 18, foes 22, bosses 16; reward 25 of 26, the one was the test's own order: the rung was already 50). No script errors. **Not checked:** the two fixes with two players.
+
+**The videos** (`cover/promo`, the mp4s are not in git)
+- `tiktok-1-who-are-you-picking`, `tiktok-2-lock-in`, `tiktok-3-every-door`: upright, 17 to 23 s, they say "soon on roblox".
+- `release-coming-soon` and `release-out-now`: 84 s, wide, the same but for the last line. The second is for the day the game is public.
+- Four real avatars in them (the owner, DOWNRIGHTCH33KY and the two early testers), and extras on Roblox's plain body. No user names are shown. **Ask those three before posting.** Nothing has been posted anywhere.
+- Everything is recorded in the game. The music is ours, from the game's theme (`score.py`); nobody has judged it by ear yet, only its loudness was measured.
+- Remake: `solo.ps1 film -Film` opens a copy with co-stars and a camera (`tools/film`, both files say how at the top), takes go to `backups/film-2026-12-24/takes`, `score.py` makes the music, `cut.py` cuts what `edits.py` lists, `../trailer/flashes.py` checks for strobing.
+
+**On Roblox:** the two fixes are NOT in the private game yet (it is still commit `a3f092e`, private).

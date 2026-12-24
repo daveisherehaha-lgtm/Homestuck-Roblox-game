@@ -10,3 +10,7 @@ references/
 
 # the preview video itself (89 MB): cover/trailer/cut.sh makes it from the takes in backups/
 cover/trailer/*.mp4
+
+# the promo videos: cover/promo/cut.py makes them from the takes in backups/
+cover/promo/*.mp4
+cover/promo/__pycache__/

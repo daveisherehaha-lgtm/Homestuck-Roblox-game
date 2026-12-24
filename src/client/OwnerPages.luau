@@ -117,7 +117,7 @@ return function(Owner)
 			else
 				local list = Owner.choices(kind)
 				local now = not t.opt and list[1] or nil
-				if kind == "player" and #list > 1 and now[1] == Players.LocalPlayer.UserId and not t.opt then now = list[2] end
+				if now and kind == "player" and list[2] and now[1] == Players.LocalPlayer.UserId then now = list[2] end
 				args[i] = now and now[1] or nil
 				local b
 				local function show() b.Text = ((w or 190) < 150 and "" or label .. ":  ") .. (now and (now[2] == "me" and "YOU" or now[2]) or t.opt and (kind == "player" and "YOU" or kind == "form" and "ORIGINAL" or "ANY") or "NOBODY") .. "  ▼" end
