@@ -179,7 +179,7 @@ f.OnInvoke = function(cmd, a, b, ...)
 		end
 		if a then task.spawn(function() local miss = 0 while miss < 40 do local b = brief() workspace:SetAttribute("Brief", b) miss = b and 0 or miss + 1 task.wait(0.15) end end) end
 		return brief()
-	elseif cmd == "newbies" then -- every session from here on is somebody's first: the save is emptied before each one, the bot is told what it needs, and what hurt is counted ("hurts" reads it)
+	elseif cmd == "newbies" then -- (a: how they start instead, { XP = 700, Clears = { battlefield = 1 } } is somebody's second) every session from here on is somebody's first: the save is emptied before each one, the bot is told what it needs, and what hurt is counted ("hurts" reads it)
 		_G.hurts = {}
 		local plain = Combat.damagePlayer
 		function Combat.damagePlayer(who, n, ...)
@@ -199,7 +199,7 @@ f.OnInvoke = function(cmd, a, b, ...)
 				local r = pl:GetAttribute("Run")
 				if r ~= was then was = r
 					if r then task.wait(3) f:Invoke("brief", true)
-					else for k, v in new do p[k] = v end for _, k in { "Upgrades", "Clears", "Stats", "Files", "Ascent" } do p[k] = {} end Data.push(pl) Data.refreshBody(pl, true) end
+					else for k, v in new do p[k] = v end for _, k in { "Upgrades", "Clears", "Stats", "Files", "Ascent" } do p[k] = {} end for k, v in a or {} do p[k] = type(v) == "table" and table.clone(v) or v end Data.push(pl) Data.refreshBody(pl, true) end
 				end
 				task.wait(0.3)
 			end

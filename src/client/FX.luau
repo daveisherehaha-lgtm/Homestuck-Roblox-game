@@ -2353,6 +2353,11 @@ function H.toast(d)
 	FX.ui.toast(d.text, d.color, d.small, d.later)
 end
 function H.order(d) -- server/Events: somebody at a terminal, or somebody much older
+	if require(script.Parent.Kit).brawl() and not d.voice then -- blows are falling: a line under the objective, which goes on saying it
+		FX.ui.toast(d.text .. " · " .. d.n .. " OF 3", "4AC92B")
+		FX.sound("slam", 0.2)
+		return
+	end
 	FX.ui.title(d.voice and d.text or "==> " .. d.text, not d.voice and string.format("COMMAND %d OF 3 · %d SECONDS", d.n, d.secs) or nil, d.voice and "E8E8F0" or "4AC92B", d.voice and d.secs or 3)
 	FX.sound("slam", 0.2)
 end

@@ -2568,7 +2568,7 @@ No damage, cooldown, hitbox or health was changed.
 
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version.
 
-## 24 December 2026, evening: a first session you can win, and hits drawn like a comic (newest)
+## 24 December 2026, evening: a first session you can win, and hits drawn like a comic
 
 A bot that plays like a clumsy new player (`SessionBot("fresh")`: an empty save, about three clicks a second, late dodges, never a heavy) won 1 of 6 first sessions on the morning's build. With the new numbers the same bot won 7 of 10 (John, Rose and Jade; Dave lost both of his on floor 3). At four clicks a second, which is nearer to a real beginner and what the bot does now, Dave won 2 of 2. These ran while the drawing of hits was still changing; the numbers of a first session stayed as they are below.
 
@@ -2606,3 +2606,31 @@ A bot that plays like a clumsy new player (`SessionBot("fresh")`: an empty save,
 **Not checked:** a real phone, a controller, the Roblox app, more than two players on this version, sound by ear. `screen_capture` and `video_capture` leave out a BillboardGui with `AlwaysOnTop` (the damage numbers); they do draw in the window. To film them, turn it off as they appear: `workspace.DescendantAdded`.
 
 **On Roblox:** with the owner's word the private game was updated from commit `8c0dc48` (place version 16; all 182 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 14, commit `e737177`) is in `backups/supaburb-place-v14-2026-12-24` and in the place's own version history.
+
+## 24 December 2026, late: the second and third session, and two things that covered the screen (newest)
+
+The gentler rules used to stop with somebody's first win. The same clumsy bot, started as somebody who had just won once (rung 6, no grist spent, no upgrades), then won 1 of 5. Now the rules fade out by the number of won sessions (`Progress.EASE`, `Progress.ease`; the party goes by whoever has won most; depth 1 only).
+
+**Every number that changed**
+
+| Sessions won so far | What enemies do | Dream selves to spare | Events and visitors |
+|---|---|---|---|
+| none (as before) | x0.75 | 1 | nothing on the first floor, then only friendly events; no twists, no invasions |
+| one (was: full strength) | x0.82 | 1 | friendly events only; no twists, no invasions; random Primes are back |
+| two (was: full strength) | x0.9 | 1 | everything |
+| three or more | full | 0 | everything |
+
+- After a win on any of these three steps the next depth is there to pick and isn't picked by itself (that was only so after the first one).
+- Pay is the same. No character's damage, cooldown, health or hitbox changed.
+
+**What the same bot did with them** (about four clicks a second, late dodges, never a heavy, no grist spent): second sessions 8 won of 10, third sessions 4 of 6. One more second session isn't counted: the bot kept Rose 22 studs from enemies, and her needles reach 16 (write `rose = 7` in `_G.many`). In one of the ten that was put right half way.
+
+**Off the screen**
+- A new companion took the whole screen for five seconds, in the middle of a fight, in a rounded card from before the game had its style. It is a slip at the side now, drawn like a new card's, and waits for a quiet moment (`unlocked` in `client/CompanionsClient`). The line of text that said the same thing a second time is gone. Lil Cal's own reveal stays, and ends in the slip.
+- The big INCOMING COMMANDS card stays away while blows are falling: the order is one line at the top, and in the objective as before (`H.order` in `client/FX`). When nobody is fighting, the card comes as it did.
+
+**Checked in Studio (muted):** both slips on a PC window, the companion's on a simulated iPhone 11 as well, the order's line in a fight; whole sessions on the iPhone 11 with this version (the fight screen there is free); two players, parts 1 and 13, passed whole; no script errors. The order's line lost a doubled "==>" after it was looked at.
+
+**Not checked:** a real phone, a controller, the Roblox app, more than two players on this version; Lil Cal's reveal followed by the slip; how a third session feels to a person.
+
+**On Roblox:** the private game doesn't have this yet. It has commit `8c0dc48`.

@@ -43,13 +43,19 @@ function P.depth(d) -- enemy health, enemy damage, grist reward, chance that an 
 	return { hp = 1 + 0.35 * (d - 1), dmg = 1 + 0.18 * (d - 1), grist = 1 + 0.35 * (d - 1), prime = 0.05 + 0.02 * d }
 end
 
--- Until somebody in the party has won a session (depth 1 only): blows are softer, there is a dream self to spare, nobody turns up uninvited, no twists,
+-- The first sessions at depth 1 are gentler: softer blows and a dream self to spare; before the first win nobody turns up uninvited, there are no twists,
 -- the first floor has nothing on it but what the objective says, and later ones only what is friendly (shared/Events `kind`). Pay is the same.
-P.FIRST = { dmg = 0.75, lives = 1 }
-function P.first(depth, profiles)
-	if depth ~= 1 then return false end
-	for _, p in profiles do if (p.Clears.battlefield or 0) > 0 then return false end end
-	return true
+-- It used to end with the first win, and the second session was a wall (a clumsy bot lost 4 of 5): it goes in three steps now, by the wins of whoever in the party has most.
+-- dmg: times what enemies do. lives: dream selves to spare. bare: nothing on the first floor. kind: friendly events, no twists. quiet: nobody uninvited.
+P.EASE = {
+	[0] = { dmg = 0.75, lives = 1, bare = true, kind = true, quiet = true },
+	[1] = { dmg = 0.82, lives = 1, kind = true, quiet = true },
+	[2] = { dmg = 0.9, lives = 1 },
+}
+function P.ease(depth, profiles) -- one of those, or nil once they are on their own
+	local wins = 0
+	for _, p in profiles do wins = math.max(wins, p.Clears.battlefield or 0) end
+	return depth == 1 and P.EASE[wins] or nil
 end
 
 ------------------------------------------------------------------ goals

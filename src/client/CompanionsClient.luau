@@ -4,9 +4,7 @@ reacts to hits, talks occasionally, and acts out the assists the server reports.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
-local Lighting = game:GetService("Lighting")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local B = require(Shared.Builders)
 local Companions = require(Shared.Companions)
@@ -15,6 +13,8 @@ local Net = require(Shared.Net)
 local FX = require(script.Parent.FX)
 local Pester = require(script.Parent.Pester)
 local S = require(script.Parent.Style)
+local Kit = require(script.Parent.Kit)
+local Audio = require(script.Parent.Audio)
 local Strife = require(script.Parent.Strife)
 local U = require(script.Parent.Underlings)
 
@@ -283,137 +283,36 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 end)
 
-local function unlockCinematic(d)
+-- A new companion: a slip at the side like a new card's (client/Album), which waits for a quiet moment in a fight. It used to take the whole screen for five seconds.
+local showing = false
+local function unlocked(d)
 	local def = d and Companions.list[d.id]
 	local sprite = d and SpriteDefs[d.id]
 	if not def or not sprite then return end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "CompanionUnlockCinematic"
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 120
-	gui.ResetOnSpawn = false
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-
-	local blur = Instance.new("BlurEffect")
-	blur.Name = "CompanionUnlockBlur"
-	blur.Size = 0
-	blur.Parent = Lighting
-	TweenService:Create(blur, TweenInfo.new(0.35), { Size = 14 }):Play()
-
-	local veil = Instance.new("Frame")
-	veil.Size = UDim2.fromScale(1, 1)
-	veil.BackgroundColor3 = Color3.fromRGB(7, 7, 16)
-	veil.BackgroundTransparency = 1
-	veil.BorderSizePixel = 0
-	veil.Parent = gui
-	TweenService:Create(veil, TweenInfo.new(0.35), { BackgroundTransparency = 0.16 }):Play()
-
-	local card = Instance.new("Frame")
-	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.Position = UDim2.fromScale(0.5, 0.54)
-	card.Size = UDim2.fromOffset(560, 410)
-	card.BackgroundColor3 = Color3.fromRGB(22, 20, 38)
-	card.BackgroundTransparency = 0.05
-	card.BorderSizePixel = 0
-	card.Parent = gui
-	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
-	local border = Instance.new("UIStroke")
-	border.Color = B.hex(d.color or Companions.rarityColor[def.rarity])
-	border.Thickness = 3
-	border.Parent = card
-
-	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(1, 0, 0, 10)
-	bar.BackgroundColor3 = B.hex(d.color or Companions.rarityColor[def.rarity])
-	bar.BorderSizePixel = 0
-	bar.Parent = card
-
-	local art = Instance.new("ImageLabel")
-	art.BackgroundTransparency = 1
-	art.Image = sprite.idle
-	art.AnchorPoint = Vector2.new(0.5, 0.5)
-	art.Position = UDim2.fromScale(0.23, 0.53)
-	art.Size = UDim2.fromOffset(sprite.width or 180, sprite.height or 200)
-	art.ImageTransparency = 1
-	art.Parent = card
-	TweenService:Create(art, TweenInfo.new(0.55, Enum.EasingStyle.Back), { ImageTransparency = 0 }):Play()
-
-	local glow = Instance.new("ImageLabel")
-	glow.BackgroundTransparency = 1
-	glow.Image = sprite.idle
-	glow.ImageColor3 = B.hex(def.glow)
-	glow.ImageTransparency = 0.35
-	glow.AnchorPoint = Vector2.new(0.5, 0.5)
-	glow.Position = art.Position
-	glow.Size = UDim2.fromOffset((sprite.width or 180) * 1.16, (sprite.height or 200) * 1.16)
-	glow.ZIndex = 0
-	glow.Parent = card
-
-	local rarity = Instance.new("TextLabel")
-	rarity.BackgroundTransparency = 1
-	rarity.Position = UDim2.fromScale(0.45, 0.12)
-	rarity.Size = UDim2.fromScale(0.5, 0.08)
-	rarity.Text = string.upper(def.rarity) .. " COMPANION"
-	rarity.TextColor3 = B.hex(d.color or Companions.rarityColor[def.rarity])
-	rarity.Font = Enum.Font.GothamBold
-	rarity.TextSize = 14
-	rarity.TextXAlignment = Enum.TextXAlignment.Left
-	rarity.Parent = card
-
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Position = UDim2.fromScale(0.45, 0.22)
-	title.Size = UDim2.fromScale(0.5, 0.14)
-	title.Text = string.upper(def.name)
-	title.TextColor3 = Color3.fromRGB(245, 244, 250)
-	title.Font = Enum.Font.GothamBlack
-	title.TextSize = 28
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextWrapped = true
-	title.Parent = card
-
-	local line = Instance.new("TextLabel")
-	line.BackgroundTransparency = 1
-	line.Position = UDim2.fromScale(0.45, 0.42)
-	line.Size = UDim2.fromScale(0.48, 0.1)
-	line.Text = '"' .. (d.line or def.lines[1]) .. '"'
-	line.TextColor3 = B.hex(def.glow)
-	line.Font = Enum.Font.Code
-	line.TextSize = 15
-	line.TextXAlignment = Enum.TextXAlignment.Left
-	line.TextWrapped = true
-	line.Parent = card
-
-	local ability = Instance.new("TextLabel")
-	ability.BackgroundTransparency = 1
-	ability.Position = UDim2.fromScale(0.45, 0.57)
-	ability.Size = UDim2.fromScale(0.48, 0.22)
-	ability.Text = "ABILITY\n" .. (d.ability or def.ability)
-	ability.TextColor3 = Color3.fromRGB(225, 222, 236)
-	ability.Font = Enum.Font.Gotham
-	ability.TextSize = 13
-	ability.TextXAlignment = Enum.TextXAlignment.Left
-	ability.TextYAlignment = Enum.TextYAlignment.Top
-	ability.TextWrapped = true
-	ability.Parent = card
-
-	local caption = Instance.new("TextLabel")
-	caption.BackgroundTransparency = 1
-	caption.Position = UDim2.fromScale(0.45, 0.84)
-	caption.Size = UDim2.fromScale(0.48, 0.08)
-	caption.Text = "NEW COMPANION ADDED TO THE SYLLADEX"
-	caption.TextColor3 = Color3.fromRGB(170, 166, 190)
-	caption.Font = Enum.Font.Code
-	caption.TextSize = 10
-	caption.TextXAlignment = Enum.TextXAlignment.Left
-	caption.Parent = card
-
-	task.delay(4.8, function()
-		TweenService:Create(veil, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
-		TweenService:Create(card, TweenInfo.new(0.35), { Position = UDim2.fromScale(0.5, 0.48), BackgroundTransparency = 1 }):Play()
-		TweenService:Create(blur, TweenInfo.new(0.35), { Size = 0 }):Play()
-		task.delay(0.4, function() gui:Destroy() blur:Destroy() end)
-	end)
+	while showing do task.wait(0.1) end
+	showing = true
+	local W, H = 380, 124
+	local O = UDim2.fromOffset
+	local color = B.hex(Companions.rarityColor[def.rarity])
+	local slip = S.new("Frame", { Name = "NewCompanion", Size = O(W, H), BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Visible = false, ZIndex = 6, Parent = FX.ui.gui }, { S.border(S.C.ink, 4) })
+	local back = S.new("Frame", { Size = O(104, H - 12), Position = O(6, 6), BackgroundColor3 = S.P.dusk, BorderSizePixel = 0, Parent = slip }, { S.border() })
+	local k = math.min(92 / (sprite.width or 180), (H - 28) / (sprite.height or 200))
+	S.new("ImageLabel", { BackgroundTransparency = 1, Image = sprite.idle, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -3), Size = O((sprite.width or 180) * k, (sprite.height or 200) * k), ZIndex = 2, Parent = back })
+	S.new("Frame", { Size = UDim2.new(1, 0, 0, 7), Position = UDim2.new(0, 0, 1, -7), BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 3, Parent = back })
+	S.text({ Text = "NEW COMPANION · " .. def.rarity:upper(), Size = O(W - 130, 16), Position = O(120, 8), FontFace = S.BOLD, TextSize = S.SIZE.caption, TextColor3 = S.C.dim, Parent = slip })
+	S.text({ Text = def.name:upper(), Size = O(W - 130, 26), Position = O(120, 24), FontFace = S.COMIC, TextSize = 24, Parent = slip })
+	S.text({ Text = def.ability, Size = O(W - 130, H - 60), Position = O(120, 54), FontFace = S.CLEAN, TextSize = S.SIZE.body, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Parent = slip })
+	Kit.legible(slip, 1.2)
+	Kit.turn(slip)
+	slip.Position, slip.Visible = Kit.out(W, 0.68), true
+	Audio.play("select", 0.6)
+	S.tween(slip, 0.3, { Position = Kit.home(W, H, 0.68) })
+	task.wait(4.5) -- what it does has to be read
+	S.tween(slip, 0.25, { Position = Kit.out(W, 0.68) })
+	task.wait(0.3)
+	Kit.over(slip)
+	slip:Destroy()
+	showing = false
 end
 
 -- Lil Cal's own reveal (server/Runs CAL_WINS): the lights go out, and each time they come back he is closer, laughing. Then his card.
@@ -444,14 +343,14 @@ local function calReveal()
 		task.wait(0.25)
 	end
 	gui:Destroy()
-	unlockCinematic({ id = "lilcal" })
+	unlocked({ id = "lilcal" })
 end
 
 Net.FX.OnClientEvent:Connect(function(kind, d)
 	if kind == "companionUnlock" then
 		task.wait(0.3) -- a boss that earns one falls in a scene of its own, sent alongside: let that finish first
 		while FX.inCinematic() do task.wait(0.1) end
-		unlockCinematic(d)
+		unlocked(d)
 	end
 	if kind == "calReveal" then task.spawn(calReveal) end
 end)

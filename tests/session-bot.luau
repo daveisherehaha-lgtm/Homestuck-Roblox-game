@@ -75,7 +75,7 @@ _G.play = function(id)
 	say(id .. " enter " .. tostring(a) .. " " .. tostring(m) .. " ready " .. tostring(x) .. " " .. tostring(y))
 	task.spawn(function() local ok, e = pcall(_G.fight) if not ok then say("BOT BROKE " .. e) end end)
 end
--- One first session after another: _G.many({ "john", "rose" }, { jade = 24 }) once TestHook "newbies" is on. A line for each in _G.M: won or not, floors, falls, seconds, what is left of the boss.
+-- One first session after another: _G.many({ "john", "rose" }, { jade = 24, rose = 7 }) once TestHook "newbies" is on. A line for each in _G.M: won or not, floors, falls, seconds, what is left of the boss.
 _G.many = function(who, away)
 	_G.M = {}
 	task.spawn(function()

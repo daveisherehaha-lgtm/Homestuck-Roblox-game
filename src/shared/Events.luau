@@ -98,7 +98,7 @@ local function pick(rng, order, list, ok)
 	end
 	return nil
 end
-function E.pick(rng, floor, profiles, kind) -- kind: only the friendly ones, for somebody's first sessions (Progress.first)
+function E.pick(rng, floor, profiles, kind) -- kind: only the friendly ones, for somebody's first sessions (Progress.ease)
 	return pick(rng, E.order, E.list, function(d) return (d.kind or not kind) and (not d.floors or d.floors[floor] ~= nil) and (not d.need or d.need(profiles)) end)
 end
 function E.pickTwist(rng, floor)

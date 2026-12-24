@@ -229,7 +229,7 @@ local function scale(run)
 	local n = count(run)
 	local d = level(run)
 	if run.bots then return (1 + 0.35 * (n - 1)) * d.hp, d.dmg end -- the room is already in it
-	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg * (run.first and Progress.FIRST.dmg or 1)
+	return (1 + 0.35 * (n - 1) + 0.15 * (run.floorIdx - 1)) * d.hp, (1 + 0.1 * (run.floorIdx - 1)) * d.dmg * (run.ease and run.ease.dmg or 1)
 end
 
 local function spawnUnderling(run, id, forcePrime, at)
@@ -240,7 +240,7 @@ local function spawnUnderling(run, id, forcePrime, at)
 	hp *= soft
 	local g = gristByName[f.grist[run.rng:NextInteger(1, #f.grist)]] or Content.grist[1]
 	local prime = forcePrime
-	if prime == nil then prime = not (run.first and run.floorIdx == 1) and run.rng:NextNumber() < level(run).prime end
+	if prime == nil then prime = not (run.ease and run.ease.bare and run.floorIdx == 1) and run.rng:NextNumber() < level(run).prime end
 	if prime then
 		for _, pl in members(run) do Data.toast(pl, "A PRIME HAS ARRIVED. Beat it for a boon.", "F2A400") end
 	end
@@ -328,7 +328,7 @@ local function invade(run, idx, inv)
 end
 
 local function rollInvasion(run, idx)
-	if run.invaded or run.first and not run.calComes or Runs.quiet() then return end
+	if run.invaded or run.ease and run.ease.quiet and not run.calComes or Runs.quiet() then return end
 	for _, inv in Content.invasions do
 		if run.calComes and inv.id == "lilcal" then -- somebody fist bumped him, and now he is coming along
 			run.calComes, run.invaded = nil, true
@@ -432,7 +432,7 @@ local function loadFloor(run, idx)
 		task.delay(4.8, function() -- after the arrival flyover, so the boss gets its own entrance
 			if run.floorIdx ~= idx or not runs[run.id] then return end
 			run.boss = Enemies.spawn(id, CFrame.new(run.origin + V(0, 6, run.floor.room and -14 or -30)) * CFrame.Angles(0, math.pi, 0), run.id, -- facing the party
-				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * own, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg * (run.first and Progress.FIRST.dmg or 1), grist = Content.grist[16] })
+				{ floor = run.origin, hpScale = (1 + 0.6 * (n - 1)) * d.hp * own, dmgScale = (1 + 0.1 * (n - 1)) * d.dmg * (run.ease and run.ease.dmg or 1), grist = Content.grist[16] })
 			record(members(run), run.boss, "seen")
 			local i = 0
 			for pl in run.players do -- after the boss intro, one at a time
@@ -502,8 +502,8 @@ local function begin(list, extra) -- everything a session and a PvBots run have 
 	if not extra.bots and not extra.test then
 		local profiles = {}
 		for _, pl in list do table.insert(profiles, Data.get(pl)) end
-		run.first = Progress.first(run.depth, profiles)
-		if run.first then run.lives += Progress.FIRST.lives run.livesMax = run.lives end
+		run.ease = Progress.ease(run.depth, profiles)
+		if run.ease then run.lives += run.ease.lives run.livesMax = run.lives end
 	end
 	for _, pl in list do
 		run.roster[pl] = true -- unlike players, keeps whoever falls along the way
@@ -611,7 +611,7 @@ local function victory(run)
 			Social.reached(p, run.depth, #run.floors, #run.floors, true)
 			if run.depth == p.Depth and p.Depth < Progress.MAX_DEPTH then
 				p.Depth += 1
-				if not run.first then p.PickDepth = p.Depth end -- after a gentle first one, going deeper is up to them
+				if not run.ease then p.PickDepth = p.Depth end -- after a gentle one, going deeper is up to them
 				run.opened[pl] = p.Depth
 			end
 			Data.bump(pl, "wins")

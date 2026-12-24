@@ -381,7 +381,6 @@ function Data.checkUnlocks(player, silent)
 			if ok then
 				p.Comps[id] = true
 				if not silent then
-					Data.news(player, "COMPANION UNLOCKED: " .. Companions.list[id].name, Companions.rarityColor[Companions.list[id].rarity])
 					Net.FX:FireClient(player, "companionUnlock", {
 						id = id,
 						name = Companions.list[id].name,

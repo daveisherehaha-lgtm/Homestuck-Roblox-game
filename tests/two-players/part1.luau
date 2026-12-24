@@ -63,7 +63,7 @@ local function run() say("players " .. a.Name .. " " .. b.Name)
 	check("one session holds both", until_(28, function() return a:GetAttribute("Run") and a:GetAttribute("Run") == b:GetAttribute("Run") end), tostring(a:GetAttribute("Run")) .. "/" .. tostring(b:GetAttribute("Run")))
 	local r = Runs.get(a)
 	if not r then return end
-	check("four dream selves for a party of two: three, and one more in a first session", r.lives == 4 and r.first == true, r.lives)
+	check("four dream selves for a party of two: three, and one more in a first session", r.lives == 4 and r.ease == require(RS.Shared.Progress).EASE[0], r.lives)
 	until_(12, function() return r.floor and Combat.rootOf(a) and Combat.rootOf(b) and (Combat.rootOf(a).Position - r.origin).Magnitude < 250 and (Combat.rootOf(b).Position - r.origin).Magnitude < 250 end)
 	check("both land on the floor", (Combat.rootOf(a).Position - r.origin).Magnitude < 250 and (Combat.rootOf(b).Position - r.origin).Magnitude < 250)
 	local function foe() for e in Combat.enemies do if e.runId == r.id and e.alive and not e.dummy then return e end end end
