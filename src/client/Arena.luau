@@ -38,7 +38,7 @@ local LOOK = {
 	prospit = { 0.5, 1.9, 0.7, "C09A50", "D0A858", { 0.14, 1, 0, "D09A38", "3A2408" }, { "FFF8E8", 0.08, 0.12 } },
 	derse = { 0.28, 2, 23, "A080C8", "B090D8", { 0.14, 1, 0, "5A2C9C", "100622" }, { "F6EEFF", 0.12, 0.16 } },
 	dreambubble = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "C8B8E8", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Shores paints it
-	dreams = { 0.15, 1.9, 0, "5E9C88", "6CB09C", { 0.16, 1.7, 0.1, "34B880", "06201A" }, { "F2FFF6", 0.1, 0.12 } },
+	dreams = { 0.1, 1.9, 0, "8078A8", "8C84B4", { 0.05, 0.6, 0, "1C1430", "06040E" }, { "F8F4FF", 0.08, 0.1 } },
 	johnhouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "2E2E2D", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
 	rosehouse = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "582020", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Houses paints it
 	daveapt = { 0, 2, 0, "B8B4C0", "C8C4D0", { 0.03, 0.6, 0, "5A1408", "0A0A14" }, { "FFFFFF", -0.12, -0.14 } }, -- flat light: client/Homes paints it
@@ -124,8 +124,8 @@ local function sky(...) -- the land's own colours banked up behind the horizon
 		K.glow(C * CF(math.cos(a) * 620, 20 + (i * 37 % 60), math.sin(a) * 620), 620, hex(set[i % #set + 1]), 0.1, F, 2.2)
 	end
 end
-local function SP(cf, r, off, n, w, color, alpha, rate) -- a turning spirograph
-	local core = K.spirograph(C * cf, r, off, n, w, color, alpha, F)
+local function SP(cf, r, off, n, w, color, alpha, rate, paint) -- a turning spirograph
+	local core = K.spirograph(C * cf, r, off, n, w, color, alpha, F, paint)
 	if rate then
 		local home = core.CFrame
 		table.insert(steps, function(t) core.CFrame = home * A(0, 0, t * rate) end)
@@ -203,7 +203,7 @@ local function common(rock, ground, opts)
 			end
 		end
 	end
-	SP(CF(0, 0.5, 0) * A(math.pi / 2, 0, 0), 13, 9, 9, 0.35, GREEN, 0.45, 0.06)
+	SP(CF(0, 0.5, 0) * A(math.pi / 2, 0, 0), 13, 9, 9, 0.3, GREEN:Lerp(Color3.new(), 0.3), 0.5, 0.06, true)
 	SP(CF(0, opts.gate or 118, -150) * A(0.25, 0, 0), 24, 16, 9, 1, GREEN, 0.15, 0.1)
 	SP(CF(0, (opts.gate or 118) + 4, -156) * A(0.25, 0, 0), 14, 10, 7, 0.6, PAPER, 0.4, -0.2)
 	GL(CF(0, opts.gate or 118, -190), 130, GREEN, 0.86)
@@ -1044,8 +1044,39 @@ function BUILD.dreambubble() -- other people's memories, each in its own bubble
 end
 BUILD.dreambubble = hive("dreambubble", { also = memories }, BUILD.dreambubble)
 
-function BUILD.dreams() -- the social world (server/Dreams): a green sky full of other people's bubbles, none of them close
-	sky("2E9A6A", "1E6A6A", "5AC08A", "24507A")
+-- The horrorterrors: they have no shape to speak of, so all there is of them is arms, a little darker than the dark is, that come up from below and
+-- never hurry. Each is one chain of parts bent afresh ten times a second.
+local function horror(at, long, thick, lean, seed)
+	local n, seg = 11, long / 11
+	local parts = {}
+	for i = 1, n do
+		local w = thick * (1 - (i - 1) / n) ^ 0.8 + thick * 0.06
+		parts[i] = CY(seg * 1.25, w, CF(), i % 3 == 0 and hex("3A2C62") or hex("2C2150"), "SmoothPlastic", NEON)
+		if i > 3 and i < 11 then -- the pale side of it
+			local s = BA(w * 0.42, CF(), hex("5B4A86"), "SmoothPlastic", NEON)
+			parts[i + n] = s
+		end
+	end
+	local last = -1
+	table.insert(steps, function(t)
+		if t - last < 0.1 then return end
+		last = t
+		local cf = C * at
+		for i = 1, n do
+			local k = i / n
+			cf *= A((lean / n) * (0.4 + k * 1.4) + math.sin(t * 0.23 + seed + k * 3.4) * 0.13 * (0.3 + k), 0, math.cos(t * 0.19 + seed * 2 + k * 2.6) * 0.12 * (0.3 + k))
+			parts[i].CFrame = cf * CF(0, seg / 2, 0) * A(0, 0, math.pi / 2)
+			local s = parts[i + n]
+			if s then s.CFrame = cf * CF(0, seg / 2, -parts[i].Size.Y * 0.36) end
+			cf *= CF(0, seg, 0)
+		end
+	end)
+end
+
+function BUILD.dreams() -- the Furthest Ring (server/Dreams): nothing at all, a great way in every direction, with bubbles in it, and what lives there
+	sky("1E1440", "140E2C", "2A1A54", "10203A")
+	for i = 1, 9 do horror(polar(i, 9, rng:NextNumber(250, 380), rng:NextNumber(-190, -130), 0.25), rng:NextNumber(300, 470), rng:NextNumber(24, 44), rng:NextNumber(0.9, 2.1), i * 1.7) end
+	for i = 1, 5 do horror(polar(i + 0.5, 5, 420, 330, 0.3) * A(math.pi, 0, 0), rng:NextNumber(220, 320), rng:NextNumber(18, 30), rng:NextNumber(-1.6, -0.8), i * 2.3) end -- and down from above
 	local pastel = { "FFC8E4", "C8E8FF", "DCFFD0", "FFF0C0", "E0CCFF" }
 	for i = 1, 16 do
 		local at, d = C * polar(i, 16, rng:NextNumber(230, 420), rng:NextNumber(-90, 170), 0.15), rng:NextNumber(30, 70)
@@ -1060,12 +1091,8 @@ function BUILD.dreams() -- the social world (server/Dreams): a green sky full of
 		m.Parent = F
 		bob(m, 6, 0.2)
 	end
-	for i = 1, 22 do BA(rng:NextNumber(1, 3), polar(i, 22, rng:NextNumber(300, 560), rng:NextNumber(60, 300), 0.3), PAPER, "Neon", NEON) end -- stars
-	SP(CF(0, 140, -260) * A(0.35, 0, 0), 44, 28, 11, 1.4, GREEN, 0.25, 0.05)
-	SP(CF(0, 146, -268) * A(0.35, 0, 0), 24, 16, 8, 0.9, PAPER, 0.45, -0.1)
-	for i = 1, 9 do GL(polar(i, 9, 460, rng:NextNumber(-80, 220), 0.3), 420, ({ hex("2EC87A"), hex("1E7A6A"), hex("A6FF45"), hex("3A5AA8") })[i % 4 + 1], 0.55) end
-	skaia(V(260, -160, -620), 170, 0.35)
-	fallingChecks(30, 320)
+	for i = 1, 10 do BA(rng:NextNumber(1, 2), polar(i, 10, rng:NextNumber(420, 560), rng:NextNumber(60, 300), 0.3), PAPER, "Neon", NEON) end -- hardly any stars this far out
+	fallingChecks(22, 320)
 end
 
 function BUILD.battlefield() -- the centre of everything: a war on rolling squares under Skaia's own sky

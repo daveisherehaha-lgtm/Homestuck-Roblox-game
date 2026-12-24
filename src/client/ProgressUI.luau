@@ -193,7 +193,7 @@ return function(UI, kit)
 		fitSteps()
 	end)
 	head.Activated:Connect(function() shut = not shut fitSteps() end)
-	local function guideUp(p) return Objectives.guiding(p) and not UI.offering and not player:GetAttribute("Match") and not (Kit.short() and player:GetAttribute("Run")) end
+	local function guideUp(p) return Objectives.guiding(p) and not UI.offering and not player:GetAttribute("Match") and not player:GetAttribute("Dreaming") and not (Kit.short() and player:GetAttribute("Run")) end
 	function UI.guided(id) -- a window that is one of the steps has been opened
 		local p = UI.profile
 		if not p or not Objectives.guiding(p) or (p.Guide.n[id] or 0) >= Objectives.counted[id] then return end

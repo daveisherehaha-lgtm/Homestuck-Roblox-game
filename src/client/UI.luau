@@ -98,11 +98,19 @@ local objState = text({ Text = "", Size = UDim2.new(1, -28, 0, 14), Position = U
 local toasts = new("Frame", { Size = UDim2.fromOffset(520, 320), Position = UDim2.new(0.5, -260, 0, 164), BackgroundTransparency = 1, Parent = gui },
 	{ new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }) })
 
-function UI.toast(msg, color, small)
+function UI.toast(msg, color, small) -- (no new locals out here: this file is at Luau's limit of 200)
+	local me = game:GetService("Players").LocalPlayer
+	if me:GetAttribute("Run") or me:GetAttribute("Match") then -- two at a time in a fight: whatever is oldest makes room
+		local up = {}
+		for _, g in toasts:GetChildren() do if g:IsA("CanvasGroup") then table.insert(up, g) end end
+		table.sort(up, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
+		for i = 1, #up - 1 do up[i]:Destroy() end
+	end
+	UI.toasted = (UI.toasted or 0) + 1
 	local edge = S.border(S.P.paper, 2) -- a group doesn't take its own outline along when it fades
 	edge.Transparency = 1
 	local g = new("CanvasGroup", { Size = UDim2.fromOffset(small and 200 or 500, small and 28 or 36), BackgroundColor3 = S.P.void,
-		BorderSizePixel = 0, GroupTransparency = 1, Parent = toasts }, { edge })
+		BorderSizePixel = 0, GroupTransparency = 1, LayoutOrder = UI.toasted, Parent = toasts }, { edge })
 	new("Frame", { Size = UDim2.new(0, 6, 1, 0), BackgroundColor3 = color and hex(color) or S.P.green, BorderSizePixel = 0, Parent = g })
 	text({ Text = small and msg or ("-- " .. msg .. " --"), Size = UDim2.new(1, -24, 1, 0), Position = UDim2.fromOffset(16, 0), FontFace = S.BOLD, TextColor3 = S.P.paper,
 		TextSize = small and SZ.caption or SZ.body, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd, Parent = g })
@@ -1216,7 +1224,7 @@ sideBtn("MAIN MENU", 0, function()
 	UI.mainMenu()
 end)
 local function inPage() local z = player:GetAttribute("Zone") return z ~= nil and (z:sub(1, 5) == "page_" or z:sub(1, 7) == "ascent_") end -- an ancestor's page (server/Archive) or a God Tier trial (server/Ascents)
-local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or inPage() end -- a session, a Strife match (server/Pvp) or a page
+local function busy() return player:GetAttribute("Run") or player:GetAttribute("Match") or player:GetAttribute("Dreaming") or inPage() end -- a session, a Strife match (server/Pvp) or a page
 if require(Shared.Shop).selling() or RunService:IsStudio() and workspace:GetAttribute("TestShop") then -- shared/Shop. Thirteen in the room of twelve
 	UI.extras = sideBtn("EXTRAS", 12, function() UI.openShop() end)
 	side.UIListLayout.Padding = UDim.new(0, 3)
@@ -1246,7 +1254,7 @@ local function dress()
 	if UI.profile then UI.refreshProgress(UI.profile, goalBtn, upBtn) end
 end
 local function onBusy()
-	S.setCommand(sessionBtn, player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
+	S.setCommand(sessionBtn, player:GetAttribute("Dreaming") and "STOP DREAMING" or player:GetAttribute("Match") and "FORFEIT STRIFE" or player:GetAttribute("Run") and "LEAVE SESSION" or inPage() and (player:GetAttribute("Zone"):sub(1, 5) == "page_" and "LEAVE THE PAGE" or "WAKE UP") or "SBURB GATE")
 	for _, b in side:GetChildren() do -- a fight only needs the way out and the settings
 		if b:IsA("TextButton") then b.Visible = not busy() or b.LayoutOrder >= 10 and b ~= UI.extras end
 	end
@@ -1258,6 +1266,7 @@ local function onBusy()
 end
 player:GetAttributeChangedSignal("Run"):Connect(onBusy)
 player:GetAttributeChangedSignal("Match"):Connect(onBusy)
+player:GetAttributeChangedSignal("Dreaming"):Connect(onBusy)
 player:GetAttributeChangedSignal("Zone"):Connect(onBusy)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(dress)
 game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(dress)

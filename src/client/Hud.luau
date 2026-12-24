@@ -301,6 +301,33 @@ return function(UI, gui, overlay)
 	for i = 1, 3 do new("Frame", { Size = UDim2.new(0, 3, 1, 0), Position = UDim2.fromScale(i / 4, 0), BackgroundColor3 = P.void, BorderSizePixel = 0, ZIndex = 3, Parent = bossBack }) end
 	Hud.bossBar = bossF -- Files' slip steps aside for it
 	local bossToken = 0
+	-- where he is when he isn't on the screen: an arrowhead at the edge of it, on his side
+	local bossAt = new("Frame", { Size = UDim2.fromOffset(54, 54), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 5, Parent = gui })
+	for i = 0, 8 do -- a column of ink and a column of red inside it, each one shorter: pixel steps, like the icons
+		local h = 54 - i * 6
+		new("Frame", { Size = UDim2.fromOffset(6, h), Position = UDim2.fromOffset(i * 6, 27 - h / 2), BackgroundColor3 = P.void, BorderSizePixel = 0, ZIndex = 5, Parent = bossAt })
+		if h > 18 and i > 0 then new("Frame", { Size = UDim2.fromOffset(6, h - 18), Position = UDim2.fromOffset(i * 6, 27 - (h - 18) / 2), BackgroundColor3 = P.blood, BorderSizePixel = 0, ZIndex = 6, Parent = bossAt }) end
+	end
+	local function pointAt(model, my)
+		while my == bossToken and model.Parent do
+			local cam = workspace.CurrentCamera
+			local at = model:GetPivot().Position
+			local p, on = cam:WorldToViewportPoint(at)
+			local size, me = cam.ViewportSize, player.Character
+			local seen = on and p.X > 0 and p.X < size.X or cam.CameraType == Enum.CameraType.Scriptable or not me or (me:GetPivot().Position - at).Magnitude < 14
+			bossAt.Visible = not seen
+			if not seen then
+				local d = cam.CFrame:PointToObjectSpace(at)
+				local dir = Vector2.new(d.X, -d.Y * 0.35)
+				if d.Z > 0 then dir = Vector2.new(d.X, math.max(math.abs(d.X) * 0.4, 1)) end -- behind you: low, on his side
+				dir = dir.Magnitude > 0.01 and dir.Unit or Vector2.new(0, 1)
+				local k = math.min(0.42 / math.max(math.abs(dir.X), 0.01), 0.2 / math.max(math.abs(dir.Y), 0.01)) -- clear of the windows along the edges
+				bossAt.Position = UDim2.fromScale(0.5 + dir.X * k, 0.5 + dir.Y * k)
+				bossAt.Rotation = math.deg(math.atan2(dir.Y, dir.X))
+			end
+			RunService.RenderStepped:Wait()
+		end
+	end
 	function Hud.boss(model, title, mate) -- mate: a second one, measured on the same bar
 		local hums, full = {}, 0
 		for _, m in { model or false, mate or false } do
@@ -310,6 +337,7 @@ return function(UI, gui, overlay)
 		if #hums == 0 then return end
 		bossToken += 1
 		local my = bossToken
+		task.spawn(function() pointAt(hums[1].Parent, my) bossAt.Visible = false end)
 		bossName.Text, bossF.Visible = title:upper(), true
 		bossFill.Size, bossLag.Size = UDim2.fromScale(0, 1), UDim2.fromScale(0, 1)
 		bossF.Position = UDim2.new(0.5, -320, 0, -80)

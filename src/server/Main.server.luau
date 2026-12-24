@@ -17,6 +17,7 @@ local CS = require(script.Parent.CompanionsServer)
 local Runs = require(script.Parent.Runs)
 local Pvp = require(script.Parent.Pvp)
 local Dreams = require(script.Parent.Dreams)
+local Reverie = require(script.Parent.Reverie) -- the memories in them that can be dreamt again
 local Adventure = require(script.Parent.Adventure)
 local Lands = require(script.Parent.Lands) -- the other three Lands
 local Drift = require(script.Parent.Drift) -- the Dream Bubbles that come and go
@@ -367,6 +368,7 @@ Net.Request.OnServerInvoke = function(pl, cmd, a, b, c, d)
 	elseif cmd == "leavegate" then
 		Pvp.stepOff(pl)
 		return true
+	elseif cmd == "leave" and pl:GetAttribute("Dreaming") then Reverie.left(pl) return true
 	elseif cmd == "leave" then
 		if Archive.turnBack(pl) or Ascents.leave(pl) then return true end
 		Runs.leave(pl)

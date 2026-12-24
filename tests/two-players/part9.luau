@@ -114,7 +114,8 @@ local function run()
 	Drift.dev(1, "go")
 	check("the bubble lets go, and A with it", until_(20, function() return pa.Secrets.adrift == true end) and until_(2, function() return (a.Character:GetPivot().Position - Content.DREAMS).Magnitude < 40 end) and not pb.Secrets.adrift,
 		tostring(a.Character:GetPivot().Position - Content.DREAMS) .. " " .. tostring(pa.Secrets.adrift) .. " " .. tostring(pb.Secrets.adrift))
-	local ghost = workspace.World.Floor_dreams:FindFirstChild("Ghost")
+	local ghost -- there is one in every memory now (server/Drift HOMES): this is the one at the meeting place
+	for _, m in workspace.World.Floor_dreams:GetChildren() do if m.Name == "Ghost" and m.PrimaryPart and m.PrimaryPart:GetAttribute("Id") == "aranea" then ghost = m end end
 	check("a ghost talks to B", ghost and press(b, ghost.PrimaryPart) == 1 and pb.Ghosts.aranea == true and not pa.Ghosts.aranea)
 	req(b, "talk", 1)
 	check("and tells them about somebody", L.has(pb, "vriska_aranea"))

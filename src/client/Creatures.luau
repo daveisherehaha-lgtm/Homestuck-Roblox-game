@@ -147,6 +147,7 @@ RunService.PreRender:Connect(function(dt)
 		b.hid = model:GetAttribute("Hid") and AWAY or nil -- in his oven (client/FX H.oven)
 		local at = root.Position - Vector3.new(0, down, 0) + (b.hid or Vector3.zero)
 		local push = shoved(b, s)
+		if b.held and os.clock() - b.held.t < b.held.dur and not b.hid and b.was and (b.was - at).Magnitude < 4 then at = b.was else b.held, b.was = nil, at end
 		b.body.PrimaryPart.CFrame = CFrame.new(at) * push * CFrame.lookAlong(Vector3.zero, look.Magnitude > 0.01 and look or Vector3.new(0, 0, -1))
 		if b.bar then b.bar.StudsOffsetWorldSpace = Vector3.new(0, b.h * s - down + 0.6, 0) end
 		thin(b, s, at, cam.CFrame.Position, head, dt)
@@ -211,6 +212,10 @@ function Creatures.flinch(model, weight, dir)
 	end
 	local r = rigOf(model) if r then r.hitT, r.hitW = os.clock(), weight end
 end
+function Creatures.freeze(model, dur) -- whoever was hit stands still for a moment too: that is what makes a blow land
+	local b = bodies[model]
+	if b then b.held = { t = os.clock(), dur = dur } end
+end
 function shoved(b, s) -- where the shove has the body now, as a move in world space about its feet
 	local v = b.shove
 	if not v then return CFrame.identity end
@@ -219,14 +224,14 @@ function shoved(b, s) -- where the shove has the body now, as a move in world sp
 	local h = (k < 0.15 and k / 0.15 or (1 - (k - 0.15) / 0.85) ^ 2) * v.w * math.clamp(6 / (b.h * s), 0.25, 1)
 	return CFrame.new(v.dir * 0.55 * h) * CFrame.fromAxisAngle(Vector3.yAxis:Cross(v.dir), 0.13 * h)
 end
-function Creatures.die(model)
+function Creatures.die(model, quick) -- quick: down, and then it is grist (client/FX H.death)
 	local b = bodies[model]
 	if b then -- the server deletes its model 0.5 s after death (bosses 1.6 s), before the death move ends
 		bodies[model] = nil
 		b.body.Parent = workspace
 		if b.hid then b.body.PrimaryPart.CFrame -= b.hid end
 		U.die(b.body)
-		Debris:AddItem(b.body, 4)
+		Debris:AddItem(b.body, quick and 0.85 or 4)
 		return
 	end
 	local r = rigOf(model) if r then r.dieT = os.clock() end

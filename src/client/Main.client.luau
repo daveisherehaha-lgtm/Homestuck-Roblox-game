@@ -17,6 +17,7 @@ local Comps = require(script.Parent.CompanionsClient)
 require(script.Parent.Pester) -- unprompted Pesterchum chatter
 require(script.Parent.Files) -- character files, and the echoes on a floor
 require(script.Parent.Bonds) -- who is what to whom, the secrets, and the people in the Dream Bubbles
+require(script.Parent.Reverie) -- the memories you can dream again
 require(script.Parent.Album) -- captchalogue cards, trinkets and the alchemiter
 require(script.Parent.Shop) -- what is sold, and the grist shop behind the grist bar
 require(script.Parent.Trollian) -- parties, boards, the week, badges and the card others see
@@ -199,7 +200,7 @@ local FLY_TOP = 11 -- in a strife (its ground is at 0): a swing reaches 10 up
 local function canFly()
 	local char = player.Character
 	local f = char and Characters.form(char:GetAttribute("CharId"), char:GetAttribute("Form"))
-	return f and f.flight
+	return f and f.flight or player:GetAttribute("Dreamself") -- everybody's dreamself flies (server/Reverie)
 end
 local function setFly(on)
 	local char, root = parts()
@@ -216,6 +217,7 @@ bind("fly", "HS_Fly", "Fly", function(_, state)
 	return S
 end)
 Settings.onChange(applyKeys)
+player:GetAttributeChangedSignal("Dreamself"):Connect(function() setFly(player:GetAttribute("Dreamself") == true) end)
 
 local flyB
 RunService.RenderStepped:Connect(function()
@@ -238,6 +240,12 @@ RunService.RenderStepped:Connect(function()
 			or (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and -1 or 0)
 		if player:GetAttribute("Match") then -- in a strife no one flies out of reach, or away
 			flyLV.VectorVelocity = hum.MoveDirection * 24 + V(0, math.clamp((FLY_TOP - root.Position.Y) * 4, -32, up * 32), 0)
+			return
+		end
+		if player:GetAttribute("Dreamself") then -- where you look is where you go, so a thumbstick is enough; let go and you sink a little
+			local look = workspace.CurrentCamera.CFrame.LookVector
+			local ahead = hum.MoveDirection:Dot((look * V(1, 0, 1)).Unit)
+			flyLV.VectorVelocity = hum.MoveDirection * 40 * (1 - math.abs(look.Y) * 0.5) + V(0, up ~= 0 and up * 32 or ahead * (look.Y + 0.25) * 52 - (hum.MoveDirection.Magnitude < 0.1 and 4 or 0), 0)
 			return
 		end
 		flyLV.VectorVelocity = hum.MoveDirection * 48 + V(0, up * 32, 0)

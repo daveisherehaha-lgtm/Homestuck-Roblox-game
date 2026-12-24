@@ -86,7 +86,7 @@ function World.setupLighting()
 	atm.Density, atm.Haze, atm.Color, atm.Decay = 0.25, 1, Color3.fromRGB(120, 100, 170), Color3.fromRGB(40, 30, 80)
 	atm.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity, bloom.Size, bloom.Threshold = 0.55, 28, 1.1
+	bloom.Intensity, bloom.Size, bloom.Threshold = 0.4, 24, 1.15
 	bloom.Parent = Lighting
 	local grade = Instance.new("ColorCorrectionEffect")
 	grade.Contrast, grade.Saturation = 0.12, 0.14

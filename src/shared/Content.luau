@@ -326,8 +326,8 @@ C.floors = {
 	lodag = { name = "Land of Dew and Glass", ground = "2EB310", accent = "77003C", mat = "SmoothPlastic", fog = "101018", fogEnd = 600,
 		ambient = "9AC8B8", props = "dew", mechanic = "none", enemies = { imp = 4, lich = 1, basilisk = 1 }, grist = { "Diamond", "Quartz", "Ruby" } },
 	-- The Veil: the belt of meteors before Derse, neutral ground, with the labs on it and hardly any pull (act 4, pages 3667-3678; act4_01768).
-	veil = { name = "The Veil", ground = "9A9A9A", accent = "C8C8D0", mat = "SmoothPlastic", fog = "000000", fogEnd = 900,
-		ambient = "A8A8AC", props = "veil", mechanic = "lowgrav", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Shale", "Uranium", "Mercury" } },
+	veil = { name = "The Veil", ground = "6E6E74", accent = "9A9AAA", mat = "SmoothPlastic", fog = "000000", fogEnd = 900,
+		ambient = "9494A0", props = "veil", mechanic = "lowgrav", enemies = { imp = 4, ogre = 1, lich = 1, basilisk = 1 }, grist = { "Shale", "Uranium", "Mercury" } },
 	mesa = { name = "The Beat Mesa", ground = "17141A", accent = "FF3A1A", mat = "SmoothPlastic", fog = "3A0604", fogEnd = 900, -- only to strife on (shared/Duels)
 		ambient = "A05040", props = "none", mechanic = "none", enemies = { imp = 1 }, grist = { "Build" } },
 	roof = { name = "The Striders' Rooftop", ground = "77706A", accent = "FF8A3C", mat = "Concrete", fog = "E8602A", fogEnd = 700,

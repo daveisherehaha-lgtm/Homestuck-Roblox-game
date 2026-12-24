@@ -700,8 +700,8 @@ return function(T, add)
 			snd(char, "ping", 0.3, 0.9)
 			if mine(char) then api().shake(0.35, 0.3) end
 		end)
-		filmUlt(root, DUR, o, { V(0, 1.6, -3.5), V(1.5, 1.4, -4), V(6, 5, -8), V(0, 24, -4), V(0, 26, 2) },
-			{ V(0, 1.7, 0), V(0, 1.8, 0), V(0, 3, 0), V(0, 0, 0), V(0, 0, 0) }, 65)
+		filmUlt(root, DUR, o, { V(0, 1.6, -3.5), V(1.5, 1.4, -4), V(6, 5, -8), V(9, 9, -13), V(10, 10, -16) },
+			{ V(0, 1.7, 0), V(0, 1.8, 0), V(0, 3, 0), V(0, 2, 0), V(0, 2, 0) }, 65)
 	end
 	add("karkat", { swing = karkatSwing, act = karkatAct, cast = karkatCast, ult = karkatUlt, page = { line = "[S] KARKAT: LEAD.", hit = 1.6 } })
 

@@ -48,6 +48,7 @@ local function default()
 		Stickers = {}, Quick = {}, -- shared/Stickers
 		Badges = {}, Face = {}, Outfits = {}, -- shared/Social. Week and Holiday are made when they begin
 		Guide = { n = {} }, -- shared/Objectives
+		Reverie = { best = {}, day = {}, par = {} }, -- server/Reverie
 		Upgrades = {}, Stats = {}, Miles = {}, Daily = { day = 0, prog = {}, claimed = {} }, Depth = 1, PickDepth = 1,
 	}
 end

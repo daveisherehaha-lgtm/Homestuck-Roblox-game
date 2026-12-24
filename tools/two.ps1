@@ -1,10 +1,10 @@
 # The two-player tests (tests/two-players) from an agent shell. Close every other Studio first: they need about 8 GB of free memory.
-#   & .\tools\two.ps1 -Open 1       builds part 1 (or 2 to 15; 12 wants 3 or 4 players and about 2 GB for each) and opens it. Then, through the Studio MCP in the Edit datamodel:
+#   & .\tools\two.ps1 -Open 1       builds part 1 (or 2 to 16; 12 wants 3 or 4 players and about 2 GB for each) and opens it. Then, through the Studio MCP in the Edit datamodel:
 #       task.spawn(function() game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, {}) end)
 #   & .\tools\two.ps1 -Wait 330     waits for the result lines and prints them (parts take about 130, 120, 65 and 45 seconds)
 #   & .\tools\two.ps1 -Close        closes the windows of these tests and nothing else, and puts Roblox\server.rbxl back
 # Studio overwrites %LOCALAPPDATA%\Roblox\server.rbxl for these tests. The owner's own file from May 2024 is kept in backups\.
-param([ValidateSet(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)][int]$Open, [int]$Wait, [switch]$Close)
+param([ValidateSet(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)][int]$Open, [int]$Wait, [switch]$Close)
 $ErrorActionPreference = 'Stop'
 $dir = "$env:TEMP\supaburb-test"
 New-Item -ItemType Directory -Force $dir | Out-Null

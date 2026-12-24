@@ -251,6 +251,11 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 		local cf = CFrame.lookAt(e.pos, e.pos + look.Unit)
 		if pers == "bob" and idle then cf *= CFrame.Angles(0, t * 1.5, 0) end
+		local small = (e.owner:GetAttribute("Run") or e.owner:GetAttribute("Dreaming")) and 0.6 or 1 -- in a fight it is not the biggest thing on the page
+		if e.sprite and e.small ~= small then
+			e.full, e.lift = e.full or e.sprite.Size, e.lift or e.sprite.StudsOffset
+			e.sprite.Size, e.sprite.StudsOffset, e.small = UDim2.fromScale(e.full.X.Scale * small, e.full.Y.Scale * small), e.lift * small, small
+		end
 		if e.cheer and t - e.cheer < 1.2 then cf *= CFrame.new(0, math.abs(math.sin((t - e.cheer) * 7.85)) * 1.1, 0) end -- pleased, or alarmed
 		if justHit and not dashing then cf *= CFrame.Angles(math.sin(t * 40) * 0.08, 0, 0) end
 		e.core.CFrame = cf

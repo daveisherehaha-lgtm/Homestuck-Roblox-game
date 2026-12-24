@@ -939,8 +939,8 @@ return function(T, add)
 			snd(char, "spring", 0.35, 0.9)
 			if mine(char) then api().shake(0.4, 0.3) end
 		end)
-		filmUlt(root, DUR, o, { V(0, 1.5, -4), V(0.5, 1, -5), V(0, 2, -9), V(0, 20, -6), V(0, 24, -2) },
-			{ V(0, 2.5, 0), V(0, 4, 0), V(0, 5, 0), V(0, 0, 0), V(0, 0, 0) }, 64)
+		filmUlt(root, DUR, o, { V(0, 1.5, -4), V(0.5, 1, -5), V(0, 2, -9), V(7, 10, -13), V(8, 11, -16) },
+			{ V(0, 2.5, 0), V(0, 4, 0), V(0, 5, 0), V(0, 2, 0), V(0, 2, 0) }, 64)
 	end
 	add("meulin", { swing = meulinSwing, act = meulinAct, cast = meulinCast, ult = meulinUlt, page = { line = "[S] MEULIN: OMG KISS ALREADY!!", hit = 1.6 } })
 

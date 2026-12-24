@@ -21,6 +21,7 @@ local World = require(script.Parent.World)
 local Adventure = require(script.Parent.Adventure)
 local Bonds = require(script.Parent.Bonds)
 local Lands = require(script.Parent.Lands)
+local Dreams = require(script.Parent.Dreams)
 
 local Drift = {}
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, B.hex
@@ -317,14 +318,28 @@ function Drift.ghostAt(n) -- who, if anybody
 	if r:NextNumber() < NOBODY then return nil end
 	return Drift.GHOSTS[(n * 5 + r:NextInteger(0, 2)) % #Drift.GHOSTS + 1]
 end
+-- Each of the six bubbles that stay has somebody in it as well, somebody it suits. Who comes from the time, like everything else here.
+local HOMES = {
+	egbert = { at = V(-3.5, 0.5, -6), "vriska", "aradia", "tavros" }, frogs = { at = V(-6, 0.5, -3), "nepeta", "meulin", "kurloz" },
+	lohac = { at = V(4, 0.5, 1), "latula", "mituna", "sollux" }, derse = { at = V(3, 0.5, -7), "feferi", "eridan", "horuss" },
+	prospit = { at = V(-9, 0.5, -2), "aranea", "porrim", "kankri" }, battlefield = { at = V(-15.5, 0.5, -9), "meenah", "equius", "rufioh" },
+}
+local homes = {} -- bubble -> its ghost
+local put
+local function settle(n)
+	for _, mem in Dreams.MEMORIES do
+		local h = HOMES[mem.id]
+		if homes[mem.id] then homes[mem.id]:Destroy() end
+		local at = (mem.c * CF(h.at)).Position
+		homes[mem.id] = put(h[(n + #mem.id) % 3 + 1], CFrame.lookAt(at, (mem.c * CF(0, h.at.Y, -20)).Position))
+	end
+end
 local ghost
 function Drift.here() return ghost and Characters.list[ghost.PrimaryPart:GetAttribute("Id")].name or nil end -- for the owners' overview
-local function haunt(id)
-	if ghost then ghost:Destroy() ghost = nil end
-	if not id then return end
+function put(id, cf)
 	local m = Instance.new("Model")
 	m.Name = "Ghost"
-	local mark = K.part(V(1, 1, 1), CFrame.lookAt(O + V(-13, 0.5, 4), O + V(0, 0.5, 8)), PAPER, nil, m, { Transparency = 1 })
+	local mark = K.part(V(1, 1, 1), cf, PAPER, nil, m, { Transparency = 1 })
 	mark:SetAttribute("Id", id)
 	mark:SetAttribute("Ghost", true)
 	m.PrimaryPart = mark
@@ -336,8 +351,13 @@ local function haunt(id)
 		Adventure.talk(pl, c)
 		Bonds.ghost(pl, id)
 	end)
-	ghost = m
 	m.Parent = workspace.World:WaitForChild("Floor_dreams")
+	return m
+end
+local function haunt(id)
+	if ghost then ghost:Destroy() ghost = nil end
+	for _, h in homes do if h.PrimaryPart:GetAttribute("Id") == id then return end end -- nobody is in two places
+	if id then ghost = put(id, CFrame.lookAt(O + V(-13, 0.5, 4), O + V(0, 0.5, 8))) end
 end
 
 ------------------------------------------------------------------ build, and the clock that runs it
@@ -383,7 +403,7 @@ function Drift.build()
 		while true do
 			local t = workspace:GetServerTimeNow()
 			local n = math.floor(t / Drift.GHOST)
-			if not Drift.held then haunt(Drift.ghostAt(n)) end
+			if not Drift.held then settle(n) haunt(Drift.ghostAt(n)) end
 			task.wait((n + 1) * Drift.GHOST - t + 0.1)
 		end
 	end)

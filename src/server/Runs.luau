@@ -509,6 +509,7 @@ local function begin(list, extra) -- everything a session and a PvBots run have 
 	end
 	runs[run.id] = run
 	loadFloor(run, 1)
+	run.calm = now() + 16.5
 	task.delay(6.2, function() -- a first boon to build on, once the arrival flyover is done
 		for _, pl in members(run) do offerBoon(pl) end
 	end)
@@ -789,6 +790,15 @@ end)
 -- Sessions start from the lobby gates (server/Pvp, mode "session"), which hold the queue.
 Runs.startParty = start
 
+-- The first floor waits while anybody still has their first boon to pick (ten seconds at the most): they used to be hit from behind the cards.
+local function choosing(run, list, t)
+	if not run.calm or t >= run.calm then return false end
+	if t < run.calm - 10 then return true end
+	for _, pl in list do if offers[pl] and #offers[pl].queue > 0 then return true end end
+	run.calm = nil
+	return false
+end
+
 task.spawn(function()
 	while true do
 		task.wait(0.25)
@@ -840,7 +850,7 @@ task.spawn(function()
 			end
 			if not run.gateOpen and run.target and run.progress >= run.target then openGate(run) end
 			-- keep pressure on until the objective is met
-			if (not run.gateOpen or Events.staying(run)) and run.obj ~= "memories" and run.obj ~= "boss" and t - run.lastSpawn > 1.2 then
+			if (not run.gateOpen or Events.staying(run)) and run.obj ~= "memories" and run.obj ~= "boss" and t - run.lastSpawn > 1.2 and not choosing(run, list, t) then
 				local alive = 0
 				for e in Combat.enemies do if e.runId == run.id then alive += 1 end end
 				if alive < math.floor(math.min(12, 4 + 2 * n) * Events.crowd(run)) then

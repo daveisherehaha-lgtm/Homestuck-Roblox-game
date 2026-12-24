@@ -313,9 +313,9 @@ end
 local function thoughts()
 	local floor = workspace.World:WaitForChild("Floor_dreams")
 	for i = 1, Life.MOTES do
-		local ball = K.ball(1.1, CF(Content.DREAMS), Color3.fromHex(i % 2 == 0 and "C8FFE0" or "FFE8A8"), "Neon", floor, K.NEON)
+		local ball = K.ball(1.1, CF(Content.DREAMS), Color3.fromHex(i % 2 == 0 and "4FB98A" or "C79A3A"), "Neon", floor, K.NEON)
 		ball.Name = "Thought"
-		motes[i] = { ball = ball, light = K.light(ball, ball.Color, 12, 1), dust = K.emitter(ball, ball.Color, 8, 1.4, 1, 0.25, 180), at = V(), free = 0 }
+		motes[i] = { ball = ball, light = K.light(ball, ball.Color, 10, 0.6), dust = K.emitter(ball, ball.Color, 8, 1.4, 1, 0.25, 180), at = V(), free = 0 }
 		drop(i)
 	end
 	while true do

@@ -139,7 +139,7 @@ function K.piece(kind, scale, color, cf, parent, solid)
 end
 
 ------------------------------------------------------------------ a Sburb spirograph drawn with curved beams; turning its one part turns it all
-function K.spirograph(cf, r, off, n, width, color, alpha, parent)
+function K.spirograph(cf, r, off, n, width, color, alpha, parent, paint) -- paint: drawn on the ground, where people fight on it, so it doesn't shine
 	local core = part(V(0.2, 0.2, 0.2), cf, color, nil, parent, { Transparency = 1 })
 	for i = 1, n do
 		local a = i / n * math.pi * 2
@@ -155,7 +155,7 @@ function K.spirograph(cf, r, off, n, width, color, alpha, parent)
 			b.Attachment0, b.Attachment1 = at[q], at[(q + 1) % 4]
 			b.CurveSize0, b.CurveSize1, b.Segments = r * 0.5523, r * 0.5523, 12
 			b.Width0, b.Width1, b.FaceCamera = width, width, true
-			b.Color, b.Transparency, b.LightEmission, b.LightInfluence = ColorSequence.new(color), NumberSequence.new(alpha or 0.15), 1, 0
+			b.Color, b.Transparency, b.LightEmission, b.LightInfluence = ColorSequence.new(color), NumberSequence.new(alpha or 0.15), paint and 0 or 1, 0
 			b.Parent = core
 		end
 	end

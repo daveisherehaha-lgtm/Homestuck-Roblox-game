@@ -322,7 +322,9 @@ function H.hit(d)
 	local big = math.clamp(w, 1, 2.6)
 	Strife.play(aspect, d.pos, B.hex(color), d.crit and 5 or 2.6 * (0.6 + big * 0.4), d.crit and 0.8 or 0.45, d.crit and 1 or 0.5)
 	if d.by == player then Strife.voice(aspect, "hit", d.crit and 0.4 or 0.2) end
-	highlight(d.model, "FFFFFF", 0.05 + 0.03 * big, d.model and d.model:GetExtentsSize().Y > 9 and 0.72 or 0.45) -- something big going all white with every blow is a strobe
+	local huge = d.model and d.model:GetExtentsSize().Y > 9
+	highlight(d.model, "FFFFFF", 0.05 + 0.03 * big, (d.crit or w > 1.2) and (huge and 0.72 or 0.4) or 0.9) -- the edge lights up; only a heavy or a critical fills it (something big going all white with every blow is a strobe)
+	if d.by == player then Creatures.freeze(d.model, d.crit and 0.1 or w > 1.2 and 0.07 or 0.035) end
 	if not (drawn(d.model) and Ink.hit(d.pos, d.crit and 2.6 or 1.1 + 0.4 * big)) then
 		sparks(d.pos, d.crit and "FFC94D" or "FFFFFF", d.crit and 22 or math.floor(9 * big), d.crit and 45 or 28)
 	end
@@ -843,6 +845,32 @@ function H.vortex(d)
 	shake(0.5, 0.6)
 end
 
+-- Every warning on the floor is this one drawing, on every floor and for whoever makes it: a flat dark red round with a black edge and a white line in
+-- it, and a brighter red that fills it from the middle. When it is full, it lands. Nothing a player does is ever drawn with that edge.
+local DANGER = { dark = "5A0610", fill = "D0141F", white = "F2EFE6", ink = "000000" }
+local function danger(at, radius, dur)
+	local base = CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2)
+	local function round(r, h, color)
+		return fxPart({ Shape = Enum.PartType.Cylinder, Size = V(h, r * 2, r * 2), Color = color, Material = "SmoothPlastic", CFrame = base })
+	end
+	local edge = math.clamp(radius * 0.05, 0.25, 0.6)
+	local list = { round(radius + edge, 0.06, DANGER.ink), round(radius, 0.1, DANGER.white), round(radius - edge * 0.6, 0.14, DANGER.dark) }
+	local fill = round(0.3, 0.18, DANGER.fill)
+	tween(fill, dur, { Size = V(0.18, (radius - edge * 0.6) * 2, (radius - edge * 0.6) * 2) }, Enum.EasingStyle.Linear)
+	table.insert(list, fill)
+	for _, p in list do Debris:AddItem(p, dur) end
+end
+local function dangerLine(from, to, wide, dur)
+	local len, at = (to - from).Magnitude, CFrame.lookAt(from, to)
+	local function strip(w, h, color) return fxPart({ Size = V(w, h, len), Color = color, Material = "SmoothPlastic", CFrame = at * CFrame.new(0, 0, -len / 2) }) end
+	local list = { strip(wide + 0.5, 0.06, DANGER.ink), strip(wide + 0.2, 0.1, DANGER.white), strip(wide, 0.14, DANGER.dark) }
+	local fill = strip(wide, 0.18, DANGER.fill)
+	fill.Size, fill.CFrame = V(wide, 0.18, 0.1), at
+	tween(fill, dur, { Size = V(wide, 0.18, len), CFrame = at * CFrame.new(0, 0, -len / 2) }, Enum.EasingStyle.Linear)
+	table.insert(list, fill)
+	for _, p in list do Debris:AddItem(p, dur) end
+end
+
 function H.telegraph(d)
 	-- the attacker winds up in time with its warning
 	if d.model and not Creatures.windup(d.model, d.dur) and d.model:FindFirstChild("UpperTorso") then
@@ -852,26 +880,15 @@ function H.telegraph(d)
 	local body = d.kind ~= "line" and drawn(d.model)
 	if body then
 		Ink.slash(body, d.dur)
-		if Ink.ring(d.pos, d.radius, d.dur) then return end
 	end
 	if d.kind == "line" then
 		for _, s in d.fan or {} do H.telegraph({ kind = "line", from = s.from, to = s.to, dur = d.dur }) end
 		if d.fan then return end
-		local len = (d.to - d.from).Magnitude
-		local p = fxPart({ Size = V(0.4, 0.1, len), Color = "FF3030", Material = "Neon", Transparency = 0.5,
-			CFrame = CFrame.lookAt((d.from + d.to) / 2, d.to) })
-		Debris:AddItem(p, d.dur)
+		dangerLine(d.from, d.to, 0.5, d.dur)
 	else
 		local tall = d.model and Creatures.body(d.model) -- a sculpted one: its root is at its feet (the server's is halfway up it)
 		local floor = tall and tall.PrimaryPart.Position.Y + 0.1 or d.pos.Y - 2.4
-		local base = CFrame.new(d.pos.X, floor, d.pos.Z) * CFrame.Angles(0, 0, math.pi / 2)
-		local outer = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.1, d.radius * 2, d.radius * 2), Color = "FF3030",
-			Material = "Neon", Transparency = 0.75, CFrame = base })
-		local inner = fxPart({ Shape = Enum.PartType.Cylinder, Size = V(0.12, 0.5, 0.5), Color = "FF3030", Material = "Neon",
-			Transparency = 0.45, CFrame = base })
-		tween(inner, d.dur, { Size = V(0.12, d.radius * 2, d.radius * 2) }, Enum.EasingStyle.Linear)
-		Debris:AddItem(outer, d.dur)
-		Debris:AddItem(inner, d.dur)
+		danger(V(d.pos.X, floor, d.pos.Z), d.radius, d.dur)
 	end
 end
 
@@ -2165,7 +2182,15 @@ end
 
 function H.death(d)
 	local body = drawn(d.model)
-	if d.model then Creatures.die(d.model) end
+	local pops = not body and not d.boss
+	if d.model then Creatures.die(d.model, pops) end
+	if pops then -- in the comic an underling that is beaten bursts into what it was made of
+		task.delay(0.8, function()
+			debris(d.pos - V(0, 1, 0), d.color, 9, 5)
+			Ink.hit(d.pos, 1.4)
+			Strife.sound("snap", 0.2, 1.4)
+		end)
+	end
 	if body then -- he goes down on a knee, and then he is gone
 		Ink.hit(d.pos, 3.4)
 		Ink.leave(body, 2.6)

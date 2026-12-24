@@ -205,42 +205,60 @@ local function slip()
 end
 
 ------------------------------------------------------------------ the people in the bubbles
-local NEAR = 78
-local out -- { mark, dolls = {}, talking }
-local function clear()
-	if not out then return end
-	for _, d in out.dolls do Dolls.silhouette(d, false) if d.model.Parent == workspace then Dolls.remove(d) end end
+local NEAR, MOST = 130, 4 -- how far off somebody is still drawn, and how many marks at once
+local outs = {} -- mark -> { mark, dolls = {}, talking }
+local function clear(out)
+	for _, d in out.dolls do
+		Dolls.silhouette(d, false)
+		if d.dead then d.dead:Destroy() d.dead = nil end
+		if d.model.Parent == workspace then Dolls.remove(d) end
+	end
 	if out.bubble then out.bubble:Destroy() end
-	out = nil
+	outs[out.mark] = nil
+end
+local function blank(d) -- the dead have no eyes to speak of: two white blanks over whatever face the avatar has
+	local head = d.model:FindFirstChild("Head")
+	if not head or d.dead then return end
+	d.dead = new("Folder", { Name = "Blank", Parent = d.model })
+	for x = -1, 1, 2 do
+		local e = new("Part", { Name = "Eye", Size = Vector3.new(0.27, 0.36, 0.08), Color = Color3.new(1, 1, 1), Material = Enum.Material.Neon, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Massless = true, Parent = d.dead },
+			{ new("SpecialMesh", { MeshType = Enum.MeshType.Sphere }) })
+		e.CFrame = head.CFrame * CFrame.new(x * 0.21, 0.12, -head.Size.Z / 2 - 0.01)
+		new("WeldConstraint", { Part0 = head, Part1 = e, Parent = e })
+	end
 end
 local function bring(mark) -- the two of a scene, facing each other with their shoulders to you; or a ghost, on its own, with a pale edge
 	local id = mark:GetAttribute("Id")
 	local mine = { mark = mark, dolls = {} }
-	out = mine
+	outs[mark] = mine
 	local cast = mark:GetAttribute("Ghost") and { id } or { L.list[id].a, L.list[id].b }
 	for i, one in cast do
 		local d = Dolls.get(one, "O")
-		if out ~= mine or not mark.Parent then return end
+		if outs[mark] ~= mine or not mark.Parent then return end
 		if not d then continue end
+		local taken = false
+		for _, o in outs do taken = taken or o ~= mine and o.dolls[one] ~= nil end
+		if taken then continue end
 		mine.dolls[one] = d
 		local floor = mark.CFrame * CFrame.new(0, -0.5, 0)
 		Dolls.put(d, #cast == 1 and floor or floor * CFrame.new(i == 1 and 2.7 or -2.7, 0, 0) * CFrame.Angles(0, (i == 1 and 1 or -1) * math.pi * 0.36, 0), workspace)
 		if #cast == 1 and not mark:GetAttribute("Living") then
 			d.hl.FillTransparency = 0.82
 			Dolls.silhouette(d, true, P.paper, Color3.fromRGB(210, 255, 226))
+			blank(d)
 		end
 	end
 end
 local function speak(d) -- what they say, one line at a time over whoever is saying it
 	local s = L.scenes[d.id]
-	for _ = 1, 40 do if out and out.mark == d.mark and next(out.dolls) then break end task.wait(0.05) end
-	local mine = out
+	for _ = 1, 40 do if outs[d.mark] and next(outs[d.mark].dolls) then break end task.wait(0.05) end
+	local mine = outs[d.mark]
 	if not s or not mine or mine.mark ~= d.mark or mine.talking then return end
 	mine.talking = true
 	for _, line in s do
 		if type(line) ~= "table" then continue end
 		local doll, c = mine.dolls[line[1]], Characters.list[line[1]]
-		if out ~= mine then return end
+		if outs[d.mark] ~= mine then return end
 		if mine.bubble then mine.bubble:Destroy() mine.bubble = nil end
 		if doll then
 			local say = R.quirk(line[1], line[2])
@@ -260,16 +278,19 @@ task.spawn(function()
 	while true do
 		task.wait(0.5)
 		local root = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
-		local best, far = nil, NEAR
+		local near = {}
 		if root and me:GetAttribute("Floor") then -- the Dream Bubbles, and the Lands' visitors (server/Life)
 			for _, mark in CollectionService:GetTagged("DreamScene") do
 				if not mark:IsDescendantOf(workspace) then continue end
 				local d = (mark.Position - root.Position).Magnitude
-				if d < far then best, far = mark, d end
+				if d < NEAR + (outs[mark] and 8 or 0) then table.insert(near, { mark, d }) end
 			end
 		end
-		if out and out.mark ~= best then clear() end
-		if best and not out then bring(best) end
+		table.sort(near, function(a, b) return a[2] < b[2] end)
+		local keep = {}
+		for i = 1, math.min(#near, MOST) do keep[near[i][1]] = true end
+		for mark, o in table.clone(outs) do if not keep[mark] then clear(o) end end
+		for i = 1, math.min(#near, MOST) do if not outs[near[i][1]] then bring(near[i][1]) break end end -- one at a time: each is an avatar to fetch
 	end
 end)
 

@@ -59,25 +59,48 @@ local function beam(a0, a1, color, w, alpha, segs, dark)
 end
 
 -- A straight stroke from a to b that thins away over dur.
+-- One of any width gets an inked edge, and is flat colour like the page rather than light.
+local INKED = 0.4 -- from this wide on
 local function stroke(a, b, color, w, dur, alpha, delay)
 	local function go()
 		local a0, a1 = att(CF(a)), att(CF(b))
 		local bm = beam(a0, a1, color, w, alpha)
 		tw(bm, dur, { Width0 = 0, Width1 = 0 }, Enum.EasingStyle.Quad, IN)
 		Debris:AddItem(bm, dur) Debris:AddItem(a0, dur) Debris:AddItem(a1, dur)
+		if w >= INKED then
+			bm.LightEmission = 0.3
+			local edge = beam(a0, a1, "000000", w + 0.3, 0, 1, true)
+			edge.ZOffset = -0.3
+			tw(edge, dur, { Width0 = 0, Width1 = 0 }, Enum.EasingStyle.Quad, IN)
+			Debris:AddItem(edge, dur)
+		end
 	end
 	if delay then task.delay(delay, go) else go() end
 end
 
 -- An arc of a circle in cf's X-Z plane: angle 0 on cf's +X, -pi/2 straight ahead (cf's -Z). Curved beams, at most a
 -- quarter turn each, with the Bezier handles that make a quarter of a circle.
+-- A broad open one is a swing, and a swing is a crescent: nothing at the ends, fat past the middle where the blade is fastest, flat colour, with a heavy
+-- ink edge. (They were bands of light all one width: on a bright floor you could hardly tell you had swung.)
 local Arc = {}
 Arc.__index = Arc
+local function belly(k) return math.sin(math.pi * k ^ 1.35) end
 local function arc(cf, r, a0, a1, color, w, alpha, dark)
-	local n = math.max(1, math.ceil(math.abs(a1 - a0) / (math.pi / 2) - 1e-6))
+	local sweep = math.abs(a1 - a0)
+	local swung = not dark and w >= INKED and sweep < TAU * 0.9
+	local n = math.max(swung and 4 or 1, math.ceil(sweep / (math.pi / 2) - 1e-6))
 	local o = setmetatable({ a0 = a0, a1 = a1, n = n, atts = {}, beams = {} }, Arc)
 	for i = 0, n do o.atts[i + 1] = att(CFrame.identity) end
-	for i = 1, n do o.beams[i] = beam(o.atts[i], o.atts[i + 1], color, w, alpha, 10, dark) end
+	for i = 1, n do o.beams[i] = beam(o.atts[i], o.atts[i + 1], color, w, swung and math.min(alpha or 0, 0.12) or alpha, 10, dark) end
+	if swung then
+		for i = 1, n do
+			local from, to = belly((i - 1) / n), belly(i / n)
+			local b, edge = o.beams[i], beam(o.atts[i], o.atts[i + 1], "000000", 0, 0, 10, true)
+			b.LightEmission, b.Width0, b.Width1 = 0.3, w * 1.7 * from, w * 1.7 * to
+			edge.ZOffset, edge.Width0, edge.Width1 = -0.3, (w * 1.7 + 0.45) * from, (w * 1.7 + 0.45) * to
+			table.insert(o.beams, edge)
+		end
+	end
 	o:set(cf, r)
 	return o
 end
@@ -99,7 +122,7 @@ end
 function Arc:color(c) for _, b in self.beams do b.Color = ColorSequence.new(hex(c)) b.LightEmission = 1 end return self end
 function Arc:fade(dur, delay)
 	task.delay(delay or 0, function()
-		for _, b in self.beams do if b.Parent then tw(b, dur, { Width0 = 0, Width1 = 0 }, Enum.EasingStyle.Quad, IN) end end
+		for _, b in self.beams do if b.Parent then tw(b, dur, { Width0 = 0, Width1 = 0 }, Enum.EasingStyle.Cubic, IN) end end -- it stands for a few frames, then it is gone
 		task.delay(dur, self.destroy, self)
 	end)
 	return self
@@ -236,11 +259,11 @@ local function page(d, dur, hit)
 		lines[i] = S.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = i % 2 == 0 and S.C.paper or col,
 			BorderSizePixel = 0, BackgroundTransparency = 1, Parent = gui })
 	end
-	local t0, n = os.clock(), 0
+	local t0, drawn = os.clock(), -1
 	local conn = RunService.RenderStepped:Connect(function()
-		n += 1
-		if n % 3 ~= 0 then return end
 		local t = os.clock() - t0
+		if t - drawn < 0.13 then return end -- eight a second: a drawing on twos and threes, not a flicker
+		drawn = t
 		local on = t < hit and math.min(1, t / 0.4) or 0
 		local vs = gui.AbsoluteSize -- past the notch of a phone too
 		local outer = vs.Magnitude / 2 -- out past the corners
