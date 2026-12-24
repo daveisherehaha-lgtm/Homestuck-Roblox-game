@@ -216,7 +216,7 @@ local casting -- the ultimate event being filmed (Kits.ultimate)
 local function page(d, dur, hit)
 	local id = d.char:GetAttribute("CharId")
 	local col = S.hex(Characters.list[id].color)
-	local gui = S.new("ScreenGui", { Name = "KitPage", IgnoreGuiInset = true, DisplayOrder = 40, ResetOnSpawn = false, Parent = player.PlayerGui })
+	local gui = S.new("ScreenGui", { Name = "KitPage", ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 40, ResetOnSpawn = false, Parent = player.PlayerGui })
 	-- the command, typed
 	local panel = S.new("Frame", { Size = UDim2.fromOffset(0, 56), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 32, 0.14, 0),
 		BackgroundColor3 = S.C.paper, BorderSizePixel = 0, Parent = gui }, { S.border(S.C.ink, 4), S.pad(8) })
@@ -242,7 +242,7 @@ local function page(d, dur, hit)
 		if n % 3 ~= 0 then return end
 		local t = os.clock() - t0
 		local on = t < hit and math.min(1, t / 0.4) or 0
-		local vs = workspace.CurrentCamera.ViewportSize
+		local vs = gui.AbsoluteSize -- past the notch of a phone too
 		local outer = vs.Magnitude / 2 -- out past the corners
 		for i, f in lines do
 			local ang = (i + math.random() * 0.6) / #lines * TAU

@@ -624,6 +624,7 @@ function K.mindcontrol(ctx, a)
 	end
 	if not best then return end
 	best.allyOf, best.allyUntil = ctx.player, now() + a.dur
+	best.model:SetAttribute("AllyT", workspace:GetServerTimeNow() + a.dur) -- client/Aim leaves them be
 	Combat.fx("mark", { model = best.model, dur = a.dur, color = ctx.color, ally = true })
 end
 

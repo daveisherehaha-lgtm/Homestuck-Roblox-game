@@ -208,7 +208,7 @@ end
 
 ------------------------------------------------------------------ ultimates: the page tears into panels
 local gui = Instance.new("ScreenGui")
-gui.Name, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ResetOnSpawn = "HSStrife", true, 40, false
+gui.Name, gui.ScreenInsets, gui.DisplayOrder, gui.ResetOnSpawn = "HSStrife", Enum.ScreenInsets.None, 40, false
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local function new(class, props, parent)

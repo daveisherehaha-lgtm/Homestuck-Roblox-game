@@ -229,7 +229,8 @@ leave = function() -- through the portal, out above the lobby, down to the playe
 		World.surge(math.min(1, k * 1.4))
 		return p0:Lerp(hole, e) + V(0, math.sin(k * math.pi) * 5, 0), l0:Lerp(hole + V(0, 0, 60), math.min(1, k * 2.2)), f0 + 44 * e, e * 1.6
 	end)
-	local cover = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.green, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 90, Parent = gui })
+	local all = new("ScreenGui", { Name = "HSPortal", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 9, Parent = gui.Parent }) -- the menu's own stops at a phone's notch
+	local cover = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.green, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = all })
 	task.wait(T - 0.45)
 	S.tween(cover, 0.45, { BackgroundTransparency = 0 }, Enum.EasingStyle.Quad)
 	task.wait(0.5)
@@ -247,7 +248,7 @@ leave = function() -- through the portal, out above the lobby, down to the playe
 	end)
 	S.tween(cover, 0.8, { BackgroundTransparency = 1 })
 	task.wait(0.8)
-	cover:Destroy()
+	all:Destroy()
 	gui.Enabled = false
 end
 

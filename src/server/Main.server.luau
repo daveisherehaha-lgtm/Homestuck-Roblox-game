@@ -181,7 +181,7 @@ local function onCharacter(pl, char)
 end
 
 local function onPlayer(pl)
-	pl.DevEnableMouseLock = false -- Shift is dodge
+	pl.DevEnableMouseLock = false -- client/Aim has one of its own, for phones and controllers too
 	pl.CharacterAdded:Connect(function(char) onCharacter(pl, char) end)
 	if pl.Character then task.spawn(onCharacter, pl, pl.Character) end
 	Data.load(pl)

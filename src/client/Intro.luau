@@ -24,7 +24,7 @@ local function ease(k) k = math.clamp(k, 0, 1) return k * k * (3 - 2 * k) end
 
 function Intro.play(full, onDone)
 	Intro.playing = true
-	local gui = new("ScreenGui", { Name = "HSIntro", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 20, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
+	local gui = new("ScreenGui", { Name = "HSIntro", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 20, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
 	local black = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = P.void, BorderSizePixel = 0, Parent = gui })
 	local term = new("Frame", { Size = UDim2.fromOffset(900, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3, Parent = gui })
 	Kit.fit(new("UIScale", { Parent = term }), 900, 560, 40)
@@ -33,7 +33,7 @@ function Intro.play(full, onDone)
 	local cardBar = new("Frame", { Size = UDim2.new(0, 14, 1, 0), BorderSizePixel = 0, ZIndex = 7, Parent = card })
 	local cardName = text({ Text = "", Size = UDim2.new(1, -40, 0, 64), Position = UDim2.fromOffset(32, 6), FontFace = S.COMIC, TextSize = 58, TextColor3 = P.void, ZIndex = 7, Parent = card })
 	local cardSub = text({ Text = "", Size = UDim2.new(1, -40, 0, 24), Position = UDim2.fromOffset(34, 74), FontFace = S.BOLD, TextSize = 17, ZIndex = 7, Parent = card })
-	local skipL = text({ Text = UserInputService.PreferredInput == Enum.PreferredInput.Touch and "TAP TO SKIP" or "ANY KEY SKIPS", Size = UDim2.new(1, -24, 0, 20), Position = UDim2.new(0, 0, 1, -32),
+	local skipL = text({ Text = UserInputService.PreferredInput == Enum.PreferredInput.Touch and "TAP TO SKIP" or "ANY KEY SKIPS", Size = UDim2.new(1, -64, 0, 20), Position = UDim2.new(0, 0, 1, -32),
 		TextXAlignment = Enum.TextXAlignment.Right, FontFace = S.PIXEL, TextSize = 10, TextColor3 = P.dream, ZIndex = 8, Parent = gui })
 
 	local stageDoll -- who is on the stage right now

@@ -23,13 +23,14 @@ Prefs.values = {
 Prefs.actions = {
 	{ "light", "ATTACK", "MouseButton1", "ButtonR2" },
 	{ "heavy", "HEAVY ATTACK", "V", "ButtonR1" },
-	{ "dodge", "DODGE", "LeftShift", "ButtonB" },
+	{ "dodge", "DODGE", "C", "ButtonB" },
 	{ "block", "BLOCK", "F", "ButtonL2" },
 	{ "ability1", "ABILITY 1", "Q", "ButtonX" },
 	{ "ability2", "ABILITY 2", "E", "ButtonY" },
 	{ "ability3", "ULTIMATE", "R", "ButtonL1" },
 	{ "fly", "FLY (GOD TIER)", "G", "DPadUp" },
 	{ "sticker", "STICKERS", "T", "ButtonL3" },
+	{ "lock", "LOCK CAMERA", "LeftShift", "ButtonR3" },
 }
 
 -- keys the game or Roblox already uses for something else
@@ -52,6 +53,21 @@ function Prefs.clean(t) -- anything missing, unknown or malformed falls back to 
 		if v == false and table.find(spec[2], false) then out.values[name] = false end
 	end
 	local any = next(inK) ~= nil
+	if any and inK.lock == nil then -- a save from before the camera could be locked. Shift is what everybody tries for it, so a dodge that is still on Shift moves over
+		inK = table.clone(inK)
+		local taken = {}
+		for _, b in Prefs.actions do if inK[b[1]] ~= nil then taken[inK[b[1]]] = true end end
+		local function spare(first)
+			if not taken[first] then return first end
+			for _, k in SPARE do if not taken[k] and k ~= "T" then return k end end
+			return "LeftAlt"
+		end
+		if inK.dodge == "LeftShift" then
+			inK.dodge = spare("C")
+			taken[inK.dodge], taken.LeftShift = true, nil
+		end
+		inK.lock = spare("LeftShift")
+	end
 	for _, a in Prefs.actions do
 		if not any or inK[a[1]] ~= nil then continue end
 		local taken = {}
@@ -80,6 +96,9 @@ do -- self-check
 	assert(c.keys.heavy == "Z" and c.keys.block == "F", "prefs keys")
 	local old = Prefs.clean({ keys = { light = "MouseButton1", heavy = "T", dodge = "LeftShift", block = "F", ability1 = "Q", ability2 = "E", ability3 = "R", fly = "G" } }).keys
 	assert(old.heavy == "T" and old.sticker == "Y", "a save from before there were stickers keeps its keys")
+	assert(old.dodge == "C" and old.lock == "LeftShift", "Shift locks the camera now")
+	local own = Prefs.clean({ keys = { light = "MouseButton1", heavy = "C", dodge = "LeftShift", block = "F", ability1 = "Q", ability2 = "E", ability3 = "R", fly = "G", sticker = "T" } }).keys
+	assert(own.heavy == "C" and own.dodge == "Y" and own.lock == "LeftShift", "a key somebody chose stays theirs")
 	assert(Prefs.clean({ keys = { heavy = "Q" } }).keys.heavy == "V", "duplicate keys reset")
 	assert(Prefs.clean("junk").keys.light == "MouseButton1", "junk is ignored")
 end

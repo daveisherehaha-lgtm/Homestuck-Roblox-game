@@ -44,7 +44,7 @@ return function(T)
 		end)
 	end
 	local function screen(color, from, dur) -- a sheet of colour over everything, going
-		local gui = S.new("ScreenGui", { Name = "AncestorSheet", IgnoreGuiInset = true, DisplayOrder = 6, ResetOnSpawn = false, Parent = me.PlayerGui })
+		local gui = S.new("ScreenGui", { Name = "AncestorSheet", ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 6, ResetOnSpawn = false, Parent = me.PlayerGui })
 		local f = S.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = S.hex(color), BackgroundTransparency = from, BorderSizePixel = 0, Parent = gui })
 		tween(f, dur, { BackgroundTransparency = 1 })
 		Debris:AddItem(gui, dur + 0.1)

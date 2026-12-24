@@ -3,9 +3,10 @@
 #   & .\tools\solo.ps1 -Close       closes it
 # In it: ServerStorage.TestHook (tools/TestHook.luau: shortcuts to call from a Server script) and ServerScriptService.PvpDamage
 # (tests/pvp-damage.luau as a module that returns a function). All sound is off.
-param([string]$Name = 'test', [switch]$Close)
+#   & .\tools\solo.ps1 b -Slot b    a second one beside it: each slot opens and closes its own
+param([string]$Name = 'test', [switch]$Close, [string]$Slot = '')
 $ErrorActionPreference = 'Stop'
-$dir = "$env:TEMP\supaburb-test"; $mine = "$dir\solo.pid"
+$dir = "$env:TEMP\supaburb-test"; $mine = "$dir\solo$Slot.pid"
 New-Item -ItemType Directory -Force $dir | Out-Null
 if (Test-Path $mine) {
 	$p = Get-Process -Id ([int](Get-Content $mine)) -ErrorAction SilentlyContinue

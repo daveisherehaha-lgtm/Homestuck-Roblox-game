@@ -26,6 +26,8 @@ local Stickers = require(script.Parent.Stickers) -- the collection, the four to 
 require(script.Parent.Mastery) -- everybody's mastery: the window, a new level, and the end of it
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- it lay over the grist, the goals and the boons, and took the clicks meant for a window's right-hand buttons. The Esc menu still lists everybody
 local Poses = require(script.Parent.Poses)
+local Aim = require(script.Parent.Aim) -- who a blow goes for, taps on the screen, and the locked camera
+local Audio = require(script.Parent.Audio)
 local Prefs = require(Shared.Prefs)
 local Settings = require(script.Parent.Settings)
 local MenuWorld = require(script.Parent.MenuWorld)
@@ -70,9 +72,12 @@ end
 ------------------------------------------------------------------ combat input
 function Comps.busy() return UI.menuOpen or player:GetAttribute("Transforming") ~= nil end
 local function blocked() return UI.menuOpen or FX.inCinematic() or player:GetAttribute("Transforming") end
-local function act(kind, extra)
+local function act(kind, extra, point) -- point: where on the screen it was asked for (client/Aim)
 	if blocked() then return end
-	Net.Action:FireServer(kind, workspace.CurrentCamera.CFrame.LookVector, extra)
+	if not point and not Aim.locked and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and UserInputService.MouseBehavior == Enum.MouseBehavior.Default then
+		point = UserInputService:GetMouseLocation()
+	end
+	Net.Action:FireServer(kind, Aim.at(kind, point), extra)
 end
 
 local holdStart, heavyFired, lastDodge = nil, false, 0
@@ -82,7 +87,7 @@ local Begin, End = Enum.UserInputState.Begin, Enum.UserInputState.End
 local binds = {}
 local function bind(action, name, title, fn) binds[action] = { name = name, title = title, fn = fn } end -- which key is Settings' business; no title, no touch button
 -- Touch buttons curl round Jump, measured from the bottom right corner. Roblox's own spots put one under Jump and one off a phone's screen.
-local SPOTS = { HS_Light = { -151, -60 }, HS_Heavy = { -143, -116 }, HS_Dodge = { -98, -158 }, HS_Block = { -50, -158 }, HS_Fly = { -204, -60 } }
+local SPOTS = { HS_Light = { -151, -60 }, HS_Heavy = { -143, -116 }, HS_Dodge = { -98, -158 }, HS_Block = { -50, -158 }, HS_Fly = { -204, -60 }, HS_Lock = { -196, -112 } }
 local function placeButtons()
 	local vp = workspace.CurrentCamera.ViewportSize
 	local k = math.min(vp.X, vp.Y) <= 500 and 1 or 120 / 70 -- Jump is this much bigger on tablets
@@ -169,6 +174,20 @@ for i, key in { { Enum.KeyCode.One, Enum.KeyCode.DPadLeft }, { Enum.KeyCode.Two,
 	end, false, table.unpack(key))
 end
 
+Aim.free = blocked
+local lockAt = 0
+bind("lock", "HS_Lock", "Lock", function(_, state, input)
+	if input.KeyCode == Enum.KeyCode.ButtonR3 then -- held down, it is the owners' (client/Owner)
+		if state == Begin then lockAt = os.clock() elseif state == End and os.clock() - lockAt < 0.4 and not blocked() then Aim.toggle() end
+	elseif state == Begin and not blocked() then Aim.toggle() end
+	return P
+end)
+Aim.onLock(function(on)
+	Audio.play(on and "select" or "hover", 0.5)
+	ContextActionService:SetTitle("HS_Lock", on and "Free" or "Lock")
+end)
+Aim.fingers(function(at) act("light", nil, at) end, function(at) act("heavy", nil, at) end)
+
 ------------------------------------------------------------------ God Tier flight
 local flyLV
 local FLY_TOP = 11 -- in a strife (its ground is at 0): a swing reaches 10 up
@@ -193,7 +212,10 @@ bind("fly", "HS_Fly", "Fly", function(_, state)
 end)
 Settings.onChange(applyKeys)
 
+local flyB
 RunService.RenderStepped:Connect(function()
+	flyB = flyB and flyB.Parent and flyB or ContextActionService:GetButton("HS_Fly")
+	if flyB then flyB.Visible = canFly() == true end -- only for those who can
 	if holdStart and not heavyFired and os.clock() - holdStart > 0.4 then
 		heavyFired = true
 		act("heavy")

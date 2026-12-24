@@ -76,7 +76,7 @@ function SettingsUI.build(parent, opts)
 	local IDLE = "Pick a key, then press the new one. A key that is already taken swaps places."
 	note.Text = IDLE
 	for i, a in Prefs.actions do
-		local r = row("input", i, a[2], nil, 43)
+		local r = row("input", i, a[2], nil, 39)
 		r.Position += UDim2.fromOffset(0, 24)
 		local b
 		b = Kit.chip({ Text = "", Size = UDim2.fromOffset(180, 30), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -330, 0.5, 0), Parent = r }, function()

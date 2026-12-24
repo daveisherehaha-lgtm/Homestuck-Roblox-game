@@ -46,7 +46,7 @@ local pg = player:WaitForChild("PlayerGui")
 local gui = new("ScreenGui", { Name = "HS", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, Parent = pg })
 -- full-screen layers live in their own unscaled gui so letterboxes and flashes always cover the whole screen
-local overlay = new("ScreenGui", { Name = "HSOverlay", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 5, Parent = pg })
+local overlay = new("ScreenGui", { Name = "HSOverlay", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 5, Parent = pg })
 local scale = new("UIScale", { Parent = gui })
 local function rescale()
 	local vp = workspace.CurrentCamera.ViewportSize
@@ -121,7 +121,7 @@ UI.hideHud = hideHud
 local barTop = new("Frame", { Size = UDim2.fromScale(1, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 20, Parent = overlay })
 local barBot = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0),
 	BackgroundColor3 = C.ink, BorderSizePixel = 0, ZIndex = 20, Parent = overlay })
-local skipL = text({ Text = "", Size = UDim2.new(1, -32, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, TextSize = SZ.caption, FontFace = S.BOLD,
+local skipL = text({ Text = "", Size = UDim2.new(1, -72, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, TextSize = SZ.caption, FontFace = S.BOLD,
 	TextColor3 = C.page, ZIndex = 21, TextTransparency = 1, Parent = barBot })
 function UI.letterbox(on)
 	skipL.Text = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and "TAP TO SKIP" or "PRESS ANY KEY TO SKIP"

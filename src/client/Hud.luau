@@ -229,7 +229,7 @@ return function(UI, gui, overlay)
 		nameL.Text = c and c.name:match("^(%S+)"):upper() or ""
 		classL.Text, classL.TextColor3 = c and ((form == "GT" and "GOD TIER " or "") .. c.classpect):upper() or "", color
 		aspFill.BackgroundColor3 = color
-		hint.Text = string.format("%s ATTACK   %s HEAVY   %s DODGE   %s BLOCK", Settings.label("light"), Settings.label("heavy"), Settings.label("dodge"), Settings.label("block")):upper()
+		hint.Text = string.format("%s ATTACK   %s HEAVY   %s DODGE   %s BLOCK   %s LOCK CAMERA", Settings.label("light"), Settings.label("heavy"), Settings.label("dodge"), Settings.label("block"), Settings.label("lock")):upper()
 			.. (f and f.flight and "   " .. Settings.label("fly"):upper() .. " FLY" or "")
 		hint.Visible = not touch -- touch has its own on-screen buttons
 		local tag = char and char:FindFirstChild("HSTag", true)
