@@ -449,6 +449,12 @@ f.OnInvoke = function(cmd, a, b, ...)
 		for _ = 1, 3 do task.spawn(function() if buy(902, tag .. "w") == YES then n += 1 end end) end task.wait(0.5)
 		check("three at the same moment pay once", n == 3 and g() == a + 4000, g() - a)
 		check("the list of receipts stays short", #get.Paid <= 100, #get.Paid)
+		local a2, s2, paid = g(), spent(), #get.Paid
+		get._noSave = nil -- as in a Studio playtest of the Roblox place, where the saves are real
+		local r1, r2 = buy(901, tag .. "x"), Shop.receipt({ ProductId = K.gifts[2].product, PurchaseId = tag .. "y", PlayerId = pl.UserId, CurrencySpent = 50 })
+		get._noSave = true
+		check("a test purchase beside real saves gives nothing and is left waiting", r1 == NO and r2 == NO and g() == a2 and spent() == s2 and #get.Paid == paid, g() - a2)
+		check("and a purchase after it pays as ever", buy(901, tag .. "z") == YES and g() == a2 + 1000, g() - a2)
 		for i, d in K.packs do d.product = was[i] end
 		return table.concat(out, "\n")
 	elseif cmd == "own" then require(S.Shop).give(pl, a, b == false) return game.HttpService:JSONEncode(p.Own) -- a: a pass of shared/Shop, b: false takes it away

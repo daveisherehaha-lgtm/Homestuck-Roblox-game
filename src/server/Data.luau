@@ -172,11 +172,17 @@ function Data.save(player, last)
 	return wrote and not lost -- whether it is safely in the store
 end
 
+-- A Studio playtest of the Roblox place itself: the saves are real there and the purchases are not, so server/Shop gives and counts nothing. A test copy has no saves, and goes through with it.
+function Data.pretend(player)
+	local p = real[player] or profiles[player]
+	return RunService:IsStudio() and p ~= nil and not p._noSave
+end
+
 -- Something somebody paid for (server/Shop): n grist, or 0 for a donation, and the Robux it was, which the board of spenders counts. True only once it is in the store: until then Roblox is told "not yet" and asks again, and the receipt kept beside the
 -- grist sees to it that it is paid once. It goes into the real save, also while a test is on. Yields. Second result: whether it was new.
 function Data.paid(player, receipt, n, robux)
 	local p = real[player] or profiles[player]
-	local studio = RunService:IsStudio() -- nothing is saved there, and nothing is charged
+	local studio = RunService:IsStudio() -- a test copy: nothing is saved there, and nothing is charged
 	if not p or p._noSave and not studio then return false end
 	p.Paid = p.Paid or {}
 	local new = not table.find(p.Paid, receipt)

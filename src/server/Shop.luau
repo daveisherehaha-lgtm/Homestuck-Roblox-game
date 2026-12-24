@@ -13,7 +13,7 @@ local Shop = {}
 -- A pass counts for the board of spenders once, the first time Roblox says that it is theirs. Not for the two owners: whoever makes a pass has it for nothing.
 local function counted(pl, d)
 	local p = Data.real(pl)
-	if not p or Owners.IDS[pl.UserId] or p.PassPaid and p.PassPaid[d.id] then return end
+	if not p or Owners.IDS[pl.UserId] or Data.pretend(pl) or p.PassPaid and p.PassPaid[d.id] then return end
 	local ok, info = pcall(Market.GetProductInfoAsync, Market, d.pass, Enum.InfoType.GamePass)
 	p = Data.real(pl)
 	if not ok or not p or p.PassPaid and p.PassPaid[d.id] then return end
@@ -58,6 +58,10 @@ function Shop.receipt(info) -- yields
 	local pl, t0 = Players:GetPlayerByUserId(info.PlayerId), os.clock()
 	while pl and pl.Parent and not Data.get(pl) and os.clock() - t0 < 60 do task.wait(0.5) end -- a receipt from the last visit comes before the save does
 	if not pl or not pl.Parent then return NOT_YET end
+	if Data.pretend(pl) then -- "not yet", so that a real receipt that turns up here is still waiting in the game
+		Data.toast(pl, "THE PURCHASE BOX WORKS. A TEST PURCHASE GIVES NOTHING HERE.", "F2C84B")
+		return NOT_YET
+	end
 	local robux = info.CurrencySpent or d.robux or 0
 	local kept, new = Data.paid(pl, info.PurchaseId, d.grist or 0, robux)
 	if new and not d.grist then
