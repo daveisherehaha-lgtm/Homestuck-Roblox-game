@@ -2666,7 +2666,7 @@ Until now a controller could fight and use the main menu, and that was all: no w
 
 **The first promo videos** (three TikToks and a release video, with friends' avatars, jokes and captions) were thrown out by the owner the same night: see the next section.
 
-**On Roblox:** the two fixes are NOT in the private game yet (it is still commit `a3f092e`, private).
+**On Roblox:** with the owner's word the private game was updated from commit `fbe9908` on 25 December 2026 (place version 25; all 183 scripts read back from Roblox match `src`). It is still PRIVATE. What was there before (version 23, commit `a3f092e`) is in `backups/place-before-2026-12-25` and in the place's own version history. The graphics driver crashed once while Studio was open, before anything was sent; a fresh Studio went through.
 
 ## 24 December 2026, night: the films (newest)
 
